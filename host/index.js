@@ -10754,7 +10754,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.4";
+var CONNECTOR_VERSION = "1.6.5";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -20817,7 +20817,10 @@ import { spawn as spawn4 } from "node:child_process";
 import { createHash as createHash5 } from "node:crypto";
 import { existsSync as existsSync18 } from "node:fs";
 import { createInterface as createInterface2 } from "node:readline";
-function launchSignature(launch) {
+function probeCacheSignature(launch) {
+  return JSON.stringify([launch.command, launch.args]);
+}
+function clientSignature(launch) {
   const sortedEnv = Object.entries(launch.env ?? {}).sort(([a], [b]) => a.localeCompare(b));
   return JSON.stringify([launch.command, launch.args, launch.cwd, sortedEnv]);
 }
@@ -20847,7 +20850,7 @@ var PersistentMcpStdioClient = class {
     this.onExited = onExited;
   }
   get signature() {
-    return launchSignature(this.launch);
+    return clientSignature(this.launch);
   }
   rejectAll(err) {
     for (const entry of this.pending.values()) {
@@ -21078,7 +21081,7 @@ var DoubaoMcpHub = class {
   }
   getOrCreateClient(id, launch) {
     const existing = this.clients.get(id);
-    const sig = launchSignature(launch);
+    const sig = clientSignature(launch);
     if (existing && existing.signature === sig) {
       return existing;
     }
@@ -21106,22 +21109,23 @@ var DoubaoMcpHub = class {
     this.routes.clear();
     const exposed = [];
     const probeCache = this.options.provisioner.readProbeCache();
-    for (const entry of active) {
-      const sig = launchSignature(entry.launch);
+    const resolved = await Promise.all(active.map(async (entry) => {
+      const sig = probeCacheSignature(entry.launch);
       const cached = probeCache[entry.id];
-      let schemas = [];
       if (cached && cached.signature === sig && cached.tools && cached.tools.length > 0) {
-        schemas = cached.tools;
-      } else {
-        try {
-          const client = this.getOrCreateClient(entry.id, entry.launch);
-          schemas = await client.listTools(2e4);
-          if (schemas.length > 0) {
-            this.options.provisioner.saveProbeCache(entry.id, entry.launch, schemas.map((s) => s.name), schemas);
-          }
-        } catch {
-          schemas = [];
-        }
+        return { entry, schemas: cached.tools, fresh: false };
+      }
+      try {
+        const client = this.getOrCreateClient(entry.id, entry.launch);
+        const schemas = await client.listTools(2e4);
+        return { entry, schemas, fresh: schemas.length > 0 };
+      } catch {
+        return { entry, schemas: [], fresh: false };
+      }
+    }));
+    for (const { entry, schemas, fresh } of resolved) {
+      if (fresh) {
+        this.options.provisioner.saveProbeCache(entry.id, entry.launch, schemas.map((s) => s.name), schemas);
       }
       for (const tool of schemas) {
         const exposedName = formatHubToolName(entry.id, tool.name);

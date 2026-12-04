@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）",
   "short_name": "EngiAxis",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "description": "三合一工程软件连接全能版，完整同步 EngiAxis 全部 25 款 CAD、CAE 与 EDA 工程软件列表。 (豆包桌面端原生右侧边栏工作区)",
   "permissions": [
     "sidePanel",
