@@ -178,8 +178,8 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/UG`,
     bridgePort: 48161,
-    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (UGII_USER_DIR, port 48161); restart NX once to activate.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1B\u9ED8\u8BA4\u5173\u95ED\u4EFB\u610F\u4EE3\u7801\u6267\u884C\u3002",
+    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NXOpen Python modeling extension (NX_MCP_ALLOW_EXECUTE=1) is enabled by default.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1B\u5DF2\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u5EFA\u6A21\u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u3002",
     capabilities: ["NXOpen modeling", "Assemblies", "Expressions & features", "STEP / JT export"],
     iconFile: "nx.png",
     source: {
@@ -192,10 +192,11 @@ var SOFTWARE_CATALOG = [
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: () => ({
+    buildEnv: ({ homeDir }) => ({
       NX_MCP_HOST: "127.0.0.1",
       NX_MCP_PORT: "48161",
-      NX_MCP_ALLOW_EXECUTE: "0",
+      NX_MCP_ALLOW_EXECUTE: "1",
+      NX_MCP_WORKSPACE: join(homeDir, "workspaces", "nx"),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -4500,9 +4501,10 @@ function renderCreoMcpLauncherPy(bridgeConfigPath, defaultPort = CREOSON_DEFAULT
 
 // packages/core/dist/bridges/in-app-plugins.js
 import { execFile as execFile4 } from "node:child_process";
+import { createHash as createHash2 } from "node:crypto";
 import { chmodSync, cpSync, existsSync as existsSync7, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync2, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname as dirname8, join as join7, resolve as resolve4 } from "node:path";
+import { basename as basename2, dirname as dirname8, join as join7, resolve as resolve4 } from "node:path";
 import { promisify as promisify3 } from "node:util";
 var execFileAsync3 = promisify3(execFile4);
 var IN_APP_PLUGIN_IDS = /* @__PURE__ */ new Set(["abaqus", "ansys-workbench", "nx", "ads"]);
@@ -4912,6 +4914,141 @@ function inspectAdsPlugin(ctx) {
     detail: installed ? `\u5DF2\u6CE8\u518C ADS Addon (${registryPath})` : "\u5C1A\u672A\u6CE8\u518C Keysight ADS \u7528\u6237 Addon"
   };
 }
+var NX_BRIDGE_DLL_NAME = "NXMcPRemotingServer.dll";
+var cachedUserUgiiUserDir;
+function decodeProcessOutput(raw) {
+  if (raw == null)
+    return "";
+  if (typeof raw === "string")
+    return raw;
+  if (raw.length === 0)
+    return "";
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    try {
+      return new TextDecoder("gb18030").decode(raw);
+    } catch {
+      return raw.toString("utf8");
+    }
+  }
+}
+function formatPowerShellError(raw) {
+  const normalized = raw.replace(/\r\n/g, "\n").trim();
+  if (!normalized)
+    return "";
+  const kept = [];
+  for (const line of normalized.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (kept.length > 0)
+        break;
+      continue;
+    }
+    if (/^(?:所在位置|At)\s+.+:\d+/u.test(trimmed) || /^\+\s*(?:CategoryInfo|FullyQualifiedErrorId)\s*:/u.test(trimmed) || /^\+\s*~+$/u.test(trimmed)) {
+      break;
+    }
+    kept.push(trimmed);
+  }
+  const joined = kept.join(" ").trim();
+  return joined || normalized.split("\n")[0]?.trim() || normalized;
+}
+function normalizeWinPath(p) {
+  return resolve4(p).replace(/[\\/]+$/, "").toLowerCase();
+}
+function sameFsPath(a, b) {
+  return normalizeWinPath(a) === normalizeWinPath(b);
+}
+function fileSha256(filePath) {
+  try {
+    return createHash2("sha256").update(readFileSync5(filePath)).digest("hex");
+  } catch {
+    return null;
+  }
+}
+function isDedicatedNxUserDir(dir) {
+  if (!dir || !existsSync7(dir))
+    return false;
+  const resolved = resolve4(dir);
+  if (basename2(resolved).toLowerCase() !== "nx_user")
+    return false;
+  const files = [];
+  const stack = [
+    { abs: resolved, rel: "", depth: 0 }
+  ];
+  while (stack.length > 0) {
+    const cur = stack.pop();
+    if (cur.depth > 4)
+      return false;
+    let entries;
+    try {
+      entries = readdirSync3(cur.abs, { withFileTypes: true });
+    } catch {
+      return false;
+    }
+    for (const entry of entries) {
+      const rel = cur.rel ? `${cur.rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        stack.push({ abs: join7(cur.abs, entry.name), rel, depth: cur.depth + 1 });
+      } else {
+        files.push(rel.toLowerCase());
+        if (files.length > 4)
+          return false;
+      }
+    }
+  }
+  return files.every((f) => f === `startup/${NX_BRIDGE_DLL_NAME.toLowerCase()}`);
+}
+function copyDllSafely(srcDll, dstDll) {
+  mkdirSync4(dirname8(dstDll), { recursive: true });
+  if (existsSync7(dstDll)) {
+    const srcHash = fileSha256(srcDll);
+    const dstHash = fileSha256(dstDll);
+    if (srcHash && dstHash && srcHash === dstHash) {
+      return { ok: true, skippedIdentical: true };
+    }
+  }
+  try {
+    cpSync(srcDll, dstDll, { force: true });
+    return { ok: true, skippedIdentical: false };
+  } catch (err) {
+    const code = err?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || /EBUSY|EPERM|EACCES|being used by another process|denied|占用/i.test(msg);
+    return { ok: false, locked, error: msg };
+  }
+}
+async function execPowerShellBuffer(args, options) {
+  try {
+    const res = await execFileAsync3("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args], {
+      cwd: options.cwd,
+      timeout: options.timeout,
+      windowsHide: true,
+      encoding: "buffer",
+      ...options.env ? { env: options.env } : {}
+    });
+    return {
+      stdout: decodeProcessOutput(res.stdout),
+      stderr: decodeProcessOutput(res.stderr)
+    };
+  } catch (err) {
+    const stdoutBuf = Reflect.get(Object(err), "stdout");
+    const stderrBuf = Reflect.get(Object(err), "stderr");
+    const stderr = formatPowerShellError(decodeProcessOutput(stderrBuf));
+    const stdout = formatPowerShellError(decodeProcessOutput(stdoutBuf));
+    const fallback = err instanceof Error ? formatPowerShellError(err.message) : String(err);
+    throw new Error(stderr || stdout || fallback);
+  }
+}
+async function readWindowsUserUgiiUserDir() {
+  const { stdout } = await execPowerShellBuffer(["-Command", '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $v = [Environment]::GetEnvironmentVariable("UGII_USER_DIR", "User"); if ($v) { [Console]::Write($v) }'], { timeout: 15e3 });
+  const trimmed = stdout.trim();
+  return trimmed || void 0;
+}
+async function writeWindowsUserUgiiUserDir(value) {
+  const escaped = value === null ? "$null" : `'${value.replace(/'/g, "''")}'`;
+  await execPowerShellBuffer(["-Command", `[Environment]::SetEnvironmentVariable('UGII_USER_DIR', ${escaped}, 'User')`], { timeout: 15e3 });
+}
 function inferNxRoot(discoveredExecutable, env = process.env) {
   if (discoveredExecutable) {
     const parent = dirname8(discoveredExecutable);
@@ -4933,14 +5070,16 @@ async function installNxPlugin(ctx) {
       message: "Siemens NX \u81EA\u52A8\u542F\u52A8\u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
     };
   }
+  const buildScript = join7(ctx.sourceDir, "dotnet_bridge", "build_bridge.ps1");
   const installScript = join7(ctx.sourceDir, "install_nx_autostart.ps1");
-  if (!existsSync7(installScript)) {
+  const hasBuildPath = Boolean(ctx.nxHooks?.buildBridge || existsSync7(buildScript));
+  if (!hasBuildPath && !existsSync7(installScript)) {
     return {
       ok: false,
       id: "nx",
       installedPaths: [],
       restartRequired: false,
-      message: `\u672A\u5728 Siemens NX MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 install_nx_autostart.ps1\uFF1A${installScript}`
+      message: `\u672A\u5728 Siemens NX MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230\u6865\u63A5\u6784\u5EFA\u6216\u5B89\u88C5\u811A\u672C\uFF1A${buildScript}`
     };
   }
   const nxRoot = inferNxRoot(ctx.discoveredExecutable, ctx.env ?? process.env);
@@ -4954,24 +5093,92 @@ async function installNxPlugin(ctx) {
     };
   }
   try {
-    await execFileAsync3("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", installScript, "-NXRoot", nxRoot], {
-      cwd: ctx.sourceDir,
-      timeout: 9e4,
-      windowsHide: true,
-      env: { ...process.env, ...ctx.env ?? {} }
-    });
-    const dllPath = join7(ctx.sourceDir, "nx_user", "startup", "NXMcPRemotingServer.dll");
+    if (!hasBuildPath) {
+      await execPowerShellBuffer(["-File", installScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      const dllPath = join7(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME);
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: existsSync7(dllPath) ? [dllPath] : [join7(ctx.sourceDir, "nx_user", "startup")],
+        restartRequired: true,
+        message: "\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08UGII_USER_DIR -> nx_user\uFF09\u3002\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00 NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002"
+      };
+    }
+    if (ctx.nxHooks?.buildBridge) {
+      await ctx.nxHooks.buildBridge(nxRoot);
+    } else {
+      await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+    }
+    const builtDll = join7(ctx.sourceDir, "dotnet_bridge", "bin", NX_BRIDGE_DLL_NAME);
+    if (!existsSync7(builtDll)) {
+      return {
+        ok: false,
+        id: "nx",
+        installedPaths: [],
+        restartRequired: false,
+        message: `Siemens NX \u6865\u63A5\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u627E\u5230\u8F93\u51FA\u6587\u4EF6\uFF1A${builtDll}`
+      };
+    }
+    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
+    const existing = existingRaw?.trim() || void 0;
+    const wantedRoot = resolve4(ctx.sourceDir, "nx_user");
+    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
+    const isTestInjected = Boolean(ctx.nxHooks);
+    const shouldUseManagedRoot = !existing || sameFsPath(existing, wantedRoot) || !existsSync7(existing) || isDedicatedNxUserDir(existing);
+    if (shouldUseManagedRoot) {
+      const targetDll = join7(wantedRoot, "startup", NX_BRIDGE_DLL_NAME);
+      const copyRes2 = copyDllSafely(builtDll, targetDll);
+      if (!copyRes2.ok) {
+        return {
+          ok: false,
+          id: "nx",
+          installedPaths: [],
+          restartRequired: false,
+          message: copyRes2.locked ? `Siemens NX \u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u518D\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u590D\u5236 Siemens NX \u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes2.error}`
+        };
+      }
+      const migratedFrom = existing && !sameFsPath(existing, wantedRoot) ? existing : void 0;
+      if (!existing || !sameFsPath(existing, wantedRoot)) {
+        await setUgiiUserDir(wantedRoot);
+      }
+      if (!isTestInjected) {
+        cachedUserUgiiUserDir = wantedRoot;
+        process.env.UGII_USER_DIR = wantedRoot;
+      }
+      const message = migratedFrom ? `\u5DF2\u5C06 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5\u4ECE\u65E7\u8DEF\u5F84\uFF08${migratedFrom}\uFF09\u5E73\u6ED1\u8FC1\u79FB\u81F3 ${targetDll} \u5E76\u66F4\u65B0 UGII_USER_DIR\u3002\u4E0B\u6B21\u91CD\u542F NX \u5C06\u81EA\u52A8\u52A0\u8F7D\u65B0\u7248\u6865\u63A5\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u5F53\u524D\u4F1A\u8BDD\u65E0\u9700\u4E2D\u65AD\u3002` : copyRes2.skippedIdentical ? `Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\uFF08${targetDll}\uFF09\uFF0C\u7AEF\u53E3 48161 \u53EF\u76F4\u63A5\u4F7F\u7528\u3002` : `\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002`;
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: [targetDll],
+        restartRequired: !copyRes2.skippedIdentical || Boolean(migratedFrom),
+        message
+      };
+    }
+    const customRoot = resolve4(existing);
+    const customDll = join7(customRoot, "startup", NX_BRIDGE_DLL_NAME);
+    const copyRes = copyDllSafely(builtDll, customDll);
+    if (!copyRes.ok) {
+      return {
+        ok: false,
+        id: "nx",
+        installedPaths: existsSync7(customDll) ? [customDll] : [],
+        restartRequired: false,
+        message: copyRes.locked ? `\u68C0\u6D4B\u5230\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u4E2D\u7684\u6865\u63A5 DLL \u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u91CD\u65B0\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u5411\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u5199\u5165\u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes.error}`
+      };
+    }
+    if (!isTestInjected) {
+      cachedUserUgiiUserDir = customRoot;
+      process.env.UGII_USER_DIR = customRoot;
+    }
     return {
       ok: true,
       id: "nx",
-      installedPaths: existsSync7(dllPath) ? [dllPath] : [join7(ctx.sourceDir, "nx_user", "startup")],
-      restartRequired: true,
-      message: "\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08UGII_USER_DIR -> nx_user\uFF09\u3002\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00 NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002"
+      installedPaths: [customDll],
+      restartRequired: !copyRes.skippedIdentical,
+      message: copyRes.skippedIdentical ? `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5176 startup \u76EE\u5F55\u4E2D\u7684\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\u3002` : `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5E76\u5C06\u6865\u63A5 DLL \u65E0\u635F\u90E8\u7F72\u81F3 ${customDll}\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\u3002`
     };
   } catch (err) {
-    const raw = err instanceof Error ? err.message : String(err);
-    const stderr = typeof Reflect.get(Object(err), "stderr") === "string" ? String(Reflect.get(Object(err), "stderr")).trim() : "";
-    const detail = stderr || raw;
+    const detail = formatPowerShellError(err instanceof Error ? err.message : String(err));
     return {
       ok: false,
       id: "nx",
@@ -4985,18 +5192,66 @@ async function uninstallNxPlugin(ctx) {
   if ((ctx.platform ?? process.platform) !== "win32" || !ctx.sourceDir) {
     return { ok: true, id: "nx", installedPaths: [], restartRequired: false, message: "\u65E0\u9700\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u3002" };
   }
-  const uninstallScript = join7(ctx.sourceDir, "uninstall_nx_autostart.ps1");
-  if (!existsSync7(uninstallScript)) {
-    return { ok: true, id: "nx", installedPaths: [], restartRequired: false, message: "\u672A\u627E\u5230 NX \u5378\u8F7D\u811A\u672C\u3002" };
-  }
   try {
-    await execFileAsync3("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", uninstallScript], { cwd: ctx.sourceDir, timeout: 3e4, windowsHide: true });
+    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
+    const existing = existingRaw?.trim() || void 0;
+    const expectedRoot = resolve4(ctx.sourceDir, "nx_user");
+    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
+    const isTestInjected = Boolean(ctx.nxHooks);
+    const removed = [];
+    const localDll = join7(expectedRoot, "startup", NX_BRIDGE_DLL_NAME);
+    if (existsSync7(localDll)) {
+      try {
+        rmSync2(localDll, { force: true });
+        removed.push(localDll);
+      } catch {
+      }
+    }
+    if (!existing) {
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: removed.length > 0,
+        message: removed.length > 0 ? "\u5DF2\u79FB\u9664\u672C\u5730 Siemens NX \u6865\u63A5 DLL\u3002" : "\u672A\u53D1\u73B0\u5DF2\u914D\u7F6E\u7684 Siemens NX \u81EA\u542F\u52A8\u9879\u3002"
+      };
+    }
+    if (sameFsPath(existing, expectedRoot)) {
+      await setUgiiUserDir(null);
+      if (!isTestInjected) {
+        cachedUserUgiiUserDir = null;
+        delete process.env.UGII_USER_DIR;
+      }
+      removed.push(expectedRoot);
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: true,
+        message: "\u5DF2\u5B89\u5168\u79FB\u9664\u7528\u6237\u73AF\u5883\u53D8\u91CF\u4E2D\u7684 Siemens NX MCP \u81EA\u542F\u52A8\u9879\uFF08UGII_USER_DIR\uFF09\u3002"
+      };
+    }
+    const customDll = join7(resolve4(existing), "startup", NX_BRIDGE_DLL_NAME);
+    if (existsSync7(customDll)) {
+      try {
+        rmSync2(customDll, { force: true });
+        removed.push(customDll);
+      } catch {
+      }
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: true,
+        message: `\u5DF2\u4ECE\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\u79FB\u9664\u6865\u63A5 DLL\uFF08${customDll}\uFF09\uFF0C\u5E76\u4FDD\u7559\u539F\u6709 UGII_USER_DIR \u914D\u7F6E\u4E0D\u53D8\u3002`
+      };
+    }
     return {
       ok: true,
       id: "nx",
-      installedPaths: [join7(ctx.sourceDir, "nx_user")],
-      restartRequired: true,
-      message: "\u5DF2\u5B89\u5168\u79FB\u9664\u7528\u6237\u73AF\u5883\u53D8\u91CF\u4E2D\u7684 Siemens NX MCP \u81EA\u542F\u52A8\u9879\uFF08UGII_USER_DIR\uFF09\u3002"
+      installedPaths: removed,
+      restartRequired: removed.length > 0,
+      message: `UGII_USER_DIR \u5F53\u524D\u6307\u5411\u5176\u4ED6\u76EE\u5F55\uFF08${existing}\uFF09\uFF0C\u672A\u4FEE\u6539\u539F\u6709\u914D\u7F6E\u3002`
     };
   } catch (err) {
     return {
@@ -5004,18 +5259,36 @@ async function uninstallNxPlugin(ctx) {
       id: "nx",
       installedPaths: [],
       restartRequired: false,
-      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${err instanceof Error ? err.message : String(err)}`
+      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${formatPowerShellError(err instanceof Error ? err.message : String(err))}`
     };
   }
 }
 function inspectNxPlugin(ctx) {
-  const dllPath = ctx.sourceDir ? join7(ctx.sourceDir, "nx_user", "startup", "NXMcPRemotingServer.dll") : "";
-  const installed = Boolean(dllPath && existsSync7(dllPath));
+  const candidates = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushCandidate = (dllPath) => {
+    if (!dllPath)
+      return;
+    const key = normalizeWinPath(dllPath);
+    if (seen.has(key))
+      return;
+    seen.add(key);
+    candidates.push(dllPath);
+  };
+  if (ctx.sourceDir) {
+    pushCandidate(join7(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME));
+  }
+  const activeUgiiUserDir = ctx.env ? ctx.env.UGII_USER_DIR?.trim() : cachedUserUgiiUserDir === null ? void 0 : cachedUserUgiiUserDir ?? process.env.UGII_USER_DIR?.trim();
+  if (activeUgiiUserDir) {
+    pushCandidate(join7(activeUgiiUserDir, "startup", NX_BRIDGE_DLL_NAME));
+  }
+  const installedPaths = candidates.filter(existsSync7);
+  const installed = installedPaths.length > 0;
   return {
     supported: true,
     installed,
-    installedPaths: installed ? [dllPath] : [],
-    detail: installed ? `\u5DF2\u90E8\u7F72 NX \u81EA\u542F\u52A8 DLL (${dllPath})` : "\u5C1A\u672A\u90E8\u7F72 Siemens NX \u81EA\u542F\u52A8 DLL"
+    installedPaths,
+    detail: installed ? `\u5DF2\u90E8\u7F72 NX \u81EA\u542F\u52A8 DLL (${installedPaths[0]})` : "\u5C1A\u672A\u90E8\u7F72 Siemens NX \u81EA\u542F\u52A8 DLL"
   };
 }
 function inspectInAppPlugin(id, ctx = {}) {
@@ -6902,7 +7175,7 @@ function removeDoubaoHubMcpServers(serverNames, configPath = resolveDoubaoHubCon
 }
 
 // packages/core/dist/managed-runtime.js
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { chmodSync as chmodSync3, existsSync as existsSync13, mkdirSync as mkdirSync10, readdirSync as readdirSync5, readFileSync as readFileSync11, writeFileSync as writeFileSync9 } from "node:fs";
 import { mkdir as mkdir2, rename, rm } from "node:fs/promises";
@@ -7520,7 +7793,7 @@ function installManagedUv(homeDir, options = {}) {
         options.onProgress?.(`\u6B63\u5728\u4E0B\u8F7D uv v${wheel.version}\uFF08${new URL(wheel.url).host}\uFF09...`);
         const whlBuf = await fetchBuffer(wheel.url, timeoutMs, options.signal);
         if (wheel.sha256) {
-          const digest = createHash2("sha256").update(whlBuf).digest("hex");
+          const digest = createHash3("sha256").update(whlBuf).digest("hex");
           if (digest !== wheel.sha256.toLowerCase()) {
             errors.push(`${wheel.url}: SHA-256 \u6821\u9A8C\u4E0D\u4E00\u81F4`);
             continue;
@@ -8456,6 +8729,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       ...spec.buildEnv(envCtx),
       ...resolvedSource.pythonPath ? { PYTHONPATH: resolvedSource.pythonPath } : {}
     };
+    if (env.NX_MCP_WORKSPACE) {
+      mkdirSync11(env.NX_MCP_WORKSPACE, { recursive: true });
+    }
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
@@ -9266,7 +9542,7 @@ default = true
 // packages/core/dist/dsh-skills.js
 import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync6, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir10 } from "node:os";
-import { basename as basename2, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
+import { basename as basename3, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
 var DSH_SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var COMMERCIAL_SKILL_CATALOG = [
   {
@@ -9818,7 +10094,7 @@ function installCommercialSkillToUserDir(skillName, options) {
     recursive: true,
     force: true,
     filter: (srcPath) => {
-      const base = basename2(srcPath);
+      const base = basename3(srcPath);
       return base !== "__pycache__" && !base.endsWith(".pyc");
     }
   });
@@ -9837,7 +10113,7 @@ function installCommercialSkillToUserDir(skillName, options) {
 }
 
 // packages/core/dist/updater.js
-import { createHash as createHash3, randomUUID } from "node:crypto";
+import { createHash as createHash4, randomUUID } from "node:crypto";
 import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync4, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname as dirname17, join as join17, relative as relative3, resolve as resolve8 } from "node:path";
@@ -10076,7 +10352,7 @@ function verifyTarballIntegrity(buf, integrity, shasum) {
       const algo = integrity.slice(0, dash).toLowerCase();
       const expectedB64 = integrity.slice(dash + 1);
       if (algo === "sha512" || algo === "sha256" || algo === "sha384") {
-        const actualB64 = createHash3(algo).update(buf).digest("base64");
+        const actualB64 = createHash4(algo).update(buf).digest("base64");
         if (actualB64 !== expectedB64) {
           throw new Error(`Tarball ${algo} integrity mismatch.`);
         }
@@ -10085,7 +10361,7 @@ function verifyTarballIntegrity(buf, integrity, shasum) {
     }
   }
   if (shasum) {
-    const actualSha1 = createHash3("sha1").update(buf).digest("hex");
+    const actualSha1 = createHash4("sha1").update(buf).digest("hex");
     if (actualSha1.toLowerCase() !== shasum.toLowerCase()) {
       throw new Error("Tarball SHA-1 checksum mismatch.");
     }
@@ -10132,7 +10408,7 @@ function collectFilesWithSha256(rootDir, curDir = rootDir, out = []) {
       collectFilesWithSha256(rootDir, full, out);
     } else if (st.isFile()) {
       const rel = relative3(rootDir, full).replaceAll("\\", "/");
-      const hash = createHash3("sha256").update(readFileSync15(full)).digest("hex");
+      const hash = createHash4("sha256").update(readFileSync15(full)).digest("hex");
       out.push({ path: rel, sha256: hash });
     }
   }
@@ -10295,7 +10571,7 @@ async function applyPluginUpdate(options) {
         }
         const zipBuf = await downloadBuffer(check.githubZipUrl, options.timeoutMs ?? 15e3, options.fetchImpl);
         if (expectedSha256) {
-          const actualSha256 = createHash3("sha256").update(zipBuf).digest("hex");
+          const actualSha256 = createHash4("sha256").update(zipBuf).digest("hex");
           if (actualSha256 !== expectedSha256) {
             throw new Error(`GitHub ZIP SHA-256 verification failed (${actualSha256} !== ${expectedSha256}).`);
           }
@@ -10479,7 +10755,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.3";
+var CONNECTOR_VERSION = "1.6.4";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -20539,18 +20815,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
 // packages/mcp-server/src/mcp-hub.ts
 import { spawn as spawn4 } from "node:child_process";
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 import { existsSync as existsSync18 } from "node:fs";
 import { createInterface as createInterface2 } from "node:readline";
 function launchSignature(launch) {
-  return JSON.stringify([launch.command, launch.args]);
+  const sortedEnv = Object.entries(launch.env ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([launch.command, launch.args, launch.cwd, sortedEnv]);
 }
 function formatHubToolName(adapterId, originalToolName) {
   const safeAdapter = adapterId.replace(/[^a-z0-9_]/gi, "_");
   const safeTool = originalToolName.replace(/[^A-Za-z0-9_-]/g, "_");
   const raw = `ea__${safeAdapter}__${safeTool}`;
   if (raw.length <= 64) return raw;
-  const hash = createHash4("sha256").update(`${adapterId}:${originalToolName}`).digest("hex").slice(0, 8);
+  const hash = createHash5("sha256").update(`${adapterId}:${originalToolName}`).digest("hex").slice(0, 8);
   return `${raw.slice(0, 55)}_${hash}`;
 }
 var PersistentMcpStdioClient = class {
@@ -20736,9 +21013,30 @@ var DoubaoMcpHub = class {
   routes = /* @__PURE__ */ new Map();
   listEnabledLicensedAdapters() {
     const readRes = readDoubaoHubMcpServers(this.options.hubConfigPath);
-    if (!readRes.exists || readRes.servers.length === 0) return [];
     const allowedIds = new Set(adaptersForEdition(this.options.edition).map((a) => a.id));
     const out = [];
+    if (!readRes.exists) {
+      const registry = this.options.provisioner.readRegistry();
+      for (const [key, record] of Object.entries(registry)) {
+        const id = key;
+        if (!allowedIds.has(id)) continue;
+        const spec = adapterById(id);
+        if (!spec || !this.options.isCategoryLicensed(spec.category)) continue;
+        if (!record?.command || isPathCommandMissing(record.command)) continue;
+        out.push({
+          id,
+          title: spec.title,
+          launch: {
+            command: record.command,
+            args: record.args,
+            cwd: record.cwd ?? process.cwd(),
+            env: record.env
+          }
+        });
+      }
+      return out;
+    }
+    if (readRes.servers.length === 0) return [];
     for (const srv of readRes.servers) {
       if (!srv.enabled || srv.transport !== "stdio" || !srv.command || !srv.commandValid) continue;
       const id = srv.name;
@@ -22732,15 +23030,31 @@ var ConnectorMcpServer = class {
         };
       } else if (syncHost === "doubao") {
         const dbPath = this.resolveTargetDoubaoHubConfigPath();
-        const dbRes = syncDoubaoHubConfig([{
+        const toSync = [{
           name: outcome.record.id,
           command: outcome.record.command,
           args: outcome.record.args,
           cwd: outcome.record.cwd,
           env: outcome.record.env,
           enabled: true
-        }], dbPath);
-        hostSync = { synced: true, count: 1, targets: { doubao: dbRes }, hubMode: true };
+        }];
+        if (!existsSync20(dbPath)) {
+          const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
+          for (const rec of Object.values(this.provisioner.readRegistry())) {
+            if (rec.id === outcome.record.id || !allowedIds.has(rec.id) || !existsSync20(rec.command)) continue;
+            toSync.push({
+              name: rec.id,
+              command: rec.command,
+              args: rec.args,
+              cwd: rec.cwd,
+              env: rec.env,
+              enabled: true
+            });
+          }
+        }
+        const dbRes = syncDoubaoHubConfig(toSync, dbPath);
+        this.doubaoHub?.evictAdapter(outcome.record.id);
+        hostSync = { synced: true, count: toSync.length, targets: { doubao: dbRes }, hubMode: true };
       } else if (syncHost === "workbuddy" && this.config.workbuddyConfigPath) {
         const wbRes = syncWorkBuddyDesktopConfig([{
           name: outcome.record.id,
@@ -22807,7 +23121,23 @@ var ConnectorMcpServer = class {
         }
       } else if (this.isDoubaoPrimary()) {
         const dbPath = this.resolveTargetDoubaoHubConfigPath();
-        if (current.hostConfigured && current.hostServerName) {
+        if (!existsSync20(dbPath)) {
+          const registry = this.provisioner.readRegistry();
+          const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
+          const seeded = Object.values(registry).filter((r) => allowedIds.has(r.id) && existsSync20(r.command)).map((r) => ({
+            name: r.id,
+            command: r.command,
+            args: r.args,
+            cwd: r.cwd,
+            env: r.env,
+            enabled: r.id === id ? enabled : true
+          }));
+          if (seeded.length > 0) {
+            syncDoubaoHubConfig(seeded, dbPath);
+          } else if (enabled) {
+            return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
+          }
+        } else if (current.hostConfigured && current.hostServerName) {
           toggleDoubaoHubMcpServer(current.hostServerName, enabled, dbPath);
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
