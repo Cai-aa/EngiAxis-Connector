@@ -88,8 +88,20 @@ function adsRootFromExecutable(executable) {
   return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
 }
 function hyperworksRootFromExecutable(executable) {
-  const match = executable.match(/^(.+?)[\\/]hwdesktop[\\/]/iu);
+  const match = executable.match(/^(.+?)[\\/](?:hwdesktop|hw|hm)[\\/]/iu);
   return match?.[1] ?? dirname(executable);
+}
+function ansysRootFromExecutable(executable) {
+  const match = executable.match(/^(.+?)[\\/](?:Framework|fluent)[\\/]/iu);
+  return match?.[1] ?? dirname(executable);
+}
+function aedtRootFromExecutable(executable) {
+  const dir = dirname(executable);
+  return /[\\/]Win64$/iu.test(dir) ? dirname(dir) : dir;
+}
+function cstRootFromExecutable(executable) {
+  const dir = dirname(executable);
+  return /[\\/]AMD64$/iu.test(dir) ? dirname(dir) : dir;
 }
 function adamsRootFromExecutable(executable) {
   const dir = dirname(executable);
@@ -212,8 +224,8 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 7\u201313+) with J-Link enabled. EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 provides 134 built-in CREOSON/Windchill tools and unlocks up to 188 tools with optional --provider and --toolkit-skeleton-helper native Toolkit backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08Creo 7\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0 \u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF0C\u53EF\u9009\u914D\u7F6E --provider \u4E0E Pro/TOOLKIT \u52A9\u624B\u89E3\u9501\u6700\u9AD8 188 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762\u3001\u9AA8\u67B6\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 provides 134 built-in CREOSON/Windchill tools and unlocks up to 188 tools with optional --provider and --toolkit-skeleton-helper native Toolkit backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0 \u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF0C\u53EF\u9009\u914D\u7F6E --provider \u4E0E Pro/TOOLKIT \u52A9\u624B\u89E3\u9501\u6700\u9AD8 188 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762\u3001\u9AA8\u67B6\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
     capabilities: [
       "Creo MCP v0.8.0 (134 built-in / up to 188 tools)",
       "CREOSON parts, assemblies, drawings & Windchill",
@@ -384,7 +396,8 @@ var SOFTWARE_CATALOG = [
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: ({ homeDir }) => ({
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
+      ...executableEnv("ANSYS_ROOT", discoveredExecutable, ansysRootFromExecutable),
       WORKBENCH_MCP_ROOT: join(homeDir, "workspaces", "ansys-workbench"),
       WORKBENCH_MCP_QUEUE_ROOT: join(homeDir, "workspaces", "ansys-workbench", "queue"),
       WORKBENCH_MCP_HOST: "127.0.0.1",
@@ -444,7 +457,8 @@ var SOFTWARE_CATALOG = [
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: () => ({
+    buildEnv: ({ discoveredExecutable }) => ({
+      ...executableEnv("AEDT_INSTALL_DIR", discoveredExecutable, aedtRootFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -501,7 +515,8 @@ var SOFTWARE_CATALOG = [
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: () => ({
+    buildEnv: ({ discoveredExecutable }) => ({
+      ...executableEnv("CST_INSTALL_ROOT", discoveredExecutable, cstRootFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -2002,7 +2017,10 @@ var ENV_DISCOVERY_RULES = {
     directKeys: ["CATIA_EXE"],
     rootKeys: ["CATIA_ROOT"],
     rootPatterns: [],
-    relativePaths: [win32.join("win_b64", "code", "bin", "CNEXT.exe")]
+    relativePaths: [
+      win32.join("win_b64", "code", "bin", "CNEXT.exe"),
+      win32.join("intel_a", "code", "bin", "CNEXT.exe")
+    ]
   },
   nx: {
     directKeys: ["NX_EXE"],
@@ -2048,7 +2066,11 @@ var ENV_DISCOVERY_RULES = {
     directKeys: [],
     rootKeys: ["AEDT_INSTALL_DIR"],
     rootPatterns: [/^ANSYSEM_ROOT\d+$/i, /^AWP_ROOT\d+$/i],
-    relativePaths: ["ansysedt.exe", win32.join("AnsysEM", "ansysedt.exe")]
+    relativePaths: [
+      "ansysedt.exe",
+      win32.join("Win64", "ansysedt.exe"),
+      win32.join("AnsysEM", "ansysedt.exe")
+    ]
   },
   comsol: {
     directKeys: [],
@@ -2079,7 +2101,9 @@ var ENV_DISCOVERY_RULES = {
     rootPatterns: [],
     relativePaths: [
       win32.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
-      win32.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe")
+      win32.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+      win32.join("hw", "bin", "win64", "hw.exe"),
+      win32.join("hm", "bin", "win64", "hmopengl.exe")
     ]
   },
   adams: {
@@ -2120,11 +2144,23 @@ function isFile(filePath) {
     return false;
   }
 }
+function sortNewestFirst(paths) {
+  return [...new Set(paths)].sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+}
 function subdirectories(root) {
   if (!existsSync3(root))
     return [];
   try {
-    return readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win32.join(root, entry.name));
+    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win32.join(root, entry.name)));
+  } catch {
+    return [];
+  }
+}
+function filesMatching(root, pattern) {
+  if (!existsSync3(root))
+    return [];
+  try {
+    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => win32.join(root, entry.name)));
   } catch {
     return [];
   }
@@ -2138,7 +2174,15 @@ function ansysVersionRoots(drive) {
     win32.join(drive, "ANSYS Inc"),
     ...subdirectories(drive).filter((dir) => /[\\/]ansys[^\\/]*$/i.test(dir)).map((dir) => win32.join(dir, "ANSYS Inc"))
   ];
-  return parents.flatMap(subdirectories);
+  return sortNewestFirst(parents.flatMap(subdirectories));
+}
+function ansysEmStandaloneRoots(drive) {
+  const parents = [
+    win32.join(drive, "Program Files", "AnsysEM"),
+    win32.join(drive, "AnsysEM")
+  ];
+  const direct = parents.flatMap(subdirectories);
+  return sortNewestFirst([...direct, ...parents]);
 }
 function environmentCandidates(id, env) {
   const rule = ENV_DISCOVERY_RULES[id];
@@ -2271,12 +2315,45 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
   return drives.flatMap((drive) => {
     const programs = win32.join(drive, "Program Files");
     switch (id) {
-      case "solidworks":
-        return ["SOLIDWORKS Corp", "SolidWorks Corp"].map((vendor) => win32.join(programs, vendor, "SOLIDWORKS", "SLDWORKS.exe"));
-      case "catia":
-        return subdirectories(win32.join(programs, "Dassault Systemes")).map((root) => win32.join(root, "win_b64", "code", "bin", "CNEXT.exe"));
-      case "nx":
-        return subdirectories(win32.join(programs, "Siemens")).map((root) => win32.join(root, "NXBIN", "ugraf.exe"));
+      case "solidworks": {
+        const corpDirs = sortNewestFirst([
+          ...subdirectories(programs).filter((dir) => /solidworks/i.test(win32.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /solidworks/i.test(win32.basename(dir))),
+          win32.join(programs, "SOLIDWORKS Corp"),
+          win32.join(programs, "SolidWorks Corp")
+        ]);
+        const swDirs = corpDirs.flatMap((corp) => [
+          ...subdirectories(corp).filter((sub) => /solidworks/i.test(win32.basename(sub))),
+          win32.join(corp, "SOLIDWORKS"),
+          corp
+        ]);
+        return sortNewestFirst(swDirs).flatMap((root) => [
+          win32.join(root, "SLDWORKS.exe"),
+          win32.join(root, "SOLIDWORKS", "SLDWORKS.exe")
+        ]);
+      }
+      case "catia": {
+        const dsRoots = sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Dassault Systemes")),
+          ...subdirectories(win32.join(drive, "Dassault Systemes"))
+        ]);
+        return dsRoots.flatMap((root) => [
+          win32.join(root, "win_b64", "code", "bin", "CNEXT.exe"),
+          win32.join(root, "intel_a", "code", "bin", "CNEXT.exe")
+        ]);
+      }
+      case "nx": {
+        const nxRoots = sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Siemens")),
+          ...subdirectories(win32.join(drive, "Siemens")),
+          ...subdirectories(win32.join(programs, "UGS")),
+          ...subdirectories(drive).filter((dir) => /^nx\s*\d/i.test(win32.basename(dir)))
+        ]);
+        return nxRoots.flatMap((root) => [
+          win32.join(root, "NXBIN", "ugraf.exe"),
+          win32.join(root, "UGII", "ugraf.exe")
+        ]);
+      }
       case "creo": {
         const ptcParents = [
           win32.join(programs, "PTC"),
@@ -2290,7 +2367,7 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
         ];
         const firstLevel = [...ptcParents.flatMap(subdirectories), ...directCreoRoots];
         const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /creo/i.test(win32.basename(sub))));
-        const allRoots = [.../* @__PURE__ */ new Set([...firstLevel, ...secondLevel])].sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+        const allRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
         return allRoots.flatMap((root) => [
           win32.join(root, "Parametric", "bin", "parametric.exe"),
           win32.join(root, "bin", "parametric.exe")
@@ -2302,66 +2379,142 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
         return subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)).map((root) => win32.join(root, "acad.exe"));
       case "fusion":
         return subdirectories(win32.join(drive, "Users")).flatMap((userDir) => subdirectories(win32.join(userDir, "AppData", "Local", "Autodesk", "webdeploy", "production"))).map((prod) => win32.join(prod, "Fusion360.exe"));
-      case "eplan":
-        return subdirectories(win32.join(programs, "EPLAN", "Platform")).flatMap((ver) => [win32.join(ver, "Bin", "W3u.exe"), win32.join(ver, "Bin", "EPLAN.exe")]);
-      case "abaqus":
-        return [win32.join(drive, "SIMULIA", "Commands", "abaqus.bat")];
+      case "eplan": {
+        const eplanRoots = sortNewestFirst([
+          ...subdirectories(win32.join(programs, "EPLAN", "Platform")),
+          ...subdirectories(win32.join(drive, "EPLAN", "Platform")),
+          ...subdirectories(win32.join(programs, "EPLAN", "Electric P8")),
+          ...subdirectories(win32.join(drive, "EPLAN", "Electric P8"))
+        ]);
+        return eplanRoots.flatMap((ver) => [
+          win32.join(ver, "Bin", "W3u.exe"),
+          win32.join(ver, "Bin", "EPLAN.exe")
+        ]);
+      }
+      case "abaqus": {
+        const cmdDirs = [
+          win32.join(drive, "SIMULIA", "Commands"),
+          win32.join(drive, "SIMULIA", "Abaqus", "Commands")
+        ];
+        const estLaunchers = sortNewestFirst([
+          ...subdirectories(win32.join(drive, "SIMULIA", "EstProducts")),
+          ...subdirectories(win32.join(programs, "Dassault Systemes", "SimulationServices"))
+        ]).map((ver) => win32.join(ver, "win_b64", "code", "bin", "ABQLauncher.exe"));
+        return [
+          ...cmdDirs.map((dir) => win32.join(dir, "abaqus.bat")),
+          ...cmdDirs.flatMap((dir) => filesMatching(dir, /^abq\d+\.bat$/i)),
+          ...estLaunchers
+        ];
+      }
       case "ansys-workbench":
         return ansysVersionRoots(drive).map((root) => win32.join(root, "Framework", "bin", "Win64", "RunWB2.exe"));
       case "ansys-fluent":
         return ansysVersionRoots(drive).map((root) => win32.join(root, "fluent", "ntbin", "win64", "fluent.exe"));
       case "ansys-aedt":
-        return ansysVersionRoots(drive).flatMap((root) => [
-          win32.join(root, "AnsysEM", "ansysedt.exe"),
-          win32.join(root, "Win64", "ansysedt.exe")
-        ]);
+        return [
+          ...ansysVersionRoots(drive).flatMap((root) => [
+            win32.join(root, "AnsysEM", "ansysedt.exe"),
+            win32.join(root, "Win64", "ansysedt.exe")
+          ]),
+          ...ansysEmStandaloneRoots(drive).flatMap((root) => [
+            win32.join(root, "Win64", "ansysedt.exe"),
+            win32.join(root, "ansysedt.exe")
+          ])
+        ];
       case "cst":
-        return [programs, win32.join(drive, "Program Files (x86)"), win32.join(programs, "Dassault Systemes")].flatMap(subdirectories).filter((dir) => /cst/i.test(dir)).flatMap((root) => [
+        return sortNewestFirst([programs, win32.join(drive, "Program Files (x86)"), win32.join(programs, "Dassault Systemes"), drive].flatMap(subdirectories).filter((dir) => /cst/i.test(win32.basename(dir)))).flatMap((root) => [
           win32.join(root, "AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
-          win32.join(root, "AMD64", "CST DESIGN ENVIRONMENT.exe")
+          win32.join(root, "AMD64", "CST DESIGN ENVIRONMENT.exe"),
+          win32.join(root, "CST DESIGN ENVIRONMENT_AMD64.exe"),
+          win32.join(root, "CST DESIGN ENVIRONMENT.exe")
         ]);
       case "comsol":
-        return [win32.join(programs, "COMSOL"), win32.join(drive, "COMSOL")].flatMap(subdirectories).flatMap((root) => [
+        return sortNewestFirst([win32.join(programs, "COMSOL"), win32.join(drive, "COMSOL")].flatMap(subdirectories)).flatMap((root) => [
           win32.join(root, "Multiphysics", "bin", "win64", "comsol.exe"),
           win32.join(root, "Multiphysics", "bin", "win64", "comsolmphserver.exe"),
           win32.join(root, "bin", "win64", "comsol.exe")
         ]);
-      case "ansa":
-        return [win32.join(programs, "BETA_CAE_Systems"), win32.join(drive, "BETA_CAE_Systems")].flatMap(subdirectories).flatMap((root) => [win32.join(root, "ansa64.bat"), win32.join(root, "ansa64.exe")]);
+      case "ansa": {
+        const localAppBeta = process.env.LOCALAPPDATA ? win32.join(process.env.LOCALAPPDATA, "Apps", "BETA_CAE_Systems") : "";
+        const parents = [
+          win32.join(programs, "BETA_CAE_Systems"),
+          win32.join(drive, "BETA_CAE_Systems"),
+          ...localAppBeta && localAppBeta.toLowerCase().startsWith(drive.toLowerCase()) ? [localAppBeta] : []
+        ];
+        const roots = sortNewestFirst(parents.flatMap(subdirectories));
+        return roots.flatMap((root) => [
+          win32.join(root, "ansa64.bat"),
+          win32.join(root, "ansa64.exe"),
+          win32.join(root, "ansa.bat")
+        ]);
+      }
       case "hyperworks":
-        return [
+        return sortNewestFirst([
           ...subdirectories(win32.join(programs, "Altair")),
           ...subdirectories(drive).filter((dir) => /[\\/]altair[^\\/]*$/i.test(dir))
-        ].map((root) => win32.join(root, "hwdesktop", "hwx", "bin", "win64", "runhwx.exe"));
-      case "star-ccm":
-        return subdirectories(win32.join(programs, "Siemens")).flatMap(subdirectories).filter((dir) => /star-ccm/i.test(dir)).map((root) => win32.join(root, "star", "bin", "starccm+.exe"));
+        ]).flatMap((root) => [
+          win32.join(root, "hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
+          win32.join(root, "hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+          win32.join(root, "hw", "bin", "win64", "hw.exe"),
+          win32.join(root, "hm", "bin", "win64", "hmopengl.exe")
+        ]);
+      case "star-ccm": {
+        const siemensChildren = subdirectories(win32.join(programs, "Siemens"));
+        const starRoots = sortNewestFirst([
+          ...siemensChildren.filter((dir) => /star-ccm/i.test(win32.basename(dir))),
+          ...siemensChildren.flatMap(subdirectories).filter((dir) => /star-ccm/i.test(win32.basename(dir)))
+        ]);
+        return starRoots.map((root) => win32.join(root, "star", "bin", "starccm+.exe"));
+      }
       case "flotherm":
-        return [win32.join(programs, "Siemens"), win32.join(programs, "Mentor Graphics")].flatMap(subdirectories).filter((dir) => /flotherm/i.test(dir)).map((root) => win32.join(root, "flosuite", "bin", "flotherm.exe"));
+        return sortNewestFirst([win32.join(programs, "Siemens"), win32.join(programs, "Mentor Graphics")].flatMap(subdirectories).filter((dir) => /flotherm/i.test(win32.basename(dir)))).map((root) => win32.join(root, "flosuite", "bin", "flotherm.exe"));
       case "adams":
-        return [win32.join(programs, "MSC.Software", "Adams"), win32.join(programs, "Hexagon", "Adams")].flatMap(subdirectories).map((ver) => win32.join(ver, "common", "mdi.bat"));
+        return sortNewestFirst([
+          ...subdirectories(win32.join(programs, "MSC.Software", "Adams")),
+          ...subdirectories(win32.join(programs, "Hexagon", "Adams")),
+          ...subdirectories(win32.join(drive, "MSC.Software", "Adams")),
+          ...subdirectories(win32.join(drive, "Hexagon", "Adams"))
+        ]).map((ver) => win32.join(ver, "common", "mdi.bat"));
       case "flac3d":
         return subdirectories(win32.join(programs, "Itasca")).filter((dir) => /flac3d/i.test(dir)).flatMap((root) => [
+          ...filesMatching(win32.join(root, "exe64"), /^flac3d\d+_gui\.exe$/i),
           win32.join(root, "exe64", "flac3d900_gui.exe"),
           win32.join(root, "exe64", "flac3d800_gui.exe"),
           win32.join(root, "exe64", "flac3d700_gui.exe")
         ]);
-      case "calculix":
-        return [
-          win32.join(drive, "CalculiX", "ccx.exe"),
-          win32.join(programs, "CalculiX", "ccx.exe"),
-          win32.join(programs, "bConverged", "CalculiX", "ccx", "ccx.exe")
+      case "calculix": {
+        const ccxDirs = [
+          win32.join(drive, "CalculiX"),
+          win32.join(programs, "CalculiX"),
+          win32.join(programs, "CalculiX", "bin"),
+          win32.join(programs, "bConverged", "CalculiX", "ccx"),
+          win32.join(programs, "PrePoMax", "Solver"),
+          win32.join(drive, "PrePoMax", "Solver")
         ];
+        return [
+          ...ccxDirs.map((dir) => win32.join(dir, "ccx.exe")),
+          ...ccxDirs.flatMap((dir) => filesMatching(dir, /^ccx[_.-]?\d[\d._-]*\.exe$/i))
+        ];
+      }
       case "kicad":
         return subdirectories(win32.join(programs, "KiCad")).map((root) => win32.join(root, "bin", "kicad.exe"));
-      case "easyeda-pro":
+      case "easyeda-pro": {
+        const localEasyEda = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? [win32.join(process.env.LOCALAPPDATA, "Programs", "lceda-pro", "lceda-pro.exe")] : [];
         return [
           win32.join(programs, "lceda-pro", "lceda-pro.exe"),
-          win32.join(programs, "EasyEDA Pro", "lceda-pro.exe")
+          win32.join(programs, "EasyEDA Pro", "lceda-pro.exe"),
+          ...localEasyEda
         ];
+      }
       case "altium-designer":
         return subdirectories(win32.join(programs, "Altium")).map((root) => win32.join(root, "X2.EXE"));
       case "ads":
-        return [win32.join(programs, "Keysight"), win32.join(drive, "Keysight")].flatMap(subdirectories).filter((dir) => /ads/i.test(dir)).flatMap((root) => [win32.join(root, "bin", "ads.exe"), win32.join(root, "bin", "hpeesofde.exe")]);
+        return sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
+          ...subdirectories(win32.join(drive, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
+          ...subdirectories(win32.join(programs, "Agilent")).filter((dir) => /ads/i.test(win32.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win32.basename(dir)))
+        ]).flatMap((root) => [win32.join(root, "bin", "ads.exe"), win32.join(root, "bin", "hpeesofde.exe")]);
     }
   });
 }
@@ -2384,7 +2537,7 @@ var PATH_COMMANDS = {
   hyperworks: "runhwx.exe",
   "star-ccm": "starccm+.exe",
   flotherm: "flotherm.exe",
-  adams: "adams2024_1",
+  adams: "mdi.bat",
   flac3d: "flac3d900_gui.exe",
   calculix: "ccx",
   kicad: "kicad.exe",
@@ -5107,7 +5260,29 @@ async function installNxPlugin(ctx) {
     if (ctx.nxHooks?.buildBridge) {
       await ctx.nxHooks.buildBridge(nxRoot);
     } else {
-      await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      const nxBinManaged = join7(nxRoot, "NXBIN", "managed", "NXOpen.dll");
+      const ugiiManaged = join7(nxRoot, "UGII", "managed", "NXOpen.dll");
+      if (!existsSync7(nxBinManaged) && existsSync7(ugiiManaged)) {
+        const bridgeDir = join7(ctx.sourceDir, "dotnet_bridge");
+        const binDir = join7(bridgeDir, "bin");
+        mkdirSync4(binDir, { recursive: true });
+        const legacyCompileScript = [
+          '$ErrorActionPreference = "Stop"',
+          '$csc = "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"',
+          'if (-not (Test-Path -LiteralPath $csc)) { throw "64-bit .NET Framework compiler not found: $csc" }',
+          `$managed = '${join7(nxRoot, "UGII", "managed").replace(/'/g, "''")}'`,
+          `$bridge = '${bridgeDir.replace(/'/g, "''")}'`,
+          `$bin = '${binDir.replace(/'/g, "''")}'`,
+          '& $csc /nologo /target:library /platform:x64 /optimize+ "/out:$bin\\NXMcPRemotingServer.dll" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemotingServer.cs")',
+          'if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXMcPRemotingServer.dll for classic NX (UGII\\managed)" }',
+          'if (Test-Path -LiteralPath (Join-Path $bridge "NXRemoteClient.cs")) {',
+          '  & $csc /nologo /target:exe /platform:x64 /optimize+ "/out:$bin\\NXRemoteClient.exe" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemoteClient.cs")',
+          "}"
+        ].join("; ");
+        await execPowerShellBuffer(["-Command", legacyCompileScript], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      } else {
+        await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      }
     }
     const builtDll = join7(ctx.sourceDir, "dotnet_bridge", "bin", NX_BRIDGE_DLL_NAME);
     if (!existsSync7(builtDll)) {
@@ -10814,7 +10989,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.6";
+var CONNECTOR_VERSION = "1.6.7";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -11253,10 +11428,15 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-weight: 600;
       color: var(--ea-text);
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .ed-tag {
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
       font-size: 10.5px;
       font-weight: 600;
       padding: 1.5px 7px;
@@ -14999,7 +15179,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     <!-- Left Navigation Sidebar (shown on fullscreen global view) -->
     <aside class="sidebar" aria-label="Software connections navigation">
       <div class="sb-head">
-        <span class="sb-title" id="sbTitle">\u8F6F\u4EF6\u8FDE\u63A5</span>
+        <span class="sb-title" id="sbTitle">EngiAxis Connector</span>
         <span class="ed-tag">${accent.tag}</span>
       </div>
 
@@ -15602,7 +15782,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       const STR = {
         zh: {
-          sbTitle: '\u8F6F\u4EF6\u8FDE\u63A5',
+          sbTitle: 'EngiAxis Connector',
           navConnections: '\u8FDE\u63A5',
           navMcpManager: 'MCP \u7BA1\u7406',
           navSkills: '\u6280\u80FD\u7BA1\u7406',
@@ -15760,7 +15940,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           disclaimer: '\u58F0\u660E\uFF1AEngiAxis Connector \u4E3A\u72EC\u7ACB\u7B2C\u4E09\u65B9\u8FDE\u63A5\u5DE5\u5177\uFF0C\u4E0E\u4E0A\u8FF0\u5DE5\u7A0B\u8F6F\u4EF6\u5382\u5546\u65E0\u96B6\u5C5E\u3001\u8D5E\u52A9\u6216\u5B98\u65B9\u6388\u6743\u5173\u7CFB\uFF1B\u76F8\u5173\u8F6F\u4EF6\u540D\u79F0\u4EC5\u7528\u4E8E\u8BF4\u660E\u517C\u5BB9\u6027\uFF0C\u5176\u5546\u6807\u5F52\u5404\u81EA\u6743\u5229\u4EBA\u6240\u6709\u3002',
         },
         en: {
-          sbTitle: 'Connections',
+          sbTitle: 'EngiAxis Connector',
           navConnections: 'Connections',
           navMcpManager: 'MCP Manager',
           navSkills: 'Skills',
