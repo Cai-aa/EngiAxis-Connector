@@ -74,6 +74,17 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 - 首次安装后在插件面板「授权与设置」输入卡密（`EA-SUITE-XXXX-XXXX-XXXX`）或离线证书（`EA1.xxx`）激活，证书持久保存在 `~/.engiaxis-connector/license.key`，**五端共用同一份授权**，重启电脑、断网或开关 WSL 均不会失效。
 - 全部 20 个离线安装包及 `SHA256SUMS.txt` 见 [Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases)。
 
+### 获取激活码
+
+- 🛒 **官方小店直达链接**：[https://b23.tv/NDy3FNX](https://b23.tv/NDy3FNX)（一次买断 · 持续更新 · 五端通用）
+- 📱 或使用手机扫描下方二维码查看商品并获取激活码：
+
+<p align="left">
+  <a href="https://b23.tv/NDy3FNX" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/activation-store.png" alt="EngiAxis Connector 激活码获取" width="360" />
+  </a>
+</p>
+
 ## 免责声明 / Trademark Notice
 
 EngiAxis Connector 为独立第三方集成工具，与上述工程软件厂商无隶属、赞助或官方授权关系；相关软件名称仅用于说明兼容性，其商标归各自权利人所有。
