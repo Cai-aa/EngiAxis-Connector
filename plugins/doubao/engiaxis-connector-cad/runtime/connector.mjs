@@ -130,13 +130,27 @@ var SOFTWARE_CATALOG = [
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows SolidWorks\uFF0C\u5E76\u4EE5\u76F8\u540C\u7528\u6237\u6743\u9650\u901A\u8FC7 COM \u63A5\u53E3\u9644\u7740\u5230\u8FD0\u884C\u5B9E\u4F8B\u3002",
     supportedVersionsEn: "2016 \u2013 2026+ (64-bit)",
     supportedVersionsZh: "2016 \u2013 2026+\uFF0864 \u4F4D\uFF09",
-    capabilities: ["Part modeling", "Assemblies", "Drawings", "STEP / STL / PDF export", "Mass properties"],
+    capabilities: [
+      "Parametric parts, shells & global variables",
+      "Assemblies, mates & interference detection",
+      "Motion studies & distance/rotary motors",
+      "COM type-library API lookup & visual colors",
+      "Drawings, STEP / STL / PDF export & mass properties"
+    ],
     iconFile: "solidworks.png",
     source: {
       repo: "CAD-Agent-Hub",
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/Solidworks",
-      bundledDir: "solidworks"
+      bundledDir: "solidworks",
+      minSourceVersion: "0.6.0",
+      requiredSourceFiles: [
+        "src/solidworks_mcp/assembly.py",
+        "src/solidworks_mcp/motion.py",
+        "src/solidworks_mcp/parameters.py",
+        "src/solidworks_mcp/api_lookup.py",
+        "src/solidworks_mcp/visual.py"
+      ]
     },
     launch: {
       kind: "python-module",
@@ -8573,6 +8587,11 @@ function sourceVersionSatisfies(actual, minimum) {
     return false;
   return compareSemver(actual, minimum) >= 0;
 }
+function sourceFilesSatisfied(dir, requiredFiles) {
+  if (!requiredFiles || requiredFiles.length === 0)
+    return true;
+  return requiredFiles.every((rel) => existsSync14(join14(dir, ...rel.split("/"))));
+}
 function ensureAdsBridgeConfig(runtimeDir, homeDir) {
   const configPath = join14(runtimeDir, "bridge_config.json");
   mkdirSync11(runtimeDir, { recursive: true });
@@ -9099,7 +9118,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         const writableCopy = join14(this.sourcesDir, "bundled", spec.id);
         const existingCheck = existsSync14(writableCopy) ? validateSourceDir(writableCopy, spec) : void 0;
         const existingVersion = existingCheck?.checkOk ? readSourcePackageVersion(writableCopy, spec) : void 0;
-        const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
+        const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
         if (needsCopy) {
           await rm2(writableCopy, { recursive: true, force: true });
           await mkdir3(dirname15(writableCopy), { recursive: true });
@@ -9120,7 +9139,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const cachedDir = join14(this.sourcesDir, spec.source.repo, ...spec.source.repoSubpath.split("/"));
     const cachedCheck = validateSourceDir(cachedDir, spec);
     const cachedVersion = cachedCheck.checkOk ? readSourcePackageVersion(cachedDir, spec) : void 0;
-    const cacheSatisfiesMinimum = cachedCheck.checkOk && sourceVersionSatisfies(cachedVersion, minVersion);
+    const cacheSatisfiesMinimum = cachedCheck.checkOk && sourceVersionSatisfies(cachedVersion, minVersion) && sourceFilesSatisfied(cachedDir, source.requiredSourceFiles);
     if (!forceRefresh && cacheSatisfiesMinimum) {
       return {
         ok: true,
@@ -11041,7 +11060,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.8";
+var CONNECTOR_VERSION = "1.6.9";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
