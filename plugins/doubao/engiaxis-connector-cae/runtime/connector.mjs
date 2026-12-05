@@ -128,6 +128,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAD_REPO}/Solidworks`,
     prerequisitesEn: "Installed Windows SolidWorks running under the same user and integrity level (COM automation).",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows SolidWorks\uFF0C\u5E76\u4EE5\u76F8\u540C\u7528\u6237\u6743\u9650\u901A\u8FC7 COM \u63A5\u53E3\u9644\u7740\u5230\u8FD0\u884C\u5B9E\u4F8B\u3002",
+    supportedVersionsEn: "2016 \u2013 2026+ (64-bit)",
+    supportedVersionsZh: "2016 \u2013 2026+\uFF0864 \u4F4D\uFF09",
     capabilities: ["Part modeling", "Assemblies", "Drawings", "STEP / STL / PDF export", "Mass properties"],
     iconFile: "solidworks.png",
     source: {
@@ -160,6 +162,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAD_REPO}/CATIA`,
     prerequisitesEn: "Installed Windows CATIA V5 with COM automation enabled.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows CATIA V5 \u5E76\u542F\u7528 COM \u81EA\u52A8\u5316\u63A5\u53E3\u3002",
+    supportedVersionsEn: "V5-6R2012 (B22) \u2013 V5-6R2025+ (B35+), B28/2018+ recommended",
+    supportedVersionsZh: "V5-6R2012 (B22) \u2013 V5-6R2025+ (B35+)\uFF0C\u63A8\u8350 B28/2018+",
     capabilities: ["PartDesign & Sketcher", "Product assemblies", "Drafting", "Parameters & STEP export"],
     iconFile: "catia.png",
     source: {
@@ -192,6 +196,8 @@ var SOFTWARE_CATALOG = [
     bridgePort: 48161,
     prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NXOpen Python modeling extension (NX_MCP_ALLOW_EXECUTE=1) is enabled by default.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1B\u5DF2\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u5EFA\u6A21\u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u3002",
+    supportedVersionsEn: "NX 10\u201312 (UGII) & NX 1847\u20132506+ (NXBIN); NX 2412 verified baseline",
+    supportedVersionsZh: "NX 10 / 11 / 12 \u53CA NX 1847 \u2013 2506+\uFF08NX 2412 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: ["NXOpen modeling", "Assemblies", "Expressions & features", "STEP / JT export"],
     iconFile: "nx.png",
     source: {
@@ -226,6 +232,8 @@ var SOFTWARE_CATALOG = [
     bridgePort: 9056,
     prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 provides 134 built-in CREOSON/Windchill tools and unlocks up to 188 tools with optional --provider and --toolkit-skeleton-helper native Toolkit backends.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0 \u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF0C\u53EF\u9009\u914D\u7F6E --provider \u4E0E Pro/TOOLKIT \u52A9\u624B\u89E3\u9501\u6700\u9AD8 188 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762\u3001\u9AA8\u67B6\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
+    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link)",
+    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF09",
     capabilities: [
       "Creo MCP v0.8.0 (134 built-in / up to 188 tools)",
       "CREOSON parts, assemblies, drawings & Windchill",
@@ -268,6 +276,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://www.autodesk.com/products/inventor",
     prerequisitesEn: "Planned CAD integration. Local Autodesk Inventor installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 CAD \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Autodesk Inventor \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "2016 \u2013 2026+ (auto-detection ready)",
+    supportedVersionsZh: "2016 \u2013 2026+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Mechanical parts", "Assemblies", "iLogic & drawings"],
     iconFile: null,
     buildEnv: () => ({})
@@ -285,6 +295,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://www.autodesk.com/products/autocad",
     prerequisitesEn: "Planned CAD integration. Local AutoCAD installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 CAD \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A AutoCAD \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "2015 \u2013 2026+ (auto-detection ready)",
+    supportedVersionsZh: "2015 \u2013 2026+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["2D drafting", "DWG / DXF", "Blocks & layers"],
     iconFile: null,
     buildEnv: () => ({})
@@ -302,6 +314,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://www.autodesk.com/products/fusion-360",
     prerequisitesEn: "Planned CAD integration. Local Autodesk Fusion installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 CAD \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Autodesk Fusion \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "All current builds (auto-detection ready)",
+    supportedVersionsZh: "\u5168\u7248\u672C\u81EA\u52A8\u8FFD\u8E2A\u6700\u65B0\u6784\u5EFA\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Cloud CAD", "Parametric & surface modeling", "CAM"],
     iconFile: null,
     buildEnv: () => ({})
@@ -319,6 +333,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAD_REPO}/EPLAN`,
     prerequisitesEn: "Installed Windows EPLAN Electric P8 (2.9 baseline) with the local named-pipe C# Add-in when native project inspection is required; defaults to read-only review profile.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows EPLAN Electric P8\uFF082.9 \u57FA\u7EBF\uFF09\u53CA\u672C\u5730\u547D\u540D\u7BA1\u9053 C# Add-in\uFF1B\u9ED8\u8BA4\u542F\u7528\u53EA\u8BFB\u5BA1\u67E5\u6A21\u5F0F\u3002",
+    supportedVersionsEn: "Electric P8 2.7\u20132.9 & 2022\u20132026+ (2.9 baseline)",
+    supportedVersionsZh: "Electric P8 2.7 \u2013 2.9 \u53CA 2022 \u2013 2026+\uFF082.9 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: ["Electrical schematics", "BOM & terminal strips", "Three-phase & rule audit", "Local help search"],
     iconFile: null,
     source: {
@@ -352,6 +368,8 @@ var SOFTWARE_CATALOG = [
     bridgePort: 48152,
     prerequisitesEn: "Installed Abaqus/CAE. One-Click Connect automatically installs the user-level Abaqus MCP plugin into ~/abaqus_plugins and ~/abaqus_v6.env (port 48152); restart Abaqus/CAE to enable.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Abaqus/CAE\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 Abaqus \u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF08~/abaqus_plugins \u4E0E ~/abaqus_v6.env\uFF0C\u7AEF\u53E3 48152\uFF09\uFF0C\u91CD\u542F Abaqus/CAE \u5373\u53EF\u751F\u6548\u3002",
+    supportedVersionsEn: "6.14 & 2016 \u2013 2026+ (Python 2.7 & 3.10+ compatible)",
+    supportedVersionsZh: "6.14 \u53CA 2016 \u2013 2026+\uFF08\u517C\u5BB9 Python 2.7 / 3.10+\uFF09",
     capabilities: ["Geometry & mesh", "Materials & BCs", "Job submission", "ODB field/history extraction"],
     iconFile: "abaqus.png",
     source: {
@@ -385,6 +403,8 @@ var SOFTWARE_CATALOG = [
     bridgePort: 9885,
     prerequisitesEn: "Installed Ansys Workbench/Mechanical. One-Click Connect automatically deploys the WorkbenchMCP ACT extension into %APPDATA%\\Ansys\\<ver>\\ACT\\extensions (port 9885); restart Mechanical to load.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Ansys Workbench/Mechanical\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u5C06 WorkbenchMCP ACT \u6269\u5C55\u90E8\u7F72\u5230 %APPDATA%\\Ansys\\<\u7248\u672C>\\ACT\\extensions\uFF08\u9ED8\u8BA4\u7AEF\u53E3 9885\uFF09\uFF0C\u91CD\u542F Mechanical \u81EA\u52A8\u52A0\u8F7D\u3002",
+    supportedVersionsEn: "Ansys 19.0 (v190) \u2013 2026 R2+ (v262+)",
+    supportedVersionsZh: "Ansys 19.0 (v190) \u2013 2026 R2+ (v262+)",
     capabilities: ["Project schematic", "Mechanical mesh & loads", "Static/modal/thermal solve", "Result probes"],
     iconFile: "ansys-workbench.png",
     source: {
@@ -418,6 +438,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/Ansys/Fluent%20MCP`,
     prerequisitesEn: "Installed Ansys Fluent with a compatible PyFluent session or launch environment.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Ansys Fluent \u5E76\u652F\u6301 PyFluent \u8FDE\u63A5\u3002",
+    supportedVersionsEn: "2022 R2 \u2013 2026 R2+ (PyFluent); 19.0+ (TUI / Journal)",
+    supportedVersionsZh: "2022 R2 \u2013 2026 R2+\uFF08PyFluent\uFF09\uFF1B19.0+\uFF08TUI / Journal\uFF09",
     capabilities: ["CFD mesh & case setup", "Turbulence & boundary conditions", "Solver control", "Field & report post-processing"],
     iconFile: "ansys-fluent.png",
     source: {
@@ -446,6 +468,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/Ansys/AEDT%20MCP`,
     prerequisitesEn: "Installed Ansys Electronics Desktop (HFSS / Maxwell / Icepak) with PyAEDT.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Ansys Electronics Desktop\uFF08HFSS / Maxwell / Icepak \u7B49\uFF09\u53CA PyAEDT \u517C\u5BB9\u73AF\u5883\u3002",
+    supportedVersionsEn: "2021 R2 \u2013 2026 R2+ (2026 R1 gRPC baseline)",
+    supportedVersionsZh: "2021 R2 \u2013 2026 R2+\uFF082026 R1 gRPC \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: ["HFSS / Maxwell / Icepak", "3D EM geometry", "Excitations & sweeps", "S-parameters & fields"],
     iconFile: "ansys-aedt.png",
     source: {
@@ -475,6 +499,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/COMSOL`,
     prerequisitesEn: "Installed COMSOL Multiphysics with compatible Java/MPh desktop bridge.",
     prerequisitesZh: "\u9700\u5B89\u88C5 COMSOL Multiphysics \u53CA\u5BF9\u5E94\u7684 Java/MPh \u6865\u63A5\u73AF\u5883\u3002",
+    supportedVersionsEn: "5.3 \u2013 6.4+ (5.6 \u2013 6.4 recommended)",
+    supportedVersionsZh: "5.3 \u2013 6.4+\uFF08\u63A8\u8350 5.6 \u2013 6.4\uFF09",
     capabilities: ["Multiphysics geometry", "Materials & physics nodes", "Studies & sweeps", "Derived values & plots"],
     iconFile: "comsol.png",
     source: {
@@ -504,6 +530,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/CST`,
     prerequisitesEn: "Installed Windows CST Studio Suite with a compatible Python automation environment.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows CST Studio Suite \u4E0E\u517C\u5BB9\u7684 Python \u81EA\u52A8\u5316\u73AF\u5883\u3002",
+    supportedVersionsEn: "2018 \u2013 2026+ (2020 \u2013 2026 recommended)",
+    supportedVersionsZh: "2018 \u2013 2026+\uFF08\u63A8\u8350 2020 \u2013 2026\uFF09",
     capabilities: ["RF / antenna modeling", "Ports & materials", "Time/frequency solvers", "S-parameter & far-field export"],
     iconFile: "cst.png",
     source: {
@@ -533,6 +561,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/ANSA`,
     prerequisitesEn: "Installed BETA CAE ANSA and the documented ANSA bridge.",
     prerequisitesZh: "\u9700\u5B89\u88C5 BETA CAE ANSA \u53CA\u5BF9\u5E94\u7684 ANSA \u6865\u63A5\u63D2\u4EF6\u3002",
+    supportedVersionsEn: "v19.x \u2013 v26.x+",
+    supportedVersionsZh: "v19.x \u2013 v26.x+",
     capabilities: ["CAD cleanup & topology", "Surface/volume meshing", "Solver deck export"],
     iconFile: "ansa.png",
     source: {
@@ -562,6 +592,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/HyperWorks`,
     prerequisitesEn: "Installed Altair HyperWorks/HyperMesh and optional OptiStruct/Radioss solvers; configure HYPERWORKS_HOME and enable the HyperWorks MCP Bridge extension for live GUI operations.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Altair HyperWorks/HyperMesh\uFF08\u53EF\u9009 OptiStruct/Radioss \u6C42\u89E3\u5668\uFF09\uFF0C\u914D\u7F6E HYPERWORKS_HOME \u5E76\u542F\u7528 HyperWorks MCP Bridge \u6269\u5C55\u3002",
+    supportedVersionsEn: "2017 \u2013 2025+ (classic & hwdesktop supported)",
+    supportedVersionsZh: "2017 \u2013 2025+\uFF08\u517C\u5BB9\u7ECF\u5178\u7248\u4E0E\u65B0\u7248 hwdesktop\uFF09",
     capabilities: ["HyperMesh pre-processing", "OptiStruct / Radioss", "HyperView post-processing", "Live GUI bridge"],
     iconFile: null,
     source: {
@@ -595,6 +627,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://plm.sw.siemens.com/en-US/simcenter/fluids-thermal-simulation/star-ccm/",
     prerequisitesEn: "Planned CFD integration. Local Simcenter STAR-CCM+ installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 CFD \u4EFF\u771F\u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Simcenter STAR-CCM+ \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "14.x \u2013 25xx+ (auto-detection ready)",
+    supportedVersionsZh: "14.x \u2013 25xx+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Multiphase CFD", "Polyhedral meshing", "Thermal & aero simulation"],
     iconFile: null,
     buildEnv: () => ({})
@@ -612,6 +646,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://eda.sw.siemens.com/en-US/ic-packaging/flotherm/",
     prerequisitesEn: "Planned electronics thermal simulation integration. Local Simcenter FloTHERM installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684\u7535\u5B50\u6563\u70ED\u4EFF\u771F\u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Simcenter FloTHERM \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "12.x \u2013 25xx+ (incl. Mentor Graphics, auto-detection ready)",
+    supportedVersionsZh: "12.x \u2013 25xx+\uFF08\u542B Mentor Graphics\uFF0C\u89C4\u5212\u63A5\u5165\uFF09",
     capabilities: ["Electronics cooling", "Thermal impedance", "Heatsink optimization"],
     iconFile: null,
     buildEnv: () => ({})
@@ -629,6 +665,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/Adams`,
     prerequisitesEn: "Installed Windows Hexagon Adams/View (2024.1 baseline, Python >= 3.11) with ADAMS_ROOT or ADAMS_LAUNCHER configured; start the localhost Command Server when live queries are needed.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Windows Hexagon Adams/View\uFF082024.1 \u57FA\u7EBF\uFF0CPython >= 3.11\uFF09\u5E76\u914D\u7F6E ADAMS_ROOT / ADAMS_LAUNCHER\uFF1B\u5B9E\u65F6\u67E5\u8BE2\u9700\u542F\u52A8\u672C\u5730 Command Server\u3002",
+    supportedVersionsEn: "2018 \u2013 2025+ (2024.1 baseline)",
+    supportedVersionsZh: "2018 \u2013 2025+\uFF082024.1 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: ["Multibody dynamics", "Joints & constraints", "Kinematic / dynamic simulation", "Result curves"],
     iconFile: null,
     source: {
@@ -662,6 +700,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://www.itascacg.com/software/flac3d",
     prerequisitesEn: "Planned geomechanical CAE integration. Local Itasca FLAC3D installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684\u5CA9\u571F\u529B\u5B66\u4EFF\u771F\u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Itasca FLAC3D \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "6.0 \u2013 10.0+ (auto-detection ready)",
+    supportedVersionsZh: "6.0 \u2013 10.0+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Geomechanics", "Slope stability", "Tunnel & foundation modeling"],
     iconFile: null,
     buildEnv: () => ({})
@@ -679,6 +719,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${CAE_REPO}/CalculiX`,
     prerequisitesEn: "Working CalculiX solver (ccx) installed locally or specified via CCX_EXE.",
     prerequisitesZh: "\u9700\u5B89\u88C5\u5F00\u6E90 CalculiX (ccx) \u6C42\u89E3\u5668\u6216\u914D\u7F6E CCX_EXE \u8DEF\u5F84\u3002",
+    supportedVersionsEn: "2.15 \u2013 2.22+ (open-source, cross-platform)",
+    supportedVersionsZh: "2.15 \u2013 2.22+\uFF08\u5F00\u6E90\u514D\u8D39\uFF0C\u8DE8\u5E73\u53F0\uFF09",
     capabilities: ["INP deck authoring", "Static/modal/thermal FEA", "FRD/DAT post-processing"],
     iconFile: null,
     source: {
@@ -709,6 +751,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${EDA_REPO}/easyeda-agent`,
     prerequisitesEn: "Planned EDA integration. Local EasyEDA Pro installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 EDA \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248\u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "All versions (auto-detection ready)",
+    supportedVersionsZh: "\u5168\u7248\u672C\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Schematic capture", "PCB placement & routing", "BOM & DRC checks", "JLCPCB library lookup"],
     iconFile: "easyeda-pro.png",
     buildEnv: () => ({})
@@ -726,6 +770,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${EDA_REPO}/KiCAD-MCP-Server`,
     prerequisitesEn: "Planned EDA integration. Local KiCad installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 EDA \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A KiCad \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "6.0 \u2013 9.0+ (auto-detection ready)",
+    supportedVersionsZh: "6.0 \u2013 9.0+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Schematic & PCB editing", "ERC / DRC verification", "Gerber / Drill / 3D export"],
     iconFile: "kicad.png",
     buildEnv: () => ({
@@ -745,6 +791,8 @@ var SOFTWARE_CATALOG = [
     sourceUrl: "https://www.altium.com/altium-designer",
     prerequisitesEn: "Planned EDA integration. Local Altium Designer installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
     prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 EDA \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A Altium Designer \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
+    supportedVersionsEn: "AD18 \u2013 AD26+ (auto-detection ready)",
+    supportedVersionsZh: "AD18 \u2013 AD26+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
     capabilities: ["Multi-layer PCB", "High-speed routing", "Schematic & BOM"],
     iconFile: null,
     buildEnv: () => ({})
@@ -764,6 +812,8 @@ var SOFTWARE_CATALOG = [
     requiresBridgeTokenConfig: true,
     prerequisitesEn: "Installed Keysight ADS. One-Click Connect automatically registers the user-level ADS MCP Bridge Addon in ~/hpeesof/config/eesof_addons.xml with a shared token (port 48326); restart ADS to load.",
     prerequisitesZh: "\u9700\u5B89\u88C5 Keysight ADS\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u6CE8\u518C\u7528\u6237\u7EA7 ADS Addon \u5230 ~/hpeesof/config/eesof_addons.xml \u5E76\u540C\u6B65\u5171\u4EAB\u4EE4\u724C\uFF08\u7AEF\u53E3 48326\uFF09\uFF0C\u91CD\u542F ADS \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\u3002",
+    supportedVersionsEn: "2016 \u2013 2026+ (2023 Update 2 \u2013 2026+ recommended for Python Addon)",
+    supportedVersionsZh: "2016 \u2013 2026+\uFF08Python Addon \u63A8\u8350 2023 Update 2 \u2013 2026+\uFF09",
     capabilities: ["RF / Microwave schematic", "Harmonic balance & S-param", "Layout & EM co-simulation"],
     iconFile: null,
     source: {
@@ -8766,6 +8816,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       ...spec.source?.minSourceVersion ? { minSourceVersion: spec.source.minSourceVersion } : {},
       prerequisitesEn: spec.prerequisitesEn,
       prerequisitesZh: spec.prerequisitesZh,
+      supportedVersionsEn: spec.supportedVersionsEn,
+      supportedVersionsZh: spec.supportedVersionsZh,
       capabilities: spec.capabilities,
       iconFile: spec.iconFile,
       platformSupported: !spec.platformWindowsOnly || process.platform === "win32",
@@ -10989,7 +11041,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.7";
+var CONNECTOR_VERSION = "1.6.8";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -12415,6 +12467,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       border-radius: 9px;
       padding: 8px 10px;
       word-break: break-all;
+    }
+    .modal-versions {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ea-text);
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    .modal-versions-label {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--ea-muted);
     }
     .modal-prereq {
       font-size: 12.5px;
@@ -15930,6 +15999,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           detected: '\u672C\u673A\u5DF2\u5B89\u88C5',
           notDetected: '\u672A\u68C0\u6D4B\u5230\u5B89\u88C5',
           toolsListTitle: '\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177',
+          supportedVersionsLabel: '\u652F\u6301\u7248\u672C',
           metaEdition: '\u5F53\u524D\u63D2\u4EF6\u7248\u672C',
           metaLicenseEdition: '\u5DF2\u6FC0\u6D3B\u6388\u6743',
           metaCustomer: '\u6388\u6743\u5F52\u5C5E',
@@ -16088,6 +16158,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           detected: 'Installed',
           notDetected: 'Not found',
           toolsListTitle: 'Discovered MCP Tools',
+          supportedVersionsLabel: 'Supported versions',
           metaEdition: 'Plugin Edition',
           metaLicenseEdition: 'Active License',
           metaCustomer: 'License Holder',
@@ -16786,6 +16857,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             a.category,
             a.prerequisitesZh,
             a.prerequisitesEn,
+            a.supportedVersionsZh,
+            a.supportedVersionsEn,
             a.appDetail,
           ].join(' ').toLowerCase().includes(q);
         });
@@ -16924,6 +16997,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const detailText = a.appDetail || a.bridgeDetail || '';
         const pathHtml = detailText ? ('<div class="modal-path">' + esc(detailText) + '</div>') : '';
+        const supportedVersions = isZh
+          ? (a.supportedVersionsZh || a.supportedVersionsEn || '')
+          : (a.supportedVersionsEn || a.supportedVersionsZh || '');
+        const versionsHtml = supportedVersions
+          ? ('<div class="modal-versions"><span class="modal-versions-label">' + esc(t('supportedVersionsLabel')) + '</span><span>' + esc(supportedVersions) + '</span></div>')
+          : '';
         const prereqHtml = prereq ? ('<div class="modal-prereq">' + esc(prereq) + '</div>') : '';
         const brFb = bridgeFeedbackBySoftware[a.id]
           || (!on && a.mcpError ? { ok: false, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + a.mcpError } : null);
@@ -16999,6 +17078,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           '</div>',
           '<div class="modal-badges">' + badgesHtml + '</div>',
           pathHtml,
+          versionsHtml,
           prereqHtml,
           bridgeFeedbackHtml,
           customPathHtml,

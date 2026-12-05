@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-cae",
-  "version": "1.6.7",
+  "version": "1.6.8",
   "description": "覆盖 Abaqus、Ansys（Workbench / Fluent / AEDT）、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX 及规划中的 STAR-CCM+、FloTHERM、FLAC3D 等 13 款 CAE 仿真软件。",
   "description_en": "Connect Abaqus, Ansys (Workbench / Fluent / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
   "author": {
