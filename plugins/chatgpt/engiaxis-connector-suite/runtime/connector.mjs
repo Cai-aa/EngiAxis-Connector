@@ -8592,6 +8592,29 @@ function sourceFilesSatisfied(dir, requiredFiles) {
     return true;
   return requiredFiles.every((rel) => existsSync14(join14(dir, ...rel.split("/"))));
 }
+async function replaceDirectoryResilient(srcDir, dstDir, moveSource = false) {
+  await mkdir3(dirname15(dstDir), { recursive: true });
+  try {
+    await rm2(dstDir, { recursive: true, force: true });
+    if (moveSource) {
+      await rename2(srcDir, dstDir);
+    } else {
+      await cp(srcDir, dstDir, { recursive: true, force: true });
+    }
+    return;
+  } catch (err) {
+    const code = err?.code;
+    if (code !== "EBUSY" && code !== "EPERM" && code !== "EACCES" && code !== "ENOTEMPTY") {
+      throw err;
+    }
+    await mkdir3(dstDir, { recursive: true });
+    await cp(srcDir, dstDir, { recursive: true, force: true });
+    if (moveSource) {
+      await rm2(srcDir, { recursive: true, force: true }).catch(() => {
+      });
+    }
+  }
+}
 function ensureAdsBridgeConfig(runtimeDir, homeDir) {
   const configPath = join14(runtimeDir, "bridge_config.json");
   mkdirSync11(runtimeDir, { recursive: true });
@@ -9120,9 +9143,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         const existingVersion = existingCheck?.checkOk ? readSourcePackageVersion(writableCopy, spec) : void 0;
         const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
         if (needsCopy) {
-          await rm2(writableCopy, { recursive: true, force: true });
-          await mkdir3(dirname15(writableCopy), { recursive: true });
-          await cp(bundledSource, writableCopy, { recursive: true });
+          await replaceDirectoryResilient(bundledSource, writableCopy, false);
         }
         const copiedCheck = validateSourceDir(writableCopy, spec);
         const sourceVersion = readSourcePackageVersion(writableCopy, spec);
@@ -9183,9 +9204,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         const detail = extractedFiles.length > 0 ? `Extracted ${spec.source.repoSubpath} from ${archiveUrl}, but expected MCP entrypoint was not found (files: ${extractedFiles.slice(0, 8).join(", ")}).` : `Subpath ${spec.source.repoSubpath} not found in ${archiveUrl}.`;
         return { ok: false, detail };
       }
-      await rm2(cachedDir, { recursive: true, force: true });
-      await mkdir3(dirname15(cachedDir), { recursive: true });
-      await rename2(stagingDir, cachedDir);
+      await replaceDirectoryResilient(stagingDir, cachedDir, true);
       const finalCheck = validateSourceDir(cachedDir, spec);
       const finalVersion = readSourcePackageVersion(cachedDir, spec);
       return {
@@ -11060,7 +11079,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.9";
+var CONNECTOR_VERSION = "1.6.10";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
