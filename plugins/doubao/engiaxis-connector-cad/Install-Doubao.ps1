@@ -7,6 +7,7 @@ param(
   [string]$LicenseKey = "",
   [string]$DoubaoUserDataDir = "",
   [switch]$NoClipboard,
+  [switch]$NoAutoStart,
   [switch]$OpenWizard
 )
 $ErrorActionPreference = "Stop"
@@ -54,6 +55,10 @@ if (/[^\x00-\x7F]/.test(nodeExe)) cmdLines.push('chcp 65001 >nul');
 cmdLines.push(`set "NODE_EXE=${escapedNode}"`, 'if not exist "%NODE_EXE%" set "NODE_EXE=node"', '"%NODE_EXE%" "%~dp0doubao-mcp.mjs"', '');
 const launcherCmdPath = path.join(pluginRoot, 'engiaxis-doubao.cmd');
 fs.writeFileSync(launcherCmdPath, cmdLines.join('\r\n'), 'utf8');
+const vbsEsc = (s) => s.replace(/"/g, '""');
+const uiVbsPath = path.join(pluginRoot, 'engiaxis-doubao-ui.vbs');
+const uiVbsCmd = `""${vbsEsc(nodeExe)}"" ""${vbsEsc(connectorJs)}"" doubao-ui --edition ${edition} --primary-host doubao`;
+fs.writeFileSync(uiVbsPath, ["' Silent background UI server launcher for EngiAxis Connector (Doubao Desktop).", 'Set WshShell = CreateObject("WScript.Shell")', `WshShell.Run "${uiVbsCmd}", 0, False`, ''].join('\r\n'), 'utf8');
 
 // 2. Generate simplified single-command MCP JSON reference (0 args, 0 env vars)
 const mcpEntry = {
@@ -107,11 +112,34 @@ if (fs.existsSync(skillsSrc) && fs.existsSync(userData)) {
     syncedTargets.push(dstRoot);
   }
 }
-console.log(JSON.stringify({ launcherCmdPath, entryMjsPath, mcpOutPath, fixedUrl, extDir, syncedTargets }));
+console.log(JSON.stringify({ launcherCmdPath, entryMjsPath, uiVbsPath, mcpOutPath, fixedUrl, extDir, syncedTargets }));
 '@
 $SetupOut = ($SetupScript | & node - $PluginRoot $ConnectorJs $BundledDir $PubKey $UserData "engiaxis-connector-cad" "cad") -join "`n"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $Parsed = $SetupOut | ConvertFrom-Json
+
+# 5. Register silent user-level Windows login auto-start & start always-on loopback UI service
+$AutoStartRegistered = $false
+if (-not $NoAutoStart) {
+  try {
+    $RunKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+    if (-not (Test-Path $RunKey)) { New-Item -Path $RunKey -Force | Out-Null }
+    $RunValue = 'wscript.exe //B "' + $Parsed.uiVbsPath + '"'
+    Set-ItemProperty -Path $RunKey -Name "EngiAxisDoubaoUI-cad" -Value $RunValue
+    $AutoStartRegistered = $true
+  } catch {}
+}
+try {
+  Start-Process -FilePath "wscript.exe" -ArgumentList @("//B", $Parsed.uiVbsPath) -WindowStyle Hidden
+} catch {}
+$UiOnline = $false
+for ($i = 0; $i -lt 15; $i++) {
+  Start-Sleep -Milliseconds 250
+  try {
+    $h = Invoke-RestMethod -Uri "http://127.0.0.1:48766/health" -TimeoutSec 1 -ErrorAction Stop
+    if ($h -and $h.ok) { $UiOnline = $true; break }
+  } catch {}
+}
 
 if (-not $NoClipboard) {
   try {
@@ -125,6 +153,9 @@ Write-Host ("  1-Line Command : " + $Parsed.launcherCmdPath) -ForegroundColor Cy
 Write-Host ("  Fallback Entry : node " + $Parsed.entryMjsPath + " (0 env vars)") -ForegroundColor DarkCyan
 Write-Host ("  MCP JSON file  : " + $Parsed.mcpOutPath) -ForegroundColor Cyan
 Write-Host ("  Fixed UI URL   : " + $Parsed.fixedUrl) -ForegroundColor Cyan
+$UiStatus = if ($UiOnline) { "ONLINE (http://127.0.0.1:48766)" } else { "starting..." }
+if ($AutoStartRegistered) { $UiStatus = $UiStatus + " + Windows login auto-start enabled" }
+Write-Host ("  Always-On UI   : " + $UiStatus) -ForegroundColor Green
 Write-Host ("  MV3 SidePanel  : " + $Parsed.extDir) -ForegroundColor Cyan
 if ($Parsed.syncedTargets.Count -gt 0) {
   Write-Host ("  Synced Skills  : " + ($Parsed.syncedTargets -join ", ")) -ForegroundColor Green

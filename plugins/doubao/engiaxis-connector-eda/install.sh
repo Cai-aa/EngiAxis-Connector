@@ -61,5 +61,9 @@ console.log('[OK] 1-Line Command (0 args, 0 env): ' + shPath);
 console.log('  MCP JSON file : ' + out);
 console.log('  Fixed UI URL  : ' + url);
 console.log('  MV3 SidePanel : ' + ext);
+const uiSh = path.join(root, 'engiaxis-doubao-ui.sh');
+fs.writeFileSync(uiSh, ['#!/usr/bin/env bash', 'set -euo pipefail', 'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"', `NODE_BIN='${q}'`, 'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi', `nohup "$NODE_BIN" "$DIR/runtime/connector.mjs" doubao-ui --edition ${edition} --primary-host doubao --plugin-root "$DIR" >/dev/null 2>&1 &`, ''].join('\n'), 'utf8');
+fs.chmodSync(uiSh, 0o755);
 EOF
+bash "$PLUGIN_ROOT/engiaxis-doubao-ui.sh" || true
 if command -v pbcopy >/dev/null 2>&1; then printf "%s" "$PLUGIN_ROOT/engiaxis-doubao.sh" | pbcopy && echo "[OK] Copied 1-line command to clipboard."; fi

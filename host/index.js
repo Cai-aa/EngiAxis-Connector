@@ -6870,6 +6870,8 @@ var DOUBAO_HUB_CONFIG_FILENAME = "doubao-hub.json";
 var DOUBAO_LAUNCHER_CMD_NAME = "engiaxis-doubao.cmd";
 var DOUBAO_LAUNCHER_SH_NAME = "engiaxis-doubao.sh";
 var DOUBAO_ENTRY_MJS_NAME = "doubao-mcp.mjs";
+var DOUBAO_UI_DAEMON_VBS_NAME = "engiaxis-doubao-ui.vbs";
+var DOUBAO_UI_DAEMON_SH_NAME = "engiaxis-doubao-ui.sh";
 function renderDoubaoEntryMjs(edition) {
   return [
     "// Zero-arg, zero-env MCP entry for Doubao Desktop.",
@@ -6926,12 +6928,38 @@ function renderDoubaoLauncherSh(nodeExecutable) {
     ""
   ].join("\n");
 }
+function renderDoubaoUiDaemonVbs(nodeExecutable, connectorJsPath, edition) {
+  const esc = (s) => s.replaceAll('"', '""');
+  const nodePath = esc(nodeExecutable.trim() || "node");
+  const jsPath = esc(connectorJsPath);
+  const cmd = `""${nodePath}"" ""${jsPath}"" doubao-ui --edition ${edition} --primary-host doubao`;
+  return [
+    "' Silent background UI server launcher for EngiAxis Connector (Doubao Desktop).",
+    'Set WshShell = CreateObject("WScript.Shell")',
+    `WshShell.Run "${cmd}", 0, False`,
+    ""
+  ].join("\r\n");
+}
+function renderDoubaoUiDaemonSh(nodeExecutable, edition) {
+  const singleQuoted = (nodeExecutable.trim() || "node").replaceAll("'", "'\\''");
+  return [
+    "#!/usr/bin/env bash",
+    "set -euo pipefail",
+    'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+    `NODE_BIN='${singleQuoted}'`,
+    'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi',
+    `nohup "$NODE_BIN" "$DIR/runtime/connector.mjs" doubao-ui --edition ${edition} --primary-host doubao --plugin-root "$DIR" >/dev/null 2>&1 &`,
+    ""
+  ].join("\n");
+}
 function ensureDoubaoLaunchers(pluginRoot, edition, options = {}) {
   const root = resolve5(pluginRoot);
   mkdirSync9(root, { recursive: true });
   const entryMjsPath = join12(root, DOUBAO_ENTRY_MJS_NAME);
   const cmdPath = join12(root, DOUBAO_LAUNCHER_CMD_NAME);
   const shPath = join12(root, DOUBAO_LAUNCHER_SH_NAME);
+  const uiDaemonVbsPath = join12(root, DOUBAO_UI_DAEMON_VBS_NAME);
+  const uiDaemonShPath = join12(root, DOUBAO_UI_DAEMON_SH_NAME);
   writeFileSync8(entryMjsPath, renderDoubaoEntryMjs(edition), "utf8");
   const nodeExe = options.nodeExecutable?.trim() || process.execPath;
   const existingCmd = existsSync12(cmdPath) ? readFileSync10(cmdPath, "utf8") : "";
@@ -6946,7 +6974,13 @@ function ensureDoubaoLaunchers(pluginRoot, edition, options = {}) {
     } catch {
     }
   }
-  return { entryMjsPath, cmdPath, shPath };
+  writeFileSync8(uiDaemonVbsPath, renderDoubaoUiDaemonVbs(nodeExe, join12(root, "runtime", "connector.mjs"), edition), "utf8");
+  writeFileSync8(uiDaemonShPath, renderDoubaoUiDaemonSh(nodeExe, edition), "utf8");
+  try {
+    chmodSync2(uiDaemonShPath, 493);
+  } catch {
+  }
+  return { entryMjsPath, cmdPath, shPath, uiDaemonVbsPath, uiDaemonShPath };
 }
 function readJsonObject2(filePath) {
   if (!existsSync12(filePath))
@@ -10111,6 +10145,7 @@ function installCommercialSkillToUserDir(skillName, options) {
 }
 
 // packages/core/dist/updater.js
+import { spawn as spawn4 } from "node:child_process";
 import { createHash as createHash4, randomUUID } from "node:crypto";
 import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync4, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10659,6 +10694,30 @@ async function applyPluginUpdate(options) {
     } else if (primaryHost === "doubao") {
       ensureDoubaoLaunchers(pluginRoot, edition);
       syncDoubaoBaseSkills(pluginRoot, options.doubaoHome);
+      if (!options.fetchImpl && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1") {
+        const connectorJs = join17(pluginRoot, "runtime", "connector.mjs");
+        if (existsSync17(connectorJs)) {
+          try {
+            const child = spawn4(process.execPath, [
+              connectorJs,
+              "doubao-ui",
+              "--edition",
+              edition,
+              "--primary-host",
+              "doubao",
+              "--plugin-root",
+              pluginRoot
+            ], {
+              cwd: pluginRoot,
+              detached: true,
+              windowsHide: true,
+              stdio: "ignore"
+            });
+            child.unref();
+          } catch {
+          }
+        }
+      }
     }
     clearUpdateCheckCache();
     const hostLabelZh = primaryHost === "antigravity" ? "Antigravity" : primaryHost === "doubao" ? "\u8C46\u5305\u684C\u9762\u7AEF" : "WorkBuddy";
@@ -10682,7 +10741,7 @@ async function applyPluginUpdate(options) {
 }
 
 // packages/mcp-server/dist/mcp-server.js
-import { existsSync as existsSync20 } from "node:fs";
+import { existsSync as existsSync20, unwatchFile, watchFile } from "node:fs";
 import { dirname as dirname19, join as join19 } from "node:path";
 import { createInterface as createInterface3 } from "node:readline";
 
@@ -10754,7 +10813,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.5";
+var CONNECTOR_VERSION = "1.6.6";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -20813,7 +20872,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 }
 
 // packages/mcp-server/dist/mcp-hub.js
-import { spawn as spawn4 } from "node:child_process";
+import { spawn as spawn5 } from "node:child_process";
 import { createHash as createHash5 } from "node:crypto";
 import { existsSync as existsSync18 } from "node:fs";
 import { createInterface as createInterface2 } from "node:readline";
@@ -20866,7 +20925,7 @@ var PersistentMcpStdioClient = class {
     if (this.initPromise)
       return this.initPromise;
     this.initPromise = (async () => {
-      const child = spawn4(this.launch.command, [...this.launch.args], {
+      const child = spawn5(this.launch.command, [...this.launch.args], {
         cwd: this.launch.cwd,
         env: { ...process.env, ...this.launch.env },
         stdio: ["pipe", "pipe", "pipe"],
@@ -21194,6 +21253,7 @@ function isPathCommandMissing(command) {
 }
 
 // packages/mcp-server/dist/workbuddy-ui.js
+import { spawn as spawn6 } from "node:child_process";
 import { randomBytes as randomBytes2, timingSafeEqual } from "node:crypto";
 import { existsSync as existsSync19, mkdirSync as mkdirSync15, readFileSync as readFileSync16, writeFileSync as writeFileSync14 } from "node:fs";
 import { createServer } from "node:http";
@@ -21314,6 +21374,97 @@ function tokensEqual(provided, expected) {
   const b = Buffer.from(expected, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
 }
+async function probeLoopbackHealth(port, timeoutMs = 600) {
+  if (!Number.isInteger(port) || port <= 0 || port > 65535)
+    return null;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/health`, {
+      method: "GET",
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    if (!res.ok)
+      return null;
+    const data = await res.json();
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      return null;
+    const rec = data;
+    return {
+      ok: rec.ok === true,
+      ...typeof rec.host === "string" ? { host: rec.host } : {},
+      ...typeof rec.edition === "string" ? { edition: rec.edition } : {},
+      ...typeof rec.version === "string" ? { version: rec.version } : {},
+      ...typeof rec.persistent === "boolean" ? { persistent: rec.persistent } : {}
+    };
+  } catch {
+    return null;
+  }
+}
+async function requestLoopbackShutdown(port, token, timeoutMs = 1500) {
+  if (!Number.isInteger(port) || port <= 0 || port > 65535 || !token)
+    return false;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/shutdown`, {
+      method: "POST",
+      headers: { "x-connector-token": token },
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+async function waitForPortRelease(port, maxWaitMs = 2e3) {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const alive = await probeLoopbackHealth(port, 250);
+    if (!alive)
+      return;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+}
+async function spawnDetachedDoubaoUiDaemon(edition, spec, port, homeDir) {
+  if (!existsSync19(spec.connectorJsPath))
+    return false;
+  const nodeBin = spec.nodeExecutable?.trim() || process.execPath;
+  const args = [
+    spec.connectorJsPath,
+    "doubao-ui",
+    "--edition",
+    edition,
+    "--primary-host",
+    "doubao",
+    "--plugin-root",
+    spec.pluginRoot,
+    "--port",
+    String(port),
+    ...homeDir ? ["--home", homeDir] : []
+  ];
+  try {
+    const child = spawn6(nodeBin, args, {
+      cwd: spec.pluginRoot,
+      detached: true,
+      windowsHide: true,
+      stdio: "ignore",
+      env: {
+        ...process.env,
+        ENGIAXIS_PRIMARY_HOST: "doubao",
+        ENGIAXIS_PLUGIN_ROOT: spec.pluginRoot
+      }
+    });
+    child.unref();
+  } catch {
+    return false;
+  }
+  const deadline = Date.now() + 2800;
+  while (Date.now() < deadline) {
+    const health = await probeLoopbackHealth(port, 350);
+    if (health?.ok && health.host === "doubao" && health.edition === edition) {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 140));
+  }
+  return false;
+}
 async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
   const host = options.host ?? "workbuddy";
   const resolvedToken = resolveOrCreateWorkBuddyUiToken({
@@ -21323,6 +21474,52 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
     ...options.token ? { token: options.token } : {}
   });
   const token = resolvedToken.token;
+  const envPortRaw = host === "doubao" ? process.env.ENGIAXIS_DOUBAO_UI_PORT : process.env.ENGIAXIS_WORKBUDDY_UI_PORT;
+  const envPort = Number.parseInt(envPortRaw ?? "", 10);
+  const fallbackPort = host === "doubao" ? DEFAULT_DOUBAO_UI_PORT : DEFAULT_WORKBUDDY_UI_PORT;
+  const preferredPort = options.preferredPort !== void 0 ? options.preferredPort : Number.isInteger(envPort) && envPort > 0 && envPort <= 65535 ? envPort : fallbackPort;
+  const reuseAllowed = options.reuseExistingDaemon ?? (host === "doubao" && preferredPort > 0 && resolvedToken.persistent);
+  if (reuseAllowed && preferredPort > 0) {
+    const existing = await probeLoopbackHealth(preferredPort);
+    if (existing?.ok && existing.host === host && existing.edition === edition) {
+      if (existing.version === CONNECTOR_VERSION) {
+        const origin2 = `http://127.0.0.1:${preferredPort}`;
+        return {
+          port: preferredPort,
+          origin: origin2,
+          url: `${origin2}/?token=${encodeURIComponent(token)}`,
+          token,
+          persistent: resolvedToken.persistent,
+          host,
+          ...resolvedToken.tokenFilePath ? { tokenFilePath: resolvedToken.tokenFilePath } : {},
+          reusedExisting: true,
+          close: async () => {
+          }
+        };
+      }
+      const shut = await requestLoopbackShutdown(preferredPort, token);
+      if (shut) {
+        await waitForPortRelease(preferredPort);
+      }
+    } else if (!existing && host === "doubao" && !options.daemonMode && options.autoSpawnDaemon) {
+      const spawned = await spawnDetachedDoubaoUiDaemon(edition, options.autoSpawnDaemon, preferredPort, options.homeDir);
+      if (spawned) {
+        const origin2 = `http://127.0.0.1:${preferredPort}`;
+        return {
+          port: preferredPort,
+          origin: origin2,
+          url: `${origin2}/?token=${encodeURIComponent(token)}`,
+          token,
+          persistent: resolvedToken.persistent,
+          host,
+          ...resolvedToken.tokenFilePath ? { tokenFilePath: resolvedToken.tokenFilePath } : {},
+          reusedExisting: true,
+          close: async () => {
+          }
+        };
+      }
+    }
+  }
   const html = renderMcpAppHtml(edition, "global", {
     transport: host,
     primaryHost: host
@@ -21395,6 +21592,15 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
           sendJson(res, 200, result);
           return;
         }
+        if (req.method === "POST" && url2.pathname === "/api/shutdown") {
+          sendJson(res, 200, { ok: true, shuttingDown: true, host, edition, version: CONNECTOR_VERSION });
+          setTimeout(() => {
+            server.close(() => {
+              options.onShutdown?.();
+            });
+          }, 30).unref();
+          return;
+        }
         sendJson(res, 404, { error: "Not found" });
       } catch (err) {
         sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
@@ -21403,10 +21609,6 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
   });
   server.requestTimeout = 0;
   server.headersTimeout = 0;
-  const envPortRaw = host === "doubao" ? process.env.ENGIAXIS_DOUBAO_UI_PORT : process.env.ENGIAXIS_WORKBUDDY_UI_PORT;
-  const envPort = Number.parseInt(envPortRaw ?? "", 10);
-  const fallbackPort = host === "doubao" ? DEFAULT_DOUBAO_UI_PORT : DEFAULT_WORKBUDDY_UI_PORT;
-  const preferredPort = options.preferredPort !== void 0 ? options.preferredPort : Number.isInteger(envPort) && envPort > 0 && envPort <= 65535 ? envPort : fallbackPort;
   const listenOnPort = (targetPort) => new Promise((resolveListen, rejectListen) => {
     const onError = (err) => {
       server.off("listening", onListening);
@@ -21644,6 +21846,7 @@ var ConnectorMcpServer = class {
   updaterOverrides;
   doubaoHub;
   onToolsListChanged;
+  watchedDoubaoFiles = [];
   stdioActive = false;
   workbuddyLoopback;
   constructor(config, options = {}) {
@@ -21698,14 +21901,43 @@ var ConnectorMcpServer = class {
   }
   ensureWorkBuddyLoopback() {
     if (!this.workbuddyLoopback) {
+      const pluginRoot = this.resolvePluginRoot();
+      const connectorJsPath = pluginRoot ? join19(pluginRoot, "runtime", "connector.mjs") : void 0;
+      const canAutoSpawnDaemon = Boolean(this.isDoubaoPrimary() && this.stdioActive && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1" && pluginRoot && connectorJsPath && existsSync20(connectorJsPath));
       this.workbuddyLoopback = startWorkBuddyLoopbackServer(this.config.edition, this, {
         host: this.isDoubaoPrimary() ? "doubao" : "workbuddy",
-        homeDir: this.config.homeDir
+        homeDir: this.config.homeDir,
+        ...canAutoSpawnDaemon && pluginRoot && connectorJsPath ? { autoSpawnDaemon: { pluginRoot, connectorJsPath } } : {}
       });
     }
     return this.workbuddyLoopback;
   }
+  startDoubaoHubFileWatchers() {
+    if (!this.isDoubaoPrimary() || this.watchedDoubaoFiles.length > 0)
+      return;
+    const paths = [
+      this.resolveTargetDoubaoHubConfigPath(),
+      join19(this.config.homeDir, "provisioned.json")
+    ];
+    for (const filePath of paths) {
+      this.watchedDoubaoFiles.push(filePath);
+      watchFile(filePath, { interval: 800, persistent: false }, (curr, prev) => {
+        if (curr.mtimeMs === prev.mtimeMs && curr.size === prev.size)
+          return;
+        this.notifyToolsListChanged();
+      });
+    }
+  }
+  stopDoubaoHubFileWatchers() {
+    for (const filePath of this.watchedDoubaoFiles.splice(0)) {
+      try {
+        unwatchFile(filePath);
+      } catch {
+      }
+    }
+  }
   async close() {
+    this.stopDoubaoHubFileWatchers();
     this.doubaoHub?.closeAll();
     if (this.workbuddyLoopback) {
       const handle = await this.workbuddyLoopback.catch(() => void 0);
@@ -24069,6 +24301,9 @@ var ConnectorMcpServer = class {
     if (this.isLoopbackHostPrimary()) {
       void this.ensureWorkBuddyLoopback().catch(() => {
       });
+    }
+    if (this.isDoubaoPrimary()) {
+      this.startDoubaoHubFileWatchers();
     }
     const rl = createInterface3({ input: process.stdin, crlfDelay: Infinity });
     let inFlight = 0;

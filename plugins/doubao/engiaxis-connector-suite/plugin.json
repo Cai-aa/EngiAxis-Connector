@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "sku": "EA-CONN-SUITE",
   "edition": "suite",
   "host": "doubao",
