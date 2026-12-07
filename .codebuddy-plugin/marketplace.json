@@ -7,15 +7,15 @@
     "url": "https://github.com/Cai-aa/EngiAxis-Connector"
   },
   "metadata": {
-    "version": "1.6.13"
+    "version": "1.6.14"
   },
   "plugins": [
     {
       "name": "engiaxis-connector-cad",
-      "description": "覆盖 SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric、EPLAN 及规划中的 Inventor、AutoCAD、Fusion 等 8 款 CAD 工程软件。",
-      "description_en": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, EPLAN, and planned CAD tools (Inventor, AutoCAD, Fusion) to AI desktop clients.",
+      "description": "覆盖 SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric、AutoCAD、EPLAN 及规划中的 Inventor、Fusion 等 8 款 CAD 工程软件。",
+      "description_en": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
       "source": "./plugins/workbuddy/engiaxis-connector-cad",
-      "version": "1.6.13",
+      "version": "1.6.14",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -30,7 +30,7 @@
       "description": "覆盖 Abaqus、Ansys（Workbench / Fluent / AEDT）、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX 及规划中的 STAR-CCM+、FloTHERM、FLAC3D 等 13 款 CAE 仿真软件。",
       "description_en": "Connect Abaqus, Ansys (Workbench / Fluent / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
       "source": "./plugins/workbuddy/engiaxis-connector-cae",
-      "version": "1.6.13",
+      "version": "1.6.14",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -45,7 +45,7 @@
       "description": "覆盖 Keysight ADS、KiCad 及规划中的嘉立创EDA（EasyEDA Pro）、Altium Designer 等 4 款 EDA 电路软件。",
       "description_en": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
       "source": "./plugins/workbuddy/engiaxis-connector-eda",
-      "version": "1.6.13",
+      "version": "1.6.14",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -60,7 +60,7 @@
       "description": "三合一工程软件连接全能版，完整同步 EngiAxis 全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
       "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
       "source": "./plugins/workbuddy/engiaxis-connector-suite",
-      "version": "1.6.13",
+      "version": "1.6.14",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",

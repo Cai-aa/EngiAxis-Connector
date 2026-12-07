@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-cad",
-  "version": "1.6.13",
-  "description": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, EPLAN, and planned CAD tools (Inventor, AutoCAD, Fusion) to AI desktop clients.",
+  "version": "1.6.14",
+  "description": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
   },
@@ -27,7 +27,7 @@
   "interface": {
     "displayName": "EngiAxis CAD Connector",
     "shortDescription": "Connect local CAD tools",
-    "longDescription": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, EPLAN, and planned CAD tools (Inventor, AutoCAD, Fusion) to AI desktop clients.",
+    "longDescription": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
     "developerName": "EngiAxis",
     "category": "Engineering",
     "capabilities": [

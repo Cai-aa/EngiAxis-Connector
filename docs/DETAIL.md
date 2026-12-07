@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA)
 
-> Version `v1.6.13` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.14` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -12,7 +12,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Commercial Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (17 Ready / 25 Total)
+## Supported Engineering Software (18 Ready / 25 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -21,7 +21,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **UG / Siemens NX** | `nx` | CAD | Ready | Advanced modeling and CAM |
 | **Creo Parametric** | `creo` | CAD | Ready | Parametric solid and mechanism design |
 | **Inventor** | `inventor` | CAD | Planned | Mechanical and sheet-metal design |
-| **AutoCAD** | `autocad` | CAD | Planned | 2D drafting and DWG annotation |
+| **AutoCAD** | `autocad` | CAD | Ready | 2D drafting and DWG annotation |
 | **Autodesk Fusion** | `fusion` | CAD | Planned | 3D modeling, surfacing, and CAM |
 | **EPLAN** | `eplan` | CAD | Ready | Electrical schematics and wiring |
 | **Abaqus** | `abaqus` | CAE | Ready | Nonlinear structural FEA |

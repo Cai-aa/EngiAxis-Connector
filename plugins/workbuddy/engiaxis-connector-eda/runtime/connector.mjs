@@ -14,8 +14,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 CAD Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 CAD \u7248",
     shortLabel: "CAD",
-    descriptionEn: "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, EPLAN, and planned CAD tools (Inventor, AutoCAD, Fusion) to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 SolidWorks\u3001CATIA V5\u3001UG / Siemens NX\u3001Creo Parametric\u3001EPLAN \u53CA\u89C4\u5212\u4E2D\u7684 Inventor\u3001AutoCAD\u3001Fusion \u7B49 8 \u6B3E CAD \u5DE5\u7A0B\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 SolidWorks\u3001CATIA V5\u3001UG / Siemens NX\u3001Creo Parametric\u3001AutoCAD\u3001EPLAN \u53CA\u89C4\u5212\u4E2D\u7684 Inventor\u3001Fusion \u7B49 8 \u6B3E CAD \u5DE5\u7A0B\u8F6F\u4EF6\u3002",
     categories: ["cad"]
   },
   cae: {
@@ -309,17 +309,35 @@ var SOFTWARE_CATALOG = [
     subtitleEn: "2D drafting and DWG annotation",
     subtitleZh: "\u4E8C\u7EF4\u5DE5\u7A0B\u5236\u56FE\u4E0E\u6807\u6CE8",
     category: "cad",
-    integration: "planned",
-    runtime: "python",
+    integration: "source",
+    runtime: "node",
     platformWindowsOnly: true,
-    sourceUrl: "https://www.autodesk.com/products/autocad",
-    prerequisitesEn: "Planned CAD integration. Local AutoCAD installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
-    prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 CAD \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A AutoCAD \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
-    supportedVersionsEn: "2015 \u2013 2026+ (auto-detection ready)",
-    supportedVersionsZh: "2015 \u2013 2026+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
-    capabilities: ["2D drafting", "DWG / DXF", "Blocks & layers"],
+    sourceUrl: `${CAD_REPO}/AutoCAD`,
+    prerequisitesEn: "Installed Windows AutoCAD (2024 baseline; supports 2019\u20132024 .NET Framework 4.8). One-Click Connect installs Node.js MCP dependencies and builds/registers the user-level AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins when AutoCAD + .NET SDK are present (restart AutoCAD or NETLOAD AutoCAD.Agent.dll).",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD\uFF082024 \u57FA\u7EBF\u9A8C\u8BC1\uFF0C\u652F\u6301 2019\u20132024 .NET 4.8\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF1B\u672C\u673A\u5B58\u5728 AutoCAD \u4E0E .NET SDK \u65F6\u8FD8\u4F1A\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
+    supportedVersionsEn: "2019 \u2013 2024 (.NET Framework 4.8; AutoCAD 2024 baseline verified)",
+    supportedVersionsZh: "2019 \u2013 2024\uFF08.NET Framework 4.8\uFF1BAutoCAD 2024 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
+    capabilities: [
+      "AutoCAD MCP v0.1.0 (main-thread .NET named-pipe bridge)",
+      "Multi-instance PID discovery & active drawing status",
+      "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
+      "Entity geometry readback by handle/layer & safe DWG copy export"
+    ],
     iconFile: null,
-    buildEnv: () => ({})
+    source: {
+      repo: "CAD-Agent-Hub",
+      localRepoAliases: ["CAD-Agent-HUb"],
+      repoSubpath: "MCP/AutoCAD",
+      bundledDir: "autocad",
+      minSourceVersion: "0.1.0"
+    },
+    launch: {
+      kind: "node-script",
+      entryScript: "src/server.mjs"
+    },
+    buildEnv: ({ homeDir }) => ({
+      AUTOCAD_MCP_OUTPUT_DIR: join(homeDir, "workspaces", "autocad")
+    })
   },
   {
     id: "fusion",
@@ -891,7 +909,7 @@ var HOST_SERVER_ALIASES = {
   nx: ["nx", "siemens-nx", "ug-nx", "nx-mcp"],
   creo: ["creo", "creo-parametric", "creo-mcp", "creo-agent-mcp"],
   inventor: ["inventor", "autodesk-inventor", "inventor-mcp"],
-  autocad: ["autocad", "autodesk-autocad", "autocad-mcp"],
+  autocad: ["autocad", "autodesk-autocad", "autocad-mcp", "cad-agent-hub-autocad"],
   fusion: ["fusion", "autodesk-fusion", "fusion360", "fusion-360", "fusion-mcp"],
   eplan: ["eplan", "eplan-p8", "eplan-mcp"],
   abaqus: ["abaqus", "abaqus-mcp"],
@@ -2458,7 +2476,10 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
       case "inventor":
         return subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /inventor/i.test(dir)).map((root) => win32.join(root, "Bin", "Inventor.exe"));
       case "autocad":
-        return subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)).map((root) => win32.join(root, "acad.exe"));
+        return sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win32.join(drive, "Autodesk")).filter((dir) => /autocad/i.test(dir))
+        ]).map((root) => win32.join(root, "acad.exe"));
       case "fusion":
         return subdirectories(win32.join(drive, "Users")).flatMap((userDir) => subdirectories(win32.join(userDir, "AppData", "Local", "Autodesk", "webdeploy", "production"))).map((prod) => win32.join(prod, "Fusion360.exe"));
       case "eplan": {
@@ -4022,7 +4043,7 @@ import { spawn as spawn3 } from "node:child_process";
 import { existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync6, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
 import { cp, mkdir as mkdir3, readdir, readFile, rename as rename2, rm as rm2 } from "node:fs/promises";
 import { homedir as homedir8 } from "node:os";
-import { dirname as dirname15, isAbsolute as isAbsolute5, join as join14 } from "node:path";
+import { basename as basename3, dirname as dirname15, isAbsolute as isAbsolute5, join as join14 } from "node:path";
 
 // packages/core/dist/bridges/creoson.js
 import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
@@ -4783,7 +4804,7 @@ import { homedir } from "node:os";
 import { basename as basename2, dirname as dirname8, join as join7, resolve as resolve4 } from "node:path";
 import { promisify as promisify3 } from "node:util";
 var execFileAsync3 = promisify3(execFile4);
-var IN_APP_PLUGIN_IDS = /* @__PURE__ */ new Set(["abaqus", "ansys-workbench", "nx", "ads"]);
+var IN_APP_PLUGIN_IDS = /* @__PURE__ */ new Set(["abaqus", "ansys-workbench", "nx", "ads", "autocad"]);
 function hasManagedInAppPlugin(id) {
   return IN_APP_PLUGIN_IDS.has(id);
 }
@@ -5589,6 +5610,151 @@ function inspectNxPlugin(ctx) {
     detail: installed ? `\u5DF2\u90E8\u7F72 NX \u81EA\u542F\u52A8 DLL (${installedPaths[0]})` : "\u5C1A\u672A\u90E8\u7F72 Siemens NX \u81EA\u542F\u52A8 DLL"
   };
 }
+var AUTOCAD_BUNDLE_NAME = "EngiAxisAutoCADMCP.bundle";
+function resolveAutoCadBundleDir(ctx) {
+  return join7(resolveAppData(ctx), "Autodesk", "ApplicationPlugins", AUTOCAD_BUNDLE_NAME);
+}
+function renderAutoCadPackageContentsXml() {
+  return [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
+    '  <CompanyDetails Name="EngiAxis" />',
+    '  <Components Description="AutoCAD 2019-2024 .NET Framework 4.8 Bridge">',
+    '    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.0" SeriesMax="R24.3" />',
+    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
+    '      <Commands GroupName="CADAGENTHUB">',
+    '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
+    "      </Commands>",
+    "    </ComponentEntry>",
+    "  </Components>",
+    "</ApplicationPackage>",
+    ""
+  ].join("\n");
+}
+function resolveAutoCadInstallDir(discoveredExecutable, env = process.env) {
+  const candidates = [];
+  if (discoveredExecutable)
+    candidates.push(dirname8(discoveredExecutable));
+  if (env.AUTOCAD_DIR?.trim())
+    candidates.push(env.AUTOCAD_DIR.trim());
+  for (const dir of candidates) {
+    if (existsSync7(join7(dir, "accoremgd.dll")) && existsSync7(join7(dir, "acmgd.dll")) && existsSync7(join7(dir, "acdbmgd.dll"))) {
+      return dir;
+    }
+  }
+  return void 0;
+}
+async function installAutoCadPlugin(ctx) {
+  if ((ctx.platform ?? process.platform) !== "win32") {
+    return {
+      ok: false,
+      id: "autocad",
+      installedPaths: [],
+      restartRequired: false,
+      message: "AutoCAD .NET \u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
+    };
+  }
+  const csproj = join7(ctx.sourceDir, "plugin", "AutoCAD.Agent.csproj");
+  const builtDll = join7(ctx.sourceDir, "plugin", "bin", "Release", "net48", "AutoCAD.Agent.dll");
+  const acadDir = resolveAutoCadInstallDir(ctx.discoveredExecutable, ctx.env ?? process.env);
+  if (!existsSync7(builtDll)) {
+    if (!existsSync7(csproj)) {
+      return {
+        ok: false,
+        id: "autocad",
+        installedPaths: [],
+        restartRequired: false,
+        message: "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002"
+      };
+    }
+    if (!acadDir) {
+      return {
+        ok: false,
+        id: "autocad",
+        installedPaths: [],
+        restartRequired: false,
+        message: "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u90E8\u7F72\u3002"
+      };
+    }
+    try {
+      await execFileAsync3("dotnet", ["build", csproj, "-c", "Release", `-p:AutoCADDir=${acadDir}`], { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true });
+    } catch (err) {
+      return {
+        ok: false,
+        id: "autocad",
+        installedPaths: [],
+        restartRequired: false,
+        message: `AutoCAD .NET \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u672C\u673A\u5B89\u88C5 .NET SDK + .NET 4.8 \u5F00\u53D1\u5305\uFF09\uFF1A${err instanceof Error ? err.message.split(/\r?\n/u)[0] : String(err)}`
+      };
+    }
+  }
+  if (!existsSync7(builtDll)) {
+    return {
+      ok: false,
+      id: "autocad",
+      installedPaths: [],
+      restartRequired: false,
+      message: "\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u751F\u6210 plugin/bin/Release/net48/AutoCAD.Agent.dll\u3002"
+    };
+  }
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const contentsDir = join7(bundleDir, "Contents");
+  const dstDll = join7(contentsDir, "AutoCAD.Agent.dll");
+  const xmlPath = join7(bundleDir, "PackageContents.xml");
+  mkdirSync4(contentsDir, { recursive: true });
+  cpSync(builtDll, dstDll, { force: true });
+  writeFileSync3(xmlPath, renderAutoCadPackageContentsXml(), "utf8");
+  return {
+    ok: true,
+    id: "autocad",
+    installedPaths: [bundleDir, dstDll, xmlPath],
+    restartRequired: true,
+    message: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u76F4\u63A5\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
+  };
+}
+function uninstallAutoCadPlugin(ctx) {
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const removed = [];
+  if (existsSync7(bundleDir)) {
+    rmSync2(bundleDir, { recursive: true, force: true });
+    removed.push(bundleDir);
+  }
+  return {
+    ok: true,
+    id: "autocad",
+    installedPaths: removed,
+    restartRequired: removed.length > 0,
+    message: removed.length > 0 ? `\u5DF2\u79FB\u9664 AutoCAD Autoloader \u63D2\u4EF6\uFF08${bundleDir}\uFF09\u3002` : "\u672A\u68C0\u6D4B\u5230\u5DF2\u5B89\u88C5\u7684 AutoCAD \u63D2\u4EF6\u3002"
+  };
+}
+function inspectAutoCadPlugin(ctx) {
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const bundleDll = join7(bundleDir, "Contents", "AutoCAD.Agent.dll");
+  const xmlPath = join7(bundleDir, "PackageContents.xml");
+  if (existsSync7(bundleDll) && existsSync7(xmlPath)) {
+    return {
+      supported: true,
+      installed: true,
+      installedPaths: [bundleDir, bundleDll, xmlPath],
+      detail: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6 (${bundleDll})`
+    };
+  }
+  const sourceBuiltDll = ctx.sourceDir ? join7(ctx.sourceDir, "plugin", "bin", "Release", "net48", "AutoCAD.Agent.dll") : "";
+  if (sourceBuiltDll && existsSync7(sourceBuiltDll)) {
+    return {
+      supported: true,
+      installed: true,
+      installedPaths: [sourceBuiltDll],
+      detail: `\u5DF2\u7F16\u8BD1 AutoCAD.Agent.dll\uFF08\u53EF\u5728 AutoCAD \u4E2D NETLOAD\uFF1A${sourceBuiltDll}\uFF09`
+    };
+  }
+  return {
+    supported: true,
+    installed: false,
+    installedPaths: [],
+    detail: "\u5C1A\u672A\u90E8\u7F72 AutoCAD .NET \u6865\u63A5\u63D2\u4EF6\uFF08\u652F\u6301\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C Autoloader\uFF09"
+  };
+}
 function inspectInAppPlugin(id, ctx = {}) {
   switch (id) {
     case "abaqus":
@@ -5599,6 +5765,8 @@ function inspectInAppPlugin(id, ctx = {}) {
       return inspectAdsPlugin(ctx);
     case "nx":
       return inspectNxPlugin(ctx);
+    case "autocad":
+      return inspectAutoCadPlugin(ctx);
     default:
       return { supported: false, installed: false, detail: "not-required", installedPaths: [] };
   }
@@ -5614,6 +5782,8 @@ async function installInAppPlugin(id, ctx) {
         return installAdsPlugin(ctx);
       case "nx":
         return await installNxPlugin(ctx);
+      case "autocad":
+        return await installAutoCadPlugin(ctx);
       default:
         return {
           ok: false,
@@ -5644,6 +5814,8 @@ async function uninstallInAppPlugin(id, ctx = {}) {
         return uninstallAdsPlugin(ctx);
       case "nx":
         return await uninstallNxPlugin(ctx);
+      case "autocad":
+        return uninstallAutoCadPlugin(ctx);
       default:
         return {
           ok: true,
@@ -8583,7 +8755,7 @@ function runSubprocess(argv, cwd, timeoutMs, signal, env) {
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
-      shell: process.platform === "win32" && (cmd === "npm" || cmd === "npx"),
+      shell: process.platform === "win32" && (cmd === "npm" || cmd === "npx" || /\.(cmd|bat)$/iu.test(cmd)),
       ...env ? { env } : {}
     });
     let stdout = "";
@@ -9162,6 +9334,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (env.KICAD_MCP_WORKSPACE) {
       mkdirSync11(env.KICAD_MCP_WORKSPACE, { recursive: true });
     }
+    if (env.AUTOCAD_MCP_OUTPUT_DIR) {
+      mkdirSync11(env.AUTOCAD_MCP_OUTPUT_DIR, { recursive: true });
+    }
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
@@ -9365,23 +9540,44 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       if (!launch || launch.kind !== "node-script") {
         return { ok: false, code: "invalid-recipe", detail: "Node runtime requires a node-script launch spec." };
       }
+      const [staleProxy2, chinaMirrorOk2] = await Promise.all([
+        detectStaleLocalProxy(),
+        isChinaPyPiReachable(1800)
+      ]);
+      let discoveredNode = discoverNodeRuntime(this.config.homeDir);
+      if ((!discoveredNode || !discoveredNode.npmCommand) && process.platform === "win32" && this.config.autoProvisionRuntime !== false) {
+        const autoNode = await installManagedNode(this.config.homeDir, { signal });
+        if (autoNode.ok) {
+          discoveredNode = discoverNodeRuntime(this.config.homeDir);
+        }
+      }
+      const subEnv2 = buildRuntimeSubprocessEnv({
+        homeDir: this.config.homeDir,
+        stripStaleProxy: staleProxy2.stale
+      });
       const pkgDir = launch.packageDir ? join14(sourceDir, launch.packageDir) : sourceDir;
       if (existsSync14(join14(pkgDir, "package.json")) && !existsSync14(join14(pkgDir, "node_modules"))) {
-        const installCmd = existsSync14(join14(pkgDir, "package-lock.json")) ? ["npm", "ci"] : ["npm", "install"];
-        const res = await runSubprocess(installCmd, pkgDir, this.config.installTimeoutMs, signal);
+        const npmBin = discoveredNode?.npmCommand ?? (process.platform === "win32" ? "npm.cmd" : "npm");
+        const baseInstallArgs = existsSync14(join14(pkgDir, "package-lock.json")) ? ["ci", "--ignore-scripts"] : ["install", "--ignore-scripts"];
+        const registryArgs = chinaMirrorOk2 ? [`--registry=${CHINA_NPM_REGISTRY_URL}`] : [];
+        let res = await runSubprocess([npmBin, ...baseInstallArgs, ...registryArgs], pkgDir, this.config.installTimeoutMs, signal, subEnv2);
+        if (!res.ok && registryArgs.length > 0) {
+          res = await runSubprocess([npmBin, ...baseInstallArgs], pkgDir, this.config.installTimeoutMs, signal, subEnv2);
+        }
         if (!res.ok)
           return { ok: false, code: "dependency-failed", detail: res.diagnostic };
       }
       const entry = join14(sourceDir, ...launch.entryScript.split("/"));
       if (!existsSync14(entry) && launch.buildCommand) {
-        const buildRes = await runSubprocess(launch.buildCommand, pkgDir, this.config.installTimeoutMs, signal);
+        const buildRes = await runSubprocess(launch.buildCommand, pkgDir, this.config.installTimeoutMs, signal, subEnv2);
         if (!buildRes.ok)
           return { ok: false, code: "build-failed", detail: buildRes.diagnostic };
       }
       if (!existsSync14(entry)) {
         return { ok: false, code: "entry-missing", detail: `Node MCP entry script not found: ${entry}` };
       }
-      return { ok: true, command: process.execPath, runtimeDir };
+      const fallbackNode = /^node(?:\.exe)?$/iu.test(basename3(process.execPath)) ? process.execPath : "node";
+      return { ok: true, command: discoveredNode?.command ?? fallbackNode, runtimeDir };
     }
     const toml = await readFile(join14(sourceDir, "pyproject.toml"), "utf8");
     const pySources = await readAllPythonSources(sourceDir);
@@ -9971,7 +10167,7 @@ default = true
 // packages/core/dist/dsh-skills.js
 import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync6, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir10 } from "node:os";
-import { basename as basename3, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
+import { basename as basename4, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
 var DSH_SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var COMMERCIAL_SKILL_CATALOG = [
   {
@@ -10523,7 +10719,7 @@ function installCommercialSkillToUserDir(skillName, options) {
     recursive: true,
     force: true,
     filter: (srcPath) => {
-      const base = basename3(srcPath);
+      const base = basename4(srcPath);
       return base !== "__pycache__" && !base.endsWith(".pyc");
     }
   });
@@ -11209,7 +11405,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.13";
+var CONNECTOR_VERSION = "1.6.14";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
