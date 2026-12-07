@@ -36,8 +36,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 EDA Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 EDA \u7248",
     shortLabel: "EDA",
-    descriptionEn: "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 Keysight ADS \u53CA\u89C4\u5212\u4E2D\u7684\u5609\u7ACB\u521BEDA\uFF08EasyEDA Pro\uFF09\u3001KiCad\u3001Altium Designer \u7B49 4 \u6B3E EDA \u7535\u8DEF\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 Keysight ADS\u3001KiCad \u53CA\u89C4\u5212\u4E2D\u7684\u5609\u7ACB\u521BEDA\uFF08EasyEDA Pro\uFF09\u3001Altium Designer \u7B49 4 \u6B3E EDA \u7535\u8DEF\u8F6F\u4EF6\u3002",
     categories: ["eda"]
   },
   suite: {
@@ -86,6 +86,12 @@ function comsolRootFromExecutable(executable) {
 function adsRootFromExecutable(executable) {
   const binDir = dirname(executable);
   return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
+}
+function kicadCliFromExecutable(executable) {
+  if (/kicad-cli(?:\.exe)?$/iu.test(executable))
+    return executable;
+  const cliName = executable.toLowerCase().endsWith(".exe") ? "kicad-cli.exe" : "kicad-cli";
+  return join(dirname(executable), cliName);
 }
 function hyperworksRootFromExecutable(executable) {
   const match = executable.match(/^(.+?)[\\/](?:hwdesktop|hw|hm)[\\/]/iu);
@@ -778,17 +784,38 @@ var SOFTWARE_CATALOG = [
     subtitleEn: "Open-source schematic and PCB EDA",
     subtitleZh: "\u5F00\u6E90\u7535\u8DEF\u4E0E PCB \u8BBE\u8BA1",
     category: "eda",
-    integration: "planned",
+    integration: "source",
     runtime: "python",
+    minPythonMinor: 11,
     platformWindowsOnly: false,
-    sourceUrl: `${EDA_REPO}/KiCAD-MCP-Server`,
-    prerequisitesEn: "Planned EDA integration. Local KiCad installations are auto-detected; one-click MCP provisioning will be enabled in an upcoming update.",
-    prerequisitesZh: "\u89C4\u5212\u4E2D\u7684 EDA \u9002\u914D\u5668\u3002\u5DF2\u652F\u6301\u81EA\u52A8\u68C0\u6D4B\u672C\u673A KiCad \u5B89\u88C5\uFF0C\u4E00\u952E MCP \u63A5\u5165\u5C06\u5728\u540E\u7EED\u7248\u672C\u4E0A\u7EBF\u3002",
-    supportedVersionsEn: "6.0 \u2013 9.0+ (auto-detection ready)",
-    supportedVersionsZh: "6.0 \u2013 9.0+\uFF08\u89C4\u5212\u63A5\u5165\uFF0C\u5DF2\u652F\u6301\u81EA\u52A8\u63A2\u6D4B\uFF09",
-    capabilities: ["Schematic & PCB editing", "ERC / DRC verification", "Gerber / Drill / 3D export"],
+    sourceUrl: `${EDA_REPO}/KiCad`,
+    prerequisitesEn: 'Installed KiCad (KiCad 10+ recommended for live PCB IPC; 8.0\u201310+ supported for project review, ERC/DRC, and fabrication export). Enable "Enable KiCad API" in KiCad Preferences \u2192 Plugins for live PCB editing.',
+    prerequisitesZh: "\u9700\u5B89\u88C5 KiCad\uFF08\u5B9E\u65F6 PCB \u7F16\u8F91\u63A8\u8350 KiCad 10+ \u5E76\u5728\u504F\u597D\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u4E2D\u5F00\u542F Enable KiCad API\uFF1B\u5DE5\u7A0B\u5BA1\u67E5\u3001ERC/DRC \u4E0E\u5236\u9020\u8D44\u6599\u5BFC\u51FA\u652F\u6301 KiCad 8.0\u201310+\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Python 3.11+ \u9694\u79BB\u73AF\u5883\u4E0E kicad-python \u4F9D\u8D56\u3002",
+    supportedVersionsEn: "8.0 \u2013 10.0+ (KiCad 10+ for live PCB IPC; 11 dev for live schematic)",
+    supportedVersionsZh: "8.0 \u2013 10.0+\uFF08\u5B9E\u65F6 PCB \u7F16\u8F91\u9700 KiCad 10+\uFF1B\u5B9E\u65F6\u539F\u7406\u56FE\u9700 KiCad 11 \u5F00\u53D1\u7248\uFF09",
+    capabilities: [
+      "KiCad MCP v0.4.0 (project review, ERC / DRC & schematic parity)",
+      "Live PCB Editor IPC (footprints, pads, copper tracks & selection)",
+      "Safe staged edits (preview, candidate staging & revision audit)",
+      "Fabrication export (Gerber, Drill, BOM, Pick-and-Place & 3D STEP)"
+    ],
     iconFile: "kicad.png",
-    buildEnv: () => ({
+    source: {
+      repo: "EDA-Agent-Hub",
+      repoSubpath: "MCP/KiCad",
+      bundledDir: "kicad",
+      minSourceVersion: "0.4.0",
+      extraPythonDeps: ["kicad-python==0.7.1"]
+    },
+    launch: {
+      kind: "python-module",
+      module: "kicad_agent_mcp.server",
+      checkFile: "src/kicad_agent_mcp/server.py",
+      pythonPathSubdir: "src"
+    },
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
+      KICAD_MCP_WORKSPACE: join(homeDir, "workspaces", "kicad"),
+      ...executableEnv("KICAD_MCP_CLI", discoveredExecutable, kicadCliFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -881,7 +908,7 @@ var HOST_SERVER_ALIASES = {
   flac3d: ["flac3d", "itasca-flac3d", "flac3d-mcp"],
   calculix: ["calculix", "ccx", "calculix-mcp"],
   "easyeda-pro": ["easyeda-pro", "easyeda", "jlc-eda", "lceda-pro", "easyeda-mcp"],
-  kicad: ["kicad", "kicad-mcp", "kicad-mcp-server"],
+  kicad: ["kicad", "kicad-mcp", "kicad-agent-mcp", "kicad-mcp-server", "kicad-native", "kicad_native"],
   "altium-designer": ["altium-designer", "altium", "altium-mcp"],
   ads: ["ads", "keysight-ads", "pathwave-ads", "ads-mcp"]
 };
@@ -2551,8 +2578,14 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           ...ccxDirs.flatMap((dir) => filesMatching(dir, /^ccx[_.-]?\d[\d._-]*\.exe$/i))
         ];
       }
-      case "kicad":
-        return subdirectories(win32.join(programs, "KiCad")).map((root) => win32.join(root, "bin", "kicad.exe"));
+      case "kicad": {
+        const localKiCad = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? subdirectories(win32.join(process.env.LOCALAPPDATA, "Programs", "KiCad")) : [];
+        return sortNewestFirst([
+          ...subdirectories(win32.join(programs, "KiCad")),
+          ...subdirectories(win32.join(drive, "KiCad")),
+          ...localKiCad
+        ]).map((root) => win32.join(root, "bin", "kicad.exe"));
+      }
       case "easyeda-pro": {
         const localEasyEda = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? [win32.join(process.env.LOCALAPPDATA, "Programs", "lceda-pro", "lceda-pro.exe")] : [];
         return [
@@ -9126,6 +9159,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (env.NX_MCP_WORKSPACE) {
       mkdirSync11(env.NX_MCP_WORKSPACE, { recursive: true });
     }
+    if (env.KICAD_MCP_WORKSPACE) {
+      mkdirSync11(env.KICAD_MCP_WORKSPACE, { recursive: true });
+    }
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
@@ -9349,7 +9385,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     }
     const toml = await readFile(join14(sourceDir, "pyproject.toml"), "utf8");
     const pySources = await readAllPythonSources(sourceDir);
-    const deps = constrainFastMcpDependencies(parsePyprojectDependencies(toml), pySources);
+    const baseDeps = constrainFastMcpDependencies(parsePyprojectDependencies(toml), pySources);
+    const extraDeps = spec.source?.extraPythonDeps ?? [];
+    const deps = [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
     const venvPython = runtimePythonPath(this.runtimesDir, spec.id);
     const [staleProxy, chinaMirrorOk] = await Promise.all([
       detectStaleLocalProxy(),
@@ -9368,7 +9406,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     let uvCmd = discoveredUv?.command;
     let discoveredPy = discoverPythonInterpreter({
       homeDir: this.config.homeDir,
-      candidates: this.config.pythonCandidates
+      candidates: this.config.pythonCandidates,
+      minMinor: spec.minPythonMinor ?? 10
     });
     let autoProvisionError;
     if (!existsSync14(venvPython) && !discoveredPy && this.config.autoProvisionRuntime !== false) {
@@ -11170,7 +11209,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.12";
+var CONNECTOR_VERSION = "1.6.13";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {

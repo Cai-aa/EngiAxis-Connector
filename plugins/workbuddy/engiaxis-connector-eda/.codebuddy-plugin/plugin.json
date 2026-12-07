@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-eda",
-  "version": "1.6.12",
-  "description": "覆盖 Keysight ADS 及规划中的嘉立创EDA（EasyEDA Pro）、KiCad、Altium Designer 等 4 款 EDA 电路软件。",
-  "description_en": "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
+  "version": "1.6.13",
+  "description": "覆盖 Keysight ADS、KiCad 及规划中的嘉立创EDA（EasyEDA Pro）、Altium Designer 等 4 款 EDA 电路软件。",
+  "description_en": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
   },
@@ -28,8 +28,8 @@
       "display": {
         "name": "EngiAxis 工程连接器 · EDA 版",
         "name_en": "EngiAxis Connector — EDA Edition",
-        "description_zh": "覆盖 Keysight ADS 及规划中的嘉立创EDA（EasyEDA Pro）、KiCad、Altium Designer 等 4 款 EDA 电路软件。",
-        "description_en": "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
+        "description_zh": "覆盖 Keysight ADS、KiCad 及规划中的嘉立创EDA（EasyEDA Pro）、Altium Designer 等 4 款 EDA 电路软件。",
+        "description_en": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
         "examples_zh": [
           "打开 EngiAxis 软件连接面板，检测本机安装的 CAD/CAE/EDA 软件",
           "在 EngiAxis 案例空间浏览可复现的工程工作流",

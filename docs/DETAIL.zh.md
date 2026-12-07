@@ -1,6 +1,6 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）
 
-> 版本 `v1.6.12` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.6.13` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与商业授权管理。
 
@@ -12,7 +12,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 - **内置 Agent 工具与工程 Skill**：进程内直接提供 `connector_status`、`connector_setup`、`connector_probe`、`connector_toggle`、`connector_uninstall`、`connector_list_cases`、`connector_get_case_prompt`、`connector_sync_host` 及配套领域规范 Skill。
 - **商业授权支持**：支持在线兑换卡密（`EA-...`，激活后自动签发本机永久离线授权）与离线 Ed25519 授权码（`EA1.xxx`）。
 
-## 支持软件清单（已接入 16 款 / 共 25 款）
+## 支持软件清单（已接入 17 款 / 共 25 款）
 
 | 工程软件 | 适配器 ID | 领域 | 状态 | 说明 |
 | :--- | :--- | :---: | :---: | :--- |
@@ -38,7 +38,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 | **FLAC3D** (FLAC3D) | `flac3d` | CAE | 规划中 | 三维岩土与地下力学 |
 | **CalculiX (开源有限元)** (CalculiX) | `calculix` | CAE | 已接入 | 开源结构与热力有限元 |
 | **嘉立创EDA 专业版 (EasyEDA Pro)** (EasyEDA Pro (JLC EDA)) | `easyeda-pro` | EDA | 规划中 | 原理图与 PCB 设计 |
-| **KiCad** (KiCad) | `kicad` | EDA | 规划中 | 开源电路与 PCB 设计 |
+| **KiCad** (KiCad) | `kicad` | EDA | 已接入 | 开源电路与 PCB 设计 |
 | **Altium Designer** (Altium Designer) | `altium-designer` | EDA | 规划中 | 高速多层 PCB 设计 |
 | **Keysight ADS (先进设计系统)** (Keysight ADS) | `ads` | EDA | 已接入 | 射频微波与高速电路 |
 

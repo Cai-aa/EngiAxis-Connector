@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-eda",
-  "version": "1.6.12",
-  "description": "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
+  "version": "1.6.13",
+  "description": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
   },
@@ -26,7 +26,7 @@
   "interface": {
     "displayName": "EngiAxis EDA Connector",
     "shortDescription": "Connect local EDA tools",
-    "longDescription": "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
+    "longDescription": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
     "developerName": "EngiAxis",
     "category": "Engineering",
     "capabilities": [
