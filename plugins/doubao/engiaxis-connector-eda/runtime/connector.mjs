@@ -318,7 +318,7 @@ var SOFTWARE_CATALOG = [
     supportedVersionsEn: "2019 \u2013 2027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10)",
     supportedVersionsZh: "2019 \u2013 2027\uFF08\u652F\u6301 .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09",
     capabilities: [
-      "AutoCAD MCP v0.1.0 (2019\u20132027 multi-version .NET named-pipe bridge)",
+      "AutoCAD MCP v0.1.1 (2019\u20132027 multi-version .NET named-pipe bridge)",
       "Multi-instance PID discovery & active drawing status",
       "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
       "Entity geometry readback by handle/layer & safe DWG copy export"
@@ -329,7 +329,7 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/AutoCAD",
       bundledDir: "autocad",
-      minSourceVersion: "0.1.0",
+      minSourceVersion: "0.1.1",
       requiredSourceFiles: [
         "plugin/AutoCAD.Compatibility.props",
         "plugin/WireJson.cs",
@@ -3853,6 +3853,28 @@ async function activateLicenseInput(rawInput, options) {
 // packages/core/dist/mcp-probe.js
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+function extractMcpStderrHeadline(stderr) {
+  const lines = stderr.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+  if (lines.length === 0)
+    return void 0;
+  const hasPythonTraceback = lines.some((line) => /^Traceback \(most recent call last\):/u.test(line));
+  if (hasPythonTraceback) {
+    return lines[lines.length - 1];
+  }
+  const errorLine = [...lines].reverse().find((line) => /^(?:[A-Za-z_][\w.]*(?:Error|Exception)|SyntaxError|OSError|PermissionError|FileNotFoundError|ModuleNotFoundError|ImportError|Error):/u.test(line));
+  return errorLine ?? lines[0];
+}
+function formatMcpExitError(code, sig, stderr) {
+  const trimmed = stderr.trim();
+  const base = `MCP server exited unexpectedly (code=${String(code)}, signal=${String(sig)})`;
+  if (!trimmed)
+    return `${base}.`;
+  const headline = extractMcpStderrHeadline(trimmed);
+  if (headline && !trimmed.startsWith(headline)) {
+    return `${base}: ${headline} | stderr: ${trimmed}`;
+  }
+  return `${base}. stderr: ${trimmed}`;
+}
 function terminateChild(child) {
   if (child.exitCode !== null || child.killed)
     return;
@@ -3899,7 +3921,7 @@ async function withMcpSession(launch, timeoutMs, action, signal) {
     rejectAll(err instanceof Error ? err : new Error(String(err)));
   });
   child.once("exit", (code, sig) => {
-    rejectAll(new Error(`MCP server exited unexpectedly (code=${String(code)}, signal=${String(sig)}).${stderr ? ` stderr: ${stderr.trim()}` : ""}`));
+    rejectAll(new Error(formatMcpExitError(code, sig, stderr)));
   });
   const rl = createInterface({ input: child.stdout });
   rl.on("line", (line) => {
@@ -4061,6 +4083,22 @@ import { promisify as promisify2 } from "node:util";
 var execFileAsync2 = promisify2(execFile3);
 var CREOSON_DEFAULT_PORT = 9056;
 var CREOSON_DOWNLOAD_URL = "https://github.com/SimplifiedLogic/creoson/releases/download/v3.0.2/CreosonServerWithSetup-3.0.2-win64.zip";
+var CREOSON_MIRROR_PREFIXES = [
+  "https://ghfast.top/",
+  "https://gh-proxy.org/"
+];
+function buildCreosonDownloadUrls(primaryUrl) {
+  const trimmed = primaryUrl.trim();
+  if (!trimmed)
+    return [];
+  const urls = [trimmed];
+  if (/^https:\/\/github\.com\//iu.test(trimmed)) {
+    for (const prefix of CREOSON_MIRROR_PREFIXES) {
+      urls.push(`${prefix}${trimmed}`);
+    }
+  }
+  return urls;
+}
 function resolveCreosonHomeDir(homeDir) {
   return join6(homeDir, "bridges", "creoson");
 }
@@ -4351,10 +4389,16 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
       '$ErrorActionPreference = "Stop"',
       "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
       "[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072",
-      "$wc = New-Object System.Net.WebClient",
-      "$wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()",
-      "$wc.Proxy.Credentials = [System.Net.CredentialCache]::DefaultCredentials",
-      "$wc.DownloadFile($env:EA_DL_URL, $env:EA_DL_DEST)"
+      "try {",
+      "  $wc = New-Object System.Net.WebClient",
+      "  $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()",
+      "  $wc.Proxy.Credentials = [System.Net.CredentialCache]::DefaultCredentials",
+      "  $wc.DownloadFile($env:EA_DL_URL, $env:EA_DL_DEST)",
+      "} catch {",
+      "  $inner = if ($_.Exception.InnerException) { $_.Exception.InnerException.Message } else { $_.Exception.Message }",
+      "  [Console]::Error.WriteLine($inner)",
+      "  exit 1",
+      "}"
     ].join("\n");
     try {
       await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
@@ -4393,8 +4437,26 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env) {
   const targetDir = resolveCreosonHomeDir(homeDir);
   const zipPath = join6(targetDir, ".creoson-download.zip");
   mkdirSync3(targetDir, { recursive: true });
+  const candidateUrls = buildCreosonDownloadUrls(downloadUrl);
+  const downloadErrors = [];
+  let downloaded = false;
   try {
-    await downloadBinaryWithProxy(downloadUrl, zipPath);
+    for (let i = 0; i < candidateUrls.length; i += 1) {
+      const candidate = candidateUrls[i];
+      const label = i === 0 ? "primary" : `mirror-${String(i)}`;
+      const attemptTimeoutMs = i === 0 ? 6e4 : 12e4;
+      try {
+        rmSync(zipPath, { force: true });
+        await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs);
+        downloaded = true;
+        break;
+      } catch (err) {
+        downloadErrors.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    if (!downloaded) {
+      throw new Error(downloadErrors.join(" | ") || `Failed to download ${downloadUrl}`);
+    }
     await extractZipWindows(zipPath, targetDir);
   } finally {
     rmSync(zipPath, { force: true });
@@ -7820,6 +7882,47 @@ function isWindowsStorePythonStub(exePath) {
 function firstLine(text) {
   return text.split(/\r?\n/u).map((s) => s.trim()).find(Boolean) ?? "";
 }
+function isWindowsAppControlBlocked(text) {
+  if (!text)
+    return false;
+  return /应用程序控制策略已阻止此文件|application control policy has blocked this file|ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION|0x800711c7|\bWinError\s+4551\b/iu.test(text);
+}
+function formatWindowsAppControlGuidance(homeDir, triggerLine) {
+  const targetDir = homeDir?.trim() || "~/.engiaxis-connector";
+  const prefix = triggerLine?.trim() ? `Windows \u5B89\u5168\u7B56\u7565\u62E6\u622A\u4E86 Python \u6269\u5C55\u52A0\u8F7D\uFF08${triggerLine.trim()}\uFF09\u3002` : "Windows \u5B89\u5168\u7B56\u7565\u62E6\u622A\u4E86 Python \u6269\u5C55\u6587\u4EF6\u52A0\u8F7D\uFF08Win11 \u667A\u80FD\u5E94\u7528\u63A7\u5236 / WDAC\uFF09\u3002";
+  return `${prefix}\u89E3\u51B3\u65B9\u6CD5\uFF1A1\uFF09\u4E2A\u4EBA/\u975E\u57DF\u63A7 Windows 11 \u8BF7\u6253\u5F00\u300CWindows \u5B89\u5168\u4E2D\u5FC3\u300D\u2192\u300C\u5E94\u7528\u548C\u6D4F\u89C8\u5668\u63A7\u5236\u300D\u2192\u300C\u667A\u80FD\u5E94\u7528\u63A7\u5236\u8BBE\u7F6E\u300D\u2192 \u8BBE\u4E3A\u300C\u5173\u95ED\u300D\uFF0C\u56DE\u5230\u8FDE\u63A5\u5668\u91CD\u65B0\u70B9\u300C+\u300D\u5373\u53EF\uFF1B2\uFF09\u4F01\u4E1A\u57DF\u63A7\u7535\u8111\u8BF7\u8054\u7CFB IT \u5C06\u76EE\u5F55 ${targetDir} \u52A0\u5165\u5E94\u7528\u7A0B\u5E8F\u63A7\u5236\u767D\u540D\u5355\uFF0C\u6216\u5B89\u88C5\u5E26\u5B98\u65B9\u6570\u5B57\u7B7E\u540D\u7684 Python 3.12\uFF08\u52FE\u9009 Add python.exe to PATH\uFF09\u540E\u91CD\u8BD5\u3002`;
+}
+function probePythonStdlibHealth(pythonExe, timeoutMs = 4500) {
+  if (!pythonExe || isWindowsStorePythonStub(pythonExe)) {
+    return { ok: false, detail: "invalid-python-executable" };
+  }
+  try {
+    const res = spawnSync(pythonExe, ["-c", "import sys, socket, ssl, asyncio, json"], {
+      encoding: "utf8",
+      timeout: timeoutMs,
+      windowsHide: true
+    });
+    if (res.status === 0 && !res.error)
+      return { ok: true };
+    const combined = `${res.stderr ?? ""}
+${res.stdout ?? ""}
+${res.error?.message ?? ""}`.trim();
+    const lines = combined.split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
+    const lastLine = lines[lines.length - 1] ?? `exit=${String(res.status ?? "null")}`;
+    return {
+      ok: false,
+      ...isWindowsAppControlBlocked(combined) ? { appControlBlocked: true } : {},
+      detail: lastLine.slice(0, 260)
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      ...isWindowsAppControlBlocked(msg) ? { appControlBlocked: true } : {},
+      detail: msg.slice(0, 260)
+    };
+  }
+}
 function probePythonCandidate(command, argsPrefix = [], minMinor = 10) {
   if (isWindowsStorePythonStub(command))
     return { ok: false };
@@ -7827,14 +7930,24 @@ function probePythonCandidate(command, argsPrefix = [], minMinor = 10) {
     const res = spawnSync(command, [
       ...argsPrefix,
       "-c",
-      'import sys; print(sys.executable); print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")'
+      'import sys, socket, ssl, asyncio, json; print(sys.executable); print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")'
     ], {
       encoding: "utf8",
-      timeout: 4500,
+      timeout: 6e3,
       windowsHide: true
     });
-    if (res.status !== 0)
-      return { ok: false };
+    if (res.status !== 0 || res.error) {
+      const combined = `${res.stderr ?? ""}
+${res.stdout ?? ""}
+${res.error?.message ?? ""}`.trim();
+      const lines2 = combined.split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
+      const lastLine = lines2[lines2.length - 1];
+      return {
+        ok: false,
+        ...isWindowsAppControlBlocked(combined) ? { appControlBlocked: true } : {},
+        ...lastLine ? { errorDetail: lastLine.slice(0, 260) } : {}
+      };
+    }
     const lines = (res.stdout ?? "").split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
     const executable = lines[0] ?? "";
     const version = lines[1] ?? "";
@@ -7848,8 +7961,13 @@ function probePythonCandidate(command, argsPrefix = [], minMinor = 10) {
     if (major < 3 || major === 3 && minor < minMinor)
       return { ok: false };
     return { ok: true, executable, version, major, minor };
-  } catch {
-    return { ok: false };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      ...isWindowsAppControlBlocked(msg) ? { appControlBlocked: true } : {},
+      errorDetail: msg.slice(0, 260)
+    };
   }
 }
 function collectWindowsNonPathPythonCandidates() {
@@ -8580,7 +8698,7 @@ function installManagedPython(homeDir, options = {}) {
         return {
           ok: false,
           target: "python",
-          message: "Python \u72EC\u7ACB\u5305\u81EA\u68C0\u672A\u901A\u8FC7\uFF0C\u5DF2\u81EA\u52A8\u56DE\u6EDA\u3002"
+          message: verify2.appControlBlocked ? formatWindowsAppControlGuidance(homeDir, verify2.errorDetail) : `Python \u72EC\u7ACB\u5305\u81EA\u68C0\u672A\u901A\u8FC7${verify2.errorDetail ? `\uFF08${verify2.errorDetail}\uFF09` : ""}\uFF0C\u5DF2\u81EA\u52A8\u56DE\u6EDA\u3002`
         };
       }
       await rm(targetDir, { recursive: true, force: true });
@@ -9458,6 +9576,18 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       signal: options.signal
     });
     if (!probe.ok) {
+      const combinedProbeErr = `${probe.error ?? ""}
+${probe.stderr ?? ""}`;
+      if (isWindowsAppControlBlocked(combinedProbeErr)) {
+        const headline = extractMcpStderrHeadline(probe.stderr ?? probe.error ?? "");
+        return {
+          ok: false,
+          id,
+          stage: "probe",
+          code: "app-control-blocked",
+          detail: formatWindowsAppControlGuidance(this.config.homeDir, headline)
+        };
+      }
       return {
         ok: false,
         id,
@@ -9688,6 +9818,21 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       candidates: this.config.pythonCandidates,
       minMinor: spec.minPythonMinor ?? 10
     });
+    if (existsSync14(venvPython)) {
+      const venvHealth = probePythonStdlibHealth(venvPython);
+      if (!venvHealth.ok) {
+        if (venvHealth.appControlBlocked && !discoveredPy) {
+          return {
+            ok: false,
+            code: "app-control-blocked",
+            detail: formatWindowsAppControlGuidance(this.config.homeDir, venvHealth.detail)
+          };
+        }
+        await rm2(runtimeDir, { recursive: true, force: true }).catch(() => {
+        });
+        await mkdir3(runtimeDir, { recursive: true });
+      }
+    }
     let autoProvisionError;
     if (!existsSync14(venvPython) && !discoveredPy && this.config.autoProvisionRuntime !== false) {
       const autoRes = await ensureManagedPythonAndUv(this.config.homeDir, { signal });
@@ -9700,6 +9845,13 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         });
       } else {
         autoProvisionError = autoRes.message;
+        if (isWindowsAppControlBlocked(autoRes.message)) {
+          return {
+            ok: false,
+            code: "app-control-blocked",
+            detail: autoRes.message
+          };
+        }
       }
     }
     let subEnv = makeSubEnv();
@@ -11488,7 +11640,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.15";
+var CONNECTOR_VERSION = "1.6.16";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
