@@ -313,12 +313,12 @@ var SOFTWARE_CATALOG = [
     runtime: "node",
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/AutoCAD`,
-    prerequisitesEn: "Installed Windows AutoCAD (2024 baseline; supports 2019\u20132024 .NET Framework 4.8). One-Click Connect installs Node.js MCP dependencies and builds/registers the user-level AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins when AutoCAD + .NET SDK are present (restart AutoCAD or NETLOAD AutoCAD.Agent.dll).",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD\uFF082024 \u57FA\u7EBF\u9A8C\u8BC1\uFF0C\u652F\u6301 2019\u20132024 .NET 4.8\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF1B\u672C\u673A\u5B58\u5728 AutoCAD \u4E0E .NET SDK \u65F6\u8FD8\u4F1A\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
-    supportedVersionsEn: "2019 \u2013 2024 (.NET Framework 4.8; AutoCAD 2024 baseline verified)",
-    supportedVersionsZh: "2019 \u2013 2024\uFF08.NET Framework 4.8\uFF1BAutoCAD 2024 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
+    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically builds/registers the matching-version AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins when AutoCAD + .NET SDK are present.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u81EA\u52A8\u7F16\u8BD1\u6CE8\u518C\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
+    supportedVersionsEn: "2019 \u2013 2027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10)",
+    supportedVersionsZh: "2019 \u2013 2027\uFF08\u652F\u6301 .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09",
     capabilities: [
-      "AutoCAD MCP v0.1.0 (main-thread .NET named-pipe bridge)",
+      "AutoCAD MCP v0.1.0 (2019\u20132027 multi-version .NET named-pipe bridge)",
       "Multi-instance PID discovery & active drawing status",
       "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
       "Entity geometry readback by handle/layer & safe DWG copy export"
@@ -329,7 +329,12 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/AutoCAD",
       bundledDir: "autocad",
-      minSourceVersion: "0.1.0"
+      minSourceVersion: "0.1.0",
+      requiredSourceFiles: [
+        "plugin/AutoCAD.Compatibility.props",
+        "plugin/WireJson.cs",
+        "build-matrix.ps1"
+      ]
     },
     launch: {
       kind: "node-script",
@@ -4799,7 +4804,7 @@ function renderCreoMcpLauncherPy(bridgeConfigPath, defaultPort = CREOSON_DEFAULT
 // packages/core/dist/bridges/in-app-plugins.js
 import { execFile as execFile4 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { chmodSync, cpSync, existsSync as existsSync7, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync2, writeFileSync as writeFileSync3 } from "node:fs";
+import { chmodSync, cpSync, existsSync as existsSync7, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync2, statSync as statSync4, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir } from "node:os";
 import { basename as basename2, dirname as dirname8, join as join7, resolve as resolve4 } from "node:path";
 import { promisify as promisify3 } from "node:util";
@@ -5611,16 +5616,59 @@ function inspectNxPlugin(ctx) {
   };
 }
 var AUTOCAD_BUNDLE_NAME = "EngiAxisAutoCADMCP.bundle";
+function detectAutoCadNetCoreMajor(acadDir) {
+  for (const cfg of ["acad.runtimeconfig.json", "accoreconsole.runtimeconfig.json"]) {
+    const p = join7(acadDir, cfg);
+    if (!existsSync7(p))
+      continue;
+    try {
+      const text = readFileSync5(p, "utf8");
+      if (/"version"\s*:\s*"10\./iu.test(text) || /net10\.0/iu.test(text))
+        return "10";
+      if (/"version"\s*:\s*"8\./iu.test(text) || /net8\.0/iu.test(text))
+        return "8";
+    } catch {
+    }
+  }
+  return "8";
+}
+function resolveAutoCadBuildTarget(acadDir) {
+  const yearMatch = acadDir ? /\b(20(?:19|2[0-7]))\b/u.exec(acadDir) : null;
+  const year = yearMatch?.[1] ?? "2024";
+  switch (year) {
+    case "2019":
+      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
+    case "2020":
+      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
+    case "2021":
+    case "2022":
+    case "2023":
+    case "2024":
+      return { year, tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
+    case "2025": {
+      const runtime = acadDir ? detectAutoCadNetCoreMajor(acadDir) : "8";
+      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.0", seriesMax: "R25.0" };
+    }
+    case "2026": {
+      const runtime = acadDir ? detectAutoCadNetCoreMajor(acadDir) : "8";
+      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.1", seriesMax: "R25.1" };
+    }
+    case "2027":
+      return { year, tfm: "net10.0-windows", runtime: "10", seriesMin: "R26.0", seriesMax: "R26.0" };
+    default:
+      return { year: "2024", tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
+  }
+}
 function resolveAutoCadBundleDir(ctx) {
   return join7(resolveAppData(ctx), "Autodesk", "ApplicationPlugins", AUTOCAD_BUNDLE_NAME);
 }
-function renderAutoCadPackageContentsXml() {
+function renderAutoCadPackageContentsXml(target) {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
     '  <CompanyDetails Name="EngiAxis" />',
-    '  <Components Description="AutoCAD 2019-2024 .NET Framework 4.8 Bridge">',
-    '    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.0" SeriesMax="R24.3" />',
+    `  <Components Description="AutoCAD ${target.year} (${target.tfm}) Bridge">`,
+    `    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="${target.seriesMin}" SeriesMax="${target.seriesMax}" />`,
     '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
     '      <Commands GroupName="CADAGENTHUB">',
     '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
@@ -5644,6 +5692,32 @@ function resolveAutoCadInstallDir(discoveredExecutable, env = process.env) {
   }
   return void 0;
 }
+function autoCadDllNeedsRebuild(sourceDir, dllPath) {
+  if (!existsSync7(dllPath))
+    return true;
+  try {
+    const dllMtime = statSync4(dllPath).mtimeMs;
+    for (const rel of ["plugin/Bridge.cs", "plugin/Drawing.cs", "plugin/WireJson.cs", "plugin/AutoCAD.Compatibility.props", "plugin/AutoCAD.Agent.csproj"]) {
+      const p = join7(sourceDir, ...rel.split("/"));
+      if (existsSync7(p) && statSync4(p).mtimeMs > dllMtime)
+        return true;
+    }
+  } catch {
+    return true;
+  }
+  return false;
+}
+function findBuiltAutoCadDll(sourceDir, preferredTfm) {
+  const preferred = join7(sourceDir, "plugin", "bin", "Release", preferredTfm, "AutoCAD.Agent.dll");
+  if (existsSync7(preferred))
+    return preferred;
+  for (const tfm of ["net48", "net47", "net8.0-windows", "net10.0-windows"]) {
+    const cand = join7(sourceDir, "plugin", "bin", "Release", tfm, "AutoCAD.Agent.dll");
+    if (existsSync7(cand))
+      return cand;
+  }
+  return void 0;
+}
 async function installAutoCadPlugin(ctx) {
   if ((ctx.platform ?? process.platform) !== "win32") {
     return {
@@ -5655,37 +5729,46 @@ async function installAutoCadPlugin(ctx) {
     };
   }
   const csproj = join7(ctx.sourceDir, "plugin", "AutoCAD.Agent.csproj");
-  const builtDll = join7(ctx.sourceDir, "plugin", "bin", "Release", "net48", "AutoCAD.Agent.dll");
   const acadDir = resolveAutoCadInstallDir(ctx.discoveredExecutable, ctx.env ?? process.env);
-  if (!existsSync7(builtDll)) {
-    if (!existsSync7(csproj)) {
-      return {
-        ok: false,
-        id: "autocad",
-        installedPaths: [],
-        restartRequired: false,
-        message: "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002"
-      };
-    }
-    if (!acadDir) {
-      return {
-        ok: false,
-        id: "autocad",
-        installedPaths: [],
-        restartRequired: false,
-        message: "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u90E8\u7F72\u3002"
-      };
-    }
-    try {
-      await execFileAsync3("dotnet", ["build", csproj, "-c", "Release", `-p:AutoCADDir=${acadDir}`], { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true });
-    } catch (err) {
-      return {
-        ok: false,
-        id: "autocad",
-        installedPaths: [],
-        restartRequired: false,
-        message: `AutoCAD .NET \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u672C\u673A\u5B89\u88C5 .NET SDK + .NET 4.8 \u5F00\u53D1\u5305\uFF09\uFF1A${err instanceof Error ? err.message.split(/\r?\n/u)[0] : String(err)}`
-      };
+  const target = resolveAutoCadBuildTarget(acadDir ?? ctx.discoveredExecutable);
+  let builtDll = join7(ctx.sourceDir, "plugin", "bin", "Release", target.tfm, "AutoCAD.Agent.dll");
+  if (autoCadDllNeedsRebuild(ctx.sourceDir, builtDll)) {
+    if (existsSync7(csproj) && acadDir) {
+      const buildArgs = [
+        "build",
+        csproj,
+        "-c",
+        "Release",
+        `-p:AutoCADVersion=${target.year}`,
+        `-p:AutoCADDir=${acadDir}`,
+        ...target.runtime ? [`-p:AutoCADRuntime=${target.runtime}`] : []
+      ];
+      try {
+        await execFileAsync3("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true });
+      } catch (err) {
+        if (!existsSync7(builtDll)) {
+          return {
+            ok: false,
+            id: "autocad",
+            installedPaths: [],
+            restartRequired: false,
+            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${err instanceof Error ? err.message.split(/\r?\n/u)[0] : String(err)}`
+          };
+        }
+      }
+    } else if (!existsSync7(builtDll)) {
+      const fallback = findBuiltAutoCadDll(ctx.sourceDir, target.tfm);
+      if (fallback) {
+        builtDll = fallback;
+      } else {
+        return {
+          ok: false,
+          id: "autocad",
+          installedPaths: [],
+          restartRequired: false,
+          message: !existsSync7(csproj) ? "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002" : "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD 2019\u20132027 \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u90E8\u7F72\u3002"
+        };
+      }
     }
   }
   if (!existsSync7(builtDll)) {
@@ -5694,7 +5777,7 @@ async function installAutoCadPlugin(ctx) {
       id: "autocad",
       installedPaths: [],
       restartRequired: false,
-      message: "\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u751F\u6210 plugin/bin/Release/net48/AutoCAD.Agent.dll\u3002"
+      message: `\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u751F\u6210 plugin/bin/Release/${target.tfm}/AutoCAD.Agent.dll\u3002`
     };
   }
   const bundleDir = resolveAutoCadBundleDir(ctx);
@@ -5703,13 +5786,13 @@ async function installAutoCadPlugin(ctx) {
   const xmlPath = join7(bundleDir, "PackageContents.xml");
   mkdirSync4(contentsDir, { recursive: true });
   cpSync(builtDll, dstDll, { force: true });
-  writeFileSync3(xmlPath, renderAutoCadPackageContentsXml(), "utf8");
+  writeFileSync3(xmlPath, renderAutoCadPackageContentsXml(target), "utf8");
   return {
     ok: true,
     id: "autocad",
     installedPaths: [bundleDir, dstDll, xmlPath],
     restartRequired: true,
-    message: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u76F4\u63A5\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
+    message: `\u5DF2\u4E3A AutoCAD ${target.year} (${target.tfm}) \u90E8\u7F72 Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
   };
 }
 function uninstallAutoCadPlugin(ctx) {
@@ -5739,8 +5822,8 @@ function inspectAutoCadPlugin(ctx) {
       detail: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6 (${bundleDll})`
     };
   }
-  const sourceBuiltDll = ctx.sourceDir ? join7(ctx.sourceDir, "plugin", "bin", "Release", "net48", "AutoCAD.Agent.dll") : "";
-  if (sourceBuiltDll && existsSync7(sourceBuiltDll)) {
+  const sourceBuiltDll = ctx.sourceDir ? findBuiltAutoCadDll(ctx.sourceDir, "net48") : void 0;
+  if (sourceBuiltDll) {
     return {
       supported: true,
       installed: true,
@@ -5752,7 +5835,7 @@ function inspectAutoCadPlugin(ctx) {
     supported: true,
     installed: false,
     installedPaths: [],
-    detail: "\u5C1A\u672A\u90E8\u7F72 AutoCAD .NET \u6865\u63A5\u63D2\u4EF6\uFF08\u652F\u6301\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C Autoloader\uFF09"
+    detail: "\u5C1A\u672A\u90E8\u7F72 AutoCAD 2019\u20132027 .NET \u6865\u63A5\u63D2\u4EF6\uFF08\u652F\u6301\u6309\u7248\u672C\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C Autoloader\uFF09"
   };
 }
 function inspectInAppPlugin(id, ctx = {}) {
@@ -6433,7 +6516,7 @@ ${managerBlock}
 }
 
 // packages/core/dist/hosts/workbuddy.js
-import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync4, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync6 } from "node:fs";
 import { homedir as homedir4 } from "node:os";
 import { dirname as dirname11, isAbsolute as isAbsolute2, join as join10 } from "node:path";
 function latestWorkBuddyMtime(dir) {
@@ -6443,7 +6526,7 @@ function latestWorkBuddyMtime(dir) {
     if (!existsSync10(file))
       continue;
     try {
-      const mtime = statSync4(file).mtimeMs;
+      const mtime = statSync5(file).mtimeMs;
       if (mtime > latest)
         latest = mtime;
     } catch {
@@ -7334,7 +7417,7 @@ function detectAgentHosts(allowedAdapters, options = {}) {
 }
 
 // packages/core/dist/hosts/doubao.js
-import { chmodSync as chmodSync2, existsSync as existsSync12, mkdirSync as mkdirSync9, readdirSync as readdirSync4, readFileSync as readFileSync10, statSync as statSync5, writeFileSync as writeFileSync8 } from "node:fs";
+import { chmodSync as chmodSync2, existsSync as existsSync12, mkdirSync as mkdirSync9, readdirSync as readdirSync4, readFileSync as readFileSync10, statSync as statSync6, writeFileSync as writeFileSync8 } from "node:fs";
 import { homedir as homedir6 } from "node:os";
 import { dirname as dirname13, isAbsolute as isAbsolute4, join as join12, resolve as resolve5 } from "node:path";
 var DOUBAO_DEFAULT_UI_PORT = 48766;
@@ -7519,7 +7602,7 @@ function resolveDoubaoProfileDir(userDataDir = resolveDoubaoUserDataDir()) {
         const existsWs = existsSync12(ws);
         let mtime = 0;
         try {
-          mtime = statSync5(existsWs ? ws : dir).mtimeMs;
+          mtime = statSync6(existsWs ? ws : dir).mtimeMs;
         } catch {
           mtime = 0;
         }
@@ -10165,7 +10248,7 @@ default = true
 }
 
 // packages/core/dist/dsh-skills.js
-import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync6, writeFileSync as writeFileSync12 } from "node:fs";
+import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync7, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir10 } from "node:os";
 import { basename as basename4, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
 var DSH_SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -10605,7 +10688,7 @@ function listRelativeFiles(rootDir, curDir = rootDir, out = []) {
     const full = join16(curDir, name);
     let st;
     try {
-      st = statSync6(full);
+      st = statSync7(full);
     } catch {
       continue;
     }
@@ -11405,7 +11488,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.14";
+var CONNECTOR_VERSION = "1.6.15";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {

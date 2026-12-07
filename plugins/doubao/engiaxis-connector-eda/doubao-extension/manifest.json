@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EngiAxis 工程连接器 · EDA 版",
   "short_name": "EngiAxis",
-  "version": "1.6.14",
+  "version": "1.6.15",
   "description": "覆盖 Keysight ADS、KiCad 及规划中的嘉立创EDA（EasyEDA Pro）、Altium Designer 等 4 款 EDA 电路软件。 (豆包桌面端原生右侧边栏工作区)",
   "permissions": [
     "sidePanel",
