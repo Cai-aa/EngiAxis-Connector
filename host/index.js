@@ -3999,7 +3999,7 @@ import { pipeline } from "node:stream/promises";
 import { promisify as promisify2 } from "node:util";
 var execFileAsync2 = promisify2(execFile3);
 var CREOSON_DEFAULT_PORT = 9056;
-var CREOSON_DOWNLOAD_URL = "https://github.com/SimplifiedLogic/creoson/releases/download/3.0.2/CreosonServerWithSetup-3.0.2-win64.zip";
+var CREOSON_DOWNLOAD_URL = "https://github.com/SimplifiedLogic/creoson/releases/download/v3.0.2/CreosonServerWithSetup-3.0.2-win64.zip";
 function resolveCreosonHomeDir(homeDir) {
   return join6(homeDir, "bridges", "creoson");
 }
@@ -4231,6 +4231,33 @@ function discoverCreosonInstallDir(options) {
   }
   return void 0;
 }
+function decodeWindowsBuffer(raw) {
+  if (!raw)
+    return "";
+  if (typeof raw === "string")
+    return raw;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    try {
+      return new TextDecoder("gb18030").decode(raw);
+    } catch {
+      return raw.toString("utf8");
+    }
+  }
+}
+function summarizeSubprocessError(err) {
+  if (err && typeof err === "object") {
+    const e = err;
+    const decoded = `${decodeWindowsBuffer(e.stderr)}
+${decodeWindowsBuffer(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s) => s && !/^[~+]+$/u.test(s) && !/^CategoryInfo\s*:/iu.test(s) && !/^FullyQualifiedErrorId\s*:/iu.test(s) && !/^所在位置\s/u.test(s));
+    if (decoded.length > 0)
+      return decoded[0].slice(0, 260);
+    if (typeof e.message === "string" && e.message.trim())
+      return e.message.trim().split(/\r?\n/u)[0].slice(0, 260);
+  }
+  return String(err);
+}
 async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
   mkdirSync3(dirname7(destPath), { recursive: true });
   const proxyUrl = detectSystemProxyUrl(url);
@@ -4238,11 +4265,11 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
   if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
     try {
       const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
-      await execFileAsync2(curlBin, ["-fsSL", "--max-time", String(Math.ceil(timeoutMs / 1e3)), "-x", proxyUrl, "-o", destPath, url], { timeout: timeoutMs + 5e3, windowsHide: true });
+      await execFileAsync2(curlBin, ["-fsSL", "--max-time", String(Math.ceil(timeoutMs / 1e3)), "-x", proxyUrl, "-o", destPath, url], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
       if (existsSync6(destPath) && statSync3(destPath).size > 1024)
         return;
     } catch (err) {
-      errors.push(`curl-proxy(${proxyUrl}): ${err instanceof Error ? err.message : String(err)}`);
+      errors.push(`curl-proxy(${proxyUrl}): ${summarizeSubprocessError(err)}`);
     }
   }
   try {
@@ -4261,6 +4288,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
   if (process.platform === "win32") {
     const psScript = [
       '$ErrorActionPreference = "Stop"',
+      "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
       "[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072",
       "$wc = New-Object System.Net.WebClient",
       "$wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()",
@@ -4271,12 +4299,13 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
       await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         timeout: timeoutMs + 5e3,
         windowsHide: true,
+        encoding: "buffer",
         env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: destPath }
       });
       if (existsSync6(destPath) && statSync3(destPath).size > 1024)
         return;
     } catch (err) {
-      errors.push(`wininet: ${err instanceof Error ? err.message : String(err)}`);
+      errors.push(`wininet: ${summarizeSubprocessError(err)}`);
     }
   }
   throw new Error(errors.join("; ") || `Failed to download ${url}`);
@@ -4285,13 +4314,19 @@ async function extractZipWindows(zipPath, destDir) {
   mkdirSync3(destDir, { recursive: true });
   const psScript = [
     '$ErrorActionPreference = "Stop"',
+    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
     "Expand-Archive -LiteralPath $env:EA_ZIP_SRC -DestinationPath $env:EA_ZIP_DST -Force"
   ].join("\n");
-  await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
-    timeout: 12e4,
-    windowsHide: true,
-    env: { ...process.env, EA_ZIP_SRC: zipPath, EA_ZIP_DST: destDir }
-  });
+  try {
+    await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+      timeout: 12e4,
+      windowsHide: true,
+      encoding: "buffer",
+      env: { ...process.env, EA_ZIP_SRC: zipPath, EA_ZIP_DST: destDir }
+    });
+  } catch (err) {
+    throw new Error(`\u89E3\u538B CREOSON \u538B\u7F29\u5305\u5931\u8D25: ${summarizeSubprocessError(err)}`);
+  }
 }
 async function provisionCreosonRuntime(homeDir, downloadUrl, env) {
   const targetDir = resolveCreosonHomeDir(homeDir);
@@ -7660,20 +7695,74 @@ function discoverPythonInterpreter(options = {}) {
   }
   return null;
 }
-function probeSimpleVersion(command, args = ["--version"]) {
+function formatExitStatus(status) {
+  if (status === null || status === void 0)
+    return "no-exit-code";
+  if (status < 0 || status > 65535) {
+    const unsigned = status >>> 0;
+    return `0x${unsigned.toString(16).toUpperCase().padStart(8, "0")}`;
+  }
+  return String(status);
+}
+function probeSimpleVersion(command, args = ["--version"], timeoutMs = 3500) {
   try {
     const res = spawnSync(command, [...args], {
       encoding: "utf8",
-      timeout: 3500,
+      timeout: timeoutMs,
       windowsHide: true,
       shell: process.platform === "win32" && /\.(cmd|bat)$/iu.test(command)
     });
     const out = firstLine(`${res.stdout ?? ""}
 ${res.stderr ?? ""}`);
-    return { ok: res.status === 0 && out.length > 0, output: out };
-  } catch {
-    return { ok: false, output: "" };
+    if (res.status === 0 && out.length > 0 && !res.error) {
+      return { ok: true, output: out, status: 0 };
+    }
+    const errCode = res.error?.code;
+    const parts = [];
+    if (errCode)
+      parts.push(errCode);
+    if (res.signal)
+      parts.push(`signal=${res.signal}`);
+    if (res.status !== null && res.status !== 0)
+      parts.push(`exit=${formatExitStatus(res.status)}`);
+    if (out)
+      parts.push(out.slice(0, 160));
+    else if (res.error?.message && !errCode)
+      parts.push(res.error.message.slice(0, 160));
+    return {
+      ok: false,
+      output: out,
+      ...errCode ? { errorCode: errCode } : {},
+      status: res.status,
+      detail: parts.join(", ") || "\u65E0\u7248\u672C\u8F93\u51FA"
+    };
+  } catch (err) {
+    const errCode = err?.code;
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      output: "",
+      ...errCode ? { errorCode: errCode } : {},
+      status: null,
+      detail: errCode ? `${errCode}: ${msg}` : msg
+    };
   }
+}
+async function probeNewlyExtractedBinary(command, args = ["--version"], options = {}) {
+  const timeoutMs = options.timeoutMs ?? 15e3;
+  const maxAttempts = Math.max(1, options.maxAttempts ?? 3);
+  const retryDelayMs = options.retryDelayMs ?? 1e3;
+  const runProbe = options.probeFn ?? probeSimpleVersion;
+  let last = { ok: false, output: "", detail: "\u672A\u6267\u884C\u6821\u9A8C" };
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    last = runProbe(command, args, timeoutMs);
+    if (last.ok)
+      return last;
+    if (attempt < maxAttempts) {
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, retryDelayMs * attempt));
+    }
+  }
+  return last;
 }
 function discoverUvRuntime(homeDir) {
   if (homeDir) {
@@ -8082,10 +8171,16 @@ function installManagedUv(homeDir, options = {}) {
           if (existsSync13(stagedUvx))
             chmodSync3(stagedUvx, 493);
         }
-        const verify2 = probeSimpleVersion(stagedExe, ["--version"]);
+        const verify2 = await probeNewlyExtractedBinary(stagedExe, ["--version"], {
+          timeoutMs: 15e3,
+          maxAttempts: 3,
+          retryDelayMs: 1e3
+        });
         if (!verify2.ok) {
           await rm(stagingDir, { recursive: true, force: true });
-          errors.push(`${wheel.url}: \u89E3\u538B\u540E\u7684 uv \u6821\u9A8C\u8FD0\u884C\u5931\u8D25`);
+          const reason = verify2.detail ? `\uFF08${verify2.detail}\uFF09` : "";
+          const avHint = process.platform === "win32" ? `\uFF1B\u82E5\u672C\u673A\u5F00\u542F\u4E86 Windows Defender \u6216\u6740\u6BD2\u8F6F\u4EF6\uFF0C\u8BF7\u5C06 ${homeDir} \u52A0\u5165\u767D\u540D\u5355\u540E\u91CD\u8BD5\uFF08\u5DF2\u5C31\u7EEA\u6258\u7BA1 Python \u65F6\u4E0D\u5F71\u54CD\u6B63\u5E38\u8FDE\u63A5\u5DE5\u7A0B\u8F6F\u4EF6\uFF09` : "";
+          errors.push(`${wheel.url}: \u89E3\u538B\u540E\u7684 uv \u6821\u9A8C\u8FD0\u884C\u5931\u8D25${reason}${avHint}`);
           continue;
         }
         await rm(targetDir, { recursive: true, force: true });
@@ -8286,13 +8381,18 @@ function installManagedNode(homeDir, options = {}) {
           message: "Node.js \u4FBF\u643A\u5305\u89E3\u538B\u5B8C\u6210\uFF0C\u4F46\u672A\u627E\u5230 node.exe\u3002"
         };
       }
-      const verify2 = probeSimpleVersion(stagedExe, ["-v"]);
+      const verify2 = await probeNewlyExtractedBinary(stagedExe, ["-v"], {
+        timeoutMs: 15e3,
+        maxAttempts: 3,
+        retryDelayMs: 1e3
+      });
       if (!verify2.ok) {
         await rm(stagingDir, { recursive: true, force: true });
+        const reason = verify2.detail ? `\uFF08${verify2.detail}\uFF09` : "";
         return {
           ok: false,
           target: "node",
-          message: "Node.js \u4FBF\u643A\u5305\u81EA\u68C0\u672A\u901A\u8FC7\uFF0C\u5DF2\u81EA\u52A8\u56DE\u6EDA\u3002"
+          message: `Node.js \u4FBF\u643A\u5305\u81EA\u68C0\u672A\u901A\u8FC7${reason}\uFF0C\u5DF2\u81EA\u52A8\u56DE\u6EDA\u3002`
         };
       }
       const bundledNpmrc = join13(stagingDir, "node_modules", "npm", "npmrc");
@@ -11069,7 +11169,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.11";
+var CONNECTOR_VERSION = "1.6.12";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {

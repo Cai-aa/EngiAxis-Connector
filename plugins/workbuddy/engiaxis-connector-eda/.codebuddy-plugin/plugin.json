@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-eda",
-  "version": "1.6.11",
+  "version": "1.6.12",
   "description": "覆盖 Keysight ADS 及规划中的嘉立创EDA（EasyEDA Pro）、KiCad、Altium Designer 等 4 款 EDA 电路软件。",
   "description_en": "Connect Keysight ADS and planned EDA tools (EasyEDA Pro / JLC EDA, KiCad, Altium Designer) to AI desktop clients.",
   "author": {
