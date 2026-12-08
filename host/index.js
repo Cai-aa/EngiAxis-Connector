@@ -4365,7 +4365,7 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
     if (isDirectory(ptcDir))
       ptcParentRoots.add(ptcDir);
   }
-  if (process.platform === "win32") {
+  if (process.platform === "win32" && options.scanStandardRoots !== false) {
     for (const drive of ["C:", "D:", "E:", "F:", "G:"]) {
       for (const rel of ["Program Files\\PTC", "PTC"]) {
         const cand = join6(`${drive}\\`, rel);
@@ -4553,6 +4553,175 @@ function discoverCreosonInstallDir(options) {
       return info;
   }
   return void 0;
+}
+function inspectCreoPrerequisites(options) {
+  const platform2 = options.platform ?? process.platform;
+  if (platform2 !== "win32")
+    return [];
+  const env = options.env ?? process.env;
+  const port = options.port ?? CREOSON_DEFAULT_PORT;
+  const creosonHome = resolveCreosonHomeDir(options.homeDir);
+  const creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env);
+  const nativeLayout = creoCommonDir ? resolveCreoCommonNativeLayout(creoCommonDir) : void 0;
+  const pfcAsyncJar = discoverPfcAsyncJar(creoCommonDir, {
+    homeDir: options.homeDir,
+    hubRoots: options.hubRoots,
+    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? false,
+    ...options.scanStandardRoots !== void 0 ? { scanStandardRoots: options.scanStandardRoots } : {},
+    env
+  });
+  const runtime = discoverCreosonInstallDir({
+    homeDir: options.homeDir,
+    creoCommonDir,
+    hubRoots: options.hubRoots,
+    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? false,
+    env
+  });
+  const javaExe = runtime?.javaExe ?? discoverJavaExeForCreoson(creosonHome, creoCommonDir, env);
+  const hasCreosonJar = Boolean(runtime) || safeReaddir(creosonHome).some((name2) => /^(?:CreosonServer|creoson-core).+\.jar$/i.test(name2));
+  const checks = [];
+  if (!creoCommonDir) {
+    checks.push({
+      id: "creo-install",
+      labelZh: "PTC Creo \u4E3B\u7A0B\u5E8F\uFF08Common Files\uFF09",
+      labelEn: "PTC Creo Installation (Common Files)",
+      ok: false,
+      statusZh: "\u672A\u68C0\u6D4B\u5230\u5B89\u88C5\u76EE\u5F55",
+      statusEn: "Install directory not detected",
+      guideTitleZh: "\u8BF7\u5148\u5B89\u88C5\u6216\u6307\u5B9A Creo \u5B89\u88C5\u76EE\u5F55",
+      guideTitleEn: "Install or locate your PTC Creo folder",
+      guideStepsZh: [
+        "\u786E\u8BA4\u672C\u673A\u5DF2\u5B89\u88C5 Windows \u7248 PTC Creo Parametric 4.0 \u2013 13.x+\u3002",
+        "\u82E5\u5B89\u88C5\u5728\u81EA\u5B9A\u4E49\u8DEF\u5F84\uFF0C\u8BF7\u5C06 Creo \u5B89\u88C5\u76EE\u5F55\uFF08\u5982 D:\\Program Files\\PTC\\Creo 13.4.0.0\uFF09\u6216 parametric.exe \u8DEF\u5F84\u7C98\u8D34\u5230\u4E0B\u65B9\u8F93\u5165\u6846\uFF0C\u70B9\u51FB\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\u3002"
+      ],
+      guideStepsEn: [
+        "Ensure Windows PTC Creo Parametric 4.0 \u2013 13.x+ is installed on this PC.",
+        'If installed in a custom location, paste your Creo folder (e.g. D:\\Program Files\\PTC\\Creo 13.4.0.0) or parametric.exe path below and click "Save & Start".'
+      ]
+    });
+  } else if (!nativeLayout) {
+    checks.push({
+      id: "creo-install",
+      labelZh: "PTC Creo \u901A\u8BAF\u7EC4\u4EF6\uFF08pro_comm_msg.exe\uFF09",
+      labelEn: "PTC Creo Messaging Component (pro_comm_msg.exe)",
+      ok: false,
+      statusZh: `\u7F3A\u5C11 x86e_win64\\obj\\pro_comm_msg.exe`,
+      statusEn: "Missing x86e_win64\\obj\\pro_comm_msg.exe",
+      guideTitleZh: "\u4FEE\u590D Creo Common Files \u76EE\u5F55",
+      guideTitleEn: "Repair Creo Common Files",
+      guideStepsZh: [
+        `\u5F53\u524D\u76EE\u5F55\uFF08${creoCommonDir}\uFF09\u4E2D\u672A\u627E\u5230 x86e_win64\\obj\\pro_comm_msg.exe\u3002`,
+        "\u8BF7\u786E\u8BA4\u4E0B\u65B9\u8DEF\u5F84\u6307\u5411\u6B63\u786E\u7684 Creo Common Files \u76EE\u5F55\uFF0C\u6216\u8FD0\u884C Creo \u5B89\u88C5\u7A0B\u5E8F\u6267\u884C\u4FEE\u590D\u5B89\u88C5\u3002"
+      ],
+      guideStepsEn: [
+        `x86e_win64\\obj\\pro_comm_msg.exe was not found under ${creoCommonDir}.`,
+        "Verify the Creo Common Files path below or run Repair from the PTC Creo installer."
+      ]
+    });
+  } else {
+    checks.push({
+      id: "creo-install",
+      labelZh: "PTC Creo \u4E3B\u7A0B\u5E8F\u4E0E\u901A\u8BAF\u7EC4\u4EF6",
+      labelEn: "PTC Creo & Messaging Component",
+      ok: true,
+      statusZh: "\u5DF2\u5C31\u7EEA",
+      statusEn: "Ready"
+    });
+  }
+  if (pfcAsyncJar) {
+    checks.push({
+      id: "creo-jlink",
+      labelZh: "J-Link / OTK Java \u63A5\u53E3\uFF08pfcasync.jar\uFF09",
+      labelEn: "J-Link / OTK Java API (pfcasync.jar)",
+      ok: true,
+      statusZh: "\u5DF2\u5B89\u88C5",
+      statusEn: "Installed"
+    });
+  } else {
+    const cacheTarget = join6(creosonHome, "pfcasync.jar");
+    checks.push({
+      id: "creo-jlink",
+      labelZh: "J-Link / OTK Java \u63A5\u53E3\uFF08pfcasync.jar\uFF09",
+      labelEn: "J-Link / OTK Java API (pfcasync.jar)",
+      ok: false,
+      statusZh: "\u672A\u5B89\u88C5\uFF08\u9700\u5728 Creo \u4E2D\u52FE\u9009\u6B64\u514D\u8D39\u7EC4\u4EF6\uFF09",
+      statusEn: "Not installed (free Creo optional component)",
+      guideTitleZh: "\u5982\u4F55\u81EA\u884C\u8865\u88C5 / \u914D\u7F6E Creo J-Link\uFF08pfcasync.jar\uFF09",
+      guideTitleEn: "How to install or configure Creo J-Link (pfcasync.jar)",
+      guideStepsZh: [
+        "\u3010\u63A8\u8350 \xB7 \u5B98\u65B9\u81EA\u52A9\u8865\u88C5\u3011\u6253\u5F00 Creo \u5B89\u88C5\u5305\u4E2D\u7684 setup.exe\uFF08\u6216\u5728 Windows\u300C\u8BBE\u7F6E \u2192 \u5E94\u7528 \u2192 \u5DF2\u5B89\u88C5\u7684\u5E94\u7528\u300D\u4E2D\u627E\u5230 PTC Creo \u2192 \u70B9\u51FB\u300C\u4FEE\u6539\u300D\uFF09\u3002",
+        "\u5728\u5B89\u88C5\u7EC4\u4EF6\u52FE\u9009\u9875\u9762\u5C55\u5F00\u300CAPI Toolkits\uFF08API \u5DE5\u5177\u5305\uFF09\u300D\uFF0C\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java\u300D\uFF08\u65E7\u7248 Creo 4\u20137 \u540D\u79F0\u4E3A\u300CJ-Link\u300D\uFF09\uFF0C\u70B9\u51FB\u5B89\u88C5\u5B8C\u6210\u5373\u53EF\uFF08\u7EA6 2\u20133 \u5206\u949F\uFF0C\u65E0\u9700\u91CD\u88C5 Creo \u4E3B\u7A0B\u5E8F\uFF09\u3002",
+        `\u3010\u6216 \xB7 \u5DF2\u6709\u6587\u4EF6\u76F4\u63A5\u5BFC\u5165\u3011\u82E5\u60A8\u5DF2\u6709\u540C\u7248\u672C Creo \u7684 pfcasync.jar\uFF0C\u53EF\u5C06\u6587\u4EF6\u8DEF\u5F84\u76F4\u63A5\u7C98\u8D34\u5230\u4E0B\u65B9\u8F93\u5165\u6846\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF0C\u6216\u624B\u52A8\u590D\u5236\u5230 ${cacheTarget}\uFF08\u4E5F\u53EF\u8BBE\u7F6E\u73AF\u5883\u53D8\u91CF CREO_PFCASYNC_JAR\uFF09\u3002`,
+        `\u914D\u7F6E\u5B8C\u6210\u540E\u56DE\u5230\u6B64\u5904\u70B9\u51FB\u300C\u542F\u52A8\u6865\u63A5\u300D\uFF0C\u8FDE\u63A5\u5668\u5C06\u81EA\u52A8\u8BC6\u522B\u5E76\u62C9\u8D77\u672C\u5730 :${port} \u6865\u63A5\u670D\u52A1\u3002`
+      ],
+      guideStepsEn: [
+        "[Recommended] Run setup.exe from your Creo installer (or open Windows Settings \u2192 Apps \u2192 PTC Creo \u2192 Modify).",
+        'Expand "API Toolkits" and check the free "Creo Object TOOLKIT Java" component (labeled "J-Link" in Creo 4\u20137), then finish the incremental install (2\u20133 minutes, no reinstall needed).',
+        `[Or import existing file] If you already have pfcasync.jar for your Creo version, paste its file path below and click "Save & Start", or copy it to ${cacheTarget} (or set CREO_PFCASYNC_JAR).`,
+        `Once installed, click "Start Bridge" to launch the local :${port} bridge automatically.`
+      ]
+    });
+  }
+  if (javaExe) {
+    checks.push({
+      id: "creo-java",
+      labelZh: "64 \u4F4D Java \u8FD0\u884C\u73AF\u5883",
+      labelEn: "64-bit Java Runtime",
+      ok: true,
+      statusZh: "\u5DF2\u5C31\u7EEA",
+      statusEn: "Ready"
+    });
+  } else {
+    checks.push({
+      id: "creo-java",
+      labelZh: "64 \u4F4D Java \u8FD0\u884C\u73AF\u5883",
+      labelEn: "64-bit Java Runtime",
+      ok: false,
+      statusZh: "\u672A\u68C0\u6D4B\u5230 64 \u4F4D java.exe",
+      statusEn: "64-bit java.exe not found",
+      guideTitleZh: "\u5982\u4F55\u81EA\u884C\u5B89\u88C5 64 \u4F4D Java\uFF08JRE / JDK\uFF09",
+      guideTitleEn: "How to install 64-bit Java (JRE / JDK)",
+      guideStepsZh: [
+        "\u5B89\u88C5\u4EFB\u610F 64 \u4F4D Java 8 / 11 / 17+\uFF08\u63A8\u8350 Eclipse Temurin OpenJDK Windows x64 \u5B89\u88C5\u5305\uFF09\uFF0C\u5B89\u88C5\u65F6\u52FE\u9009\u300CAdd to PATH\u300D\u6216\u300CSet JAVA_HOME\u300D\u3002",
+        "\u5B89\u88C5\u5B8C\u6210\u540E\u56DE\u5230\u6B64\u5904\u70B9\u51FB\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u81EA\u52A8\u8BC6\u522B\u3002"
+      ],
+      guideStepsEn: [
+        'Install any 64-bit Java 8 / 11 / 17+ (e.g. Eclipse Temurin OpenJDK Windows x64) with "Add to PATH" or "Set JAVA_HOME" enabled.',
+        'Return here and click "Start Bridge" once installed.'
+      ]
+    });
+  }
+  if (options.bridgeReady === true) {
+    checks.push({
+      id: "creo-creoson",
+      labelZh: `CREOSON \u672C\u5730\u6865\u63A5\uFF08:${port}\uFF09`,
+      labelEn: `CREOSON Local Bridge (:${port})`,
+      ok: true,
+      statusZh: "\u5DF2\u5728\u7EBF\u8FD0\u884C",
+      statusEn: "Online"
+    });
+  } else if (hasCreosonJar) {
+    checks.push({
+      id: "creo-creoson",
+      labelZh: `CREOSON \u672C\u5730\u6865\u63A5\uFF08:${port}\uFF09`,
+      labelEn: `CREOSON Local Bridge (:${port})`,
+      ok: true,
+      optional: true,
+      statusZh: "\u8FD0\u884C\u65F6\u5DF2\u5C31\u7EEA\uFF08\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u62C9\u8D77\uFF09",
+      statusEn: 'Runtime ready (click "Start Bridge" to launch)'
+    });
+  } else {
+    checks.push({
+      id: "creo-creoson",
+      labelZh: `CREOSON \u672C\u5730\u6865\u63A5\uFF08:${port}\uFF09`,
+      labelEn: `CREOSON Local Bridge (:${port})`,
+      ok: false,
+      optional: true,
+      statusZh: "\u672A\u4E0B\u8F7D\uFF08\u524D\u7F6E\u5C31\u7EEA\u540E\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5C06\u81EA\u52A8\u4E0B\u8F7D\uFF09",
+      statusEn: 'Not downloaded yet (auto-downloads on "Start Bridge")'
+    });
+  }
+  return checks;
 }
 function decodeWindowsBuffer(raw) {
   if (!raw)
@@ -4830,7 +4999,7 @@ async function ensureCreosonRunning(options) {
       port,
       creoCommonDir,
       code: "jlink-missing",
-      message: `\u68C0\u6D4B\u5230 Creo (${creoCommonDir}) \u7F3A\u5C11 J-Link \u63A5\u53E3\u6587\u4EF6 pfcasync.jar\u3002\u8BF7\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u4E2D\u6DFB\u52A0\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\uFF0C\u6216\u5C06 pfcasync.jar \u653E\u5165 ${join6(creosonHome, "pfcasync.jar")}\uFF08\u4E5F\u53EF\u8BBE\u7F6E\u73AF\u5883\u53D8\u91CF CREO_PFCASYNC_JAR\uFF09\u3002`
+      message: `\u68C0\u6D4B\u5230 Creo (${creoCommonDir}) \u672A\u5B89\u88C5 J-Link \u63A5\u53E3\u7EC4\u4EF6\uFF08\u7F3A\u5C11 pfcasync.jar\uFF09\u3002\u81EA\u52A9\u5B89\u88C5\u6B65\u9AA4\uFF1A\u2460 \u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u8BBE\u7F6E \u2192 \u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF1B\u2461 \u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\u5E76\u5B8C\u6210\u5B89\u88C5\uFF1B\u2462 \u8FD4\u56DE\u6B64\u5904\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u3002\u82E5\u5DF2\u6709 pfcasync.jar\uFF0C\u4E5F\u53EF\u76F4\u63A5\u7C98\u8D34\u5176\u6587\u4EF6\u8DEF\u5F84\u5230\u4E0B\u65B9\u8F93\u5165\u6846\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF0C\u6216\u653E\u5165 ${join6(creosonHome, "pfcasync.jar")}\u3002`
     };
   }
   if (!runtime) {
@@ -9660,6 +9829,13 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       sourceDir: record?.sourceDir ?? matched?.cwd,
       discoveredExecutable: app.installed && isAbsolute5(app.detail) ? app.detail : void 0
     }) : void 0;
+    const setupChecklist = id === "creo" ? inspectCreoPrerequisites({
+      homeDir: this.config.homeDir,
+      creoExecutable: app.installed && isAbsolute5(app.detail) ? app.detail : void 0,
+      hubRoots: this.config.hubRoots,
+      bridgeReady,
+      port: effectiveBridgePort ?? CREOSON_DEFAULT_PORT
+    }) : void 0;
     return {
       id: spec.id,
       title: spec.title,
@@ -9690,6 +9866,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         inAppPluginInstalled: inAppStatus.installed,
         inAppPluginDetail: inAppStatus.detail
       } : {},
+      ...setupChecklist && setupChecklist.length > 0 ? { setupChecklist } : {},
       provisioned,
       connected,
       hostConfigured,
@@ -11961,7 +12138,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.21";
+var CONNECTOR_VERSION = "1.6.22";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -13409,6 +13586,105 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-size: 12.5px;
       color: var(--ea-muted);
       line-height: 1.5;
+    }
+    .modal-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .modal-checklist.has-missing {
+      background: color-mix(in srgb, var(--ea-warn-soft) 55%, var(--ea-surface-sub));
+      border-color: color-mix(in srgb, var(--ea-warn) 36%, var(--ea-border));
+    }
+    .modal-checklist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .modal-checklist.has-missing .modal-checklist-head {
+      color: var(--ea-warn);
+    }
+    .modal-checklist-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .modal-check-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .modal-check-icon {
+      flex-shrink: 0;
+      width: 15px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .modal-check-icon.ok { color: var(--ea-ok); }
+    .modal-check-icon.miss { color: var(--ea-warn); }
+    .modal-check-icon.opt { color: var(--ea-muted); }
+    .modal-check-label {
+      font-weight: 600;
+      color: var(--ea-text);
+      flex-shrink: 0;
+    }
+    .modal-check-status {
+      color: var(--ea-muted);
+      word-break: break-word;
+    }
+    .modal-check-row.is-miss .modal-check-status {
+      color: var(--ea-warn);
+      font-weight: 500;
+    }
+    .modal-check-guide {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--ea-surface-2);
+      border: 1px solid var(--ea-border);
+      color: var(--ea-text);
+    }
+    .modal-check-guide-title {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: var(--ea-text);
+    }
+    .modal-check-guide ol {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      color: var(--ea-muted);
+      word-break: break-word;
+    }
+    .modal-check-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .modal-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--ea-ok-soft);
+      color: var(--ea-ok);
     }
     .modal-actions {
       display: flex;
@@ -17924,14 +18200,70 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           ? ('<div class="modal-versions"><span class="modal-versions-label">' + esc(t('supportedVersionsLabel')) + '</span><span>' + esc(supportedVersions) + '</span></div>')
           : '';
         const prereqHtml = prereq ? ('<div class="modal-prereq">' + esc(prereq) + '</div>') : '';
+        const checklistItems = Array.isArray(a.setupChecklist) ? a.setupChecklist : [];
+        const missingRequiredChecks = checklistItems.filter(function (item) { return item && !item.ok && !item.optional; });
+        let checklistHtml = '';
+        if (checklistItems.length > 0) {
+          if (missingRequiredChecks.length === 0 && a.bridgeReady === true) {
+            checklistHtml = '<div class="modal-checklist">'
+              + '<div class="modal-checklist-head"><span>' + esc(isZh ? '\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5 \xB7 \u5168\u90E8\u5C31\u7EEA' : 'Prerequisite Check \xB7 All Ready') + '</span></div>'
+              + '<div class="modal-check-pills">'
+              + checklistItems.map(function (item) {
+                  const lbl = isZh ? (item.labelZh || item.labelEn) : (item.labelEn || item.labelZh);
+                  return '<span class="modal-check-pill">\u2713 ' + esc(lbl) + '</span>';
+                }).join('')
+              + '</div></div>';
+          } else {
+            const hasMiss = missingRequiredChecks.length > 0;
+            const headText = hasMiss
+              ? (isZh
+                  ? ('\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5 \xB7 \u7F3A\u5C11 ' + missingRequiredChecks.length + ' \u9879\uFF08\u8BF7\u6309\u4E0B\u65B9\u6B65\u9AA4\u81EA\u884C\u5B89\u88C5\u914D\u7F6E\uFF09')
+                  : ('Prerequisite Check \xB7 ' + missingRequiredChecks.length + ' missing (follow the setup steps below)'))
+              : (isZh
+                  ? '\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5 \xB7 \u5FC5\u5907\u7EC4\u4EF6\u5DF2\u5C31\u7EEA\uFF08\u70B9\u51FB\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u4E0A\u7EBF\uFF09'
+                  : 'Prerequisite Check \xB7 Ready (click "Start Bridge" to launch)');
+            const rowsHtml = checklistItems.map(function (item) {
+              const lbl = isZh ? (item.labelZh || item.labelEn) : (item.labelEn || item.labelZh);
+              const st = isZh ? (item.statusZh || item.statusEn) : (item.statusEn || item.statusZh);
+              const iconCls = item.ok ? 'ok' : (item.optional ? 'opt' : 'miss');
+              const iconGlyph = item.ok ? '\u2713' : (item.optional ? '\u25CB' : '\u2715');
+              const rowCls = (!item.ok && !item.optional) ? ' is-miss' : '';
+              return '<div class="modal-check-row' + rowCls + '">'
+                + '<span class="modal-check-icon ' + iconCls + '">' + iconGlyph + '</span>'
+                + '<span class="modal-check-label">' + esc(lbl) + '</span>'
+                + '<span class="modal-check-status">' + esc(st) + '</span>'
+                + '</div>';
+            }).join('');
+            const guidesHtml = missingRequiredChecks.map(function (item) {
+              const steps = isZh
+                ? (Array.isArray(item.guideStepsZh) ? item.guideStepsZh : [])
+                : (Array.isArray(item.guideStepsEn) ? item.guideStepsEn : (Array.isArray(item.guideStepsZh) ? item.guideStepsZh : []));
+              if (steps.length === 0) return '';
+              const gTitle = isZh ? (item.guideTitleZh || item.guideTitleEn || '') : (item.guideTitleEn || item.guideTitleZh || '');
+              return '<div class="modal-check-guide">'
+                + (gTitle ? '<div class="modal-check-guide-title">' + esc(gTitle) + '</div>' : '')
+                + '<ol>' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>'
+                + '</div>';
+            }).join('');
+            checklistHtml = '<div class="modal-checklist' + (hasMiss ? ' has-missing' : '') + '">'
+              + '<div class="modal-checklist-head"><span>' + esc(headText) + '</span></div>'
+              + '<div class="modal-checklist-rows">' + rowsHtml + '</div>'
+              + guidesHtml
+              + '</div>';
+          }
+        }
         const brFb = bridgeFeedbackBySoftware[a.id]
           || (!on && a.mcpError ? { ok: false, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + a.mcpError } : null);
         const bridgeFeedbackHtml = brFb
           ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">' + esc(brFb.message) + '</div>')
           : '';
+        const creoMissingJlinkOnly = a.id === 'creo'
+          && a.appInstalled
+          && missingRequiredChecks.some(function (item) { return item.id === 'creo-jlink'; })
+          && !missingRequiredChecks.some(function (item) { return item.id === 'creo-install'; });
         const isCreoCustomPath = Boolean(
           (a.bridgeManaged || a.id === 'creo')
-          && (!a.appInstalled || a.bridgeReady === false || (brFb && !brFb.ok && /Common Files|pfcasync|J-Link|\u672A\u81EA\u52A8\u627E\u5230|\u672A\u627E\u5230/i.test(brFb.message))),
+          && (!a.appInstalled || a.bridgeReady === false || missingRequiredChecks.length > 0 || (brFb && !brFb.ok && /Common Files|pfcasync|J-Link|\u672A\u81EA\u52A8\u627E\u5230|\u672A\u627E\u5230/i.test(brFb.message))),
         );
         const isInAppCustomPath = Boolean(
           (a.id === 'autocad' || a.inAppPluginSupported)
@@ -17939,16 +18271,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         );
         const showCustomPathBox = isCreoCustomPath || isInAppCustomPath;
         const customPathPlaceholder = a.id === 'creo'
-          ? (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u3001Common Files \u6216 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84' : 'Paste Creo folder, Common Files, or pfcasync.jar file path')
+          ? (creoMissingJlinkOnly
+              ? (isZh ? '\u5DF2\u6709 pfcasync.jar\uFF1F\u76F4\u63A5\u7C98\u8D34\u6587\u4EF6\u8DEF\u5F84\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF08\u6216\u586B\u5199 Creo \u76EE\u5F55\uFF09' : 'Have pfcasync.jar? Paste its file path and click "Save & Start"')
+              : (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u3001Common Files \u6216 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84' : 'Paste Creo folder, Common Files, or pfcasync.jar file path'))
           : (a.id === 'autocad'
             ? (isZh ? '\u7C98\u8D34 AutoCAD \u5B89\u88C5\u76EE\u5F55\u6216 acad.exe \u8DEF\u5F84\uFF08\u5982 D:\\AutoCAD 2026\\acad.exe\uFF09' : 'Paste AutoCAD folder or acad.exe path (e.g. D:\\AutoCAD 2026\\acad.exe)')
             : (isZh ? '\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Paste software install directory or executable path'));
         const customPathBtnLabel = a.id === 'creo'
           ? (isZh ? '\u4FDD\u5B58\u5E76\u542F\u52A8' : 'Save & Start')
           : (isZh ? '\u4FDD\u5B58\u5E76\u5B89\u88C5\u63D2\u4EF6' : 'Save & Install Plugin');
+        const customPathDefaultValue = creoMissingJlinkOnly
+          ? ''
+          : (a.appInstalled && a.appDetail ? a.appDetail : '');
         const customPathHtml = showCustomPathBox
           ? ('<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">'
-            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:0" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(a.appInstalled && a.appDetail ? a.appDetail : '') + '" />'
+            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:0" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(customPathDefaultValue) + '" />'
             + '<button type="button" class="btn primary" data-modal-action="save-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(customPathBtnLabel) + '</button>'
             + '</div>')
           : '';
@@ -18013,6 +18350,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           pathHtml,
           versionsHtml,
           prereqHtml,
+          checklistHtml,
           bridgeFeedbackHtml,
           customPathHtml,
           '<div class="modal-actions">' + actionsHtml + '</div>',
