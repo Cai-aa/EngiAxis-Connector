@@ -923,9 +923,9 @@ var HOST_SERVER_ALIASES = {
   fusion: ["fusion", "autodesk-fusion", "fusion360", "fusion-360", "fusion-mcp"],
   eplan: ["eplan", "eplan-p8", "eplan-mcp"],
   abaqus: ["abaqus", "abaqus-mcp"],
-  "ansys-workbench": ["ansys-workbench", "workbench-mcp"],
-  "ansys-fluent": ["ansys-fluent", "fluent-mcp", "pyfluent", "pyfluent-mcp"],
-  "ansys-aedt": ["ansys-aedt", "aedt-mcp", "pyaedt", "pyaedt-mcp"],
+  "ansys-workbench": ["ansys-workbench", "ansys_workbench", "workbench-mcp", "workbench_mcp", "wb_mcp", "wb-mcp"],
+  "ansys-fluent": ["ansys-fluent", "ansys_fluent", "fluent-mcp", "fluent_mcp", "pyfluent", "pyfluent-mcp"],
+  "ansys-aedt": ["ansys-aedt", "ansys_aedt", "aedt-mcp", "aedt_mcp", "pyaedt", "pyaedt-mcp"],
   comsol: ["comsol", "comsol-multiphysics", "comsol-mcp"],
   cst: ["cst", "cst-studio-suite", "cst-mcp"],
   ansa: ["ansa", "beta-cae-ansa", "ansa-mcp"],
@@ -9696,7 +9696,7 @@ function createDefaultConfig(overrides = {}) {
     hubRoots: overrides.hubRoots ?? defaultHubRoots,
     sourceArchiveBaseUrl: overrides.sourceArchiveBaseUrl ?? "https://codeload.github.com/Cai-aa",
     sourceArchiveRef: overrides.sourceArchiveRef ?? "refs/heads/main",
-    sourceDownloadTimeoutMs: overrides.sourceDownloadTimeoutMs ?? 25e3,
+    sourceDownloadTimeoutMs: overrides.sourceDownloadTimeoutMs ?? 12e4,
     installTimeoutMs: overrides.installTimeoutMs ?? 3e5,
     probeTimeoutMs: overrides.probeTimeoutMs ?? 3e4,
     uvExecutable: overrides.uvExecutable ?? "uv",
@@ -10505,10 +10505,39 @@ ${probe.stderr ?? ""}`;
       };
     }
     const stagingDir = `${cachedDir}.staging`;
-    const candidateUrls = buildSourceArchiveUrls(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
-    const perAttemptTimeoutMs = candidateUrls.length > 1 ? Math.min(this.config.sourceDownloadTimeoutMs, 35e3) : this.config.sourceDownloadTimeoutMs;
     const errors = [];
     try {
+      const ghTarget = parseGitHubRepoTarget(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
+      if (ghTarget) {
+        try {
+          await rm2(stagingDir, { recursive: true, force: true });
+          await mkdir3(stagingDir, { recursive: true });
+          const subtreeRes = await tryDownloadSubtreeViaGitHubApi(ghTarget, spec.source.repoSubpath, stagingDir, Math.min(this.config.sourceDownloadTimeoutMs, 6e4), signal);
+          if (subtreeRes.ok) {
+            const downloadedCheck = validateSourceDir(stagingDir, spec);
+            if (downloadedCheck.checkOk) {
+              await replaceDirectoryResilient(stagingDir, cachedDir, true);
+              const finalCheck = validateSourceDir(cachedDir, spec);
+              const finalVersion = readSourcePackageVersion(cachedDir, spec);
+              return {
+                ok: true,
+                sourceDir: cachedDir,
+                sourceOrigin: "github",
+                ...finalVersion ? { sourceVersion: finalVersion } : {},
+                launchArgs: finalCheck.launchArgs,
+                ...finalCheck.pythonPath ? { pythonPath: finalCheck.pythonPath } : {}
+              };
+            }
+            errors.push(`subtree(${spec.source.repoSubpath}): entrypoint missing after download`);
+          } else if (subtreeRes.detail) {
+            errors.push(`subtree: ${subtreeRes.detail}`);
+          }
+        } catch (subErr) {
+          errors.push(`subtree: ${summarizeArchiveSubprocessError(subErr)}`);
+        }
+      }
+      const candidateUrls = buildSourceArchiveUrls(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
+      const perAttemptTimeoutMs = candidateUrls.length > 1 ? Math.min(this.config.sourceDownloadTimeoutMs, 9e4) : this.config.sourceDownloadTimeoutMs;
       for (const candidateUrl of candidateUrls) {
         if (signal?.aborted)
           throw signal.reason ?? new Error("Download aborted");
@@ -10537,8 +10566,7 @@ ${probe.stderr ?? ""}`;
             ...finalCheck.pythonPath ? { pythonPath: finalCheck.pythonPath } : {}
           };
         } catch (attemptErr) {
-          const msg = attemptErr instanceof Error ? attemptErr.message : String(attemptErr);
-          errors.push(`${candidateUrl}: ${msg}`);
+          errors.push(`${candidateUrl}: ${summarizeArchiveSubprocessError(attemptErr)}`);
         }
       }
       await rm2(stagingDir, { recursive: true, force: true });
@@ -10553,7 +10581,7 @@ ${probe.stderr ?? ""}`;
         };
       }
       const summary = errors[errors.length - 1] ?? "fetch failed";
-      const detail = candidateUrls.length > 1 ? `\u4ECE GitHub \u62C9\u53D6 ${spec.source.repo} \u6E90\u7801\u5931\u8D25\uFF08\u5DF2\u81EA\u52A8\u5C1D\u8BD5\u7CFB\u7EDF\u4EE3\u7406\u3001\u76F4\u8FDE\u4E0E\u56FD\u5185\u52A0\u901F\u955C\u50CF\uFF09\uFF1A${summary}\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u6216\u7CFB\u7EDF\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\u3002` : summary;
+      const detail = candidateUrls.length > 1 ? `\u4ECE GitHub \u62C9\u53D6 ${spec.source.repo} \u6E90\u7801\u5931\u8D25\uFF08\u5DF2\u81EA\u52A8\u5C1D\u8BD5\u76EE\u5F55\u76F4\u62C9\u3001\u7CFB\u7EDF\u4EE3\u7406\u4E0E\u56FD\u5185\u52A0\u901F\u955C\u50CF\uFF09\uFF1A${summary}\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u6216\u7CFB\u7EDF\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\u3002` : summary;
       return { ok: false, detail };
     } catch (err) {
       await rm2(stagingDir, { recursive: true, force: true });
@@ -10775,23 +10803,35 @@ ${probe.stderr ?? ""}`;
   }
 };
 var execFileAsync4 = promisify4(execFile5);
+var MAX_ARCHIVE_COMPRESSED_BYTES = 512 * 1024 * 1024;
+var MAX_ARCHIVE_EXTRACTED_BYTES = 1024 * 1024 * 1024;
 var SOURCE_ARCHIVE_MIRROR_PREFIXES = [
   "https://ghfast.top/",
   "https://gh-proxy.org/"
 ];
+function parseGitHubRepoTarget(baseUrl, repo, ref) {
+  const cleanBase = baseUrl.replace(/\/+$/gu, "");
+  const match = /^https:\/\/(?:codeload\.)?github\.com\/([^/]+)$/iu.exec(cleanBase);
+  if (!match?.[1])
+    return void 0;
+  const branch = ref.trim().replace(/^refs\/(?:heads|tags)\//iu, "") || "main";
+  return { owner: match[1], repo, branch };
+}
 function buildSourceArchiveUrls(baseUrl, repo, ref) {
   const cleanBase = baseUrl.replace(/\/+$/gu, "");
-  const primary = `${cleanBase}/${repo}/tar.gz/${ref}`;
+  const cleanRef = ref.trim().replace(/^\/+/u, "");
+  const primary = `${cleanBase}/${repo}/tar.gz/${cleanRef}`;
   const urls = [primary];
   const codeloadMatch = /^https:\/\/codeload\.github\.com\/([^/]+)\/([^/]+)\/tar\.gz\/(.+)$/iu.exec(primary);
   if (codeloadMatch) {
     const [, owner, repoName, refPart] = codeloadMatch;
-    const githubHeadTarGz = `https://github.com/${owner}/${repoName}/archive/refs/heads/${refPart}.tar.gz`;
+    const archiveRefPath = /^refs\//iu.test(refPart) ? refPart : `refs/heads/${refPart}`;
+    const githubTarGz = `https://github.com/${owner}/${repoName}/archive/${archiveRefPath}.tar.gz`;
     for (const prefix of SOURCE_ARCHIVE_MIRROR_PREFIXES) {
-      urls.push(`${prefix}${githubHeadTarGz}`);
+      urls.push(`${prefix}${githubTarGz}`);
     }
     urls.push(`${SOURCE_ARCHIVE_MIRROR_PREFIXES[0]}${primary}`);
-    urls.push(githubHeadTarGz);
+    urls.push(githubTarGz);
     return urls;
   }
   if (/^https:\/\/github\.com\//iu.test(primary)) {
@@ -10801,6 +10841,35 @@ function buildSourceArchiveUrls(baseUrl, repo, ref) {
   }
   return urls;
 }
+function decodeProcessOutput2(raw) {
+  if (!raw)
+    return "";
+  if (typeof raw === "string")
+    return raw;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    try {
+      return new TextDecoder("gb18030").decode(raw);
+    } catch {
+      return raw.toString("utf8");
+    }
+  }
+}
+function summarizeArchiveSubprocessError(err) {
+  if (err && typeof err === "object") {
+    const e = err;
+    const combined = `${decodeProcessOutput2(e.stderr)}
+${decodeProcessOutput2(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s) => s && !/^(?:CategoryInfo|FullyQualifiedErrorId|所在位置|\+|~)/iu.test(s));
+    if (combined.length > 0)
+      return combined[combined.length - 1].slice(0, 220);
+    if (typeof e.message === "string" && e.message.trim()) {
+      const firstLine3 = e.message.trim().split(/\r?\n/u)[0] ?? e.message.trim();
+      return firstLine3.replace(/powershell\.exe\s+.*$/i, "powershell download failed").slice(0, 220);
+    }
+  }
+  return String(err).slice(0, 220);
+}
 function isLoopbackUrl(url) {
   try {
     const host = new URL(url).hostname.toLowerCase();
@@ -10809,11 +10878,152 @@ function isLoopbackUrl(url) {
     return false;
   }
 }
+function encodeGitHubRawPath(relPath) {
+  return relPath.split("/").map((seg) => encodeURIComponent(seg)).join("/");
+}
+async function downloadFileBytesFromUrl(url, destPath, timeoutMs, signal) {
+  mkdirSync11(dirname15(destPath), { recursive: true });
+  const proxyUrl = isLoopbackUrl(url) ? void 0 : detectSystemProxyUrl(url);
+  if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
+    try {
+      const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
+      await execFileAsync4(curlBin, ["-fsSL", "--max-time", String(Math.max(8, Math.ceil(timeoutMs / 1e3))), "-x", proxyUrl, "-o", destPath, url], { timeout: timeoutMs + 3e3, windowsHide: true, encoding: "buffer" });
+      if (existsSync14(destPath))
+        return true;
+    } catch {
+      try {
+        await rm2(destPath, { force: true });
+      } catch {
+      }
+    }
+  }
+  try {
+    const deadline = AbortSignal.timeout(timeoutMs);
+    const fetchSig = signal ? AbortSignal.any([signal, deadline]) : deadline;
+    const res = await fetch(url, { signal: fetchSig, redirect: "follow" });
+    if (res.ok) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      writeFileSync10(destPath, buf);
+      return true;
+    }
+  } catch {
+  }
+  if (process.platform === "win32" && !isLoopbackUrl(url)) {
+    const psScript = [
+      '$ErrorActionPreference = "Stop"',
+      "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+      "[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072",
+      "$wc = New-Object System.Net.WebClient",
+      "$wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()",
+      "$wc.Proxy.Credentials = [System.Net.CredentialCache]::DefaultCredentials",
+      "$wc.DownloadFile($env:EA_DL_URL, $env:EA_DL_DEST)"
+    ].join("\n");
+    try {
+      await execFileAsync4("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+        timeout: timeoutMs + 3e3,
+        windowsHide: true,
+        encoding: "buffer",
+        env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: destPath }
+      });
+      if (existsSync14(destPath))
+        return true;
+    } catch {
+      try {
+        await rm2(destPath, { force: true });
+      } catch {
+      }
+    }
+  }
+  return false;
+}
+async function tryDownloadSubtreeViaGitHubApi(target, repoSubpath, stagingDir, timeoutMs, signal) {
+  const treeUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/git/trees/${encodeURIComponent(target.branch)}?recursive=1`;
+  const treeRes = await requestWithSystemProxy(treeUrl, {
+    method: "GET",
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "EngiAxis-Connector"
+    },
+    timeoutMs: Math.min(timeoutMs, 2e4)
+  });
+  if (!treeRes.ok) {
+    return { ok: false, detail: `GitHub tree API HTTP ${treeRes.status}` };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(treeRes.text);
+  } catch {
+    return { ok: false, detail: "GitHub tree API returned invalid JSON" };
+  }
+  const prefix = `${repoSubpath.replace(/^\/+|\/+$/gu, "")}/`;
+  const entries = (parsed.tree ?? []).filter((item) => {
+    if (item.type !== "blob" || typeof item.path !== "string")
+      return false;
+    if (!item.path.startsWith(prefix))
+      return false;
+    const rel = item.path.slice(prefix.length);
+    if (!rel || rel.includes("..") || rel.startsWith("/"))
+      return false;
+    if (/\.(?:mp4|mov|avi|mkv)$/iu.test(rel))
+      return false;
+    return true;
+  });
+  if (entries.length === 0) {
+    return { ok: false, detail: `No files found under ${repoSubpath}` };
+  }
+  if (entries.length > 400) {
+    return { ok: false, detail: `Subtree too large for per-file API fetch (${entries.length} files)` };
+  }
+  const rawBase = `https://raw.githubusercontent.com/${target.owner}/${target.repo}/${target.branch}`;
+  const hostPrefixes = [
+    "",
+    ...SOURCE_ARCHIVE_MIRROR_PREFIXES
+  ];
+  let preferredPrefixIdx = 0;
+  const fileTimeoutMs = Math.min(timeoutMs, 2e4);
+  let nextIdx = 0;
+  let failedFile;
+  const worker = async () => {
+    while (nextIdx < entries.length && !failedFile) {
+      if (signal?.aborted) {
+        failedFile = "Download aborted";
+        return;
+      }
+      const item = entries[nextIdx++];
+      const rel = item.path.slice(prefix.length);
+      const dest = join14(stagingDir, ...rel.split("/"));
+      const encodedRawUrl = `${rawBase}/${encodeGitHubRawPath(item.path)}`;
+      const order = [
+        preferredPrefixIdx,
+        ...hostPrefixes.map((_, i) => i).filter((i) => i !== preferredPrefixIdx)
+      ];
+      let ok = false;
+      for (const idx of order) {
+        const candidateUrl = `${hostPrefixes[idx]}${encodedRawUrl}`;
+        if (await downloadFileBytesFromUrl(candidateUrl, dest, fileTimeoutMs, signal)) {
+          preferredPrefixIdx = idx;
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) {
+        failedFile = rel;
+        return;
+      }
+    }
+  };
+  const concurrency = Math.min(6, entries.length);
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  if (failedFile) {
+    return { ok: false, detail: `Failed to download ${failedFile}` };
+  }
+  return { ok: true };
+}
 async function extractTarGzFileSubpath(archiveFile, repoSubpath, stagingDir, signal) {
   const webStream = Readable2.toWeb(createReadStream(archiveFile));
   await extractTarGzStreamSubpath(webStream, repoSubpath, stagingDir, {
-    maxCompressedBytes: 128 * 1024 * 1024,
-    maxExtractedBytes: 384 * 1024 * 1024,
+    maxCompressedBytes: MAX_ARCHIVE_COMPRESSED_BYTES,
+    maxExtractedBytes: MAX_ARCHIVE_EXTRACTED_BYTES,
     signal
   });
 }
@@ -10831,14 +11041,14 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
     if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
       try {
         const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
-        await execFileAsync4(curlBin, ["-fsSL", "--max-time", String(Math.max(10, Math.ceil(timeoutMs / 1e3))), "-x", proxyUrl, "-o", tmpArchive, url], { timeout: timeoutMs + 5e3, windowsHide: true });
+        await execFileAsync4(curlBin, ["-fsSL", "--max-time", String(Math.max(10, Math.ceil(timeoutMs / 1e3))), "-x", proxyUrl, "-o", tmpArchive, url], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
         if (existsSync14(tmpArchive) && statSync7(tmpArchive).size > 128) {
           await extractTarGzFileSubpath(tmpArchive, repoSubpath, stagingDir, signal);
           return;
         }
         throw new Error("Downloaded archive is unexpectedly small or empty.");
       } catch (err) {
-        errors.push(`curl-proxy(${proxyUrl}): ${err instanceof Error ? err.message : String(err)}`);
+        errors.push(`curl-proxy(${proxyUrl}): ${summarizeArchiveSubprocessError(err)}`);
         await cleanupTmp();
         await rm2(stagingDir, { recursive: true, force: true });
         await mkdir3(stagingDir, { recursive: true });
@@ -10850,13 +11060,13 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
         throw new Error(`Archive HTTP ${response.status}`);
       }
       await extractTarGzStreamSubpath(response.body, repoSubpath, stagingDir, {
-        maxCompressedBytes: 128 * 1024 * 1024,
-        maxExtractedBytes: 384 * 1024 * 1024,
+        maxCompressedBytes: MAX_ARCHIVE_COMPRESSED_BYTES,
+        maxExtractedBytes: MAX_ARCHIVE_EXTRACTED_BYTES,
         signal
       });
       return;
     } catch (err) {
-      errors.push(`direct: ${err instanceof Error ? err.message : String(err)}`);
+      errors.push(`direct: ${summarizeArchiveSubprocessError(err)}`);
       await rm2(stagingDir, { recursive: true, force: true });
       await mkdir3(stagingDir, { recursive: true });
     }
@@ -10880,6 +11090,7 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
         await execFileAsync4("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
           timeout: timeoutMs + 5e3,
           windowsHide: true,
+          encoding: "buffer",
           env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: tmpArchive }
         });
         if (existsSync14(tmpArchive) && statSync7(tmpArchive).size > 128) {
@@ -10888,7 +11099,7 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
         }
         throw new Error("Downloaded archive is unexpectedly small or empty.");
       } catch (err) {
-        errors.push(`wininet: ${err instanceof Error ? err.message : String(err)}`);
+        errors.push(`wininet: ${summarizeArchiveSubprocessError(err)}`);
       }
     }
     throw new Error(errors.join("; ") || `Failed to download ${url}`);
@@ -12591,7 +12802,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.26";
+var CONNECTOR_VERSION = "1.6.27";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
