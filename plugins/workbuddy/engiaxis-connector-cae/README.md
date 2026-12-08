@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAE Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · CAE 版 · `v1.6.17` · SKU `EA-CONN-CAE`
+EngiAxis 工程连接器 · CAE 版 · `v1.6.18` · SKU `EA-CONN-CAE`
 
 ## Features / 核心特性
 

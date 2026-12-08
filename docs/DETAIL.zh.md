@@ -1,6 +1,6 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）
 
-> 版本 `v1.6.17` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.6.18` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与商业授权管理。
 

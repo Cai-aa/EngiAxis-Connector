@@ -4176,7 +4176,7 @@ import { basename as basename3, dirname as dirname15, isAbsolute as isAbsolute5,
 
 // packages/core/dist/bridges/creoson.js
 import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
-import { createWriteStream, existsSync as existsSync6, mkdirSync as mkdirSync3, openSync, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync6, mkdirSync as mkdirSync3, openSync, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
 import { basename, dirname as dirname7, join as join6, resolve as resolve3 } from "node:path";
 import { Readable } from "node:stream";
@@ -4356,6 +4356,42 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
   const cached = join6(resolveCreosonHomeDir(options.homeDir), "pfcasync.jar");
   if (existsSync6(cached))
     return cached;
+  const ptcParentRoots = /* @__PURE__ */ new Set();
+  if (creoCommonDir) {
+    const creoVerDir = dirname7(creoCommonDir);
+    const ptcDir = dirname7(creoVerDir);
+    if (isDirectory(ptcDir))
+      ptcParentRoots.add(ptcDir);
+  }
+  if (process.platform === "win32") {
+    for (const drive of ["C:", "D:", "E:", "F:", "G:"]) {
+      for (const rel of ["Program Files\\PTC", "PTC"]) {
+        const cand = join6(`${drive}\\`, rel);
+        if (isDirectory(cand))
+          ptcParentRoots.add(cand);
+      }
+    }
+  }
+  for (const ptcRoot of ptcParentRoots) {
+    const siblings = safeReaddir(ptcRoot).filter((name2) => /^creo/iu.test(name2)).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+    for (const sib of siblings) {
+      const sibCommon = join6(ptcRoot, sib, "Common Files");
+      if (!isDirectory(sibCommon))
+        continue;
+      const std = join6(sibCommon, "text", "java", "pfcasync.jar");
+      if (existsSync6(std))
+        return std;
+      const otkDir = join6(sibCommon, "otk", "otk_java");
+      for (const child of safeReaddir(otkDir)) {
+        const c1 = join6(otkDir, child, "pfcasync.jar");
+        if (existsSync6(c1))
+          return c1;
+        const c2 = join6(otkDir, child, "text", "java", "pfcasync.jar");
+        if (existsSync6(c2))
+          return c2;
+      }
+    }
+  }
   for (const tmpRoot of hubTmpRoots(options.hubRoots, options.includeDefaultCodeRoots ?? true)) {
     for (const workDir of safeReaddir(tmpRoot)) {
       const workFull = join6(tmpRoot, workDir);
@@ -4374,6 +4410,41 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
     }
   }
   return void 0;
+}
+function importCreoPfcAsyncJar(homeDir, sourceJarPath) {
+  const cleaned = sourceJarPath.trim().replace(/^"+|"+$/g, "");
+  if (!cleaned) {
+    return { ok: false, message: "\u8BF7\u63D0\u4F9B\u6709\u6548\u7684 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84\u3002" };
+  }
+  const candidate = isDirectory(cleaned) ? existsSync6(join6(cleaned, "pfcasync.jar")) ? join6(cleaned, "pfcasync.jar") : join6(cleaned, "text", "java", "pfcasync.jar") : cleaned;
+  if (!existsSync6(candidate) || isDirectory(candidate)) {
+    return { ok: false, message: `\u672A\u627E\u5230 pfcasync.jar \u6587\u4EF6\uFF1A${candidate}` };
+  }
+  if (!/\.jar$/iu.test(candidate)) {
+    return { ok: false, message: `\u8BF7\u9009\u62E9 .jar \u683C\u5F0F\u7684 J-Link \u63A5\u53E3\u6587\u4EF6\uFF08\u5F53\u524D\uFF1A${basename(candidate)}\uFF09\u3002` };
+  }
+  try {
+    const buf = readFileSync4(candidate);
+    if (buf.length < 4096 || buf[0] !== 80 || buf[1] !== 75) {
+      return { ok: false, message: `\u6587\u4EF6\u4E0D\u662F\u6709\u6548\u7684 JAR/ZIP \u5305\uFF08\u5927\u5C0F ${String(buf.length)} \u5B57\u8282\uFF09\uFF1A${candidate}` };
+    }
+    const destDir = resolveCreosonHomeDir(homeDir);
+    const destPath = join6(destDir, "pfcasync.jar");
+    mkdirSync3(destDir, { recursive: true });
+    if (resolve3(candidate).toLowerCase() !== resolve3(destPath).toLowerCase()) {
+      copyFileSync2(candidate, destPath);
+    }
+    return {
+      ok: true,
+      destPath,
+      message: `\u5DF2\u5BFC\u5165 pfcasync.jar \u81F3 ${destPath}\u3002`
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: `\u5BFC\u5165 pfcasync.jar \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`
+    };
+  }
 }
 function inspectCreosonDir(dir, env = process.env) {
   if (!dir || !isDirectory(dir))
@@ -5570,31 +5641,47 @@ async function installNxPlugin(ctx) {
         message: "\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08UGII_USER_DIR -> nx_user\uFF09\u3002\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00 NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002"
       };
     }
+    let skippedOptionalSimRuntime = false;
     if (ctx.nxHooks?.buildBridge) {
       await ctx.nxHooks.buildBridge(nxRoot);
     } else {
-      const nxBinManaged = join7(nxRoot, "NXBIN", "managed", "NXOpen.dll");
-      const ugiiManaged = join7(nxRoot, "UGII", "managed", "NXOpen.dll");
-      if (!existsSync7(nxBinManaged) && existsSync7(ugiiManaged)) {
+      const nxBinManagedDir = join7(nxRoot, "NXBIN", "managed");
+      const ugiiManagedDir = join7(nxRoot, "UGII", "managed");
+      const activeManagedDir = existsSync7(join7(nxBinManagedDir, "NXOpen.dll")) ? nxBinManagedDir : existsSync7(join7(ugiiManagedDir, "NXOpen.dll")) ? ugiiManagedDir : void 0;
+      const compileCoreNxBridge = async (managedDir) => {
         const bridgeDir = join7(ctx.sourceDir, "dotnet_bridge");
         const binDir = join7(bridgeDir, "bin");
         mkdirSync4(binDir, { recursive: true });
-        const legacyCompileScript = [
+        const coreCompileScript = [
           '$ErrorActionPreference = "Stop"',
           '$csc = "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"',
           'if (-not (Test-Path -LiteralPath $csc)) { throw "64-bit .NET Framework compiler not found: $csc" }',
-          `$managed = '${join7(nxRoot, "UGII", "managed").replace(/'/g, "''")}'`,
+          `$managed = '${managedDir.replace(/'/g, "''")}'`,
           `$bridge = '${bridgeDir.replace(/'/g, "''")}'`,
           `$bin = '${binDir.replace(/'/g, "''")}'`,
           '& $csc /nologo /target:library /platform:x64 /optimize+ "/out:$bin\\NXMcPRemotingServer.dll" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemotingServer.cs")',
-          'if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXMcPRemotingServer.dll for classic NX (UGII\\managed)" }',
+          'if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXMcPRemotingServer.dll" }',
           'if (Test-Path -LiteralPath (Join-Path $bridge "NXRemoteClient.cs")) {',
           '  & $csc /nologo /target:exe /platform:x64 /optimize+ "/out:$bin\\NXRemoteClient.exe" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemoteClient.cs")',
+          '  if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXRemoteClient.exe" }',
           "}"
         ].join("; ");
-        await execPowerShellBuffer(["-Command", legacyCompileScript], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+        await execPowerShellBuffer(["-Command", coreCompileScript], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      };
+      if (activeManagedDir && activeManagedDir === ugiiManagedDir) {
+        await compileCoreNxBridge(ugiiManagedDir);
       } else {
-        await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+        try {
+          await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+        } catch (buildErr) {
+          const msg = buildErr instanceof Error ? buildErr.message : String(buildErr);
+          if (activeManagedDir && /NXMcPSimulationRuntimeV3/iu.test(msg)) {
+            skippedOptionalSimRuntime = true;
+            await compileCoreNxBridge(activeManagedDir);
+          } else {
+            throw buildErr;
+          }
+        }
       }
     }
     const builtDll = join7(ctx.sourceDir, "dotnet_bridge", "bin", NX_BRIDGE_DLL_NAME);
@@ -5633,7 +5720,8 @@ async function installNxPlugin(ctx) {
         cachedUserUgiiUserDir = wantedRoot;
         process.env.UGII_USER_DIR = wantedRoot;
       }
-      const message = migratedFrom ? `\u5DF2\u5C06 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5\u4ECE\u65E7\u8DEF\u5F84\uFF08${migratedFrom}\uFF09\u5E73\u6ED1\u8FC1\u79FB\u81F3 ${targetDll} \u5E76\u66F4\u65B0 UGII_USER_DIR\u3002\u4E0B\u6B21\u91CD\u542F NX \u5C06\u81EA\u52A8\u52A0\u8F7D\u65B0\u7248\u6865\u63A5\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u5F53\u524D\u4F1A\u8BDD\u65E0\u9700\u4E2D\u65AD\u3002` : copyRes2.skippedIdentical ? `Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\uFF08${targetDll}\uFF09\uFF0C\u7AEF\u53E3 48161 \u53EF\u76F4\u63A5\u4F7F\u7528\u3002` : `\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002`;
+      const simNote = skippedOptionalSimRuntime ? "\uFF08NX 12 \u517C\u5BB9\u6A21\u5F0F\uFF1A\u5DF2\u8DF3\u8FC7\u65B0\u7248\u53EF\u9009\u4EFF\u771F\u6269\u5C55\uFF0C\u6838\u5FC3\u5EFA\u6A21\u4E0E\u6865\u63A5\u5B8C\u6574\u53EF\u7528\uFF09" : "";
+      const message = migratedFrom ? `\u5DF2\u5C06 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5\u4ECE\u65E7\u8DEF\u5F84\uFF08${migratedFrom}\uFF09\u5E73\u6ED1\u8FC1\u79FB\u81F3 ${targetDll} \u5E76\u66F4\u65B0 UGII_USER_DIR\u3002\u4E0B\u6B21\u91CD\u542F NX \u5C06\u81EA\u52A8\u52A0\u8F7D\u65B0\u7248\u6865\u63A5\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u5F53\u524D\u4F1A\u8BDD\u65E0\u9700\u4E2D\u65AD\u3002${simNote}` : copyRes2.skippedIdentical ? `Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\uFF08${targetDll}\uFF09\uFF0C\u7AEF\u53E3 48161 \u53EF\u76F4\u63A5\u4F7F\u7528\u3002${simNote}` : `\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002${simNote}`;
       return {
         ok: true,
         id: "nx",
@@ -11764,7 +11852,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.17";
+var CONNECTOR_VERSION = "1.6.18";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -17734,7 +17822,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           : '';
         const isCreoCustomPath = Boolean(
           (a.bridgeManaged || a.id === 'creo')
-          && (!a.appInstalled || (brFb && !brFb.ok && /Common Files|\u672A\u81EA\u52A8\u627E\u5230|\u672A\u627E\u5230/i.test(brFb.message))),
+          && (!a.appInstalled || a.bridgeReady === false || (brFb && !brFb.ok && /Common Files|pfcasync|J-Link|\u672A\u81EA\u52A8\u627E\u5230|\u672A\u627E\u5230/i.test(brFb.message))),
         );
         const isInAppCustomPath = Boolean(
           (a.id === 'autocad' || a.inAppPluginSupported)
@@ -17742,7 +17830,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         );
         const showCustomPathBox = isCreoCustomPath || isInAppCustomPath;
         const customPathPlaceholder = a.id === 'creo'
-          ? (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84\uFF08\u5982 D:\\PTC\\Creo 10.0.0.0\uFF09' : 'Paste Creo install folder or Common Files path (e.g. D:\\PTC\\Creo 10.0.0.0)')
+          ? (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u3001Common Files \u6216 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84' : 'Paste Creo folder, Common Files, or pfcasync.jar file path')
           : (a.id === 'autocad'
             ? (isZh ? '\u7C98\u8D34 AutoCAD \u5B89\u88C5\u76EE\u5F55\u6216 acad.exe \u8DEF\u5F84\uFF08\u5982 D:\\AutoCAD 2026\\acad.exe\uFF09' : 'Paste AutoCAD folder or acad.exe path (e.g. D:\\AutoCAD 2026\\acad.exe)')
             : (isZh ? '\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Paste software install directory or executable path'));
@@ -24542,6 +24630,26 @@ var ConnectorMcpServer = class {
       }
       const id = softwareId;
       const rawPath = typeof rawArgs.path === "string" ? rawArgs.path : "";
+      const cleanPath = rawPath.trim().replace(/^"+|"+$/g, "");
+      if (id === "creo" && /\.jar$/iu.test(cleanPath)) {
+        const imported = importCreoPfcAsyncJar(this.config.homeDir, cleanPath);
+        if (!imported.ok) {
+          const payload3 = await this.buildStatusPayload();
+          return jsonText({ ok: false, software_id: id, error: imported.message, ...payload3 }, true);
+        }
+        const bridge2 = rawArgs.start_bridge !== false ? await this.provisioner.startBridge(id) : void 0;
+        const payload2 = await this.buildStatusPayload();
+        const ok2 = bridge2 ? bridge2.ok : true;
+        const msg = bridge2 ? `${imported.message} ${bridge2.message}` : imported.message;
+        return jsonText({
+          ok: ok2,
+          software_id: id,
+          importedJar: imported.destPath,
+          message: msg,
+          ...bridge2 ? { bridge: { ...bridge2, message: msg } } : {},
+          ...payload2
+        }, !ok2);
+      }
       const saved = this.provisioner.setExecutablePath(id, rawPath);
       const bridge = rawArgs.start_bridge === true && id === "creo" ? await this.provisioner.startBridge(id) : void 0;
       const inAppPluginResult = rawArgs.install_plugin === true ? await this.provisioner.installAdapterInAppPlugin(id) : void 0;

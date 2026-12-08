@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAD Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · CAD 版 · `v1.6.17` · SKU `EA-CONN-CAD`
+EngiAxis 工程连接器 · CAD 版 · `v1.6.18` · SKU `EA-CONN-CAD`
 
 ## 核心特性 / Features
 
