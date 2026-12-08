@@ -2386,6 +2386,92 @@ async function detectCreoFromWindowsRegistry(timeoutMs = 3e3) {
     return { parametricCandidates: [], commonFilesCandidates: [] };
   }
 }
+function autoCadExecutableCandidatesFromRoot(rawPath) {
+  const clean = rawPath.trim().replace(/^"+|"+$/g, "").replace(/[\\/]+$/u, "");
+  if (!clean)
+    return [];
+  if (/acad\.exe$/iu.test(clean))
+    return [clean];
+  return [win32.join(clean, "acad.exe")];
+}
+function parseAutoCadRegistryOutput(raw) {
+  const roots = /* @__PURE__ */ new Set();
+  for (const line of raw.split(/\r?\n/u)) {
+    const match = /^\s*(AcadLocation|Location|Path|\(Default\))\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (!match)
+      continue;
+    const val = match[2].trim().replace(/^"+|"+$/g, "").replace(/[\\/]+$/u, "");
+    if (!val || !/^[a-z]:\\/iu.test(val))
+      continue;
+    roots.add(val);
+  }
+  const extractYear = (p) => {
+    const m = /(?:^|[^0-9])(20(?:1[0-9]|2[0-9]))(?:[^0-9]|$)/u.exec(p);
+    return m?.[1] ? Number.parseInt(m[1], 10) : 0;
+  };
+  const sortedRoots = [...roots].sort((a, b) => {
+    const diff = extractYear(b) - extractYear(a);
+    if (diff !== 0)
+      return diff;
+    return b.localeCompare(a, void 0, { numeric: true });
+  });
+  const out = /* @__PURE__ */ new Set();
+  for (const root of sortedRoots) {
+    for (const exe of autoCadExecutableCandidatesFromRoot(root)) {
+      out.add(exe);
+    }
+  }
+  return [...out];
+}
+async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  const regExe = resolveWindowsRegExe();
+  const queries = [
+    ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "AcadLocation", "/reg:64"],
+    ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "Location", "/reg:64"],
+    ["query", "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\acad.exe", "/reg:64"]
+  ];
+  const chunks = await Promise.all(queries.map(async (args) => {
+    try {
+      const { stdout } = await execFileAsync(regExe, [...args], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024
+      });
+      return stdout;
+    } catch {
+      return "";
+    }
+  }));
+  return parseAutoCadRegistryOutput(chunks.filter(Boolean).join("\n"));
+}
+async function detectRunningAutoCadExecutables(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  try {
+    const { stdout } = await execFileAsync("powershell.exe", [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "Get-Process -Name acad -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Path } catch {} } | Where-Object { $_ } | Select-Object -Unique"
+    ], {
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: timeoutMs
+    });
+    const out = [];
+    for (const line of stdout.split(/\r?\n/u)) {
+      const p = line.trim();
+      if (p && !out.includes(p))
+        out.push(p);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
 async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
@@ -2483,7 +2569,10 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
       case "autocad":
         return sortNewestFirst([
           ...subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
-          ...subdirectories(win32.join(drive, "Autodesk")).filter((dir) => /autocad/i.test(dir))
+          ...subdirectories(win32.join(drive, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(drive).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win32.join(drive, "CAD")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win32.join(drive, "Software")).filter((dir) => /autocad/i.test(dir))
         ]).map((root) => win32.join(root, "acad.exe"));
       case "fusion":
         return subdirectories(win32.join(drive, "Users")).flatMap((userDir) => subdirectories(win32.join(userDir, "AppData", "Local", "Autodesk", "webdeploy", "production"))).map((prod) => win32.join(prod, "Fusion360.exe"));
@@ -2673,6 +2762,14 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
         return { installed: true, detail: trimmed };
       }
     }
+    if (id === "autocad" && trimmed) {
+      const resolved = autoCadExecutableCandidatesFromRoot(trimmed).find(isFile);
+      if (resolved)
+        return { installed: true, detail: resolved };
+      if (existsSync3(win32.join(trimmed, "accoremgd.dll"))) {
+        return { installed: true, detail: trimmed };
+      }
+    }
     return { installed: false, detail: trimmed };
   }
   const candidates = environmentCandidates(id, process.env);
@@ -2694,6 +2791,13 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
         detectRunningCreoExecutables(Math.min(timeoutMs, 3e3))
       ]);
       candidates.push(...running, ...regInfo.parametricCandidates);
+    }
+    if (id === "autocad") {
+      const [regCandidates, running] = await Promise.all([
+        detectAutoCadFromWindowsRegistry(Math.min(timeoutMs, 3e3)),
+        detectRunningAutoCadExecutables(Math.min(timeoutMs, 3e3))
+      ]);
+      candidates.push(...running, ...regCandidates);
     }
     candidates.push(...standardWindowsCandidates(id));
   }
@@ -5689,14 +5793,25 @@ function detectAutoCadNetCoreMajor(acadDir) {
         return "10";
       if (/"version"\s*:\s*"8\./iu.test(text) || /net8\.0/iu.test(text))
         return "8";
+      return "8";
     } catch {
     }
   }
-  return "8";
+  return null;
 }
 function resolveAutoCadBuildTarget(acadDir) {
-  const yearMatch = acadDir ? /\b(20(?:19|2[0-7]))\b/u.exec(acadDir) : null;
-  const year = yearMatch?.[1] ?? "2024";
+  const yearMatch = acadDir ? /(?:^|[^0-9])(20(?:19|2[0-7]))(?:[^0-9]|$)/u.exec(acadDir) : null;
+  const explicitYear = yearMatch?.[1];
+  if (!explicitYear && acadDir) {
+    const detectedNetCore = detectAutoCadNetCoreMajor(acadDir);
+    if (detectedNetCore === "10") {
+      return { year: "2027", tfm: "net10.0-windows", runtime: "10", seriesMin: "R25.0", seriesMax: "R26.0" };
+    }
+    if (detectedNetCore === "8") {
+      return { year: "2026", tfm: "net8.0-windows", runtime: "8", seriesMin: "R25.0", seriesMax: "R25.1" };
+    }
+  }
+  const year = explicitYear ?? "2024";
   switch (year) {
     case "2019":
       return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
@@ -5708,11 +5823,11 @@ function resolveAutoCadBuildTarget(acadDir) {
     case "2024":
       return { year, tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
     case "2025": {
-      const runtime = acadDir ? detectAutoCadNetCoreMajor(acadDir) : "8";
+      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
       return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.0", seriesMax: "R25.0" };
     }
     case "2026": {
-      const runtime = acadDir ? detectAutoCadNetCoreMajor(acadDir) : "8";
+      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
       return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.1", seriesMax: "R25.1" };
     }
     case "2027":
@@ -5743,10 +5858,20 @@ function renderAutoCadPackageContentsXml(target) {
 }
 function resolveAutoCadInstallDir(discoveredExecutable, env = process.env) {
   const candidates = [];
-  if (discoveredExecutable)
-    candidates.push(dirname8(discoveredExecutable));
-  if (env.AUTOCAD_DIR?.trim())
-    candidates.push(env.AUTOCAD_DIR.trim());
+  if (discoveredExecutable) {
+    const clean = discoveredExecutable.trim().replace(/^"+|"+$/g, "");
+    if (clean) {
+      candidates.push(clean);
+      candidates.push(dirname8(clean));
+    }
+  }
+  if (env.AUTOCAD_DIR?.trim()) {
+    const cleanEnv = env.AUTOCAD_DIR.trim().replace(/^"+|"+$/g, "");
+    if (cleanEnv) {
+      candidates.push(cleanEnv);
+      candidates.push(dirname8(cleanEnv));
+    }
+  }
   for (const dir of candidates) {
     if (existsSync7(join7(dir, "accoremgd.dll")) && existsSync7(join7(dir, "acmgd.dll")) && existsSync7(join7(dir, "acdbmgd.dll"))) {
       return dir;
@@ -11640,7 +11765,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.16";
+var CONNECTOR_VERSION = "1.6.17";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -17608,14 +17733,27 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const bridgeFeedbackHtml = brFb
           ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">' + esc(brFb.message) + '</div>')
           : '';
-        const showCustomPathBox = Boolean(
+        const isCreoCustomPath = Boolean(
           (a.bridgeManaged || a.id === 'creo')
           && (!a.appInstalled || (brFb && !brFb.ok && /Common Files|\u672A\u81EA\u52A8\u627E\u5230|\u672A\u627E\u5230/i.test(brFb.message))),
         );
+        const isInAppCustomPath = Boolean(
+          (a.id === 'autocad' || a.inAppPluginSupported)
+          && (!a.appInstalled || !a.inAppPluginInstalled || (brFb && !brFb.ok && /\u672A\u68C0\u6D4B\u5230|accoremgd|\u672A\u627E\u5230/i.test(brFb.message))),
+        );
+        const showCustomPathBox = isCreoCustomPath || isInAppCustomPath;
+        const customPathPlaceholder = a.id === 'creo'
+          ? (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84\uFF08\u5982 D:\\PTC\\Creo 10.0.0.0\uFF09' : 'Paste Creo install folder or Common Files path (e.g. D:\\PTC\\Creo 10.0.0.0)')
+          : (a.id === 'autocad'
+            ? (isZh ? '\u7C98\u8D34 AutoCAD \u5B89\u88C5\u76EE\u5F55\u6216 acad.exe \u8DEF\u5F84\uFF08\u5982 D:\\AutoCAD 2026\\acad.exe\uFF09' : 'Paste AutoCAD folder or acad.exe path (e.g. D:\\AutoCAD 2026\\acad.exe)')
+            : (isZh ? '\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Paste software install directory or executable path'));
+        const customPathBtnLabel = a.id === 'creo'
+          ? (isZh ? '\u4FDD\u5B58\u5E76\u542F\u52A8' : 'Save & Start')
+          : (isZh ? '\u4FDD\u5B58\u5E76\u5B89\u88C5\u63D2\u4EF6' : 'Save & Install Plugin');
         const customPathHtml = showCustomPathBox
           ? ('<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">'
-            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:0" placeholder="' + esc(isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84\uFF08\u5982 D:\\PTC\\Creo 10.0.0.0\uFF09' : 'Paste Creo install folder or Common Files path (e.g. D:\\PTC\\Creo 10.0.0.0)') + '" value="' + esc(a.appInstalled && a.appDetail ? a.appDetail : '') + '" />'
-            + '<button type="button" class="btn primary" data-modal-action="save-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(isZh ? '\u4FDD\u5B58\u5E76\u542F\u52A8' : 'Save & Start') + '</button>'
+            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:0" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(a.appInstalled && a.appDetail ? a.appDetail : '') + '" />'
+            + '<button type="button" class="btn primary" data-modal-action="save-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(customPathBtnLabel) + '</button>'
             + '</div>')
           : '';
         const canStartBridge = Boolean((a.bridgeManaged || a.id === 'creo') && a.bridgeReady === false);
@@ -18508,13 +18646,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const pathInput = document.getElementById('modalCustomPathInput');
             const customPath = pathInput ? String(pathInput.value || '').trim() : '';
             if (!customPath) {
-              toast(isZh ? '\u8BF7\u5148\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84' : 'Please enter a Creo install path first');
+              toast(id === 'creo'
+                ? (isZh ? '\u8BF7\u5148\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84' : 'Please enter a Creo install path first')
+                : (isZh ? '\u8BF7\u5148\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Please enter an install path first'));
               return;
             }
             appendLog('\u4FDD\u5B58\u81EA\u5B9A\u4E49\u8DEF\u5F84 ' + id + ': ' + customPath);
-            const res = await callTool('connector_set_executable_path', { software_id: id, path: customPath, start_bridge: true });
+            const savePayload = id === 'creo'
+              ? { software_id: id, path: customPath, start_bridge: true }
+              : { software_id: id, path: customPath, install_plugin: true };
+            const res = await callTool('connector_set_executable_path', savePayload);
             const bridge = res.data && res.data.bridge;
-            const msg = (bridge && bridge.message) || (res.data && (res.data.error || res.data.message)) || (isZh ? '\u8DEF\u5F84\u5DF2\u4FDD\u5B58' : 'Path saved');
+            const pluginRes = res.data && res.data.inAppPluginResult;
+            const msg = (bridge && bridge.message) || (pluginRes && pluginRes.message) || (res.data && (res.data.error || res.data.message)) || (isZh ? '\u8DEF\u5F84\u5DF2\u4FDD\u5B58' : 'Path saved');
             bridgeFeedbackBySoftware[id] = { ok: Boolean(res.data && res.data.ok), message: msg };
             if (Array.isArray(res.data && res.data.adapters)) {
               setState(res.data);
@@ -18522,7 +18666,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               await refreshStatus(true);
             }
             toast(msg);
-            appendLog(id + ' \u8DEF\u5F84\u4E0E\u6865\u63A5: ' + msg);
+            appendLog(id + ' \u8DEF\u5F84\u4E0E\u63D2\u4EF6: ' + msg);
           } else if (action === 'install-plugin') {
             appendLog('\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6 ' + id + ' ...');
             const res = await callTool('connector_install_in_app_plugin', { software_id: id });
@@ -23001,6 +23145,10 @@ var ConnectorMcpServer = class {
             start_bridge: {
               type: "boolean",
               description: "When true and software_id has a managed bridge (such as Creo), immediately start the bridge after saving."
+            },
+            install_plugin: {
+              type: "boolean",
+              description: "When true and software_id has a managed in-app plugin (such as AutoCAD), immediately build and install the in-app plugin after saving."
             }
           },
           additionalProperties: false
@@ -24364,9 +24512,17 @@ var ConnectorMcpServer = class {
       const rawPath = typeof rawArgs.path === "string" ? rawArgs.path : "";
       const saved = this.provisioner.setExecutablePath(id, rawPath);
       const bridge = rawArgs.start_bridge === true && id === "creo" ? await this.provisioner.startBridge(id) : void 0;
+      const inAppPluginResult = rawArgs.install_plugin === true ? await this.provisioner.installAdapterInAppPlugin(id) : void 0;
       const payload = await this.buildStatusPayload();
-      const ok = bridge ? bridge.ok : true;
-      return jsonText({ ok, software_id: id, ...saved, ...bridge ? { bridge } : {}, ...payload }, !ok);
+      const ok = (bridge ? bridge.ok : true) && (inAppPluginResult ? inAppPluginResult.ok : true);
+      return jsonText({
+        ok,
+        software_id: id,
+        ...saved,
+        ...bridge ? { bridge } : {},
+        ...inAppPluginResult ? { inAppPluginResult } : {},
+        ...payload
+      }, !ok);
     }
     if (name === "connector_start_bridge") {
       const softwareId = typeof rawArgs.software_id === "string" ? rawArgs.software_id : "";

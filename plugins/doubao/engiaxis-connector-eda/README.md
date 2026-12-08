@@ -1,6 +1,6 @@
 # EngiAxis Connector — EDA Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · EDA 版 · `v1.6.16` · SKU `EA-CONN-EDA`
+EngiAxis 工程连接器 · EDA 版 · `v1.6.17` · SKU `EA-CONN-EDA`
 
 ## 核心特性 / Features
 
