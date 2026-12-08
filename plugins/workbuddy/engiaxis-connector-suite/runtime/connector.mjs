@@ -4365,6 +4365,16 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
   const cached = join6(resolveCreosonHomeDir(options.homeDir), "pfcasync.jar");
   if (existsSync6(cached))
     return cached;
+  try {
+    const cfgPath = resolveCreosonConfigPath(options.homeDir);
+    if (existsSync6(cfgPath)) {
+      const parsed = JSON.parse(readFileSync4(cfgPath, "utf8"));
+      if (typeof parsed.pfcAsyncJar === "string" && parsed.pfcAsyncJar.trim() && existsSync6(parsed.pfcAsyncJar.trim())) {
+        return parsed.pfcAsyncJar.trim();
+      }
+    }
+  } catch {
+  }
   const ptcParentRoots = /* @__PURE__ */ new Set();
   if (creoCommonDir) {
     const creoVerDir = dirname7(creoCommonDir);
@@ -4573,7 +4583,7 @@ function inspectCreoPrerequisites(options) {
   const pfcAsyncJar = discoverPfcAsyncJar(creoCommonDir, {
     homeDir: options.homeDir,
     hubRoots: options.hubRoots,
-    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? false,
+    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? true,
     ...options.scanStandardRoots !== void 0 ? { scanStandardRoots: options.scanStandardRoots } : {},
     env
   });
@@ -4581,7 +4591,7 @@ function inspectCreoPrerequisites(options) {
     homeDir: options.homeDir,
     creoCommonDir,
     hubRoots: options.hubRoots,
-    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? false,
+    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? true,
     env
   });
   const javaExe = runtime?.javaExe ?? discoverJavaExeForCreoson(creosonHome, creoCommonDir, env);
@@ -4732,6 +4742,8 @@ function inspectCreoPrerequisites(options) {
   const toolkitHelper = discoverCreoToolkitHelper({
     homeDir: options.homeDir,
     sourceDir: options.sourceDir,
+    hubRoots: options.hubRoots,
+    includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? true,
     env
   });
   if (toolkitHelper && toolkitHelper.protocol >= 3) {
@@ -4824,6 +4836,12 @@ function discoverCreoToolkitHelper(options) {
     candidates.push(join6(options.sourceDir, "build", "native", "creo_skeleton.exe"));
   }
   candidates.push(join6(resolveCreosonHomeDir(options.homeDir), "native", "creo_skeleton.exe"));
+  const allRoots = options.includeDefaultCodeRoots === false ? [...options.hubRoots ?? []] : [...options.hubRoots ?? [], "E:\\Code", "D:\\Code", "C:\\Code"];
+  for (const root of allRoots) {
+    candidates.push(join6(root, "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+    candidates.push(join6(root, "CAD-Agent-Hub", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+    candidates.push(join6(root, "CAD-Agent-HUb", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+  }
   let best;
   for (const cand of candidates) {
     const info = inspectCreoToolkitHelper(cand);
@@ -10332,7 +10350,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       }
       const toolkitHelper = discoverCreoToolkitHelper({
         homeDir: this.config.homeDir,
-        sourceDir: resolvedSource.sourceDir
+        sourceDir: resolvedSource.sourceDir,
+        hubRoots: this.config.hubRoots
       });
       const creoArgs = [...extraArgs];
       if (toolkitHelper && !creoArgs.includes("--toolkit-skeleton-helper")) {
@@ -12436,7 +12455,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.23";
+var CONNECTOR_VERSION = "1.6.24";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
