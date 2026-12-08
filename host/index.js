@@ -311,12 +311,12 @@ var SOFTWARE_CATALOG = [
     runtime: "node",
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/AutoCAD`,
-    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically builds/registers the matching-version AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins when AutoCAD + .NET SDK are present.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u81EA\u52A8\u7F16\u8BD1\u6CE8\u518C\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
+    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically deploys the matching-version prebuilt AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins (zero .NET SDK required).",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u514D .NET SDK \u81EA\u52A8\u90E8\u7F72\u9884\u7F16\u8BD1\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
     supportedVersionsEn: "2019 \u2013 2027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10)",
     supportedVersionsZh: "2019 \u2013 2027\uFF08\u652F\u6301 .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09",
     capabilities: [
-      "AutoCAD MCP v0.1.1 (2019\u20132027 multi-version .NET named-pipe bridge)",
+      "AutoCAD MCP v0.1.2 (2019\u20132027 prebuilt multi-version .NET named-pipe bridge)",
       "Multi-instance PID discovery & active drawing status",
       "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
       "Entity geometry readback by handle/layer & safe DWG copy export"
@@ -327,11 +327,13 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/AutoCAD",
       bundledDir: "autocad",
-      minSourceVersion: "0.1.1",
+      minSourceVersion: "0.1.2",
       requiredSourceFiles: [
         "plugin/AutoCAD.Compatibility.props",
         "plugin/WireJson.cs",
-        "build-matrix.ps1"
+        "build-matrix.ps1",
+        "plugin/prebuilt/2024-net48/AutoCAD.Agent.dll",
+        "plugin/prebuilt/2026-net8.0-windows/AutoCAD.Agent.dll"
       ]
     },
     launch: {
@@ -5991,6 +5993,46 @@ function findBuiltAutoCadDll(sourceDir, preferredTfm) {
   }
   return void 0;
 }
+function findPrebuiltAutoCadDll(sourceDir, target) {
+  const exact = join7(sourceDir, "plugin", "prebuilt", `${target.year}-${target.tfm}`, "AutoCAD.Agent.dll");
+  if (existsSync7(exact))
+    return exact;
+  const prebuiltRoot = join7(sourceDir, "plugin", "prebuilt");
+  if (existsSync7(prebuiltRoot)) {
+    const suffix = `-${target.tfm}`.toLowerCase();
+    let entries = [];
+    try {
+      entries = readdirSync3(prebuiltRoot);
+    } catch {
+      entries = [];
+    }
+    const matching = entries.filter((name2) => name2.toLowerCase().endsWith(suffix)).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+    for (const dirName of matching) {
+      const cand = join7(prebuiltRoot, dirName, "AutoCAD.Agent.dll");
+      if (existsSync7(cand))
+        return cand;
+    }
+  }
+  return void 0;
+}
+function summarizeDotnetBuildError(err) {
+  if (err && typeof err === "object") {
+    const e = err;
+    if (e.code === "ENOENT")
+      return "\u672A\u68C0\u6D4B\u5230 dotnet SDK\uFF08\u672A\u5B89\u88C5 .NET SDK\uFF09";
+    const combined = `${decodeProcessOutput(e.stderr)}
+${decodeProcessOutput(e.stdout)}`;
+    const lines = combined.split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
+    const errorLine = lines.find((l) => /\berror\s+[A-Z]+\d+\b|No \.NET SDKs were found|The current \.NET SDK does not support/iu.test(l));
+    if (errorLine)
+      return errorLine.slice(0, 240);
+    if (lines.length > 0)
+      return lines[lines.length - 1].slice(0, 240);
+    if (typeof e.message === "string" && e.message.trim())
+      return e.message.split(/\r?\n/u)[0].slice(0, 240);
+  }
+  return String(err).slice(0, 240);
+}
 async function installAutoCadPlugin(ctx) {
   if ((ctx.platform ?? process.platform) !== "win32") {
     return {
@@ -6004,8 +6046,13 @@ async function installAutoCadPlugin(ctx) {
   const csproj = join7(ctx.sourceDir, "plugin", "AutoCAD.Agent.csproj");
   const acadDir = resolveAutoCadInstallDir(ctx.discoveredExecutable, ctx.env ?? process.env);
   const target = resolveAutoCadBuildTarget(acadDir ?? ctx.discoveredExecutable);
+  const prebuiltDll = findPrebuiltAutoCadDll(ctx.sourceDir, target);
   let builtDll = join7(ctx.sourceDir, "plugin", "bin", "Release", target.tfm, "AutoCAD.Agent.dll");
-  if (autoCadDllNeedsRebuild(ctx.sourceDir, builtDll)) {
+  let usedPrebuilt = false;
+  if (prebuiltDll && acadDir) {
+    builtDll = prebuiltDll;
+    usedPrebuilt = true;
+  } else if (autoCadDllNeedsRebuild(ctx.sourceDir, builtDll)) {
     if (existsSync7(csproj) && acadDir) {
       const buildArgs = [
         "build",
@@ -6017,29 +6064,33 @@ async function installAutoCadPlugin(ctx) {
         ...target.runtime ? [`-p:AutoCADRuntime=${target.runtime}`] : []
       ];
       try {
-        await execFileAsync3("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true });
+        await execFileAsync3("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true, encoding: "buffer" });
       } catch (err) {
-        if (!existsSync7(builtDll)) {
+        if (prebuiltDll) {
+          builtDll = prebuiltDll;
+          usedPrebuilt = true;
+        } else if (!existsSync7(builtDll)) {
           return {
             ok: false,
             id: "autocad",
             installedPaths: [],
             restartRequired: false,
-            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${err instanceof Error ? err.message.split(/\r?\n/u)[0] : String(err)}`
+            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${summarizeDotnetBuildError(err)}`
           };
         }
       }
     } else if (!existsSync7(builtDll)) {
-      const fallback = findBuiltAutoCadDll(ctx.sourceDir, target.tfm);
+      const fallback = prebuiltDll ?? findBuiltAutoCadDll(ctx.sourceDir, target.tfm);
       if (fallback) {
         builtDll = fallback;
+        usedPrebuilt = fallback === prebuiltDll;
       } else {
         return {
           ok: false,
           id: "autocad",
           installedPaths: [],
           restartRequired: false,
-          message: !existsSync7(csproj) ? "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002" : "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD 2019\u20132027 \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u90E8\u7F72\u3002"
+          message: !existsSync7(csproj) ? "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002" : "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD 2019\u20132027 \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u90E8\u7F72\u3002"
         };
       }
     }
@@ -6050,7 +6101,7 @@ async function installAutoCadPlugin(ctx) {
       id: "autocad",
       installedPaths: [],
       restartRequired: false,
-      message: `\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u751F\u6210 plugin/bin/Release/${target.tfm}/AutoCAD.Agent.dll\u3002`
+      message: `\u672A\u627E\u5230\u53EF\u7528\u7684 AutoCAD.Agent.dll\uFF08\u76EE\u6807 ${target.year} / ${target.tfm}\uFF09\u3002`
     };
   }
   const bundleDir = resolveAutoCadBundleDir(ctx);
@@ -6060,12 +6111,13 @@ async function installAutoCadPlugin(ctx) {
   mkdirSync4(contentsDir, { recursive: true });
   cpSync(builtDll, dstDll, { force: true });
   writeFileSync3(xmlPath, renderAutoCadPackageContentsXml(target), "utf8");
+  const sourceTag = usedPrebuilt ? "\u514D SDK \u9884\u7F16\u8BD1" : "\u672C\u5730\u7F16\u8BD1";
   return {
     ok: true,
     id: "autocad",
     installedPaths: [bundleDir, dstDll, xmlPath],
     restartRequired: true,
-    message: `\u5DF2\u4E3A AutoCAD ${target.year} (${target.tfm}) \u90E8\u7F72 Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
+    message: `\u5DF2\u4E3A AutoCAD ${target.year} (${target.tfm} \xB7 ${sourceTag}) \u90E8\u7F72 Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
   };
 }
 function uninstallAutoCadPlugin(ctx) {
@@ -9659,7 +9711,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const spec = adapterById(id);
     const record = this.readRegistry()[id];
     let sourceDir = record?.sourceDir;
-    if (!sourceDir && spec) {
+    const needsSourceRefresh = !sourceDir || !existsSync14(sourceDir) || Boolean(spec?.source && (!sourceVersionSatisfies(readSourcePackageVersion(sourceDir, spec), spec.source.minSourceVersion) || !sourceFilesSatisfied(sourceDir, spec.source.requiredSourceFiles)));
+    if (needsSourceRefresh && spec) {
       const resolved = await this.resolveSource(spec);
       if (resolved.ok)
         sourceDir = resolved.sourceDir;
@@ -11852,7 +11905,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.18";
+var CONNECTOR_VERSION = "1.6.19";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
