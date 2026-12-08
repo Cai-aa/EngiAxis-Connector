@@ -250,14 +250,14 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 provides 134 built-in CREOSON/Windchill tools and unlocks up to 188 tools with optional --provider and --toolkit-skeleton-helper native Toolkit backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0 \u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF0C\u53EF\u9009\u914D\u7F6E --provider \u4E0E Pro/TOOLKIT \u52A9\u624B\u89E3\u9501\u6700\u9AD8 188 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762\u3001\u9AA8\u67B6\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
-    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link)",
-    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF09",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 (protocol v3) provides 134 built-in CREOSON/Windchill tools, unlocks 17 local Pro/TOOLKIT native feature-tree modeling & skeleton tools (151 local: extrude, revolve, hole, pattern, round, chamfer, offset datum, assembly cutout) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 199 tools with optional --provider backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0\uFF08\u534F\u8BAE v3\uFF09\u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 17 \u4E2A\u7279\u5F81\u6811\u5EFA\u6A21\u4E0E\u9AA8\u67B6\u5DE5\u5177\uFF08\u672C\u5730\u5171 151 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u504F\u79FB\u57FA\u51C6\u9762/\u88C5\u914D\u5207\u9664\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 199 \u4E2A\u5DE5\u5177\u3002",
+    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling)",
+    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\uFF09",
     capabilities: [
-      "Creo MCP v0.8.0 (134 built-in / up to 188 tools)",
-      "CREOSON parts, assemblies, drawings & Windchill",
-      "Native Toolkit builds, airfoils, surfaces & sheet metal",
+      "Creo MCP v0.8.0 \xB7 Protocol v3 (134 CREOSON / 151 local / up to 199 tools)",
+      "Native feature-tree modeling: extrude, revolve, hole, pattern, round, chamfer & cutout",
+      "CREOSON parts, assemblies, drawings & Windchill workflows",
       "Skeletons, body partition, shrinkwrap & multi-model variants"
     ],
     iconFile: null,
@@ -266,7 +266,12 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/Creo",
       bundledDir: "creo",
-      minSourceVersion: "0.8.0"
+      minSourceVersion: "0.8.0",
+      requiredSourceFiles: [
+        "src/creo_mcp/modeling_toolkit.py",
+        "native/modeling.c",
+        "native/json_mini.c"
+      ]
     },
     launch: {
       kind: "python-module",
@@ -4176,13 +4181,13 @@ import { spawn as spawn3 } from "node:child_process";
 import { existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync6, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
 import { cp, mkdir as mkdir3, readdir, readFile, rename as rename2, rm as rm2 } from "node:fs/promises";
 import { homedir as homedir8 } from "node:os";
-import { basename as basename3, dirname as dirname15, isAbsolute as isAbsolute5, join as join14 } from "node:path";
+import { basename as basename3, dirname as dirname15, isAbsolute as isAbsolute6, join as join14 } from "node:path";
 
 // packages/core/dist/bridges/creoson.js
 import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
 import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync6, mkdirSync as mkdirSync3, openSync, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
-import { basename, dirname as dirname7, join as join6, resolve as resolve3 } from "node:path";
+import { basename, dirname as dirname7, isAbsolute, join as join6, resolve as resolve3 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify as promisify2 } from "node:util";
@@ -4723,7 +4728,282 @@ function inspectCreoPrerequisites(options) {
       statusEn: 'Not downloaded yet (auto-downloads on "Start Bridge")'
     });
   }
+  const toolkitSdkDir = discoverCreoToolkitSdk(creoCommonDir);
+  const toolkitHelper = discoverCreoToolkitHelper({
+    homeDir: options.homeDir,
+    sourceDir: options.sourceDir,
+    env
+  });
+  if (toolkitHelper && toolkitHelper.protocol >= 3) {
+    checks.push({
+      id: "creo-native-modeling",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u534F\u8BAE v3\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Protocol v3)",
+      ok: true,
+      optional: true,
+      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664\u7B49 17 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09",
+      statusEn: "Ready (17 native feature-tree modeling & skeleton tools unlocked)"
+    });
+  } else if (toolkitHelper) {
+    checks.push({
+      id: "creo-native-modeling",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      ok: false,
+      optional: true,
+      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v3 \u89E3\u9501 11 \u4E2A\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u5DE5\u5177\uFF09`,
+      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v3)`
+    });
+  } else if (toolkitSdkDir) {
+    checks.push({
+      id: "creo-native-modeling",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      ok: false,
+      optional: true,
+      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 17 \u4E2A\u539F\u751F\u5EFA\u6A21\u5DE5\u5177\uFF08\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
+      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 17 native modeling tools (requires VS C++ Build Tools)'
+    });
+  } else {
+    checks.push({
+      id: "creo-native-modeling",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      ok: false,
+      optional: true,
+      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 134 \u4E2A CREOSON \u6838\u5FC3\u5DE5\u5177\uFF1B\u5982\u9700\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u539F\u751F\u5EFA\u6A21\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
+      statusEn: "Pro/TOOLKIT SDK not installed (134 CREOSON tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 17 native modeling tools)"
+    });
+  }
   return checks;
+}
+function discoverCreoToolkitSdk(creoCommonDir) {
+  if (!creoCommonDir || !isDirectory(creoCommonDir))
+    return void 0;
+  const layout = resolveCreoCommonNativeLayout(creoCommonDir);
+  const bases = layout && layout.baseDir !== creoCommonDir ? [creoCommonDir, layout.baseDir] : [creoCommonDir];
+  for (const base of bases) {
+    const sdk = join6(base, "protoolkit");
+    if (existsSync6(join6(sdk, "includes", "ProToolkit.h")) && existsSync6(join6(sdk, "x86e_win64", "obj", "protkmd_NU.lib"))) {
+      return sdk;
+    }
+  }
+  return void 0;
+}
+function inspectCreoToolkitHelper(executablePath) {
+  const cleaned = executablePath.trim().replace(/^"+|"+$/g, "");
+  if (!cleaned || !existsSync6(cleaned))
+    return void 0;
+  const profilePath = cleaned.replace(/\.exe$/iu, ".json");
+  if (profilePath === cleaned || !existsSync6(profilePath))
+    return void 0;
+  try {
+    const raw = readFileSync4(profilePath, "utf8").replace(/^\uFEFF/u, "");
+    const parsed = JSON.parse(raw);
+    const proCommMsgExe = typeof parsed.pro_comm_msg_exe === "string" ? parsed.pro_comm_msg_exe.trim() : "";
+    if (!proCommMsgExe || !isAbsolute(proCommMsgExe) || !existsSync6(proCommMsgExe))
+      return void 0;
+    const protocol = typeof parsed.protocol === "number" && Number.isInteger(parsed.protocol) && parsed.protocol >= 1 ? parsed.protocol : 1;
+    return {
+      executable: cleaned,
+      profilePath,
+      protocol,
+      proCommMsgExe
+    };
+  } catch {
+    return void 0;
+  }
+}
+function discoverCreoToolkitHelper(options) {
+  const env = options.env ?? process.env;
+  const candidates = [];
+  const fromEnv = env.CREO_TOOLKIT_SKELETON_HELPER?.trim();
+  if (fromEnv)
+    candidates.push(fromEnv);
+  if (options.sourceDir) {
+    candidates.push(join6(options.sourceDir, "build", "native", "creo_skeleton.exe"));
+  }
+  candidates.push(join6(resolveCreosonHomeDir(options.homeDir), "native", "creo_skeleton.exe"));
+  let best;
+  for (const cand of candidates) {
+    const info = inspectCreoToolkitHelper(cand);
+    if (!info)
+      continue;
+    if (!best || info.protocol > best.protocol) {
+      best = info;
+    }
+  }
+  return best;
+}
+function mirrorCreoToolkitHelperFiles(srcExe, destDir) {
+  const srcDir = dirname7(srcExe);
+  if (resolve3(srcDir).toLowerCase() === resolve3(destDir).toLowerCase()) {
+    return inspectCreoToolkitHelper(srcExe);
+  }
+  try {
+    mkdirSync3(destDir, { recursive: true });
+    for (const entry of safeReaddir(srcDir)) {
+      if (/^(?:creo_skeleton\.(?:exe|json)|(?:ucore|udata)\d*\.dll)$/iu.test(entry)) {
+        copyFileSync2(join6(srcDir, entry), join6(destDir, entry));
+      }
+    }
+    return inspectCreoToolkitHelper(join6(destDir, "creo_skeleton.exe"));
+  } catch {
+    return void 0;
+  }
+}
+async function discoverMsvcVcvars64(env = process.env) {
+  const pf86 = env["ProgramFiles(x86)"]?.trim() || "C:\\Program Files (x86)";
+  const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
+  const vswhere = join6(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe");
+  if (existsSync6(vswhere)) {
+    try {
+      const { stdout } = await execFileAsync2(vswhere, [
+        "-latest",
+        "-products",
+        "*",
+        "-requires",
+        "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+        "-property",
+        "installationPath"
+      ], { timeout: 8e3, windowsHide: true, encoding: "buffer" });
+      const vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
+      if (vsRoot) {
+        const vcvars = join6(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        if (existsSync6(vcvars))
+          return vcvars;
+      }
+    } catch {
+    }
+  }
+  for (const base of [pf, pf86]) {
+    for (const year of ["2022", "2019"]) {
+      for (const edition of ["BuildTools", "Community", "Professional", "Enterprise"]) {
+        const vcvars = join6(base, "Microsoft Visual Studio", year, edition, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        if (existsSync6(vcvars))
+          return vcvars;
+      }
+    }
+  }
+  return void 0;
+}
+function hasClOnPath(env = process.env) {
+  const pathVal = env.PATH ?? env.Path ?? "";
+  for (const rawDir of pathVal.split(";")) {
+    const dir = rawDir.trim().replace(/^"+|"+$/g, "");
+    if (dir && existsSync6(join6(dir, "cl.exe")) && existsSync6(join6(dir, "dumpbin.exe"))) {
+      return true;
+    }
+  }
+  return false;
+}
+async function ensureCreoToolkitHelperBuilt(options) {
+  const platform2 = options.platform ?? process.platform;
+  if (platform2 !== "win32") {
+    return { ok: false, built: false, skipped: true, message: "Creo Pro/TOOLKIT helper is Windows-only." };
+  }
+  const env = options.env ?? process.env;
+  const nativeCacheDir = join6(resolveCreosonHomeDir(options.homeDir), "native");
+  const sourceBuildDir = join6(options.sourceDir, "build", "native");
+  let creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env);
+  if (!creoCommonDir) {
+    const [regInfo, running] = await Promise.all([
+      detectCreoFromWindowsRegistry(3e3),
+      detectRunningCreoExecutables(3e3)
+    ]);
+    creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env, [
+      ...running,
+      ...regInfo.commonFilesCandidates,
+      ...regInfo.parametricCandidates
+    ]);
+  }
+  const expectedProComm = creoCommonDir ? resolveCreoCommonNativeLayout(creoCommonDir)?.proCommMsgExe : void 0;
+  const matchesCurrentCreo = (info) => {
+    if (!expectedProComm)
+      return true;
+    return resolve3(info.proCommMsgExe).toLowerCase() === resolve3(expectedProComm).toLowerCase();
+  };
+  const existingInSource = inspectCreoToolkitHelper(join6(sourceBuildDir, "creo_skeleton.exe"));
+  if (existingInSource && existingInSource.protocol >= 3 && matchesCurrentCreo(existingInSource)) {
+    mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
+    return {
+      ok: true,
+      built: false,
+      helper: existingInSource,
+      message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
+    };
+  }
+  const existingInCache = inspectCreoToolkitHelper(join6(nativeCacheDir, "creo_skeleton.exe"));
+  if (existingInCache && existingInCache.protocol >= 3 && matchesCurrentCreo(existingInCache)) {
+    const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
+    const helper = copied ?? existingInCache;
+    return {
+      ok: true,
+      built: false,
+      helper,
+      message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
+    };
+  }
+  const buildScript = join6(options.sourceDir, "native", "build-toolkit.ps1");
+  if (!existsSync6(buildScript)) {
+    return { ok: false, built: false, skipped: true, message: "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002" };
+  }
+  const sdkRoot = discoverCreoToolkitSdk(creoCommonDir);
+  if (!creoCommonDir || !sdkRoot) {
+    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Creo Pro/TOOLKIT C SDK\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+  }
+  const vcvars64 = hasClOnPath(env) ? void 0 : await discoverMsvcVcvars64(env);
+  if (!vcvars64 && !hasClOnPath(env)) {
+    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+  }
+  try {
+    if (vcvars64) {
+      const cmdLine = `call "${vcvars64}" >nul && powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
+      await execFileAsync2("cmd.exe", ["/d", "/c", cmdLine], {
+        cwd: options.sourceDir,
+        env,
+        timeout: 12e4,
+        windowsHide: true,
+        encoding: "buffer"
+      });
+    } else {
+      await execFileAsync2("powershell.exe", [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        buildScript,
+        "-SdkRoot",
+        sdkRoot,
+        "-CreoCommonFiles",
+        creoCommonDir
+      ], {
+        cwd: options.sourceDir,
+        env,
+        timeout: 12e4,
+        windowsHide: true,
+        encoding: "buffer"
+      });
+    }
+    const builtInfo = inspectCreoToolkitHelper(join6(sourceBuildDir, "creo_skeleton.exe"));
+    if (!builtInfo) {
+      return { ok: false, built: false, message: "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002" };
+    }
+    mirrorCreoToolkitHelperFiles(builtInfo.executable, nativeCacheDir);
+    return {
+      ok: true,
+      built: true,
+      helper: builtInfo,
+      message: `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      built: false,
+      message: `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u8DF3\u8FC7\uFF1A${summarizeSubprocessError(err)}`
+    };
+  }
 }
 function decodeWindowsBuffer(raw) {
   if (!raw)
@@ -6474,12 +6754,12 @@ async function uninstallInAppPlugin(id, ctx = {}) {
 // packages/core/dist/hosts/agent-hosts.js
 import { existsSync as existsSync11, mkdirSync as mkdirSync8, readFileSync as readFileSync9, writeFileSync as writeFileSync7 } from "node:fs";
 import { homedir as homedir5 } from "node:os";
-import { dirname as dirname12, isAbsolute as isAbsolute3, join as join11 } from "node:path";
+import { dirname as dirname12, isAbsolute as isAbsolute4, join as join11 } from "node:path";
 
 // packages/core/dist/hosts/chatgpt-desktop.js
 import { existsSync as existsSync8, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync4 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { dirname as dirname9, isAbsolute, join as join8 } from "node:path";
+import { dirname as dirname9, isAbsolute as isAbsolute2, join as join8 } from "node:path";
 function resolveChatGptConfigTomlPath() {
   const codexHome = process.env.CODEX_HOME?.trim();
   if (codexHome)
@@ -6619,7 +6899,7 @@ function isCommandExecutableAvailable(command) {
   if (!command || !command.trim())
     return false;
   const trimmed = command.trim();
-  const looksLikePath = isAbsolute(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
+  const looksLikePath = isAbsolute2(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
   if (looksLikePath) {
     return existsSync8(trimmed);
   }
@@ -7070,7 +7350,7 @@ ${managerBlock}
 // packages/core/dist/hosts/workbuddy.js
 import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync6 } from "node:fs";
 import { homedir as homedir4 } from "node:os";
-import { dirname as dirname11, isAbsolute as isAbsolute2, join as join10 } from "node:path";
+import { dirname as dirname11, isAbsolute as isAbsolute3, join as join10 } from "node:path";
 function latestWorkBuddyMtime(dir) {
   let latest = 0;
   for (const rel of ["mcp.json", join10("plugins", "installed_plugins.json"), "settings.json"]) {
@@ -7157,7 +7437,7 @@ function readWorkBuddyMcpServers(configPath = resolveWorkBuddyMcpJsonPath()) {
       }
     }
     const transport = url && !command ? "http" : "stdio";
-    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute2(command) || existsSync10(command)));
+    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute3(command) || existsSync10(command)));
     servers.push({
       name,
       transport,
@@ -7667,7 +7947,7 @@ function isCommandAvailable(command) {
   if (!command || !command.trim())
     return false;
   const trimmed = command.trim();
-  const looksLikePath = isAbsolute3(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
+  const looksLikePath = isAbsolute4(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
   return looksLikePath ? existsSync11(trimmed) : true;
 }
 function readAntigravityMcpServers(configPath = resolveAntigravityMcpConfigPath()) {
@@ -7779,7 +8059,7 @@ function removeAntigravityMcpServers(serverNames, explicitConfigPath) {
 }
 function syncCustomMcpJsonFile(configPath, servers, containerKey = "auto") {
   const trimmedPath = configPath.trim();
-  if (!trimmedPath || !isAbsolute3(trimmedPath)) {
+  if (!trimmedPath || !isAbsolute4(trimmedPath)) {
     throw new Error("Custom MCP config path must be an absolute path to a JSON file.");
   }
   const existing = existsSync11(trimmedPath) ? readFileSync9(trimmedPath, "utf8") : "";
@@ -7971,7 +8251,7 @@ function detectAgentHosts(allowedAdapters, options = {}) {
 // packages/core/dist/hosts/doubao.js
 import { chmodSync as chmodSync2, existsSync as existsSync12, mkdirSync as mkdirSync9, readdirSync as readdirSync4, readFileSync as readFileSync10, statSync as statSync6, writeFileSync as writeFileSync8 } from "node:fs";
 import { homedir as homedir6 } from "node:os";
-import { dirname as dirname13, isAbsolute as isAbsolute4, join as join12, resolve as resolve5 } from "node:path";
+import { dirname as dirname13, isAbsolute as isAbsolute5, join as join12, resolve as resolve5 } from "node:path";
 var DOUBAO_DEFAULT_UI_PORT = 48766;
 var DOUBAO_HUB_CONFIG_FILENAME = "doubao-hub.json";
 var DOUBAO_LAUNCHER_CMD_NAME = "engiaxis-doubao.cmd";
@@ -8215,7 +8495,7 @@ function readDoubaoHubMcpServers(configPath = resolveDoubaoHubConfigPath()) {
       }
     }
     const transport = url && !command ? "http" : "stdio";
-    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute4(command) || existsSync12(command)));
+    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute5(command) || existsSync12(command)));
     servers.push({
       name,
       transport,
@@ -9829,11 +10109,12 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const sourceVersion = (recordMatchesLaunch && record?.sourceVersion) ?? (recordMatchesLaunch && record?.sourceDir ? readSourcePackageVersion(record.sourceDir, spec) : void 0) ?? (matched?.cwd ? readSourcePackageVersion(matched.cwd, spec) : void 0);
     const inAppStatus = hasManagedInAppPlugin(id) ? inspectInAppPlugin(id, {
       sourceDir: record?.sourceDir ?? matched?.cwd,
-      discoveredExecutable: app.installed && isAbsolute5(app.detail) ? app.detail : void 0
+      discoveredExecutable: app.installed && isAbsolute6(app.detail) ? app.detail : void 0
     }) : void 0;
     const setupChecklist = id === "creo" ? inspectCreoPrerequisites({
       homeDir: this.config.homeDir,
-      creoExecutable: app.installed && isAbsolute5(app.detail) ? app.detail : void 0,
+      creoExecutable: app.installed && isAbsolute6(app.detail) ? app.detail : void 0,
+      sourceDir: record?.sourceDir ?? matched?.cwd,
       hubRoots: this.config.hubRoots,
       bridgeReady,
       port: effectiveBridgePort ?? CREOSON_DEFAULT_PORT
@@ -9927,7 +10208,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const detected = await detectSoftwareExecutable(id, this.getExecutablePath(id));
     return ensureCreosonRunning({
       homeDir: this.config.homeDir,
-      creoExecutable: detected.installed && isAbsolute5(detected.detail) ? detected.detail : void 0,
+      creoExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
       hubRoots: this.config.hubRoots,
       port: spec?.bridgePort ?? CREOSON_DEFAULT_PORT,
       allowDownload: options.allowDownload,
@@ -9965,7 +10246,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const runtimeConfigPath = spec?.requiresBridgeTokenConfig ? ensureAdsBridgeConfig(record?.runtimeDir ?? join14(this.runtimesDir, id), this.config.homeDir) : void 0;
     return installInAppPlugin(id, {
       sourceDir,
-      discoveredExecutable: detected.installed && isAbsolute5(detected.detail) ? detected.detail : void 0,
+      discoveredExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
       runtimeConfigPath
     });
   }
@@ -10021,7 +10302,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const envCtx = {
       homeDir: this.config.homeDir,
       sourceDir: resolvedSource.sourceDir,
-      ...detected.installed && isAbsolute5(detected.detail) ? { discoveredExecutable: detected.detail } : {},
+      ...detected.installed && isAbsolute6(detected.detail) ? { discoveredExecutable: detected.detail } : {},
       ...runtimeConfigPath ? { runtimeConfigPath } : {}
     };
     const env = {
@@ -10041,15 +10322,31 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
     if (id === "creo") {
+      const creoExe = detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0;
+      if (this.config.autoInstallInAppPlugins !== false) {
+        await ensureCreoToolkitHelperBuilt({
+          homeDir: this.config.homeDir,
+          sourceDir: resolvedSource.sourceDir,
+          creoExecutable: creoExe
+        });
+      }
+      const toolkitHelper = discoverCreoToolkitHelper({
+        homeDir: this.config.homeDir,
+        sourceDir: resolvedSource.sourceDir
+      });
+      const creoArgs = [...extraArgs];
+      if (toolkitHelper && !creoArgs.includes("--toolkit-skeleton-helper")) {
+        creoArgs.push("--toolkit-skeleton-helper", toolkitHelper.executable);
+      }
       const bridgeConfigPath = resolveCreosonConfigPath(this.config.homeDir);
       const launcherPath = join14(runtime.runtimeDir, "engiaxis_creo_launcher.py");
       writeFileSync10(launcherPath, renderCreoMcpLauncherPy(bridgeConfigPath, spec.bridgePort ?? CREOSON_DEFAULT_PORT), "utf8");
       env.ENGIAXIS_CREOSON_CONFIG = bridgeConfigPath;
-      launchArgs = [launcherPath, ...extraArgs];
+      launchArgs = [launcherPath, ...creoArgs];
       if (this.config.autoStartBridge !== false) {
         bridgeResult = await ensureCreosonRunning({
           homeDir: this.config.homeDir,
-          creoExecutable: detected.installed && isAbsolute5(detected.detail) ? detected.detail : void 0,
+          creoExecutable: creoExe,
           hubRoots: this.config.hubRoots,
           port: spec.bridgePort ?? CREOSON_DEFAULT_PORT
         });
@@ -10059,7 +10356,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (hasManagedInAppPlugin(id) && this.config.autoInstallInAppPlugins !== false) {
       inAppPluginResult = await installInAppPlugin(id, {
         sourceDir: resolvedSource.sourceDir,
-        discoveredExecutable: detected.installed && isAbsolute5(detected.detail) ? detected.detail : void 0,
+        discoveredExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
         runtimeConfigPath
       });
     }
@@ -12139,7 +12436,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.22";
+var CONNECTOR_VERSION = "1.6.23";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -18211,7 +18508,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '<div class="modal-check-pills">'
               + checklistItems.map(function (item) {
                   const lbl = isZh ? (item.labelZh || item.labelEn) : (item.labelEn || item.labelZh);
-                  return '<span class="modal-check-pill">\u2713 ' + esc(lbl) + '</span>';
+                  const st = isZh ? (item.statusZh || item.statusEn || '') : (item.statusEn || item.statusZh || '');
+                  if (item.ok) {
+                    return '<span class="modal-check-pill" title="' + esc(st) + '">\u2713 ' + esc(lbl) + '</span>';
+                  }
+                  return '<span class="modal-check-pill" style="background:var(--ea-surface-2);color:var(--ea-muted)" title="' + esc(st) + '">\u25CB ' + esc(lbl) + '</span>';
                 }).join('')
               + '</div></div>';
           } else {
