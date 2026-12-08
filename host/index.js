@@ -449,8 +449,8 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAE_REPO}/Ansys/Workbench%20MCP`,
     bridgePort: 9885,
-    prerequisitesEn: "Installed Ansys Workbench/Mechanical. One-Click Connect automatically deploys the WorkbenchMCP ACT extension into %APPDATA%\\Ansys\\<ver>\\ACT\\extensions (port 9885); restart Mechanical to load.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Ansys Workbench/Mechanical\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u5C06 WorkbenchMCP ACT \u6269\u5C55\u90E8\u7F72\u5230 %APPDATA%\\Ansys\\<\u7248\u672C>\\ACT\\extensions\uFF08\u9ED8\u8BA4\u7AEF\u53E3 9885\uFF09\uFF0C\u91CD\u542F Mechanical \u81EA\u52A8\u52A0\u8F7D\u3002",
+    prerequisitesEn: "Installed Ansys Workbench/Mechanical. One-Click Connect automatically deploys the WorkbenchMCP ACT extension into %APPDATA%\\Ansys\\<ver>\\ACT\\extensions (port 9885). After setup, open Workbench \u2192 Extensions \u2192 Manage Extensions, check WorkbenchMCP (Load as Default), and open Mechanical so port 9885 comes online.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Ansys Workbench/Mechanical\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u62C9\u53D6 MCP \u5E76\u90E8\u7F72 WorkbenchMCP ACT \u6269\u5C55\u5230 %APPDATA%\\Ansys\\<\u7248\u672C>\\ACT\\extensions\uFF08\u9ED8\u8BA4\u7AEF\u53E3 9885\uFF09\uFF1B\u63A5\u5165\u5B8C\u6210\u540E\u5728 Workbench \u9876\u680F\u300CExtensions \u2192 Manage Extensions\u300D\u52FE\u9009\u542F\u7528 WorkbenchMCP\uFF08\u53EF\u8BBE\u4E3A Load as Default\uFF09\uFF0C\u8FDB\u5165 Mechanical \u540E 9885 \u6865\u63A5\u5373\u4E0A\u7EBF\u3002",
     supportedVersionsEn: "Ansys 19.0 (v190) \u2013 2026 R2+ (v262+)",
     supportedVersionsZh: "Ansys 19.0 (v190) \u2013 2026 R2+ (v262+)",
     capabilities: ["Project schematic", "Mechanical mesh & loads", "Static/modal/thermal solve", "Result probes"],
@@ -4175,11 +4175,13 @@ async function callMcpStdioTool(launch, toolName, args, options = {}) {
 
 // packages/core/dist/provisioner.js
 import { randomBytes } from "node:crypto";
-import { spawn as spawn3 } from "node:child_process";
-import { existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync6, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
+import { execFile as execFile5, spawn as spawn3 } from "node:child_process";
+import { createReadStream, existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync6, readFileSync as readFileSync12, statSync as statSync7, writeFileSync as writeFileSync10 } from "node:fs";
 import { cp, mkdir as mkdir3, readdir, readFile, rename as rename2, rm as rm2 } from "node:fs/promises";
 import { homedir as homedir8 } from "node:os";
 import { basename as basename3, dirname as dirname15, isAbsolute as isAbsolute6, join as join14 } from "node:path";
+import { Readable as Readable2 } from "node:stream";
+import { promisify as promisify4 } from "node:util";
 
 // packages/core/dist/bridges/creoson.js
 import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
@@ -10244,10 +10246,13 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const record = this.readRegistry()[id];
     let sourceDir = record?.sourceDir;
     const needsSourceRefresh = !sourceDir || !existsSync14(sourceDir) || Boolean(spec?.source && (!sourceVersionSatisfies(readSourcePackageVersion(sourceDir, spec), spec.source.minSourceVersion) || !sourceFilesSatisfied(sourceDir, spec.source.requiredSourceFiles)));
+    let sourceResolveErr;
     if (needsSourceRefresh && spec) {
       const resolved = await this.resolveSource(spec);
       if (resolved.ok)
         sourceDir = resolved.sourceDir;
+      else
+        sourceResolveErr = resolved.detail;
     }
     if (!sourceDir || !existsSync14(sourceDir)) {
       return {
@@ -10255,7 +10260,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
         id,
         installedPaths: [],
         restartRequired: false,
-        message: `\u5C1A\u672A\u627E\u5230 ${id} \u7684\u672C\u5730 MCP \u6E90\u7801\u76EE\u5F55\uFF0C\u8BF7\u5148\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u3002`
+        message: sourceResolveErr ? `\u62C9\u53D6 ${id} MCP \u6E90\u7801\u5931\u8D25\uFF1A${sourceResolveErr}` : `\u5C1A\u672A\u627E\u5230 ${id} \u7684\u672C\u5730 MCP \u6E90\u7801\u76EE\u5F55\uFF0C\u8BF7\u5148\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u3002`
       };
     }
     const detected = await detectSoftwareExecutable(id, this.getExecutablePath(id));
@@ -10500,49 +10505,56 @@ ${probe.stderr ?? ""}`;
       };
     }
     const stagingDir = `${cachedDir}.staging`;
-    const archiveUrl = `${this.config.sourceArchiveBaseUrl.replace(/\/+$/gu, "")}/${spec.source.repo}/tar.gz/${this.config.sourceArchiveRef}`;
-    const deadline = AbortSignal.timeout(this.config.sourceDownloadTimeoutMs);
-    const downloadSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+    const candidateUrls = buildSourceArchiveUrls(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
+    const perAttemptTimeoutMs = candidateUrls.length > 1 ? Math.min(this.config.sourceDownloadTimeoutMs, 35e3) : this.config.sourceDownloadTimeoutMs;
+    const errors = [];
     try {
-      const response = await fetch(archiveUrl, { signal: downloadSignal });
-      if (!response.ok || !response.body) {
-        if (forceRefresh && cacheSatisfiesMinimum) {
+      for (const candidateUrl of candidateUrls) {
+        if (signal?.aborted)
+          throw signal.reason ?? new Error("Download aborted");
+        const perDeadline = AbortSignal.timeout(perAttemptTimeoutMs);
+        const attemptSignal = signal ? AbortSignal.any([signal, perDeadline]) : perDeadline;
+        try {
+          await rm2(stagingDir, { recursive: true, force: true });
+          await mkdir3(stagingDir, { recursive: true });
+          await downloadAndExtractSourceArchive(candidateUrl, spec.source.repoSubpath, stagingDir, perAttemptTimeoutMs, attemptSignal);
+          const downloadedCheck = validateSourceDir(stagingDir, spec);
+          if (!downloadedCheck.checkOk) {
+            const extractedFiles = existsSync14(stagingDir) ? readdirSync6(stagingDir) : [];
+            const detail2 = extractedFiles.length > 0 ? `Extracted ${spec.source.repoSubpath} from ${candidateUrl}, but expected MCP entrypoint was not found (files: ${extractedFiles.slice(0, 8).join(", ")}).` : `Subpath ${spec.source.repoSubpath} not found in ${candidateUrl}.`;
+            errors.push(detail2);
+            continue;
+          }
+          await replaceDirectoryResilient(stagingDir, cachedDir, true);
+          const finalCheck = validateSourceDir(cachedDir, spec);
+          const finalVersion = readSourcePackageVersion(cachedDir, spec);
           return {
             ok: true,
             sourceDir: cachedDir,
             sourceOrigin: "github",
-            ...cachedVersion ? { sourceVersion: cachedVersion } : {},
-            launchArgs: cachedCheck.launchArgs,
-            ...cachedCheck.pythonPath ? { pythonPath: cachedCheck.pythonPath } : {}
+            ...finalVersion ? { sourceVersion: finalVersion } : {},
+            launchArgs: finalCheck.launchArgs,
+            ...finalCheck.pythonPath ? { pythonPath: finalCheck.pythonPath } : {}
           };
+        } catch (attemptErr) {
+          const msg = attemptErr instanceof Error ? attemptErr.message : String(attemptErr);
+          errors.push(`${candidateUrl}: ${msg}`);
         }
-        return { ok: false, detail: `Archive HTTP ${response.status} from ${archiveUrl}` };
       }
       await rm2(stagingDir, { recursive: true, force: true });
-      await mkdir3(stagingDir, { recursive: true });
-      await extractTarGzStreamSubpath(response.body, spec.source.repoSubpath, stagingDir, {
-        maxCompressedBytes: 128 * 1024 * 1024,
-        maxExtractedBytes: 384 * 1024 * 1024,
-        signal: downloadSignal
-      });
-      const downloadedCheck = validateSourceDir(stagingDir, spec);
-      if (!downloadedCheck.checkOk) {
-        const extractedFiles = existsSync14(stagingDir) ? readdirSync6(stagingDir) : [];
-        await rm2(stagingDir, { recursive: true, force: true });
-        const detail = extractedFiles.length > 0 ? `Extracted ${spec.source.repoSubpath} from ${archiveUrl}, but expected MCP entrypoint was not found (files: ${extractedFiles.slice(0, 8).join(", ")}).` : `Subpath ${spec.source.repoSubpath} not found in ${archiveUrl}.`;
-        return { ok: false, detail };
+      if (forceRefresh && cacheSatisfiesMinimum) {
+        return {
+          ok: true,
+          sourceDir: cachedDir,
+          sourceOrigin: "github",
+          ...cachedVersion ? { sourceVersion: cachedVersion } : {},
+          launchArgs: cachedCheck.launchArgs,
+          ...cachedCheck.pythonPath ? { pythonPath: cachedCheck.pythonPath } : {}
+        };
       }
-      await replaceDirectoryResilient(stagingDir, cachedDir, true);
-      const finalCheck = validateSourceDir(cachedDir, spec);
-      const finalVersion = readSourcePackageVersion(cachedDir, spec);
-      return {
-        ok: true,
-        sourceDir: cachedDir,
-        sourceOrigin: "github",
-        ...finalVersion ? { sourceVersion: finalVersion } : {},
-        launchArgs: finalCheck.launchArgs,
-        ...finalCheck.pythonPath ? { pythonPath: finalCheck.pythonPath } : {}
-      };
+      const summary = errors[errors.length - 1] ?? "fetch failed";
+      const detail = candidateUrls.length > 1 ? `\u4ECE GitHub \u62C9\u53D6 ${spec.source.repo} \u6E90\u7801\u5931\u8D25\uFF08\u5DF2\u81EA\u52A8\u5C1D\u8BD5\u7CFB\u7EDF\u4EE3\u7406\u3001\u76F4\u8FDE\u4E0E\u56FD\u5185\u52A0\u901F\u955C\u50CF\uFF09\uFF1A${summary}\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u6216\u7CFB\u7EDF\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\u3002` : summary;
+      return { ok: false, detail };
     } catch (err) {
       await rm2(stagingDir, { recursive: true, force: true });
       if (forceRefresh && cacheSatisfiesMinimum) {
@@ -10762,6 +10774,128 @@ ${probe.stderr ?? ""}`;
     return { ok: true, command: venvPython, runtimeDir };
   }
 };
+var execFileAsync4 = promisify4(execFile5);
+var SOURCE_ARCHIVE_MIRROR_PREFIXES = [
+  "https://ghfast.top/",
+  "https://gh-proxy.org/"
+];
+function buildSourceArchiveUrls(baseUrl, repo, ref) {
+  const cleanBase = baseUrl.replace(/\/+$/gu, "");
+  const primary = `${cleanBase}/${repo}/tar.gz/${ref}`;
+  const urls = [primary];
+  const codeloadMatch = /^https:\/\/codeload\.github\.com\/([^/]+)\/([^/]+)\/tar\.gz\/(.+)$/iu.exec(primary);
+  if (codeloadMatch) {
+    const [, owner, repoName, refPart] = codeloadMatch;
+    const githubHeadTarGz = `https://github.com/${owner}/${repoName}/archive/refs/heads/${refPart}.tar.gz`;
+    for (const prefix of SOURCE_ARCHIVE_MIRROR_PREFIXES) {
+      urls.push(`${prefix}${githubHeadTarGz}`);
+    }
+    urls.push(`${SOURCE_ARCHIVE_MIRROR_PREFIXES[0]}${primary}`);
+    urls.push(githubHeadTarGz);
+    return urls;
+  }
+  if (/^https:\/\/github\.com\//iu.test(primary)) {
+    for (const prefix of SOURCE_ARCHIVE_MIRROR_PREFIXES) {
+      urls.push(`${prefix}${primary}`);
+    }
+  }
+  return urls;
+}
+function isLoopbackUrl(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+  } catch {
+    return false;
+  }
+}
+async function extractTarGzFileSubpath(archiveFile, repoSubpath, stagingDir, signal) {
+  const webStream = Readable2.toWeb(createReadStream(archiveFile));
+  await extractTarGzStreamSubpath(webStream, repoSubpath, stagingDir, {
+    maxCompressedBytes: 128 * 1024 * 1024,
+    maxExtractedBytes: 384 * 1024 * 1024,
+    signal
+  });
+}
+async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, timeoutMs, signal) {
+  const errors = [];
+  const tmpArchive = `${stagingDir}.${Date.now()}-${process.pid}.tar.gz`;
+  const proxyUrl = isLoopbackUrl(url) ? void 0 : detectSystemProxyUrl(url);
+  const cleanupTmp = async () => {
+    try {
+      await rm2(tmpArchive, { force: true });
+    } catch {
+    }
+  };
+  try {
+    if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
+      try {
+        const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
+        await execFileAsync4(curlBin, ["-fsSL", "--max-time", String(Math.max(10, Math.ceil(timeoutMs / 1e3))), "-x", proxyUrl, "-o", tmpArchive, url], { timeout: timeoutMs + 5e3, windowsHide: true });
+        if (existsSync14(tmpArchive) && statSync7(tmpArchive).size > 128) {
+          await extractTarGzFileSubpath(tmpArchive, repoSubpath, stagingDir, signal);
+          return;
+        }
+        throw new Error("Downloaded archive is unexpectedly small or empty.");
+      } catch (err) {
+        errors.push(`curl-proxy(${proxyUrl}): ${err instanceof Error ? err.message : String(err)}`);
+        await cleanupTmp();
+        await rm2(stagingDir, { recursive: true, force: true });
+        await mkdir3(stagingDir, { recursive: true });
+      }
+    }
+    try {
+      const response = await fetch(url, { signal, redirect: "follow" });
+      if (!response.ok || !response.body) {
+        throw new Error(`Archive HTTP ${response.status}`);
+      }
+      await extractTarGzStreamSubpath(response.body, repoSubpath, stagingDir, {
+        maxCompressedBytes: 128 * 1024 * 1024,
+        maxExtractedBytes: 384 * 1024 * 1024,
+        signal
+      });
+      return;
+    } catch (err) {
+      errors.push(`direct: ${err instanceof Error ? err.message : String(err)}`);
+      await rm2(stagingDir, { recursive: true, force: true });
+      await mkdir3(stagingDir, { recursive: true });
+    }
+    if (process.platform === "win32" && !isLoopbackUrl(url)) {
+      const psScript = [
+        '$ErrorActionPreference = "Stop"',
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+        "[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072",
+        "try {",
+        "  $wc = New-Object System.Net.WebClient",
+        "  $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()",
+        "  $wc.Proxy.Credentials = [System.Net.CredentialCache]::DefaultCredentials",
+        "  $wc.DownloadFile($env:EA_DL_URL, $env:EA_DL_DEST)",
+        "} catch {",
+        "  $inner = if ($_.Exception.InnerException) { $_.Exception.InnerException.Message } else { $_.Exception.Message }",
+        "  [Console]::Error.WriteLine($inner)",
+        "  exit 1",
+        "}"
+      ].join("\n");
+      try {
+        await execFileAsync4("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+          timeout: timeoutMs + 5e3,
+          windowsHide: true,
+          env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: tmpArchive }
+        });
+        if (existsSync14(tmpArchive) && statSync7(tmpArchive).size > 128) {
+          await extractTarGzFileSubpath(tmpArchive, repoSubpath, stagingDir, signal);
+          return;
+        }
+        throw new Error("Downloaded archive is unexpectedly small or empty.");
+      } catch (err) {
+        errors.push(`wininet: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    throw new Error(errors.join("; ") || `Failed to download ${url}`);
+  } finally {
+    await cleanupTmp();
+  }
+}
 
 // packages/core/dist/env-doctor.js
 import { spawnSync as spawnSync2 } from "node:child_process";
@@ -11213,7 +11347,7 @@ default = true
 }
 
 // packages/core/dist/dsh-skills.js
-import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync7, writeFileSync as writeFileSync12 } from "node:fs";
+import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync8, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir10 } from "node:os";
 import { basename as basename4, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
 var DSH_SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -11653,7 +11787,7 @@ function listRelativeFiles(rootDir, curDir = rootDir, out = []) {
     const full = join16(curDir, name2);
     let st;
     try {
-      st = statSync7(full);
+      st = statSync8(full);
     } catch {
       continue;
     }
@@ -11791,7 +11925,7 @@ import { createHash as createHash4, randomUUID } from "node:crypto";
 import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync4, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname as dirname17, join as join17, relative as relative3, resolve as resolve8 } from "node:path";
-import { Readable as Readable2 } from "node:stream";
+import { Readable as Readable3 } from "node:stream";
 var DEFAULT_NPMMIRROR_REGISTRY = "https://registry.npmmirror.com";
 var DEFAULT_GITHUB_REPO = "Cai-aa/EngiAxis-Connector";
 var DEFAULT_GITHUB_API_BASE = "https://api.github.com";
@@ -12268,7 +12402,7 @@ async function applyPluginUpdate(options) {
       try {
         const tgzBuf = await downloadBuffer(tarballUrl, Math.max(options.timeoutMs ?? 25e3, 15e3), options.fetchImpl);
         verifyTarballIntegrity(tgzBuf, check.tarballIntegrity, check.tarballShasum);
-        const webStream = Readable2.toWeb(Readable2.from([tgzBuf]));
+        const webStream = Readable3.toWeb(Readable3.from([tgzBuf]));
         await extractTarGzStream(webStream, npmStage, {
           stripComponents: 1,
           maxCompressedBytes: MAX_DOWNLOAD_BYTES,
@@ -12382,12 +12516,12 @@ async function applyPluginUpdate(options) {
 }
 
 // packages/mcp-server/dist/mcp-server.js
-import { execFile as execFile5 } from "node:child_process";
-import { existsSync as existsSync20, mkdirSync as mkdirSync16, statSync as statSync8, unwatchFile, watchFile } from "node:fs";
+import { execFile as execFile6 } from "node:child_process";
+import { existsSync as existsSync20, mkdirSync as mkdirSync16, statSync as statSync9, unwatchFile, watchFile } from "node:fs";
 import { homedir as homedir11 } from "node:os";
 import { dirname as dirname19, isAbsolute as isAbsolute7, join as join19, resolve as resolve9 } from "node:path";
 import { createInterface as createInterface3 } from "node:readline";
-import { promisify as promisify4 } from "node:util";
+import { promisify as promisify5 } from "node:util";
 
 // packages/mcp-server/dist/case-covers.js
 var CASE_COVERS = {
@@ -12457,7 +12591,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.25";
+var CONNECTOR_VERSION = "1.6.26";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -19927,7 +20061,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         );
         const isInAppCustomPath = Boolean(
           (a.id === 'autocad' || a.inAppPluginSupported)
-          && (!a.appInstalled || !a.inAppPluginInstalled || (brFb && !brFb.ok && /\u672A\u68C0\u6D4B\u5230|accoremgd|\u672A\u627E\u5230/i.test(brFb.message))),
+          && (
+            !a.appInstalled
+            || ((on || a.provisioned) && !a.inAppPluginInstalled)
+            || (brFb && !brFb.ok && /\u672A\u68C0\u6D4B\u5230|accoremgd/i.test(brFb.message))
+          ),
         );
         const showCustomPathBox = isCreoCustomPath || isInAppCustomPath;
         const customPathPlaceholder = a.id === 'creo'
@@ -26935,7 +27073,7 @@ var ConnectorMcpServer = class {
           return jsonText({ ok: false, error: `\u76EE\u5F55\u4E0D\u5B58\u5728\uFF1A${target2}\uFF08\u8BF7\u5148\u901A\u8FC7\u300C\u6D4F\u89C8\u300D\u9009\u62E9\u6709\u6548\u6587\u4EF6\u5939\uFF0C\u6216\u5207\u6362\u4E3A\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF09\u3002` }, true);
         }
         try {
-          if (!statSync8(target2).isDirectory()) {
+          if (!statSync9(target2).isDirectory()) {
             return jsonText({ ok: false, error: `\u6240\u9009\u8DEF\u5F84\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A${target2}` }, true);
           }
         } catch (err) {
@@ -27774,7 +27912,7 @@ var ConnectorMcpServer = class {
     process.once("SIGTERM", onSignal);
   }
 };
-var execFileAsync4 = promisify4(execFile5);
+var execFileAsync5 = promisify5(execFile6);
 async function pickNativeDirectory(title, initialDir) {
   try {
     if (process.platform === "win32") {
@@ -27794,7 +27932,7 @@ async function pickNativeDirectory(title, initialDir) {
         "$owner.Dispose()",
         "if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dlg.SelectedPath) { [Console]::WriteLine($dlg.SelectedPath) }"
       ].join("\n");
-      const { stdout } = await execFileAsync4("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
+      const { stdout } = await execFileAsync5("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
         timeout: 18e4,
         windowsHide: true,
         env: {
@@ -27810,7 +27948,7 @@ async function pickNativeDirectory(title, initialDir) {
     }
     if (process.platform === "darwin") {
       const safeTitle = title.replace(/"/gu, '\\"');
-      const { stdout } = await execFileAsync4("osascript", ["-e", `POSIX path of (choose folder with prompt "${safeTitle}")`], { timeout: 18e4 });
+      const { stdout } = await execFileAsync5("osascript", ["-e", `POSIX path of (choose folder with prompt "${safeTitle}")`], { timeout: 18e4 });
       const picked = stdout.trim().replace(/\/+$/u, "");
       if (!picked)
         return { ok: true, cancelled: true };
@@ -27821,7 +27959,7 @@ async function pickNativeDirectory(title, initialDir) {
       ["kdialog", ["--getexistingdirectory", existsSync20(initialDir) ? initialDir : homedir11(), "--title", title]]
     ]) {
       try {
-        const { stdout } = await execFileAsync4(cmd, [...args], { timeout: 18e4 });
+        const { stdout } = await execFileAsync5(cmd, [...args], { timeout: 18e4 });
         const picked = stdout.trim();
         if (!picked)
           return { ok: true, cancelled: true };
