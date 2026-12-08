@@ -189,6 +189,34 @@ var name = "ui-engiaxis-connector";
 var inject = ["slots", "locale", "layout"];
 var NS = "engiaxis.connector";
 var CONNECTOR_PANEL_ID = "engiaxis-connector";
+function resolveTargetWorkspaceId(workspaces, byId) {
+  const items = workspaces?.list.getSnapshot().items ?? [];
+  if (items.length === 0) return void 0;
+  const currentSessionId = Object.values(byId).find((item) => (item.retainedBy?.mainView ?? 0) > 0)?.id;
+  if (currentSessionId) {
+    const currentWsId = items.find((item) => item.sessionIds?.includes(currentSessionId))?.workspaceId;
+    if (currentWsId) return currentWsId;
+  }
+  let recentWsId;
+  let recentTime = Number.NEGATIVE_INFINITY;
+  for (const item of items) {
+    if (!item.workspaceId) continue;
+    let wsLatest = Number.NEGATIVE_INFINITY;
+    for (const sid of item.sessionIds ?? []) {
+      const updatedAt = byId[sid]?.updatedAt;
+      if (typeof updatedAt === "number") wsLatest = Math.max(wsLatest, updatedAt);
+    }
+    if (wsLatest === Number.NEGATIVE_INFINITY && item.createdAt) {
+      const parsed = Date.parse(item.createdAt);
+      if (!Number.isNaN(parsed)) wsLatest = parsed;
+    }
+    if (recentWsId === void 0 || wsLatest > recentTime) {
+      recentWsId = item.workspaceId;
+      recentTime = wsLatest;
+    }
+  }
+  return recentWsId ?? items[0]?.workspaceId;
+}
 function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), "ui-engiaxis-connector: dictionaries");
   const t = ctx.locale.bind(NS);
@@ -200,12 +228,9 @@ function apply(ctx) {
     const workspaces = ctx.get?.("workspaces");
     const uiWorkspace = ctx.get?.("uiWorkspace");
     const byId = sessions.list.getSnapshot().byId;
-    let sessionId = Object.values(byId).find((item) => (item.retainedBy?.mainView ?? 0) > 0)?.id;
-    if (!sessionId) {
-      const workspaceId = workspaces?.list.getSnapshot().items[0]?.workspaceId;
-      sessionId = await sessions.create(workspaceId ? { workspaceId } : void 0);
-      uiWorkspace?.openSession(sessionId);
-    }
+    const workspaceId = resolveTargetWorkspaceId(workspaces, byId);
+    const sessionId = await sessions.create(workspaceId ? { workspaceId } : void 0);
+    uiWorkspace?.openSession(sessionId);
     await sessions.using(sessionId, { source: "engiaxisConnectorPrompt" }, async (reference) => {
       await reference.ready;
       const session = reference.binding.session;

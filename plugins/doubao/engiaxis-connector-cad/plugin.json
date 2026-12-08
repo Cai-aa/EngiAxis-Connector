@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-cad",
-  "version": "1.6.20",
+  "version": "1.6.21",
   "sku": "EA-CONN-CAD",
   "edition": "cad",
   "host": "doubao",

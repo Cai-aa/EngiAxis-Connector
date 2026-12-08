@@ -11962,7 +11962,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.20";
+var CONNECTOR_VERSION = "1.6.21";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -17414,12 +17414,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       async function sendPromptToHost(prompt) {
         if (TRANSPORT === 'sidecar') {
           const agent = window.sidecar && window.sidecar.agent;
-          if (agent && typeof agent.sendMessage === 'function' && window.sidecar.conversationId) {
-            await agent.sendMessage(prompt, window.sidecar.conversationId);
-            return;
-          }
           if (agent && typeof agent.startConversation === 'function') {
             await agent.startConversation(prompt);
+            return;
+          }
+          if (agent && typeof agent.sendMessage === 'function' && window.sidecar.conversationId) {
+            await agent.sendMessage(prompt, window.sidecar.conversationId);
             return;
           }
           throw new Error('Sidecar agent API unavailable');
@@ -18408,7 +18408,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           renderCaseModal();
           sendPromptToHost(prompt).then(function () {
             toast(ready ? t('caseSentToast') : t('caseNotReadyToast'));
-            appendLog('\u5DF2\u53D1\u9001\u6848\u4F8B\u5230\u5F53\u524D\u5BF9\u8BDD: ' + caseTitle(c));
+            appendLog(((TRANSPORT === 'dsh' || TRANSPORT === 'sidecar') ? '\u5DF2\u5728\u65B0\u5BF9\u8BDD\u4E2D\u8FD0\u884C\u6848\u4F8B: ' : '\u5DF2\u53D1\u9001\u6848\u4F8B\u5230\u5F53\u524D\u5BF9\u8BDD: ') + caseTitle(c));
           }).catch(function () {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(prompt).catch(function () {});
@@ -18755,7 +18755,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             : ('Use the connected ' + id + ' adapter to inspect the active model/project.');
           selectedAdapterId = null;
           renderDetailModal();
-          sendPromptToHost(prompt).then(function () { toast(isZh ? '\u5DF2\u53D1\u9001\u5230\u5BF9\u8BDD' : 'Sent to chat'); })
+          sendPromptToHost(prompt).then(function () {
+            const openedNew = TRANSPORT === 'dsh' || TRANSPORT === 'sidecar';
+            toast(openedNew
+              ? (isZh ? '\u5DF2\u5728\u65B0\u5BF9\u8BDD\u4E2D\u6253\u5F00\u5E76\u53D1\u9001' : 'Started in a new chat')
+              : (isZh ? '\u5DF2\u53D1\u9001\u5230\u5BF9\u8BDD' : 'Sent to chat'));
+          })
             .catch(function () { toast(prompt); });
           return;
         }

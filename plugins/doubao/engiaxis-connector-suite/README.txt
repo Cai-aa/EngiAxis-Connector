@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA)
 EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）
-SKU: EA-CONN-SUITE | Version: v1.6.20 | Target: doubao
+SKU: EA-CONN-SUITE | Version: v1.6.21 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:

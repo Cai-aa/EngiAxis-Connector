@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-cae",
-  "version": "1.6.20",
+  "version": "1.6.21",
   "sku": "EA-CONN-CAE",
   "edition": "cae",
   "host": "doubao",
