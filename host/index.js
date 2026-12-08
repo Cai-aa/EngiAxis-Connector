@@ -4448,16 +4448,65 @@ function importCreoPfcAsyncJar(homeDir, sourceJarPath) {
     };
   }
 }
-function inspectCreosonDir(dir, env = process.env) {
+function discoverJavaExeForCreoson(creosonDir, creoCommonDir, env = process.env) {
+  const bundledJava = join6(creosonDir, "jre", "bin", "java.exe");
+  if (existsSync6(bundledJava))
+    return bundledJava;
+  const envJava = env.JAVA_HOME?.trim() ? join6(env.JAVA_HOME.trim(), "bin", "java.exe") : "";
+  if (envJava && existsSync6(envJava))
+    return envJava;
+  if (creoCommonDir) {
+    const layout = resolveCreoCommonNativeLayout(creoCommonDir);
+    const bases = layout && layout.baseDir !== creoCommonDir ? [creoCommonDir, layout.baseDir] : [creoCommonDir];
+    for (const base of bases) {
+      for (const rel of [
+        ["x86e_win64", "gpost", "ncjlibs", "jre", "bin", "java.exe"],
+        ["x86e_win64", "obj", "jre", "bin", "java.exe"],
+        ["jre", "bin", "java.exe"]
+      ]) {
+        const cand = join6(base, ...rel);
+        if (existsSync6(cand))
+          return cand;
+      }
+    }
+  }
+  const pathValue = env.PATH ?? env.Path ?? "";
+  for (const part of pathValue.split(";")) {
+    const dir = part.trim().replace(/^"+|"+$/g, "");
+    if (!dir)
+      continue;
+    const cand = join6(dir, "java.exe");
+    if (existsSync6(cand))
+      return cand;
+  }
+  if (process.platform === "win32") {
+    const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
+    for (const vendorRoot of [
+      join6(pf, "Java"),
+      join6(pf, "Eclipse Adoptium"),
+      join6(pf, "Microsoft"),
+      join6(pf, "Zulu")
+    ]) {
+      if (!isDirectory(vendorRoot))
+        continue;
+      const dirs = safeReaddir(vendorRoot).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+      for (const sub of dirs) {
+        const cand = join6(vendorRoot, sub, "bin", "java.exe");
+        if (existsSync6(cand))
+          return cand;
+      }
+    }
+  }
+  return void 0;
+}
+function inspectCreosonDir(dir, env = process.env, creoCommonDir) {
   if (!dir || !isDirectory(dir))
     return void 0;
   const entries = safeReaddir(dir);
   const hasServerJar = entries.some((name2) => /^(?:CreosonServer|creoson-core).+\.jar$/i.test(name2));
   if (!hasServerJar)
     return void 0;
-  const bundledJava = join6(dir, "jre", "bin", "java.exe");
-  const envJava = env.JAVA_HOME?.trim() ? join6(env.JAVA_HOME.trim(), "bin", "java.exe") : "";
-  const javaExe = existsSync6(bundledJava) ? bundledJava : envJava && existsSync6(envJava) ? envJava : "";
+  const javaExe = discoverJavaExeForCreoson(dir, creoCommonDir, env);
   if (!javaExe)
     return void 0;
   return {
@@ -4499,7 +4548,7 @@ function discoverCreosonInstallDir(options) {
     }
   }
   for (const dir of candidates) {
-    const info = inspectCreosonDir(dir, env);
+    const info = inspectCreosonDir(dir, env, options.creoCommonDir);
     if (info)
       return info;
   }
@@ -4608,9 +4657,9 @@ async function extractZipWindows(zipPath, destDir) {
     throw new Error(`\u89E3\u538B CREOSON \u538B\u7F29\u5305\u5931\u8D25: ${summarizeSubprocessError(err)}`);
   }
 }
-async function provisionCreosonRuntime(homeDir, downloadUrl, env) {
+async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir) {
   const targetDir = resolveCreosonHomeDir(homeDir);
-  const zipPath = join6(targetDir, ".creoson-download.zip");
+  const zipPath = join6(targetDir, `.creoson-download-${String(Date.now())}-${String(process.pid)}.zip`);
   mkdirSync3(targetDir, { recursive: true });
   const candidateUrls = buildCreosonDownloadUrls(downloadUrl);
   const downloadErrors = [];
@@ -4621,7 +4670,10 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env) {
       const label = i === 0 ? "primary" : `mirror-${String(i)}`;
       const attemptTimeoutMs = i === 0 ? 6e4 : 12e4;
       try {
-        rmSync(zipPath, { force: true });
+        try {
+          rmSync(zipPath, { force: true });
+        } catch {
+        }
         await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs);
         downloaded = true;
         break;
@@ -4634,13 +4686,16 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env) {
     }
     await extractZipWindows(zipPath, targetDir);
   } finally {
-    rmSync(zipPath, { force: true });
+    try {
+      rmSync(zipPath, { force: true });
+    } catch {
+    }
   }
-  const direct = inspectCreosonDir(targetDir, env);
+  const direct = inspectCreosonDir(targetDir, env, creoCommonDir);
   if (direct)
     return direct;
   for (const child of safeReaddir(targetDir)) {
-    const nested = inspectCreosonDir(join6(targetDir, child), env);
+    const nested = inspectCreosonDir(join6(targetDir, child), env, creoCommonDir);
     if (nested)
       return nested;
   }
@@ -4708,6 +4763,7 @@ async function ensureCreosonRunning(options) {
   });
   let runtime = discoverCreosonInstallDir({
     homeDir: options.homeDir,
+    creoCommonDir,
     hubRoots: options.hubRoots,
     includeDefaultCodeRoots: options.includeDefaultCodeRoots,
     env
@@ -4790,7 +4846,7 @@ async function ensureCreosonRunning(options) {
       };
     }
     try {
-      runtime = await provisionCreosonRuntime(options.homeDir, options.downloadUrl ?? CREOSON_DOWNLOAD_URL, env);
+      runtime = await provisionCreosonRuntime(options.homeDir, options.downloadUrl ?? CREOSON_DOWNLOAD_URL, env, creoCommonDir);
     } catch (err) {
       return {
         ok: false,
@@ -5553,7 +5609,7 @@ function copyDllSafely(srcDll, dstDll) {
   } catch (err) {
     const code = err?.code;
     const msg = err instanceof Error ? err.message : String(err);
-    const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || /EBUSY|EPERM|EACCES|being used by another process|denied|占用/i.test(msg);
+    const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || code === "EIO" || /EBUSY|EPERM|EACCES|EIO|being used by another process|denied|占用/i.test(msg);
     return { ok: false, locked, error: msg };
   }
 }
@@ -11905,7 +11961,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.19";
+var CONNECTOR_VERSION = "1.6.20";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
