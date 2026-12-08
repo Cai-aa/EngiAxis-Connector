@@ -2,7 +2,7 @@
 
 // packages/mcp-server/src/cli.ts
 import { existsSync as existsSync22, readFileSync as readFileSync18 } from "node:fs";
-import { dirname as dirname20, join as join21, resolve as resolve9 } from "node:path";
+import { dirname as dirname20, join as join21, resolve as resolve10 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // packages/core/dist/editions.js
@@ -2812,12 +2812,12 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
   return matched ? { installed: true, detail: matched } : { installed: false, detail: "Not auto-detected; specify an executable path or install the vendor software." };
 }
 function probeTcpPort(port, host = "127.0.0.1", timeoutMs = 800) {
-  return new Promise((resolve10) => {
+  return new Promise((resolve11) => {
     const socket = createConnection({ host, port });
     const done = (ok) => {
       socket.removeAllListeners();
       socket.destroy();
-      resolve10(ok);
+      resolve11(ok);
     };
     socket.setTimeout(timeoutMs);
     socket.once("connect", () => done(true));
@@ -3541,7 +3541,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
     reqHeaders["content-length"] = String(bodyBuf.byteLength);
   }
   if (target.protocol === "http:") {
-    return new Promise((resolve10, reject) => {
+    return new Promise((resolve11, reject) => {
       const requestFn = proxy.protocol === "https:" ? httpsRequest : httpRequest;
       const headers = {
         ...reqHeaders,
@@ -3560,7 +3560,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
         res.on("data", (c) => chunks.push(c));
         res.on("end", () => {
           const status = res.statusCode ?? 0;
-          resolve10({
+          resolve11({
             ok: status >= 200 && status < 300,
             status,
             text: Buffer.concat(chunks).toString("utf8"),
@@ -3577,7 +3577,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
     });
   }
   const targetPort = target.port ? Number(target.port) : 443;
-  return new Promise((resolve10, reject) => {
+  return new Promise((resolve11, reject) => {
     let settled = false;
     const done = (err, res) => {
       if (settled)
@@ -3587,7 +3587,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
       if (err)
         reject(err);
       else
-        resolve10(res);
+        resolve11(res);
     };
     const connectReqFn = proxy.protocol === "https:" ? httpsRequest : httpRequest;
     const connectReq = connectReqFn({
@@ -3695,7 +3695,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
     "}",
     "Write-Output (ConvertTo-Json -Compress @{ status = $status; text = $text })"
   ].join("\n");
-  return new Promise((resolve10, reject) => {
+  return new Promise((resolve11, reject) => {
     execFile2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       encoding: "utf8",
       timeout: timeoutMs + 5e3,
@@ -3721,7 +3721,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
           throw new Error("Empty WinINet response");
         const parsed = JSON.parse(line);
         const status = Number(parsed.status) || 0;
-        resolve10({
+        resolve11({
           ok: status >= 200 && status < 300,
           status,
           text: typeof parsed.text === "string" ? parsed.text : "",
@@ -4076,8 +4076,8 @@ async function withMcpSession(launch, timeoutMs, action, signal) {
   };
   const rpc = (method, params) => {
     const id = nextId++;
-    return new Promise((resolve10, reject) => {
-      pending.set(id, { resolve: resolve10, reject });
+    return new Promise((resolve11, reject) => {
+      pending.set(id, { resolve: resolve11, reject });
       try {
         sendMessage({ jsonrpc: "2.0", id, method, ...params ? { params } : {} });
       } catch (err) {
@@ -9734,10 +9734,10 @@ async function readAllPythonSources(dir) {
   return out;
 }
 function runSubprocess(argv, cwd, timeoutMs, signal, env) {
-  return new Promise((resolve10) => {
+  return new Promise((resolve11) => {
     const [cmd, ...args] = argv;
     if (!cmd) {
-      resolve10({ ok: false, notFound: true, diagnostic: "Empty command." });
+      resolve11({ ok: false, notFound: true, diagnostic: "Empty command." });
       return;
     }
     const child = spawn3(cmd, args, {
@@ -9765,7 +9765,7 @@ function runSubprocess(argv, cwd, timeoutMs, signal, env) {
       settled = true;
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
-      resolve10(res);
+      resolve11(res);
     };
     const onAbort = () => {
       try {
@@ -10790,14 +10790,14 @@ function firstLine2(text) {
   return text.split(/\r?\n/u).map((s) => s.trim()).find(Boolean) ?? "";
 }
 function probeTcpPort2(host, port, timeoutMs = 600) {
-  return new Promise((resolve10) => {
+  return new Promise((resolve11) => {
     let settled = false;
     const finish = (ok) => {
       if (settled)
         return;
       settled = true;
       socket.destroy();
-      resolve10(ok);
+      resolve11(ok);
     };
     const socket = createConnection4({ host, port });
     socket.setTimeout(timeoutMs);
@@ -12384,9 +12384,12 @@ async function applyPluginUpdate(options) {
 }
 
 // packages/mcp-server/src/mcp-server.ts
-import { existsSync as existsSync20, unwatchFile, watchFile } from "node:fs";
-import { dirname as dirname19, join as join19 } from "node:path";
+import { execFile as execFile5 } from "node:child_process";
+import { existsSync as existsSync20, mkdirSync as mkdirSync16, statSync as statSync8, unwatchFile, watchFile } from "node:fs";
+import { homedir as homedir11 } from "node:os";
+import { dirname as dirname19, isAbsolute as isAbsolute7, join as join19, resolve as resolve9 } from "node:path";
 import { createInterface as createInterface3 } from "node:readline";
+import { promisify as promisify4 } from "node:util";
 
 // packages/mcp-server/src/case-covers.ts
 var CASE_COVERS = {
@@ -12455,7 +12458,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.24";
+var CONNECTOR_VERSION = "1.6.25";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -14002,6 +14005,384 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-weight: 500;
       background: var(--ea-ok-soft);
       color: var(--ea-ok);
+    }
+    /* Interactive Chat Launch Composer (inside #detailModal) */
+    .launch-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .launch-sec-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .launch-sec-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ea-muted);
+    }
+    .launch-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      gap: 3px;
+      width: fit-content;
+    }
+    .launch-seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ea-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .launch-seg-btn.active {
+      background: var(--ea-surface);
+      color: var(--ea-text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .launch-dir-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+    }
+    .launch-dir-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .launch-dir-row .input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+    }
+    .launch-path-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--ea-muted);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .launch-path-preview strong {
+      color: var(--ea-text);
+      font-weight: 600;
+    }
+    .launch-recent-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .launch-recent-chip {
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      color: var(--ea-muted);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .launch-recent-chip:hover {
+      color: var(--ea-text);
+      border-color: var(--ea-accent);
+    }
+    .launch-tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 560px) {
+      .launch-tpl-grid { grid-template-columns: 1fr; }
+    }
+    .launch-tpl-card {
+      text-align: left;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface-sub);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .launch-tpl-card:hover {
+      border-color: var(--ea-accent);
+    }
+    .launch-tpl-card.active {
+      border-color: var(--ea-accent);
+      background: color-mix(in srgb, var(--ea-accent) 9%, var(--ea-surface));
+    }
+    .launch-tpl-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .launch-tpl-desc {
+      font-size: 11px;
+      color: var(--ea-muted);
+      line-height: 1.4;
+    }
+    .launch-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      color: var(--ea-text);
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 12.5px;
+      line-height: 1.5;
+      box-sizing: border-box;
+    }
+    .launch-textarea:focus {
+      outline: none;
+      border-color: var(--ea-accent);
+    }
+    .launch-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    /* Quick Start Onboarding Strip & Guide View */
+    .onboard-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--ea-accent) 7%, var(--ea-surface));
+      border: 1px solid color-mix(in srgb, var(--ea-accent) 26%, var(--ea-border));
+      font-size: 12.5px;
+    }
+    .onboard-strip.hidden { display: none; }
+    .onboard-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--ea-text);
+    }
+    .onboard-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-step-card {
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-step-card.is-done {
+      border-color: color-mix(in srgb, var(--ea-ok) 35%, var(--ea-border));
+    }
+    .guide-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .guide-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      color: var(--ea-text);
+      flex-shrink: 0;
+    }
+    .guide-step-card.is-done .guide-step-num {
+      background: var(--ea-ok-soft);
+      border-color: color-mix(in srgb, var(--ea-ok) 40%, transparent);
+      color: var(--ea-ok);
+    }
+    .guide-step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .guide-step-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .guide-step-desc {
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .guide-sec-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ea-text);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .guide-feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .guide-feat-grid { grid-template-columns: 1fr; }
+    }
+    .guide-feat-card {
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guide-feat-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .guide-feat-desc {
+      font-size: 11.8px;
+      color: var(--ea-muted);
+      line-height: 1.5;
+    }
+    .guide-formula {
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 12.2px;
+      line-height: 1.6;
+      color: var(--ea-text);
+    }
+    .guide-prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .guide-prompt-item {
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guide-prompt-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guide-prompt-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ea-text);
+    }
+    .guide-prompt-text {
+      font-size: 11.8px;
+      color: var(--ea-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .guide-prompt-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .guide-faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-faq-item {
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+    .guide-faq-item summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ea-text);
+      list-style: none;
+    }
+    .guide-faq-item summary::-webkit-details-marker { display: none; }
+    .guide-faq-item summary::before {
+      content: '\u25B8 ';
+      color: var(--ea-muted);
+    }
+    .guide-faq-item[open] summary::before {
+      content: '\u25BE ';
+      color: var(--ea-accent);
+    }
+    .guide-faq-body {
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.6;
     }
     .modal-actions {
       display: flex;
@@ -16786,6 +17167,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span id="navDoctorLabel">\u8FD0\u884C\u73AF\u5883</span>
         </button>
+        <button type="button" class="sb-nav-btn" id="navGuide" data-nav="guide">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span id="navGuideLabel">\u65B0\u624B\u5F15\u5BFC</span>
+          <span class="badge" id="sbGuideBadge" style="font-size:10px;padding:1px 6px;margin-left:auto">0/4</span>
+        </button>
         <button type="button" class="sb-nav-btn" id="navSettings" data-nav="settings">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           <span id="navSettingsLabel">\u6388\u6743\u4E0E\u8BBE\u7F6E</span>
@@ -16818,6 +17204,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           </button>
           <button type="button" class="mobile-nav-btn" id="mNavDoctor" data-mobile-nav="doctor">
             <span id="mNavDoctorLabel">\u8FD0\u884C\u73AF\u5883</span>
+          </button>
+          <button type="button" class="mobile-nav-btn" id="mNavGuide" data-mobile-nav="guide">
+            <span id="mNavGuideLabel">\u65B0\u624B\u5F15\u5BFC</span>
           </button>
           <button type="button" class="mobile-nav-btn" id="mNavSettings" data-mobile-nav="settings">
             <span id="mNavSettingsLabel">\u6388\u6743\u4E0E\u8BBE\u7F6E</span>
@@ -16874,6 +17263,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <button type="button" class="btn buy-btn" id="btnBuyLicenseInline">\u83B7\u53D6\u6FC0\u6D3B\u7801</button>
             </div>
             <div class="lic-feedback hidden" id="inlineLicenseFeedback" role="alert"></div>
+          </div>
+
+          <div class="onboard-strip hidden" id="onboardingStrip">
+            <div class="onboard-strip-left">
+              <span class="badge" id="onboardingStripBadge">0/4</span>
+              <span id="onboardingStripText">\u521D\u6B21\u4F7F\u7528 EngiAxis Connector\uFF1F\u8DDF\u7740 4 \u6B65\u5FEB\u901F\u4E0A\u624B\u6307\u5357\uFF0C\u51E0\u5206\u949F\u5B8C\u6210\u8F6F\u4EF6\u63A5\u5165\u3001\u9879\u76EE\u76EE\u5F55\u9009\u62E9\u4E0E\u9996\u6B21\u5B9E\u6218\u5BF9\u8BDD\u3002</span>
+            </div>
+            <div class="onboard-strip-actions">
+              <button type="button" class="btn sm primary" id="btnOpenGuideFromStrip">\u67E5\u770B\u65B0\u624B\u5F15\u5BFC</button>
+              <button type="button" class="icon-btn" id="btnDismissOnboarding" title="\u9690\u85CF\u5F15\u5BFC\u63D0\u793A" aria-label="Dismiss">\xD7</button>
+            </div>
           </div>
 
           <div id="connectionsContainer">
@@ -17089,6 +17489,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           <div id="doctorContainer">
             <div class="empty">\u70B9\u51FB\u300C\u91CD\u65B0\u68C0\u6D4B\u300D\u5F00\u59CB\u68C0\u6D4B\u672C\u673A\u8FD0\u884C\u73AF\u5883\u3001\u4EE3\u7406\u72B6\u6001\u4E0E\u955C\u50CF\u6E90\u8FDE\u901A\u6027...</div>
           </div>
+        </section>
+
+        <!-- View 2.8: Quick Start Onboarding Guide -->
+        <section class="view hidden" id="viewGuide">
+          <div class="page-header">
+            <div>
+              <div class="page-title-row">
+                <h1 class="page-title" id="guidePageTitle">\u65B0\u624B\u5F15\u5BFC</h1>
+                <span class="badge ok" id="guideProgressBadge">0 / 4</span>
+              </div>
+              <p class="page-subtitle" id="guidePageSubtitle">\u8DDF\u7740 4 \u6B65\u4EA4\u4E92\u6307\u5F15\u5FEB\u901F\u4E0A\u624B EngiAxis Connector\uFF1A\u5B8C\u6210\u6FC0\u6D3B\u3001\u63A5\u5165\u672C\u673A\u8F6F\u4EF6\u3001\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u5E76\u8DD1\u901A\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218</p>
+            </div>
+            <div class="header-controls">
+              <button type="button" class="btn sm" id="btnGuideGoConnections">\u8FD4\u56DE\u8FDE\u63A5</button>
+            </div>
+          </div>
+          <div id="guideContainer"></div>
         </section>
 
         <!-- View 3: License & Settings -->
@@ -17369,6 +17786,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           navMcpManager: 'MCP \u7BA1\u7406',
           navSkills: '\u6280\u80FD\u7BA1\u7406',
           navDoctor: '\u8FD0\u884C\u73AF\u5883',
+          navGuide: '\u65B0\u624B\u5F15\u5BFC',
           navCases: '\u6848\u4F8B\u7A7A\u95F4',
           navSettings: '\u6388\u6743\u4E0E\u8BBE\u7F6E',
           mcpMgrTitle: 'MCP \u7BA1\u7406',
@@ -17528,6 +17946,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           navMcpManager: 'MCP Manager',
           navSkills: 'Skills',
           navDoctor: 'Runtime',
+          navGuide: 'Quick Start',
           navCases: 'Case Space',
           navSettings: 'License & Settings',
           mcpMgrTitle: 'MCP Manager',
@@ -17754,18 +18173,30 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (navSkillsLbl) navSkillsLbl.textContent = t('navSkills');
         const navDocLbl = document.getElementById('navDoctorLabel');
         if (navDocLbl) navDocLbl.textContent = t('navDoctor');
+        const navGuideLbl = document.getElementById('navGuideLabel');
+        if (navGuideLbl) navGuideLbl.textContent = t('navGuide');
         const mConn = document.getElementById('mNavConnectionsLabel');
         const mMcp = document.getElementById('mNavMcpManagerLabel');
         const mSkills = document.getElementById('mNavSkillsLabel');
         const mDoc = document.getElementById('mNavDoctorLabel');
+        const mGuide = document.getElementById('mNavGuideLabel');
         const mCases = document.getElementById('mNavCasesLabel');
         const mSettings = document.getElementById('mNavSettingsLabel');
         if (mConn) mConn.textContent = t('navConnections');
         if (mMcp) mMcp.textContent = t('navMcpManager');
         if (mSkills) mSkills.textContent = t('navSkills');
         if (mDoc) mDoc.textContent = t('navDoctor');
+        if (mGuide) mGuide.textContent = t('navGuide');
         if (mCases) mCases.textContent = t('navCases');
         if (mSettings) mSettings.textContent = t('navSettings');
+        const gTitle = document.getElementById('guidePageTitle');
+        const gSub = document.getElementById('guidePageSubtitle');
+        const gBack = document.getElementById('btnGuideGoConnections');
+        if (gTitle) gTitle.textContent = isZh ? '\u65B0\u624B\u5F15\u5BFC' : 'Quick Start Guide';
+        if (gSub) gSub.textContent = isZh
+          ? '\u8DDF\u7740 4 \u6B65\u4EA4\u4E92\u6307\u5F15\u5FEB\u901F\u4E0A\u624B EngiAxis Connector\uFF1A\u5B8C\u6210\u6FC0\u6D3B\u3001\u63A5\u5165\u672C\u673A\u8F6F\u4EF6\u3001\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u5E76\u8DD1\u901A\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218'
+          : 'Follow this 4-step interactive walkthrough to activate your license, connect local software, pick a project folder, and run your first engineering task';
+        if (gBack) gBack.textContent = t('backToConnections');
         const docTitle = document.getElementById('doctorPageTitle');
         const docFree = document.getElementById('doctorFreeBadge');
         const docSub = document.getElementById('doctorPageSubtitle');
@@ -18003,7 +18434,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       }
 
       const dshPendingPrompts = new Map();
-      async function sendPromptToHost(prompt) {
+      async function sendPromptToHost(prompt, options) {
+        const projectDir = options && typeof options.projectDir === 'string' && options.projectDir.trim()
+          ? options.projectDir.trim()
+          : undefined;
         if (TRANSPORT === 'sidecar') {
           const agent = window.sidecar && window.sidecar.agent;
           if (agent && typeof agent.startConversation === 'function') {
@@ -18031,7 +18465,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               resolve: function () { clearTimeout(timer); resolve(); },
               reject: function (err) { clearTimeout(timer); reject(err); },
             });
-            window.parent.postMessage({ type: sendType, requestId: requestId, prompt: prompt }, '*');
+            const msgPayload = { type: sendType, requestId: requestId, prompt: prompt };
+            if (projectDir && sendType === 'engiaxis-dsh-send-prompt') {
+              msgPayload.projectDir = projectDir;
+            }
+            window.parent.postMessage(msgPayload, '*');
           });
         }
         await rpcRequest('ui/message', {
@@ -18126,7 +18564,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       function setView(view) {
         const prevView = activeView;
-        activeView = (view === 'settings' || view === 'cases' || view === 'doctor' || view === 'skills' || (IS_DSH_HOST && view === 'mcp-manager')) ? view : 'connections';
+        activeView = (view === 'settings' || view === 'cases' || view === 'doctor' || view === 'guide' || view === 'skills' || (IS_DSH_HOST && view === 'mcp-manager')) ? view : 'connections';
         syncMainLayoutClasses();
         const mainEl = document.querySelector('.main');
         if (mainEl && prevView !== activeView) mainEl.scrollTop = 0;
@@ -18138,6 +18576,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         document.getElementById('viewCases').classList.toggle('hidden', activeView !== 'cases');
         const viewDoctor = document.getElementById('viewDoctor');
         if (viewDoctor) viewDoctor.classList.toggle('hidden', activeView !== 'doctor');
+        const viewGuide = document.getElementById('viewGuide');
+        if (viewGuide) viewGuide.classList.toggle('hidden', activeView !== 'guide');
         document.getElementById('viewSettings').classList.toggle('hidden', activeView !== 'settings');
         document.getElementById('navConnections').classList.toggle('active', activeView === 'connections');
         const navMcp = document.getElementById('navMcpManager');
@@ -18147,21 +18587,26 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         document.getElementById('navCases').classList.toggle('active', activeView === 'cases');
         const navDoctor = document.getElementById('navDoctor');
         if (navDoctor) navDoctor.classList.toggle('active', activeView === 'doctor');
+        const navGuide = document.getElementById('navGuide');
+        if (navGuide) navGuide.classList.toggle('active', activeView === 'guide');
         document.getElementById('navSettings').classList.toggle('active', activeView === 'settings');
         const mConn = document.getElementById('mNavConnections');
         const mMcp = document.getElementById('mNavMcpManager');
         const mSkills = document.getElementById('mNavSkills');
         const mCases = document.getElementById('mNavCases');
         const mDoctor = document.getElementById('mNavDoctor');
+        const mGuide = document.getElementById('mNavGuide');
         const mSettings = document.getElementById('mNavSettings');
         if (mConn) mConn.classList.toggle('active', activeView === 'connections');
         if (mMcp) mMcp.classList.toggle('active', activeView === 'mcp-manager');
         if (mSkills) mSkills.classList.toggle('active', activeView === 'skills');
         if (mCases) mCases.classList.toggle('active', activeView === 'cases');
         if (mDoctor) mDoctor.classList.toggle('active', activeView === 'doctor');
+        if (mGuide) mGuide.classList.toggle('active', activeView === 'guide');
         if (mSettings) mSettings.classList.toggle('active', activeView === 'settings');
         document.getElementById('btnOpenSettings').classList.toggle('active', activeView === 'settings');
         if (activeView === 'cases') renderCaseSpace();
+        if (activeView === 'guide') renderGuideView();
         if (activeView === 'doctor') {
           renderDoctorView();
           if (isLicensedActive() && (!doctorData || doctorData.locked) && !doctorLoading) {
@@ -18455,18 +18900,913 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         container.innerHTML = groupedHtml.join('');
       }
 
+      let chatLaunchState = null;
+      const RECENT_DIRS_KEY = 'ea.project.recentDirs.v1';
+      const BASE_DIR_KEY = 'ea.project.baseDir.v1';
+      const GUIDE_DISMISSED_KEY = 'ea.guide.stripDismissed.v1';
+      const GUIDE_LAUNCHED_KEY = 'ea.guide.firstChatLaunched.v1';
+      const WIN_SEP = String.fromCharCode(92);
+
+      function loadRecentProjectDirs() {
+        try {
+          const raw = localStorage.getItem(RECENT_DIRS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 5) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRecentProjectDir(dirPath) {
+        if (!dirPath || typeof dirPath !== 'string') return;
+        const clean = dirPath.trim();
+        if (!clean) return;
+        const prev = loadRecentProjectDirs().filter(function (p) { return p.toLowerCase() !== clean.toLowerCase(); });
+        prev.unshift(clean);
+        try { localStorage.setItem(RECENT_DIRS_KEY, JSON.stringify(prev.slice(0, 5))); } catch {}
+      }
+
+      function defaultProjectsRoot() {
+        try {
+          const saved = localStorage.getItem(BASE_DIR_KEY);
+          if (saved && saved.trim()) return saved.trim();
+        } catch {}
+        if (state && typeof state.defaultProjectsRoot === 'string' && state.defaultProjectsRoot.trim()) {
+          return state.defaultProjectsRoot.trim();
+        }
+        return 'EngiAxis-Projects';
+      }
+
+      function suggestProjectFolderName(adapterId) {
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const stamp = String(now.getFullYear()) + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+        return String(adapterId || 'project').replace(/[^a-zA-Z0-9_-]+/g, '-') + '-' + stamp;
+      }
+
+      function joinPreviewPath(baseDir, folderName) {
+        const b = String(baseDir || '').trim().replace(/[\\\\/]+$/, '');
+        const f = String(folderName || '').trim().replace(/^[\\\\/]+/, '');
+        if (!b) return f;
+        if (!f) return b;
+        const sep = (b.indexOf(WIN_SEP) >= 0 || /^[A-Za-z]:/.test(b)) ? WIN_SEP : '/';
+        return b + sep + f;
+      }
+
+      function getSoftwareLaunchTemplates(a) {
+        const id = a && a.id ? a.id : '';
+        const nameZh = (a && (a.titleZh || a.title || a.id)) || id;
+        const nameEn = (a && (a.title || a.id)) || id;
+        const cat = (a && a.category) || 'cad';
+        if (id === 'creo') {
+          return [
+            {
+              titleZh: '\u{1F680} \u5FEB\u901F\u5EFA\u6A21\u6F14\u793A\uFF08\u6CD5\u5170\u76D8\uFF09',
+              descZh: '\u65B0\u5EFA\u5E26\u4E2D\u5FC3\u5B54\u30016 \u5B54\u5706\u5468\u9635\u5217\u4E0E R2 \u5706\u89D2\u7684\u6CD5\u5170\u76D8\u96F6\u4EF6\uFF0C\u7ACB\u523B\u770B\u6548\u679C',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u4E3A\u6211\u65B0\u5EFA\u4E00\u4E2A\u6CD5\u5170\u76D8\u96F6\u4EF6\uFF08flange_demo.prt\uFF09\uFF1A\u5916\u5F84 120mm\u3001\u539A\u5EA6 20mm\u3001\u4E2D\u5FC3\u901A\u5B54\u76F4\u5F84 40mm\uFF0C\u5728\u5206\u5EA6\u5706\u76F4\u5F84 85mm \u4E0A\u5706\u5468\u5747\u5E03 6 \u4E2A\u76F4\u5F84 10mm \u7684\u87BA\u6813\u901A\u5B54\uFF0C\u5916\u8FB9\u7F18\u5012 R2 \u5706\u89D2\u3002\u5B8C\u6210\u540E\u518D\u751F\u6821\u9A8C\u7279\u5F81\u72B6\u6001\u4E0E\u4F53\u79EF\uFF0C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5E76\u5BFC\u51FA STEP \u6587\u4EF6\u3002',
+              titleEn: 'Quick Modeling Demo (Flange)',
+              descEn: 'Create a parametric flange with 6-bolt circular pattern & R2 fillets',
+              promptEn: 'Use Creo Parametric to create a new flange part (flange_demo.prt): OD 120mm, thickness 20mm, center through-hole D40mm, 6x D10mm bolt holes on PCD 85mm, and R2 outer edge rounds. Regenerate, verify feature status and volume, save into the project folder, and export STEP.',
+            },
+            {
+              titleZh: '\u{1F50D} \u68C0\u67E5\u5F53\u524D\u6A21\u578B & \u5BFC\u51FA STEP',
+              descZh: '\u8BFB\u53D6 Creo \u5F53\u524D\u6253\u5F00\u96F6\u4EF6/\u88C5\u914D\u7684\u5C3A\u5BF8\u3001\u53C2\u6570\u4E0E\u7279\u5F81\u5E76\u5BFC\u51FA STEP',
+              promptZh: '\u8BF7\u5148\u68C0\u67E5 Creo \u5F53\u524D\u4F1A\u8BDD\u4E0E\u6253\u5F00\u7684\u6A21\u578B\u72B6\u6001\uFF0C\u5217\u51FA\u5173\u952E\u5C3A\u5BF8\u3001\u53C2\u6570\u4E0E\u7279\u5F81\u6982\u89C8\uFF0C\u5E76\u5C06\u5F53\u524D\u6A21\u578B\u5BFC\u51FA\u4E3A STEP \u6587\u4EF6\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Inspect Active Model & Export STEP',
+              descEn: 'Read active part/assembly dimensions, parameters & export STEP',
+              promptEn: 'Inspect the active Creo session and open model, summarize key dimensions, parameters, and features, and export a STEP copy into the project directory.',
+            },
+            {
+              titleZh: '\u270F\uFE0F \u5B89\u5168\u4FEE\u6539\u53C2\u6570\u5C3A\u5BF8',
+              descZh: '\u5148\u56DE\u8BFB\u5F53\u524D\u5C3A\u5BF8\u6E05\u5355\uFF0C\u7531\u6211\u786E\u8BA4\u540E\u518D\u4FEE\u6539\u3001\u518D\u751F\u5E76\u4FDD\u5B58',
+              promptZh: '\u8BF7\u8BFB\u53D6 Creo \u5F53\u524D\u6A21\u578B\u7684\u5C3A\u5BF8\u4E0E\u53C2\u6570\u5217\u8868\uFF0C\u6309\u8868\u683C\u5C55\u793A\u540D\u79F0\u4E0E\u5F53\u524D\u503C\uFF0C\u7136\u540E\u8BE2\u95EE\u6211\u9700\u8981\u4FEE\u6539\u54EA\u4E9B\u5C3A\u5BF8\uFF1B\u5F85\u6211\u786E\u8BA4\u540E\u518D\u6267\u884C\u4FEE\u6539\u3001\u518D\u751F\u6821\u9A8C\u5E76\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Guided Parameter Edit',
+              descEn: 'List dimensions first, confirm target values, then regenerate & save',
+              promptEn: 'Read and tabulate the active Creo model dimensions and parameters, then ask me which values to update before editing, regenerating, and saving to the project folder.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5DE5\u7A0B\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 Creo \u5B8C\u6210\u7684\u4EFB\u52A1',
+              promptZh: '',
+              titleEn: 'Custom Engineering Task',
+              descEn: 'Start with a blank prompt and describe your own goal',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'solidworks') {
+          return [
+            {
+              titleZh: '\u{1F680} \u5FEB\u901F\u5EFA\u6A21\u6F14\u793A\uFF08L \u578B\u52A0\u5F3A\u652F\u67B6\uFF09',
+              descZh: '\u65B0\u5EFA\u5E26\u5B89\u88C5\u5B54\u4E0E\u5706\u89D2\u7684\u53C2\u6570\u5316\u652F\u67B6\u96F6\u4EF6\uFF0C\u4FDD\u5B58\u5E76\u5BFC\u51FA STEP',
+              promptZh: '\u8BF7\u4F7F\u7528 SolidWorks \u65B0\u5EFA\u4E00\u4E2A L \u578B\u5B89\u88C5\u652F\u67B6\u96F6\u4EF6\uFF08bracket_demo.SLDPRT\uFF09\uFF1A\u5E95\u677F 100\xD760\xD710mm\uFF08\u5E26 2 \u4E2A \xD810 \u5B89\u88C5\u5B54\uFF09\uFF0C\u7ACB\u677F\u9AD8 70mm \u539A 10mm\uFF08\u5E26 \xD824 \u4E2D\u5FC3\u5B54\uFF09\uFF0C\u5185\u8F6C\u89D2\u52A0 R5 \u5706\u89D2\u3002\u5B8C\u6210\u540E\u68C0\u67E5\u8D28\u91CF\u4E0E\u8FB9\u754C\u76D2\uFF0C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5E76\u5BFC\u51FA STEP \u6587\u4EF6\u3002',
+              titleEn: 'Quick Modeling Demo (L-Bracket)',
+              descEn: 'Create a parametric L-bracket with mounting holes & fillets',
+              promptEn: 'Use SolidWorks to create an L-bracket part (bracket_demo.SLDPRT): base 100x60x10mm with 2x D10 mounting holes, vertical wall height 70mm x 10mm thick with a D24 center hole, and R5 inner fillet. Verify mass/bounding box, save to the project directory, and export STEP.',
+            },
+            {
+              titleZh: '\u{1F50D} \u6A21\u578B\u4E0E\u88C5\u914D\u4F53\u5E72\u6D89\u68C0\u67E5',
+              descZh: '\u68C0\u67E5\u5F53\u524D\u6A21\u578B\u7279\u5F81\u6811\u3001\u8D28\u91CF\u5C5E\u6027\u4E0E\u88C5\u914D\u4F53\u914D\u5408/\u5E72\u6D89\u60C5\u51B5',
+              promptZh: '\u8BF7\u68C0\u67E5 SolidWorks \u5F53\u524D\u6253\u5F00\u7684\u6A21\u578B\u6216\u88C5\u914D\u4F53\uFF1A\u5217\u51FA\u7279\u5F81\u6811\u7ED3\u6784\u3001\u8FB9\u754C\u76D2\u4E0E\u8D28\u91CF\u5C5E\u6027\uFF1B\u82E5\u4E3A\u88C5\u914D\u4F53\u8BF7\u540C\u65F6\u6267\u884C\u5E72\u6D89\u68C0\u67E5\uFF0C\u5E76\u5C06\u8BCA\u65AD\u6458\u8981\u6574\u7406\u7ED9\u6211\u3002',
+              titleEn: 'Model & Assembly Interference Check',
+              descEn: 'Inspect feature tree, mass properties, and assembly interference',
+              promptEn: 'Inspect the active SolidWorks part or assembly: report feature tree, bounding box, mass properties, and run interference detection if it is an assembly.',
+            },
+            {
+              titleZh: '\u{1F4D0} \u6279\u91CF\u6539\u53C2\u4E0E\u5BFC\u51FA\u5236\u9020\u6587\u4EF6',
+              descZh: '\u8BFB\u53D6\u5C3A\u5BF8/\u5168\u5C40\u53D8\u91CF\u6E05\u5355\uFF0C\u5F15\u5BFC\u4FEE\u6539\u5E76\u5BFC\u51FA STEP / STL',
+              promptZh: '\u8BF7\u5217\u51FA SolidWorks \u5F53\u524D\u6A21\u578B\u7684\u4E3B\u8981\u5C3A\u5BF8\u4E0E\u5168\u5C40\u53D8\u91CF\uFF0C\u5F15\u5BFC\u6211\u786E\u8BA4\u8981\u8C03\u6574\u7684\u53C2\u6570\u65B9\u6848\uFF1B\u4FEE\u6539\u540E\u91CD\u5EFA\u6821\u9A8C\u5E76\u5BFC\u51FA STEP \u548C STL \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Edit Dimensions & Export STEP/STL',
+              descEn: 'List dimensions/global variables, edit safely, and export STEP/STL',
+              promptEn: 'List key dimensions and global variables of the active SolidWorks model, guide me to confirm updates, rebuild to verify, and export STEP/STL into the project folder.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5DE5\u7A0B\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 SolidWorks \u5B8C\u6210\u7684\u4EFB\u52A1',
+              promptZh: '',
+              titleEn: 'Custom Engineering Task',
+              descEn: 'Start with a blank prompt and describe your own goal',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'nx') {
+          return [
+            {
+              titleZh: '\u{1F680} \u5FEB\u901F\u5EFA\u6A21\u6F14\u793A\uFF08\u5E26\u5B54\u8F74\u5EA7\u96F6\u4EF6\uFF09',
+              descZh: '\u5728 NX \u4E2D\u65B0\u5EFA\u5E26\u5B9A\u4F4D\u5B54\u4E0E\u5012\u5706\u89D2\u7684\u8F74\u5EA7\u96F6\u4EF6\u5E76\u5BFC\u51FA STEP',
+              promptZh: '\u8BF7\u4F7F\u7528 UG / Siemens NX \u65B0\u5EFA\u4E00\u4E2A\u8F74\u5EA7\u96F6\u4EF6\uFF08bearing_block.prt\uFF09\uFF1A\u5E95\u5EA7 100\xD760\xD720mm\uFF0C\u4E2D\u90E8\u51F8\u53F0 \xD846\xD725mm\u3001\u4E2D\u5FC3\u901A\u5B54 \xD824mm\uFF0C\u5E95\u5EA7\u56DB\u89D2 4\xD7\xD88 \u5B89\u88C5\u5B54\uFF0C\u8FB9\u7F18\u5012 R2 \u5706\u89D2\u3002\u5B8C\u6210\u540E\u56DE\u8BFB\u5B9E\u4F53\u6570\u91CF\u4E0E\u8FB9\u754C\u76D2\uFF0C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5E76\u5BFC\u51FA STEP\u3002',
+              titleEn: 'Quick Modeling Demo (Bearing Block)',
+              descEn: 'Build a bearing block with boss, holes, and edge blends in NX',
+              promptEn: 'Use Siemens NX to create a bearing block part (bearing_block.prt): 100x60x20mm base, D46x25mm center boss with D24 through-hole, 4x D8 corner holes, and R2 edge blends. Verify body count & bounding box, save to the project folder, and export STEP.',
+            },
+            {
+              titleZh: '\u{1F50D} \u5F53\u524D\u90E8\u4EF6\u7279\u5F81\u4E0E\u8868\u8FBE\u5F0F\u4F53\u68C0',
+              descZh: '\u8BFB\u53D6\u5F53\u524D NX \u90E8\u4EF6\u7684\u7279\u5F81\u5217\u8868\u3001\u5B9E\u4F53\u72B6\u6001\u4E0E\u5173\u952E\u8868\u8FBE\u5F0F\u53C2\u6570',
+              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D NX \u5DE5\u4F5C\u90E8\u4EF6\u72B6\u6001\uFF0C\u5217\u51FA\u7279\u5F81\u6811\u3001\u5B9E\u4F53\u6570\u91CF\u3001\u8FB9\u754C\u76D2\u5C3A\u5BF8\u4EE5\u53CA\u5173\u952E\u8868\u8FBE\u5F0F\u53C2\u6570\uFF0C\u5E76\u8BF4\u660E\u4E0B\u4E00\u6B65\u53EF\u505A\u7684\u4FEE\u6539\u5EFA\u8BAE\u3002',
+              titleEn: 'Inspect Active Part & Expressions',
+              descEn: 'List features, solid bodies, bounding box, and expressions',
+              promptEn: 'Inspect the active Siemens NX work part, list its features, solid bodies, bounding box, and key expressions, and suggest next engineering actions.',
+            },
+            {
+              titleZh: '\u270F\uFE0F \u8868\u8FBE\u5F0F\u53C2\u6570\u4FEE\u6539\u4E0E\u5BFC\u51FA',
+              descZh: '\u6309\u6211\u6307\u5B9A\u7684\u5C3A\u5BF8\u66F4\u65B0\u8868\u8FBE\u5F0F\u3001\u91CD\u65B0\u751F\u6210\u5E76\u5BFC\u51FA STEP \u5230\u9879\u76EE\u76EE\u5F55',
+              promptZh: '\u8BF7\u5148\u8BFB\u53D6\u5F53\u524D NX \u90E8\u4EF6\u7684\u53EF\u7F16\u8F91\u8868\u8FBE\u5F0F\u5217\u8868\uFF0C\u7B49\u6211\u786E\u8BA4\u76EE\u6807\u6570\u503C\u540E\u6267\u884C\u4FEE\u6539\u3001\u66F4\u65B0\u6821\u9A8C\u5E76\u5BFC\u51FA STEP \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Update Expressions & Export',
+              descEn: 'Review expressions, update values, regenerate, and export STEP',
+              promptEn: 'List editable expressions in the active NX part, ask me which values to change, apply updates, verify regeneration, and export STEP to the project folder.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5DE5\u7A0B\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 NX \u5B8C\u6210\u7684\u4EFB\u52A1',
+              promptZh: '',
+              titleEn: 'Custom Engineering Task',
+              descEn: 'Start with a blank prompt and describe your own goal',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'autocad') {
+          return [
+            {
+              titleZh: '\u{1F680} \u5FEB\u901F\u4E8C\u7EF4\u51FA\u56FE\u6F14\u793A\uFF08\u6CD5\u5170\u76D8\u6B63\u89C6\u56FE\uFF09',
+              descZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u3001\u753B\u8F6E\u5ED3/\u4E2D\u5FC3\u7EBF/4\u5B54\u4E0E\u5C3A\u5BF8\u6807\u6CE8\u5E76\u53E6\u5B58 DWG',
+              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u5728\u5F53\u524D\u56FE\u7EB8\u4E2D\u5EFA\u7ACB\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u4E09\u4E2A\u56FE\u5C42\uFF0C\u7ED8\u5236\u4E00\u4E2A\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u4E0A\u5747\u5E03 4 \u4E2A \xD812 \u87BA\u6813\u5B54\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u6B63\u89C6\u56FE\u5E76\u52A0\u4E0A\u6E05\u6670\u5C3A\u5BF8\u6807\u6CE8\uFF0C\u6700\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Quick 2D Drawing Demo (Flange View)',
+              descEn: 'Create layers, draw a 4-hole flange with dimensions & save copy',
+              promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw a 2D front view of an OD 120mm flange with D40 center hole and 4x D12 holes on PCD 85 with clear dimensions, and save a copy into the project directory.',
+            },
+            {
+              titleZh: '\u{1F50D} \u5F53\u524D\u56FE\u7EB8\u56FE\u5C42\u4E0E\u56FE\u5143\u5BA1\u67E5',
+              descZh: '\u7EDF\u8BA1\u5F53\u524D DWG \u56FE\u5C42\u3001\u5757\u3001\u56FE\u5143\u4E0E\u6587\u5B57\u6807\u6CE8\u5E76\u7ED9\u51FA\u89C4\u8303\u5EFA\u8BAE',
+              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D AutoCAD \u6253\u5F00\u56FE\u7EB8\u7684\u72B6\u6001\uFF1A\u7EDF\u8BA1\u6240\u6709\u56FE\u5C42\u3001\u4E3B\u8981\u56FE\u5143\u6570\u91CF\u3001\u6807\u6CE8\u4E0E\u6587\u5B57\u4FE1\u606F\uFF0C\u5E76\u68C0\u67E5\u662F\u5426\u5B58\u5728\u6742\u4E71\u56FE\u5C42\u6216\u5F02\u5E38\u5BF9\u8C61\u3002',
+              titleEn: 'Audit Active Drawing Layers & Entities',
+              descEn: 'Summarize layers, entity counts, blocks, and annotations',
+              promptEn: 'Inspect the active AutoCAD drawing: summarize layers, entity counts, blocks, and text/dimension annotations, and flag cleanup recommendations.',
+            },
+            {
+              titleZh: '\u{1F4D0} \u5B89\u5168\u53E6\u5B58\u526F\u672C\u5E76\u6309\u9700\u6C42\u6539\u56FE',
+              descZh: '\u5148\u5F15\u5BFC\u6211\u786E\u8BA4\u4FEE\u6539\u8981\u6C42\uFF0C\u4FEE\u6539\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u4E0D\u7834\u574F\u539F\u56FE',
+              promptZh: '\u8BF7\u5148\u68C0\u67E5\u5F53\u524D AutoCAD \u56FE\u7EB8\u6982\u89C8\u5E76\u8BE2\u95EE\u6211\u9700\u8981\u4FEE\u6539\u6216\u8865\u5145\u54EA\u4E9B\u56FE\u5F62/\u6807\u6CE8\uFF1B\u6240\u6709\u4FEE\u6539\u5B8C\u6210\u540E\u901A\u8FC7\u5B89\u5168\u53E6\u5B58\u526F\u672C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Guided Drawing Edit (Safe Copy)',
+              descEn: 'Inspect first, confirm edits, and save safely to project folder',
+              promptEn: 'Inspect the active AutoCAD drawing and ask what geometry or annotations I want to edit; save the updated result as a safe copy in the project directory.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5236\u56FE\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 AutoCAD \u7ED8\u5236\u7684\u5185\u5BB9',
+              promptZh: '',
+              titleEn: 'Custom Drafting Task',
+              descEn: 'Start with a blank prompt and describe your own drawing task',
+              promptEn: '',
+            },
+          ];
+        }
+        if (cat === 'cae') {
+          return [
+            {
+              titleZh: '\u{1F680} \u4EFF\u771F\u6A21\u578B\u4E0E\u6C42\u89E3\u8BBE\u7F6E\u4F53\u68C0',
+              descZh: '\u68C0\u67E5\u5F53\u524D\u6A21\u578B\u7F51\u683C\u8D28\u91CF\u3001\u6750\u6599\u3001\u8FB9\u754C\u6761\u4EF6\u4E0E\u6536\u655B\u914D\u7F6E',
+              promptZh: '\u8BF7\u4F7F\u7528 ' + nameZh + ' \u68C0\u67E5\u5F53\u524D\u6253\u5F00\u7684\u4EFF\u771F\u9879\u76EE\u72B6\u6001\uFF1A\u6838\u5BF9\u51E0\u4F55/\u7F51\u683C\u8D28\u91CF\u3001\u6750\u6599\u5C5E\u6027\u3001\u8FB9\u754C\u6761\u4EF6\u4E0E\u6C42\u89E3\u5668\u8BBE\u7F6E\uFF0C\u6307\u51FA\u6F5C\u5728\u98CE\u9669\u5E76\u628A\u68C0\u67E5\u6458\u8981\u6574\u7406\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Simulation Model & Setup Audit',
+              descEn: 'Inspect mesh quality, materials, BCs, and solver settings',
+              promptEn: 'Use ' + nameEn + ' to audit the active simulation project: check geometry/mesh quality, materials, boundary conditions, and solver setup, and summarize findings into the project directory.',
+            },
+            {
+              titleZh: '\u2699\uFE0F \u5F15\u5BFC\u642D\u5EFA\u65B0\u4EFF\u771F\u7B97\u4F8B',
+              descZh: '\u5206\u6B65\u9AA4\u786E\u8BA4\u51E0\u4F55\u3001\u7F51\u683C\u3001\u8F7D\u8377/\u8FB9\u754C\u6761\u4EF6\u5E76\u5728\u9879\u76EE\u76EE\u5F55\u5EFA\u7B97\u4F8B',
+              promptZh: '\u6211\u60F3\u5728 ' + nameZh + ' \u4E2D\u65B0\u5EFA\u4E00\u4E2A\u4EFF\u771F\u5206\u6790\u7B97\u4F8B\u3002\u8BF7\u5148\u68C0\u67E5\u5F53\u524D\u8FDE\u63A5\u72B6\u6001\uFF0C\u518D\u5F15\u5BFC\u6211\u786E\u8BA4\u51E0\u4F55\u6587\u4EF6\u8DEF\u5F84\u3001\u5206\u6790\u7C7B\u578B\u3001\u6750\u6599\u53C2\u6570\u548C\u8FB9\u754C\u6761\u4EF6\uFF0C\u5E76\u5C06\u751F\u6210\u7684\u811A\u672C/\u7B97\u4F8B\u6587\u4EF6\u4FDD\u5B58\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Guided New Simulation Setup',
+              descEn: 'Walk through geometry, mesh, physics, and save case in project dir',
+              promptEn: 'Help me build a new simulation case in ' + nameEn + '. Verify the connection first, then guide me through geometry path, physics/material setup, and boundary conditions, saving all outputs in the project directory.',
+            },
+            {
+              titleZh: '\u{1F4CA} \u7ED3\u679C\u540E\u5904\u7406\u4E0E\u6307\u6807\u6C47\u603B',
+              descZh: '\u63D0\u53D6\u5173\u952E\u7269\u7406\u91CF\uFF08\u5E94\u529B/\u53D8\u5F62/\u5347\u963B\u529B/\u6B8B\u5DEE\uFF09\u5E76\u8F93\u51FA\u5DE5\u7A0B\u6458\u8981',
+              promptZh: '\u8BF7\u8BFB\u53D6 ' + nameZh + ' \u5F53\u524D\u7B97\u4F8B\u7684\u6C42\u89E3\u7ED3\u679C\u4E0E\u6536\u655B\u4FE1\u606F\uFF0C\u63D0\u53D6\u6838\u5FC3\u5DE5\u7A0B\u6307\u6807\uFF08\u5982\u6700\u5927\u5E94\u529B/\u4F4D\u79FB\u3001\u5347\u963B\u529B\u7CFB\u6570\u6216\u5173\u952E\u573A\u91CF\uFF09\uFF0C\u5E76\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u751F\u6210 Markdown \u6C47\u603B\u62A5\u544A\u3002',
+              titleEn: 'Post-Process Results & Report',
+              descEn: 'Extract key physical metrics and write a summary report',
+              promptEn: 'Read the active ' + nameEn + ' results and convergence history, extract key engineering metrics, and generate a Markdown summary report inside the project directory.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u4EFF\u771F\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u7684\u4EFF\u771F\u5206\u6790\u76EE\u6807',
+              promptZh: '',
+              titleEn: 'Custom Simulation Task',
+              descEn: 'Start with a blank prompt and describe your own analysis goal',
+              promptEn: '',
+            },
+          ];
+        }
+        if (cat === 'eda') {
+          return [
+            {
+              titleZh: '\u{1F680} \u4E00\u952E ERC / DRC \u5DE5\u7A0B\u5BA1\u67E5',
+              descZh: '\u68C0\u67E5\u539F\u7406\u56FE/PCB \u7535\u6C14\u4E0E\u8BBE\u8BA1\u89C4\u5219\uFF0C\u8F93\u51FA\u95EE\u9898\u6E05\u5355',
+              promptZh: '\u8BF7\u4F7F\u7528 ' + nameZh + ' \u68C0\u67E5\u5F53\u524D\u5DE5\u7A0B\u5E76\u6267\u884C ERC / DRC \u89C4\u5219\u5BA1\u67E5\uFF0C\u6309\u4E25\u91CD\u7A0B\u5EA6\u6C47\u603B\u6240\u6709\u9519\u8BEF\u4E0E\u8B66\u544A\uFF0C\u7ED9\u51FA\u4FEE\u590D\u5EFA\u8BAE\u5E76\u5C06\u5BA1\u67E5\u62A5\u544A\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Run ERC / DRC Design Audit',
+              descEn: 'Audit schematic & PCB rules and summarize actionable fixes',
+              promptEn: 'Use ' + nameEn + ' to inspect the active project, run ERC/DRC checks, summarize errors and warnings by severity with fix suggestions, and save the report into the project folder.',
+            },
+            {
+              titleZh: '\u{1F4E6} \u5BFC\u51FA\u5236\u9020\u8D44\u6599\uFF08Gerber / BOM / \u5750\u6807\uFF09',
+              descZh: '\u5B89\u5168\u5BFC\u51FA\u751F\u4EA7\u6587\u4EF6\u5230\u9879\u76EE\u76EE\u5F55\u5E76\u6838\u5BF9\u5B8C\u6574\u6027',
+              promptZh: '\u8BF7\u4F7F\u7528 ' + nameZh + ' \u6838\u5BF9\u5F53\u524D\u5DE5\u7A0B\u7684\u5668\u4EF6\u4E0E\u7F51\u7EDC\u4FE1\u606F\uFF0C\u5E76\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u4E2D\u5BFC\u51FA Gerber\u3001\u94BB\u5B54\u3001BOM \u4E0E\u8D34\u7247\u5750\u6807\uFF08\u6216\u5BF9\u5E94\u5236\u9020\u8D44\u6599\uFF09\u5E76\u5217\u51FA\u8F93\u51FA\u6587\u4EF6\u6E05\u5355\u3002',
+              titleEn: 'Export Fabrication Pack (Gerber / BOM)',
+              descEn: 'Export manufacturing outputs cleanly into the project folder',
+              promptEn: 'Use ' + nameEn + ' to verify components/nets and export Gerber, drill, BOM, and placement files into the project directory, then list all generated artifacts.',
+            },
+            {
+              titleZh: '\u{1F50D} \u7F51\u8868\u4E0E\u5173\u952E\u5668\u4EF6\u68C0\u67E5',
+              descZh: '\u68B3\u7406\u6838\u5FC3\u5668\u4EF6\u5C01\u88C5\u3001\u7535\u6E90\u7F51\u7EDC\u4E0E\u63A5\u53E3\u8FDE\u63A5\u5173\u7CFB',
+              promptZh: '\u8BF7\u8BFB\u53D6 ' + nameZh + ' \u5F53\u524D\u5DE5\u7A0B\u7684\u5668\u4EF6\u6E05\u5355\u4E0E\u5173\u952E\u7F51\u7EDC\uFF0C\u5E2E\u6211\u6838\u5BF9\u7535\u6E90/\u5730\u7F51\u7EDC\u3001\u5C01\u88C5\u5339\u914D\u5EA6\u4E0E\u5E38\u89C1\u53EF\u5236\u9020\u6027\u98CE\u9669\u3002',
+              titleEn: 'Netlist & Component Review',
+              descEn: 'Inspect parts, footprints, power nets, and DFM risks',
+              promptEn: 'Inspect components, footprints, and key power/signal nets in the active ' + nameEn + ' project and highlight potential DFM issues.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u7535\u8DEF/PCB \u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u7684\u8BBE\u8BA1\u4EFB\u52A1',
+              promptZh: '',
+              titleEn: 'Custom EDA Task',
+              descEn: 'Start with a blank prompt and describe your own design goal',
+              promptEn: '',
+            },
+          ];
+        }
+        return [
+          {
+            titleZh: '\u{1F680} \u5F15\u5BFC\u6211\u5B8C\u6210\u5DE5\u7A0B\u4EFB\u52A1',
+            descZh: '\u68C0\u67E5\u8FDE\u63A5\u4E0E\u5F53\u524D\u6A21\u578B\u72B6\u6001\uFF0C\u5E76\u4E00\u6B65\u6B65\u5F15\u5BFC\u6211\u5F00\u5C55\u5DE5\u4F5C',
+            promptZh: '\u8BF7\u5148\u4F7F\u7528 ' + nameZh + ' \u68C0\u67E5\u5F53\u524D\u8FDE\u63A5\u4E0E\u5DF2\u6253\u5F00\u6A21\u578B/\u9879\u76EE\u72B6\u6001\uFF0C\u7136\u540E\u7ED9\u6211 3 \u4E2A\u7ACB\u5373\u53EF\u6267\u884C\u7684\u5DE5\u7A0B\u64CD\u4F5C\u5EFA\u8BAE\uFF0C\u7B49\u6211\u9009\u5B9A\u540E\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u4E2D\u6267\u884C\u3002',
+            titleEn: 'Guided Engineering Kickoff',
+            descEn: 'Check active state and suggest 3 immediate engineering actions',
+            promptEn: 'Use ' + nameEn + ' to inspect the active connection and model/project state, then propose 3 concrete engineering actions we can run in the project directory.',
+          },
+          {
+            titleZh: '\u{1F50D} \u67E5\u770B\u5F53\u524D\u6A21\u578B/\u9879\u76EE\u8BE6\u60C5',
+            descZh: '\u8BFB\u53D6\u5F53\u524D\u6253\u5F00\u6587\u6863\u7684\u7ED3\u6784\u3001\u53C2\u6570\u4E0E\u72B6\u6001\u6458\u8981',
+            promptZh: '\u8BF7\u4F7F\u7528\u5DF2\u8FDE\u63A5\u7684 ' + nameZh + ' \u9002\u914D\u5668\u5E2E\u6211\u67E5\u770B\u5F53\u524D\u6A21\u578B/\u9879\u76EE\u72B6\u6001\uFF0C\u5217\u51FA\u5173\u952E\u7ED3\u6784\u3001\u53C2\u6570\u4E0E\u6587\u4EF6\u4FE1\u606F\u3002',
+            titleEn: 'Inspect Active Model / Project',
+            descEn: 'Summarize active document structure, parameters, and status',
+            promptEn: 'Use the connected ' + nameEn + ' adapter to inspect the active model/project and summarize its structure, parameters, and files.',
+          },
+          {
+            titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5DE5\u7A0B\u9700\u6C42',
+            descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u5B8C\u6210\u7684\u4EFB\u52A1',
+            promptZh: '',
+            titleEn: 'Custom Engineering Task',
+            descEn: 'Start with a blank prompt and describe your own goal',
+            promptEn: '',
+          },
+        ];
+      }
+
+      function openChatLaunchComposer(adapterId, presetPrompt) {
+        const a = state && Array.isArray(state.adapters)
+          ? state.adapters.find(function (item) { return item.id === adapterId; })
+          : null;
+        if (!a) return;
+        selectedAdapterId = adapterId;
+        const tpls = getSoftwareLaunchTemplates(a);
+        const recent = loadRecentProjectDirs();
+        const hasPreset = typeof presetPrompt === 'string' && presetPrompt.trim().length > 0;
+        const defaultPrompt = hasPreset
+          ? presetPrompt.trim()
+          : (isZh ? (tpls[0].promptZh || '') : (tpls[0].promptEn || tpls[0].promptZh || ''));
+        chatLaunchState = {
+          adapterId: adapterId,
+          dirMode: 'new',
+          baseDir: defaultProjectsRoot(),
+          folderName: suggestProjectFolderName(adapterId),
+          existingDir: recent[0] || '',
+          selectedTplIdx: hasPreset ? -1 : 0,
+          promptText: defaultPrompt,
+          picking: false,
+          launching: false,
+          error: '',
+        };
+        renderDetailModal();
+      }
+
+      function composeLaunchPromptWithDir(rawPrompt, projectDir) {
+        const cleanPrompt = String(rawPrompt || '').trim();
+        const cleanDir = String(projectDir || '').trim();
+        if (!cleanDir) return cleanPrompt;
+        if (isZh) {
+          return '\u3010\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3011' + cleanDir + '\\n\u8BF7\u5C06\u672C\u6B21\u65B0\u5EFA\u3001\u4FEE\u6539\u6216\u5BFC\u51FA\u7684\u6240\u6709\u5DE5\u7A0B\u6587\u4EF6\u4E0E\u62A5\u544A\u4FDD\u5B58\u5728\u4E0A\u8FF0\u76EE\u5F55\u4E2D\u3002\\n\\n' + cleanPrompt;
+        }
+        return '[Project Directory] ' + cleanDir + '\\nSave all newly created, modified, or exported engineering files and reports inside this directory.\\n\\n' + cleanPrompt;
+      }
+
+      function renderChatLaunchModal(a) {
+        const backdrop = document.getElementById('detailBackdrop');
+        const modal = document.getElementById('detailModal');
+        const st = chatLaunchState;
+        const name = isZh ? (a.titleZh || a.title || a.id) : (a.title || a.id);
+        const tpls = getSoftwareLaunchTemplates(a);
+        const recentDirs = loadRecentProjectDirs();
+        const previewPath = st.dirMode === 'new'
+          ? joinPreviewPath(st.baseDir, st.folderName)
+          : String(st.existingDir || '').trim();
+
+        const dirSectionHtml = st.dirMode === 'new'
+          ? ('<div class="launch-dir-grid">'
+            + '<div class="launch-dir-row">'
+            + '  <input id="launchBaseDirInput" class="input" type="text" placeholder="' + esc(isZh ? '\u7236\u76EE\u5F55\u8DEF\u5F84\uFF08\u5982 D:/EngiAxis-Projects\uFF09' : 'Parent directory') + '" value="' + esc(st.baseDir) + '" />'
+            + '  <button type="button" class="btn sm" data-launch-action="pick-base" ' + (st.picking || st.launching ? 'disabled' : '') + '>' + esc(st.picking ? (isZh ? '\u6253\u5F00\u4E2D...' : 'Opening...') : (isZh ? '\u6D4F\u89C8\u7236\u76EE\u5F55...' : 'Browse...')) + '</button>'
+            + '</div>'
+            + '<div class="launch-dir-row">'
+            + '  <input id="launchFolderNameInput" class="input" type="text" placeholder="' + esc(isZh ? '\u65B0\u5EFA\u9879\u76EE\u6587\u4EF6\u5939\u540D\u79F0\uFF08\u5982 creo-flange-01\uFF09' : 'New project folder name') + '" value="' + esc(st.folderName) + '" />'
+            + '</div>'
+            + '<div class="launch-path-preview" id="launchPathPreview">'
+            + esc(isZh ? '\u5C06\u81EA\u52A8\u521B\u5EFA\u5E76\u7ED1\u5B9A\u76EE\u5F55\uFF1A' : 'Will create and use folder: ')
+            + '<strong>' + esc(previewPath || '--') + '</strong>'
+            + '</div>'
+            + '</div>')
+          : ('<div class="launch-dir-grid">'
+            + '<div class="launch-dir-row">'
+            + '  <input id="launchExistingDirInput" class="input" type="text" placeholder="' + esc(isZh ? '\u9009\u62E9\u6216\u7C98\u8D34\u5DF2\u6709\u5DE5\u7A0B\u9879\u76EE\u6587\u4EF6\u5939\u8DEF\u5F84' : 'Select or paste existing project folder path') + '" value="' + esc(st.existingDir) + '" />'
+            + '  <button type="button" class="btn sm primary" data-launch-action="pick-existing" ' + (st.picking || st.launching ? 'disabled' : '') + '>' + esc(st.picking ? (isZh ? '\u6253\u5F00\u4E2D...' : 'Opening...') : (isZh ? '\u9009\u62E9\u6587\u4EF6\u5939...' : 'Browse...')) + '</button>'
+            + '</div>'
+            + (recentDirs.length > 0
+                ? ('<div class="launch-recent-row">'
+                  + '<span class="launch-sec-sub">' + esc(isZh ? '\u6700\u8FD1\u4F7F\u7528\uFF1A' : 'Recent:') + '</span>'
+                  + recentDirs.map(function (d) {
+                      return '<button type="button" class="launch-recent-chip" data-launch-action="use-recent" data-path="' + esc(d) + '" title="' + esc(d) + '">' + esc(d) + '</button>';
+                    }).join('')
+                  + '</div>')
+                : '')
+            + '<div class="launch-path-preview" id="launchPathPreview">'
+            + esc(isZh ? '\u5F53\u524D\u9009\u4E2D\u9879\u76EE\u76EE\u5F55\uFF1A' : 'Selected project folder: ')
+            + '<strong>' + esc(previewPath || (isZh ? '\u8BF7\u5148\u70B9\u51FB\u300C\u9009\u62E9\u6587\u4EF6\u5939\u300D\u6216\u7C98\u8D34\u8DEF\u5F84' : 'Pick a folder or paste a path')) + '</strong>'
+            + '</div>'
+            + '</div>');
+
+        const tplCardsHtml = tpls.map(function (tpl, idx) {
+          const active = st.selectedTplIdx === idx ? ' active' : '';
+          const title = isZh ? tpl.titleZh : tpl.titleEn;
+          const desc = isZh ? tpl.descZh : tpl.descEn;
+          return '<button type="button" class="launch-tpl-card' + active + '" data-launch-action="select-tpl" data-idx="' + idx + '">'
+            + '<span class="launch-tpl-title">' + esc(title) + '</span>'
+            + '<span class="launch-tpl-desc">' + esc(desc) + '</span>'
+            + '</button>';
+        }).join('');
+
+        const errHtml = st.error
+          ? ('<div class="lic-feedback show err" style="margin-top:0">' + esc(st.error) + '</div>')
+          : '';
+
+        modal.innerHTML = [
+          '<div class="modal-head">',
+          '  ' + renderSoftwareIcon(a.id, 'conn-icon'),
+          '  <div class="modal-ident">',
+          '    <h3 class="modal-title">' + esc(isZh ? ('\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 \xB7 ' + name) : ('Use in Chat \xB7 ' + name)) + '</h3>',
+          '    <div class="modal-sub">' + esc(isZh ? '\u9009\u5B9A\u9879\u76EE\u6587\u4EF6\u76EE\u5F55 + \u5B9E\u6218\u4EFB\u52A1\u6A21\u677F\uFF0C\u5C06\u5728\u5168\u65B0\u5BF9\u8BDD\u4E2D\u7ACB\u523B\u5F00\u59CB' : 'Pick a project folder & starter task to launch in a fresh chat') + '</div>',
+          '  </div>',
+          '  <button type="button" class="icon-btn" data-close-modal="1" aria-label="Close">' + iconSvg('close') + '</button>',
+          '</div>',
+          '<div class="launch-sec">',
+          '  <div class="launch-sec-label">',
+          '    <span>' + esc(isZh ? '1. \u9009\u62E9\u9879\u76EE\u6587\u4EF6\u76EE\u5F55' : '1. Project Working Directory') + '</span>',
+          '    <span class="launch-sec-sub">' + esc(TRANSPORT === 'dsh' ? (isZh ? '\u5C06\u81EA\u52A8\u5728\u8BE5\u76EE\u5F55\u65B0\u5EFA\u72EC\u7ACB\u5DE5\u4F5C\u533A\u5BF9\u8BDD' : 'Opens a fresh DSH workspace session here') : (isZh ? '\u5DE5\u7A0B\u6587\u4EF6\u4E0E\u5BFC\u51FA\u7ED3\u679C\u5C06\u4FDD\u5B58\u81F3\u8BE5\u76EE\u5F55' : 'All model & export files save here')) + '</span>',
+          '  </div>',
+          '  <div class="launch-seg">',
+          '    <button type="button" class="launch-seg-btn' + (st.dirMode === 'new' ? ' active' : '') + '" data-launch-action="dir-mode" data-mode="new">' + esc(isZh ? '\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55' : 'New Project Folder') + '</button>',
+          '    <button type="button" class="launch-seg-btn' + (st.dirMode === 'existing' ? ' active' : '') + '" data-launch-action="dir-mode" data-mode="existing">' + esc(isZh ? '\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939' : 'Existing Project Folder') + '</button>',
+          '  </div>',
+          '  ' + dirSectionHtml,
+          '</div>',
+          '<div class="launch-sec">',
+          '  <div class="launch-sec-label">',
+          '    <span>' + esc(isZh ? '2. \u9009\u62E9\u60F3\u505A\u7684\u4EFB\u52A1\uFF08\u70B9\u9009\u5373\u586B\uFF0C\u53EF\u81EA\u7531\u4FEE\u6539\uFF09' : '2. Pick a Starter Task (editable)') + '</span>',
+          '  </div>',
+          '  <div class="launch-tpl-grid">' + tplCardsHtml + '</div>',
+          '</div>',
+          '<div class="launch-sec">',
+          '  <div class="launch-sec-label">',
+          '    <span>' + esc(isZh ? '3. \u53D1\u9001\u7ED9 Agent \u7684\u5DE5\u7A0B\u6307\u4EE4' : '3. Prompt to Send') + '</span>',
+          '    <span class="launch-sec-sub">' + esc(isZh ? '\u53EF\u76F4\u63A5\u4FEE\u6539\u5C3A\u5BF8\u3001\u6587\u4EF6\u540D\u6216\u8F93\u5165\u4EFB\u610F\u9700\u6C42' : 'Customize dimensions, file names, or any goal') + '</span>',
+          '  </div>',
+          '  <textarea id="launchPromptTextarea" class="launch-textarea" placeholder="' + esc(isZh ? '\u63CF\u8FF0\u4F60\u60F3\u8BA9 ' + name + ' \u5B8C\u6210\u7684\u5EFA\u6A21\u3001\u6539\u53C2\u3001\u51FA\u56FE\u6216\u4EFF\u771F\u4EFB\u52A1\uFF08\u5EFA\u8BAE\u5199\u660E\u5C3A\u5BF8\u3001\u57FA\u51C6\u4E0E\u5BFC\u51FA\u683C\u5F0F\uFF09...' : 'Describe your modeling, drafting, or simulation goal...') + '">' + esc(st.promptText) + '</textarea>',
+          '</div>',
+          errHtml,
+          '<div class="launch-footer">',
+          '  <button type="button" class="btn sm" data-launch-action="back">' + esc(isZh ? '\u2190 \u8FD4\u56DE\u8BE6\u60C5' : '\u2190 Back') + '</button>',
+          '  <div style="display:flex;gap:8px;align-items:center">',
+          '    <button type="button" class="btn sm" data-launch-action="copy-prompt" ' + (st.launching ? 'disabled' : '') + '>' + esc(isZh ? '\u4EC5\u590D\u5236\u6307\u4EE4' : 'Copy Prompt') + '</button>',
+          '    <button type="button" class="btn primary" data-launch-action="submit" ' + (st.launching ? 'disabled' : '') + '>' + esc(st.launching ? (isZh ? '\u6B63\u5728\u51C6\u5907\u76EE\u5F55\u5E76\u542F\u52A8...' : 'Launching...') : (isZh ? '\u5728\u65B0\u5BF9\u8BDD\u4E2D\u5F00\u59CB' : 'Start in New Chat')) + '</button>',
+          '  </div>',
+          '</div>',
+        ].join('');
+
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      async function handleChatLaunchAction(action, btnEl) {
+        if (!chatLaunchState) return;
+        const a = state && Array.isArray(state.adapters)
+          ? state.adapters.find(function (item) { return item.id === chatLaunchState.adapterId; })
+          : null;
+        if (!a) return;
+
+        if (action === 'back') {
+          chatLaunchState = null;
+          renderDetailModal();
+          return;
+        }
+        if (action === 'dir-mode') {
+          const mode = btnEl.getAttribute('data-mode') === 'existing' ? 'existing' : 'new';
+          chatLaunchState.dirMode = mode;
+          chatLaunchState.error = '';
+          renderDetailModal();
+          return;
+        }
+        if (action === 'use-recent') {
+          const p = btnEl.getAttribute('data-path') || '';
+          if (p) {
+            chatLaunchState.existingDir = p;
+            chatLaunchState.error = '';
+            renderDetailModal();
+          }
+          return;
+        }
+        if (action === 'select-tpl') {
+          const idx = Number(btnEl.getAttribute('data-idx'));
+          const tpls = getSoftwareLaunchTemplates(a);
+          if (Number.isInteger(idx) && tpls[idx]) {
+            chatLaunchState.selectedTplIdx = idx;
+            chatLaunchState.promptText = isZh ? (tpls[idx].promptZh || '') : (tpls[idx].promptEn || tpls[idx].promptZh || '');
+            chatLaunchState.error = '';
+            renderDetailModal();
+            const ta = document.getElementById('launchPromptTextarea');
+            if (ta && !chatLaunchState.promptText) ta.focus();
+          }
+          return;
+        }
+        if (action === 'pick-base' || action === 'pick-existing') {
+          chatLaunchState.picking = true;
+          chatLaunchState.error = '';
+          renderDetailModal();
+          try {
+            const initDir = action === 'pick-base' ? chatLaunchState.baseDir : (chatLaunchState.existingDir || chatLaunchState.baseDir);
+            const title = action === 'pick-base'
+              ? (isZh ? '\u9009\u62E9\u65B0\u5EFA\u9879\u76EE\u7684\u7236\u76EE\u5F55' : 'Choose Parent Folder for New Project')
+              : (isZh ? '\u9009\u62E9\u5DF2\u6709\u5DE5\u7A0B\u9879\u76EE\u6587\u4EF6\u5939' : 'Choose Existing Project Folder');
+            const res = await callTool('connector_pick_directory', { title: title, initial_dir: initDir });
+            if (res.data && res.data.ok && !res.data.cancelled && res.data.path) {
+              if (action === 'pick-base') {
+                chatLaunchState.baseDir = res.data.path;
+                try { localStorage.setItem(BASE_DIR_KEY, res.data.path); } catch {}
+              } else {
+                chatLaunchState.existingDir = res.data.path;
+              }
+            } else if (res.data && !res.data.ok && res.data.error) {
+              chatLaunchState.error = res.data.error;
+            }
+          } catch (err) {
+            chatLaunchState.error = err && err.message ? err.message : String(err);
+          } finally {
+            if (chatLaunchState) {
+              chatLaunchState.picking = false;
+              renderDetailModal();
+            }
+          }
+          return;
+        }
+        if (action === 'copy-prompt') {
+          const rawPrompt = String(chatLaunchState.promptText || '').trim();
+          if (!rawPrompt) {
+            chatLaunchState.error = isZh ? '\u8BF7\u5148\u9009\u62E9\u4E00\u4E2A\u4EFB\u52A1\u6A21\u677F\uFF0C\u6216\u5728\u4E0B\u65B9\u8F93\u5165\u4F60\u7684\u5DE5\u7A0B\u9700\u6C42\u3002' : 'Please select a template or type your prompt first.';
+            renderDetailModal();
+            return;
+          }
+          const previewDir = chatLaunchState.dirMode === 'new'
+            ? joinPreviewPath(chatLaunchState.baseDir, chatLaunchState.folderName)
+            : String(chatLaunchState.existingDir || '').trim();
+          const fullText = composeLaunchPromptWithDir(rawPrompt, previewDir);
+          copyTextWithToast(fullText, isZh ? '\u5DF2\u590D\u5236\u5E26\u9879\u76EE\u76EE\u5F55\u7684\u5B8C\u6574\u5DE5\u7A0B\u6307\u4EE4' : 'Copied prompt with project directory');
+          return;
+        }
+        if (action === 'submit') {
+          const rawPrompt = String(chatLaunchState.promptText || '').trim();
+          if (!rawPrompt) {
+            chatLaunchState.error = isZh ? '\u8BF7\u5148\u9009\u62E9\u4E00\u4E2A\u4EFB\u52A1\u6A21\u677F\uFF0C\u6216\u5728\u4E0B\u65B9\u8F93\u5165\u4F60\u60F3\u505A\u7684\u5DE5\u7A0B\u4EFB\u52A1\u3002' : 'Please pick a starter task or enter your prompt first.';
+            renderDetailModal();
+            return;
+          }
+          if (chatLaunchState.dirMode === 'existing' && !String(chatLaunchState.existingDir || '').trim()) {
+            chatLaunchState.error = isZh ? '\u8BF7\u5148\u70B9\u51FB\u300C\u9009\u62E9\u6587\u4EF6\u5939\u300D\u6216\u8F93\u5165\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u8DEF\u5F84\u3002' : 'Please select or enter an existing project folder path.';
+            renderDetailModal();
+            return;
+          }
+          chatLaunchState.launching = true;
+          chatLaunchState.error = '';
+          renderDetailModal();
+          try {
+            const prepArgs = chatLaunchState.dirMode === 'new'
+              ? {
+                  mode: 'new',
+                  base_dir: chatLaunchState.baseDir,
+                  folder_name: chatLaunchState.folderName,
+                  software_id: a.id,
+                }
+              : {
+                  mode: 'existing',
+                  path: chatLaunchState.existingDir,
+                };
+            const prepRes = await callTool('connector_prepare_project_dir', prepArgs);
+            if (prepRes.isError || !prepRes.data || !prepRes.data.ok || !prepRes.data.path) {
+              throw new Error((prepRes.data && prepRes.data.error) || (isZh ? '\u51C6\u5907\u9879\u76EE\u76EE\u5F55\u5931\u8D25' : 'Failed to prepare project directory'));
+            }
+            const resolvedDir = prepRes.data.path;
+            saveRecentProjectDir(resolvedDir);
+            if (chatLaunchState.dirMode === 'new' && chatLaunchState.baseDir) {
+              try { localStorage.setItem(BASE_DIR_KEY, chatLaunchState.baseDir); } catch {}
+            }
+            const fullPrompt = composeLaunchPromptWithDir(rawPrompt, resolvedDir);
+            try { localStorage.setItem(GUIDE_LAUNCHED_KEY, '1'); } catch {}
+            chatLaunchState = null;
+            selectedAdapterId = null;
+            renderDetailModal();
+            renderOnboardingStrip();
+            await sendPromptToHost(fullPrompt, { projectDir: resolvedDir });
+            const openedNew = TRANSPORT === 'dsh' || TRANSPORT === 'sidecar';
+            toast(openedNew
+              ? (isZh ? ('\u5DF2\u5728\u65B0\u5BF9\u8BDD\u4E2D\u542F\u52A8\uFF08\u76EE\u5F55\uFF1A' + resolvedDir + '\uFF09') : ('Started in new chat (' + resolvedDir + ')'))
+              : (isZh ? ('\u5DF2\u53D1\u9001\u5230\u5BF9\u8BDD\uFF08\u76EE\u5F55\uFF1A' + resolvedDir + '\uFF09') : ('Sent to chat (' + resolvedDir + ')')));
+            appendLog('\u5DF2\u542F\u52A8\u5BF9\u8BDD\u5DE5\u4F5C\u533A (' + a.id + '): ' + resolvedDir);
+          } catch (err) {
+            if (chatLaunchState) {
+              chatLaunchState.launching = false;
+              chatLaunchState.error = err && err.message ? err.message : String(err);
+              renderDetailModal();
+            } else {
+              toast(err && err.message ? err.message : String(err));
+            }
+          }
+        }
+      }
+
+      function computeOnboardingProgress() {
+        const adapters = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+        const licOk = isLicensedActive();
+        const connectedList = adapters.filter(function (a) { return isConnected(a); });
+        const connectedOk = connectedList.length > 0;
+        const readyList = connectedList.filter(function (a) {
+          const bridgeOk = a.bridgeReady !== false;
+          const pluginOk = !a.inAppPluginSupported || Boolean(a.inAppPluginInstalled);
+          const checks = Array.isArray(a.setupChecklist) ? a.setupChecklist : [];
+          const reqOk = checks.every(function (c) { return c.ok || c.optional; });
+          return bridgeOk && pluginOk && reqOk;
+        });
+        const bridgePluginOk = connectedOk && readyList.length > 0;
+        let launchedOk = false;
+        try { launchedOk = localStorage.getItem(GUIDE_LAUNCHED_KEY) === '1'; } catch {}
+        const doneCount = (licOk ? 1 : 0) + (connectedOk ? 1 : 0) + (bridgePluginOk ? 1 : 0) + (launchedOk ? 1 : 0);
+        return {
+          licOk: licOk,
+          connectedOk: connectedOk,
+          connectedList: connectedList,
+          readyList: readyList,
+          bridgePluginOk: bridgePluginOk,
+          launchedOk: launchedOk,
+          doneCount: doneCount,
+          total: 4,
+        };
+      }
+
+      function renderOnboardingStrip() {
+        const p = computeOnboardingProgress();
+        const sbBadge = document.getElementById('sbGuideBadge');
+        if (sbBadge) {
+          sbBadge.textContent = p.doneCount >= p.total ? '\u2713' : (p.doneCount + '/' + p.total);
+          sbBadge.className = 'badge ' + (p.doneCount >= p.total ? 'ok' : '');
+        }
+        const strip = document.getElementById('onboardingStrip');
+        if (!strip) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(GUIDE_DISMISSED_KEY) === '1'; } catch {}
+        if (dismissed || p.doneCount >= p.total) {
+          strip.classList.add('hidden');
+          return;
+        }
+        strip.classList.remove('hidden');
+        const badge = document.getElementById('onboardingStripBadge');
+        const txt = document.getElementById('onboardingStripText');
+        const btn = document.getElementById('btnOpenGuideFromStrip');
+        if (badge) badge.textContent = p.doneCount + ' / ' + p.total;
+        if (txt) {
+          txt.textContent = isZh
+            ? '\u65B0\u624B\u4E0A\u624B\u6307\u5357\uFF1A4 \u6B65\u5B8C\u6210\u6388\u6743\u6FC0\u6D3B\u3001\u672C\u673A\u8F6F\u4EF6\u4E00\u952E\u63A5\u5165\u3001\u9009\u62E9\u9879\u76EE\u6587\u4EF6\u5939\u5E76\u5728\u65B0\u5BF9\u8BDD\u4E2D\u8DD1\u51FA\u7B2C\u4E00\u4E2A\u5DE5\u7A0B\u6210\u679C\u3002'
+            : 'Quick Start: follow 4 simple steps to activate, connect local software, pick a project folder, and launch your first engineering task.';
+        }
+        if (btn) btn.textContent = isZh ? '\u67E5\u770B\u65B0\u624B\u5F15\u5BFC' : 'Open Guide';
+      }
+
+      function renderGuideView() {
+        const container = document.getElementById('guideContainer');
+        if (!container) return;
+        const p = computeOnboardingProgress();
+        const progBadge = document.getElementById('guideProgressBadge');
+        if (progBadge) {
+          progBadge.textContent = (isZh ? '\u5DF2\u5B8C\u6210 ' : 'Done ') + p.doneCount + ' / ' + p.total;
+          progBadge.className = 'badge ' + (p.doneCount >= p.total ? 'ok' : 'warn');
+        }
+        const firstReady = p.readyList[0] || p.connectedList[0] || null;
+
+        const steps = [
+          {
+            num: 1,
+            done: p.licOk,
+            titleZh: '\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743',
+            titleEn: 'Activate Commercial License',
+            descZh: p.licOk
+              ? '\u672C\u673A\u5546\u4E1A\u6388\u6743\u5DF2\u6C38\u4E45\u6FC0\u6D3B\uFF0C\u53EF\u89E3\u9501\u5F53\u524D\u7248\u672C\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u4E00\u952E\u63A5\u5165\u3001\u6848\u4F8B\u7A7A\u95F4\u4E0E\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3002'
+              : '\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u4E2D\u8F93\u5165\u5151\u6362\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1...\uFF09\uFF0C\u81EA\u52A8\u6C38\u4E45\u7ED1\u5B9A\u672C\u673A\u673A\u5668\u7801\uFF0C\u4E94\u7AEF\u5171\u4EAB\u3002',
+            descEn: p.licOk
+              ? 'Your license is active on this PC and shared across all supported desktop hosts.'
+              : 'Enter your redeem code (EA-...) or offline key (EA1...) in License & Settings to bind this PC permanently.',
+            btnZh: p.licOk ? '\u67E5\u770B\u6388\u6743' : '\u53BB\u6FC0\u6D3B\u6388\u6743',
+            btnEn: p.licOk ? 'View License' : 'Activate Now',
+            action: 'go-settings',
+          },
+          {
+            num: 2,
+            done: p.connectedOk,
+            titleZh: '\u4E00\u952E\u63A5\u5165\u672C\u673A\u5DE5\u7A0B\u8F6F\u4EF6',
+            titleEn: 'Connect Local Engineering Software',
+            descZh: p.connectedOk
+              ? ('\u5DF2\u63A5\u5165 ' + p.connectedList.length + ' \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6\uFF08' + p.connectedList.slice(0, 3).map(function (x) { return x.titleZh || x.title; }).join('\u3001') + '\uFF09\u3002\u53EF\u968F\u65F6\u5728\u5DE6\u4FA7\u300C\u5DF2\u5B89\u88C5\u300D\u5F00\u5173\u542F\u505C\u3002')
+              : '\u5728\u300C\u8FDE\u63A5\u300D\u9875\u70B9\u51FB\u4EFB\u610F\u6807\u6709\u300C\u672C\u673A\u5DF2\u5B89\u88C5\u300D\u7684\u8F6F\u4EF6\u53F3\u4FA7\u300C+\u300D\uFF0C\u8FDE\u63A5\u5668\u5C06\u81EA\u52A8\u51C6\u5907\u72EC\u7ACB Python/Node \u73AF\u5883\u5E76\u914D\u7F6E MCP\uFF08\u9996\u6B21\u7EA6 15\u201330 \u79D2\uFF09\u3002',
+            descEn: p.connectedOk
+              ? ('Connected ' + p.connectedList.length + ' software adapter(s). Toggle them anytime in the sidebar.')
+              : 'Click "+" on any locally installed software in Connections to auto-provision its isolated runtime and MCP server.',
+            btnZh: '\u524D\u5F80\u8FDE\u63A5\u9875',
+            btnEn: 'Open Connections',
+            action: 'go-connections',
+          },
+          {
+            num: 3,
+            done: p.bridgePluginOk,
+            titleZh: '\u786E\u8BA4\u6865\u63A5\u670D\u52A1 / \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5C31\u7EEA',
+            titleEn: 'Verify Bridge & In-App Plugins',
+            descZh: '\u4E0D\u540C\u8F6F\u4EF6\u901A\u4FE1\u65B9\u5F0F\u4E0D\u540C\uFF1ASolidWorks \u901A\u8FC7 Windows COM \u514D\u63D2\u4EF6\u76F4\u8FDE\uFF1BCreo \u9700 J-Link\uFF08pfcasync.jar\uFF09\u4E0E :9056 \u6865\u63A5\uFF08\u8BE6\u60C5\u5F39\u7A97\u81EA\u5E26 5 \u9879\u524D\u7F6E\u81EA\u68C0\uFF09\uFF1BNX / AutoCAD / Abaqus / Ansys \u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u91CD\u542F\u4E00\u6B21\u5BF9\u5E94\u8F6F\u4EF6\u5373\u53EF\u4E0A\u7EBF\u3002',
+            descEn: 'SolidWorks connects via COM directly; Creo uses J-Link (:9056) with built-in prerequisite checks; NX/AutoCAD/Abaqus/Ansys load their user-level in-app plugin after one software restart.',
+            btnZh: '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B',
+            btnEn: 'Run Runtime Check',
+            action: 'go-doctor',
+          },
+          {
+            num: 4,
+            done: p.launchedOk,
+            titleZh: '\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\uFF0C\u53D1\u8D77\u9996\u6B21\u5B9E\u6218\u5BF9\u8BDD',
+            titleEn: 'Pick Project Folder & Start First Chat',
+            descZh: firstReady
+              ? ('\u70B9\u51FB\u5DF2\u8FDE\u8F6F\u4EF6\u7684\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\uFF0C\u53EF\u9009\u62E9\u3010\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u3011\u6216\u3010\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u3011\u5E76\u70B9\u9009\u73B0\u6210\u5EFA\u6A21/\u51FA\u56FE/\u4EFF\u771F\u6A21\u677F\uFF0C\u7ACB\u5373\u5728\u65B0\u5BF9\u8BDD\u4E2D\u770B\u5230\u771F\u5B9E\u6548\u679C\u3002')
+              : '\u63A5\u5165\u81F3\u5C11\u4E00\u6B3E\u8F6F\u4EF6\u540E\uFF0C\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u5373\u53EF\u9009\u5B9A\u9879\u76EE\u6587\u4EF6\u5939\u5E76\u70B9\u9009\u73B0\u6210\u5B9E\u6218\u6A21\u677F\uFF0C\u4E5F\u53EF\u76F4\u63A5\u53BB\u300C\u6848\u4F8B\u7A7A\u95F4\u300D\u4E00\u952E\u590D\u73B0\u5B8C\u6574\u5DE5\u7A0B\u6848\u4F8B\u3002',
+            descEn: firstReady
+              ? 'Click "Use in Chat" on any connected software to choose a new or existing project folder and run a starter task in a fresh conversation.'
+              : 'Once a software adapter is connected, click "Use in Chat" to pick a project folder and starter template, or explore Case Space.',
+            btnZh: firstReady ? ('\u7ACB\u5373\u4F53\u9A8C \xB7 ' + (firstReady.titleZh || firstReady.title)) : '\u6D4F\u89C8\u6848\u4F8B\u7A7A\u95F4',
+            btnEn: firstReady ? ('Launch \xB7 ' + (firstReady.title || firstReady.id)) : 'Open Case Space',
+            action: firstReady ? ('launch:' + firstReady.id) : 'go-cases',
+          },
+        ];
+
+        const stepsHtml = '<div class="guide-grid">' + steps.map(function (s) {
+          return '<div class="guide-step-card' + (s.done ? ' is-done' : '') + '">'
+            + '<div class="guide-step-head">'
+            + '  <div class="guide-step-title-wrap">'
+            + '    <span class="guide-step-num">' + (s.done ? '\u2713' : String(s.num)) + '</span>'
+            + '    <span class="guide-step-title">' + esc(isZh ? s.titleZh : s.titleEn) + '</span>'
+            + '  </div>'
+            + '  <span class="badge ' + (s.done ? 'ok' : '') + '">' + esc(s.done ? (isZh ? '\u5DF2\u5B8C\u6210' : 'Done') : (isZh ? '\u5F85\u5B8C\u6210' : 'To do')) + '</span>'
+            + '</div>'
+            + '<p class="guide-step-desc">' + esc(isZh ? s.descZh : s.descEn) + '</p>'
+            + '<div><button type="button" class="btn sm' + (s.done ? '' : ' primary') + '" data-guide-action="' + esc(s.action) + '">' + esc(isZh ? s.btnZh : s.btnEn) + '</button></div>'
+            + '</div>';
+        }).join('') + '</div>';
+
+        const features = isZh
+          ? [
+              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 25 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA \u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
+              { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\uFF08\u5E26\u76EE\u5F55\uFF09', desc: '\u652F\u6301\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\u6216\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\uFF0C\u5185\u7F6E\u5404\u8F6F\u4EF6\u9AD8\u4EF7\u503C\u5B9E\u6218\u6A21\u677F\uFF0C\u6BCF\u6B21\u81EA\u52A8\u5F00\u542F\u5E72\u51C0\u7684\u65B0\u5BF9\u8BDD\u3002' },
+              { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
+              { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u5546\u4E1A\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
+              { title: '5. \u8FD0\u884C\u73AF\u5883\u68C0\u6D4B', desc: '\u4E00\u952E\u6392\u67E5 Python/Node/uv/Git\u3001\u4EE3\u7406\u51B2\u7A81\u4E0E\u955C\u50CF\u8FDE\u901A\u6027\uFF0C\u65E0\u9700\u6298\u817E\u73AF\u5883\u53D8\u91CF\u5373\u53EF\u90E8\u7F72\u9694\u79BB\u8FD0\u884C\u65F6\u3002' },
+              { title: '6. \u4E94\u7AEF\u540C\u6B65\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u5957\u6388\u6743\u8986\u76D6 DeepSeek Harness / Antigravity / WorkBuddy / \u8C46\u5305 / ChatGPT\uFF0C\u652F\u6301\u4FDD\u7559\u914D\u7F6E\u4E00\u952E\u539F\u5730\u5347\u7EA7\u3002' },
+            ]
+          : [
+              { title: '1. Software Connections', desc: 'Auto-detects 25 CAD/CAE/EDA tools and provisions isolated runtimes and in-app plugins with one click.' },
+              { title: '2. Use in Chat + Project Folder', desc: 'Create a new project folder or pick an existing one, choose a starter task, and launch directly in a fresh chat.' },
+              { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts, parameters, and deliverables.' },
+              { title: '4. Skills Manager', desc: 'Manage custom, template, and licensed domain skills so your Agent follows engineering conventions.' },
+              { title: '5. Runtime Check', desc: 'Diagnose Python/Node/uv/Git, stale proxies, and mirrors with 1-click isolated runtime provisioning.' },
+              { title: '6. Multi-Host & In-Place Update', desc: 'One license works across DSH, Antigravity, WorkBuddy, Doubao, and ChatGPT with safe in-place upgrades.' },
+            ];
+
+        const featHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u6838\u5FC3\u529F\u80FD\u901F\u89C8' : 'Core Modules Overview') + '</div>'
+          + '<div class="guide-feat-grid">'
+          + features.map(function (f) {
+              return '<div class="guide-feat-card"><div class="guide-feat-title">' + esc(f.title) + '</div><div class="guide-feat-desc">' + esc(f.desc) + '</div></div>';
+            }).join('')
+          + '</div>';
+
+        const allExamples = [
+          {
+            adapterId: 'creo',
+            cat: 'cad',
+            tag: 'Creo Parametric',
+            titleZh: '\u65B0\u5EFA\u5E26\u5706\u5468\u5B54\u9635\u5217\u7684\u6CD5\u5170\u76D8\u96F6\u4EF6\uFF08\u539F\u751F\u7279\u5F81\u6811\uFF09',
+            titleEn: 'Create Flange Part with Circular Bolt Pattern',
+            promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u65B0\u5EFA\u6CD5\u5170\u76D8\u96F6\u4EF6\uFF08flange_demo.prt\uFF09\uFF1A\u5916\u5F84 120mm\u3001\u539A\u5EA6 20mm\u3001\u4E2D\u5FC3\u901A\u5B54 \xD840mm\uFF0CPCD 85 \u4E0A\u5706\u5468\u5747\u5E03 6 \u4E2A \xD810 \u87BA\u6813\u5B54\uFF0C\u5916\u8FB9\u7F18 R2 \u5706\u89D2\uFF1B\u5B8C\u6210\u540E\u518D\u751F\u6821\u9A8C\u4F53\u79EF\u5E76\u5BFC\u51FA STEP \u5230\u9879\u76EE\u76EE\u5F55\u3002',
+            promptEn: 'Use Creo Parametric to create flange_demo.prt (OD 120mm, T=20mm, center bore D40mm, 6x D10 holes on PCD 85, R2 outer rounds), regenerate, verify volume, and export STEP.',
+          },
+          {
+            adapterId: 'solidworks',
+            cat: 'cad',
+            tag: 'SolidWorks',
+            titleZh: '\u53C2\u6570\u5316 L \u578B\u5B89\u88C5\u652F\u67B6\u5EFA\u6A21 + \u8D28\u91CF\u4E0E STEP \u5BFC\u51FA',
+            titleEn: 'Parametric L-Bracket Modeling + Mass & STEP Export',
+            promptZh: '\u8BF7\u4F7F\u7528 SolidWorks \u65B0\u5EFA L \u578B\u652F\u67B6\u96F6\u4EF6\uFF08bracket_demo.SLDPRT\uFF09\uFF1A\u5E95\u677F 100\xD760\xD710mm \u5E26 2\xD7\xD810 \u5B54\uFF0C\u7ACB\u677F\u9AD8 70mm \u539A 10mm \u5E26 \xD824 \u4E2D\u5FC3\u5B54\uFF0C\u5185\u89D2 R5 \u5706\u89D2\uFF1B\u68C0\u67E5\u8D28\u91CF\u5C5E\u6027\u5E76\u5BFC\u51FA STEP\u3002',
+            promptEn: 'Use SolidWorks to build bracket_demo.SLDPRT (100x60x10mm base with 2x D10 holes, 70x10mm upright with D24 bore, R5 inner fillet), verify mass, and export STEP.',
+          },
+          {
+            adapterId: 'autocad',
+            cat: 'cad',
+            tag: 'AutoCAD',
+            titleZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u5E76\u7ED8\u5236\u5E26\u5C3A\u5BF8\u6807\u6CE8\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u56FE',
+            titleEn: 'Layered 2D Flange Drawing with Dimensions',
+            promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u521B\u5EFA\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u56FE\u5C42\uFF0C\u7ED8\u5236\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u5747\u5E03 4\xD7\xD812 \u5B54\u7684\u4E8C\u7EF4\u6CD5\u5170\u76D8\u5E76\u6807\u597D\u5C3A\u5BF8\uFF0C\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u3002',
+            promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw an OD 120mm 4-hole flange with dimensions, and save a copy in the project folder.',
+          },
+          {
+            adapterId: 'ansys-fluent',
+            cat: 'cae',
+            tag: 'Ansys Fluent',
+            titleZh: 'CFD \u7F51\u683C\u8D28\u91CF\u4F53\u68C0\u4E0E\u8FB9\u754C\u6761\u4EF6\u6838\u67E5',
+            titleEn: 'CFD Mesh Quality & Boundary Condition Audit',
+            promptZh: '\u8BF7\u4F7F\u7528 Ansys Fluent \u68C0\u67E5\u5F53\u524D\u7B97\u4F8B\u7684\u7F51\u683C\u6B63\u4EA4\u8D28\u91CF/\u504F\u659C\u5EA6\u3001\u6E4D\u6D41\u6A21\u578B\u4E0E\u8FDB\u51FA\u53E3\u8FB9\u754C\u6761\u4EF6\uFF0C\u6C47\u603B\u6F5C\u5728\u53D1\u6563\u98CE\u9669\u5E76\u8F93\u51FA\u68C0\u67E5\u62A5\u544A\u5230\u9879\u76EE\u76EE\u5F55\u3002',
+            promptEn: 'Use Ansys Fluent to audit mesh orthogonal quality/skewness, turbulence model, and boundary conditions, then write a risk summary report into the project folder.',
+          },
+          {
+            adapterId: 'kicad',
+            cat: 'eda',
+            tag: 'KiCad',
+            titleZh: '\u4E00\u952E ERC / DRC \u5BA1\u67E5\u5E76\u5BFC\u51FA Gerber \u4E0E BOM',
+            titleEn: 'ERC/DRC Review + Gerber & BOM Export',
+            promptZh: '\u8BF7\u4F7F\u7528 KiCad \u5BF9\u5F53\u524D\u5DE5\u7A0B\u8FD0\u884C ERC/DRC \u5BA1\u67E5\uFF0C\u5217\u51FA\u5168\u90E8\u9519\u8BEF\u4E0E\u4FEE\u590D\u5EFA\u8BAE\uFF0C\u5E76\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5BFC\u51FA Gerber\u3001\u94BB\u5B54\u4E0E BOM \u5236\u9020\u6587\u4EF6\u3002',
+            promptEn: 'Use KiCad to run ERC/DRC on the active project, summarize fixes, and export Gerber, drill, and BOM outputs to the project directory.',
+          },
+        ];
+        const editionAdapters = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+        const allowedIds = new Set(editionAdapters.map(function (a) { return a.id; }));
+        const visibleExamples = allExamples.filter(function (ex) { return allowedIds.has(ex.adapterId); });
+
+        const formulaHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u5982\u4F55\u5411 AI \u63D0\u5DE5\u7A0B\u9700\u6C42\u6548\u679C\u6700\u597D\uFF1F' : 'How to Write High-Quality Engineering Prompts') + '</div>'
+          + '<div class="guide-formula">'
+          + (isZh
+              ? '<strong>\u9EC4\u91D1\u56DB\u8981\u7D20\u516C\u5F0F\uFF1A</strong>\u2460 <strong>\u6307\u5B9A\u8F6F\u4EF6</strong>\uFF08\u5982 Creo / SolidWorks / AutoCAD / Fluent\uFF09 + \u2461 <strong>\u660E\u786E\u5C3A\u5BF8\u3001\u5355\u4F4D\u6216\u8FB9\u754C\u6761\u4EF6</strong>\uFF08\u907F\u514D\u6A21\u7CCA\u8BCD\u5982\u201C\u753B\u4E2A\u5927\u4E00\u70B9\u7684\u5B54\u201D\uFF09 + \u2462 <strong>\u9009\u5B9A\u9879\u76EE\u76EE\u5F55</strong>\uFF08\u7528\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u4E00\u952E\u65B0\u5EFA\u6216\u6307\u5B9A\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\uFF09 + \u2463 <strong>\u8981\u6C42\u6821\u9A8C\u4E0E\u56DE\u8BFB</strong>\uFF08\u5982\u201C\u518D\u751F\u68C0\u67E5\u7279\u5F81\u72B6\u6001\u3001\u56DE\u62A5\u4F53\u79EF/\u5E72\u6D89\u7ED3\u679C\u5E76\u5BFC\u51FA STEP\u201D\uFF09\u3002'
+              : '<strong>4-Part Prompt Formula:</strong> (1) Name the target software + (2) Specify exact dimensions/units/BCs + (3) Pick a project directory via "Use in Chat" + (4) Ask the Agent to verify regeneration, mass/interference, and export deliverables.')
+          + '</div>'
+          + '<div class="guide-prompt-list">'
+          + (visibleExamples.length > 0 ? visibleExamples : allExamples.slice(0, 3)).map(function (ex, idx) {
+              const targetAdapter = editionAdapters.find(function (a) { return a.id === ex.adapterId; });
+              const ready = Boolean(targetAdapter && isConnected(targetAdapter));
+              const pr = isZh ? ex.promptZh : ex.promptEn;
+              return '<div class="guide-prompt-item">'
+                + '<div class="guide-prompt-body">'
+                + '  <div class="guide-prompt-head">'
+                + '    <span class="badge ' + (ready ? 'ok' : '') + '">' + esc(ex.tag) + '</span>'
+                + '    <span>' + esc(isZh ? ex.titleZh : ex.titleEn) + '</span>'
+                + '  </div>'
+                + '  <p class="guide-prompt-text">' + esc(pr) + '</p>'
+                + '</div>'
+                + '<div class="guide-prompt-actions">'
+                + (ready
+                    ? '<button type="button" class="btn sm primary" data-guide-try="' + esc(ex.adapterId) + '" data-guide-prompt="' + esc(pr) + '">' + esc(isZh ? '\u9009\u76EE\u5F55\u8BD5\u7528' : 'Try Now') + '</button>'
+                    : '<button type="button" class="btn sm" data-guide-open-adapter="' + esc(ex.adapterId) + '">' + esc(isZh ? '\u53BB\u8FDE\u63A5' : 'Connect') + '</button>')
+                + '  <button type="button" class="btn sm" data-guide-copy="' + esc(pr) + '">' + esc(isZh ? '\u590D\u5236' : 'Copy') + '</button>'
+                + '</div>'
+                + '</div>';
+            }).join('')
+          + '</div>';
+
+        const faqs = isZh
+          ? [
+              {
+                q: '\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u65F6\uFF0C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u548C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u600E\u4E48\u9009\uFF1F',
+                a: '\u5982\u679C\u662F\u4ECE\u96F6\u5F00\u59CB\u5EFA\u65B0\u96F6\u4EF6/\u65B0\u56FE\u7EB8/\u65B0\u7B97\u4F8B\uFF0C\u63A8\u8350\u9009\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF08\u9ED8\u8BA4\u5728\u7528\u6237\u76EE\u5F55 EngiAxis-Projects \u4E0B\u6309\u65F6\u95F4\u65B0\u5EFA\u72EC\u7ACB\u6587\u4EF6\u5939\uFF0C\u907F\u514D\u6587\u4EF6\u6DF7\u6742\uFF09\uFF1B\u5982\u679C\u662F\u8981\u4FEE\u6539\u6216\u5206\u6790\u7535\u8111\u91CC\u5DF2\u7ECF\u5B58\u5728\u7684\u9879\u76EE\uFF0C\u8BF7\u5207\u6362\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\u5E76\u70B9\u300C\u9009\u62E9\u6587\u4EF6\u5939\u300D\u5B9A\u4F4D\u5230\u8BE5\u9879\u76EE\u76EE\u5F55\u3002\u5728 DeepSeek Harness \u4E2D\u8FD8\u4F1A\u81EA\u52A8\u4EE5\u8BE5\u76EE\u5F55\u521B\u5EFA\u5E76\u5207\u6362\u81F3\u72EC\u7ACB\u5DE5\u4F5C\u533A\u5BF9\u8BDD\u3002',
+              },
+              {
+                q: '\u4E3A\u4EC0\u4E48 Creo \u63D0\u793A\u7F3A\u5C11 J-Link\uFF08pfcasync.jar\uFF09\uFF1F\u539F\u751F\u5EFA\u6A21 151 \u5DE5\u5177\u600E\u4E48\u5F00\u542F\uFF1F',
+                a: 'Creo \u5F39\u7A97\u5185\u7F6E\u300C\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5\u300D\uFF1A\u82E5\u7F3A\u5C11 pfcasync.jar\uFF0C\u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF0C\u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\u88C5\u5B8C\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u542F\u7528 134 \u4E2A\u6838\u5FC3\u5DE5\u5177\uFF1B\u82E5\u8FD8\u5E0C\u671B\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u7B49 17 \u4E2A\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u5DE5\u5177\uFF0C\u518D\u52FE\u9009\u300CCreo Parametric TOOLKIT\u300D\u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u4E00\u6B21\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u3002',
+              },
+              {
+                q: 'NX / AutoCAD / Abaqus / Ansys Workbench \u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u4E3A\u4EC0\u4E48\u8FDE\u4E0D\u4E0A\uFF1F',
+                a: '\u8FD9\u51E0\u6B3E\u8F6F\u4EF6\u9700\u8981\u5728\u542F\u52A8\u65F6\u52A0\u8F7D\u7528\u6237\u7EA7\u63D2\u4EF6\uFF0C\u9996\u6B21\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u540E\u5FC5\u987B\u5B8C\u5168\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00\u4E00\u6B21\u5BF9\u5E94\u7684\u5DE5\u7A0B\u8F6F\u4EF6\uFF08\u5982 AutoCAD \u4E5F\u53EF\u6267\u884C NETLOAD \u52A0\u8F7D\uFF09\u3002\u91CD\u542F\u540E\u56DE\u5230\u5F39\u7A97\u70B9\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u770B\u5230\u6865\u63A5\u5728\u7EBF\u5373\u53EF\u3002',
+              },
+              {
+                q: 'SolidWorks \u5DF2\u7ECF\u6253\u5F00\u4E86\uFF0C\u4F46\u63D0\u793A\u65E0\u6CD5\u8FDE\u63A5\u6216\u6743\u9650\u62D2\u7EDD\uFF1F',
+                a: 'Windows COM \u8981\u6C42\u8C03\u7528\u65B9\u4E0E SolidWorks \u5904\u4E8E\u76F8\u540C\u7684\u6743\u9650\u7EA7\u522B\u3002\u5982\u679C SolidWorks \u662F\u201C\u4EE5\u7BA1\u7406\u5458\u8EAB\u4EFD\u8FD0\u884C\u201D\uFF0C\u8BF7\u6539\u7528\u666E\u901A\u6743\u9650\u6253\u5F00 SolidWorks\uFF08\u6216\u540C\u6743\u9650\u6253\u5F00\u5BBF\u4E3B\u5BA2\u6237\u7AEF\uFF09\uFF0C\u5373\u53EF\u6B63\u5E38\u8FDE\u63A5\u3002',
+              },
+              {
+                q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u5546\u4E1A\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
+                a: '\u4E0D\u4F1A\u3002\u5546\u4E1A\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
+              },
+            ]
+          : [
+              {
+                q: 'Should I choose "New Project Folder" or "Existing Project Folder" in Use in Chat?',
+                a: 'Pick "New Project Folder" when starting a fresh part, drawing, or simulation so outputs stay cleanly isolated under ~/EngiAxis-Projects. Pick "Existing Project Folder" when modifying or auditing an existing local engineering project.',
+              },
+              {
+                q: 'Why does Creo say J-Link (pfcasync.jar) is missing?',
+                a: 'Open the Creo detail modal to see the live Prerequisite Check. Run Creo setup.exe (or Windows Settings \u2192 Apps \u2192 PTC Creo \u2192 Modify), expand "API Toolkits", and enable the free "Creo Object TOOLKIT Java / J-Link" component, then click "Start Bridge".',
+              },
+              {
+                q: 'Why must I restart NX / AutoCAD / Abaqus / Ansys after installing the in-app plugin?',
+                a: 'Those engineering apps load user-level extensions at startup. Close and reopen the app once after installing the in-app plugin, then click "Test Connection".',
+              },
+              {
+                q: 'Will upgrading the plugin erase my license or configured software?',
+                a: 'No. Your license, isolated runtimes, and custom skills live in your user home directory and are preserved across upgrades.',
+              },
+            ];
+
+        const faqHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u5E38\u89C1\u95EE\u9898\u81EA\u52A9\u6392\u67E5\uFF08FAQ\uFF09' : 'Frequently Asked Questions') + '</div>'
+          + '<div class="guide-faq-list">'
+          + faqs.map(function (f, i) {
+              return '<details class="guide-faq-item"' + (i === 0 ? ' open' : '') + '>'
+                + '<summary>' + esc(f.q) + '</summary>'
+                + '<div class="guide-faq-body">' + esc(f.a) + '</div>'
+                + '</details>';
+            }).join('')
+          + '</div>';
+
+        container.innerHTML = stepsHtml + featHtml + formulaHtml + faqHtml;
+      }
+
       function renderDetailModal() {
         const backdrop = document.getElementById('detailBackdrop');
         const modal = document.getElementById('detailModal');
         if (!selectedAdapterId || !state || !Array.isArray(state.adapters)) {
+          chatLaunchState = null;
           backdrop.classList.remove('open');
           backdrop.setAttribute('aria-hidden', 'true');
           return;
         }
         const a = state.adapters.find(function (item) { return item.id === selectedAdapterId; });
         if (!a) {
+          chatLaunchState = null;
           backdrop.classList.remove('open');
           backdrop.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        if (chatLaunchState && chatLaunchState.adapterId === a.id) {
+          renderChatLaunchModal(a);
           return;
         }
 
@@ -19336,9 +20676,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         renderLicenseState(state.license);
         renderSidebarInstalled(state.adapters);
         renderFilterPills(state.adapters);
+        renderOnboardingStrip();
         renderConnectionsList(state.adapters);
         renderDetailModal();
         renderCaseSpace();
+        if (activeView === 'guide') renderGuideView();
         renderHostSyncGrid();
         renderUpdateCard();
       }
@@ -19403,23 +20745,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       async function runAdapterAction(action, id) {
         if (!id) return;
         if (action === 'detail') {
+          chatLaunchState = null;
           selectedAdapterId = id;
           renderDetailModal();
           return;
         }
         if (action === 'chat') {
-          const prompt = isZh
-            ? ('\u8BF7\u4F7F\u7528\u5DF2\u8FDE\u63A5\u7684 ' + id + ' \u5DE5\u7A0B\u8F6F\u4EF6\u9002\u914D\u5668\u5E2E\u6211\u67E5\u770B\u5F53\u524D\u6A21\u578B/\u9879\u76EE\u72B6\u6001\u3002')
-            : ('Use the connected ' + id + ' adapter to inspect the active model/project.');
-          selectedAdapterId = null;
-          renderDetailModal();
-          sendPromptToHost(prompt).then(function () {
-            const openedNew = TRANSPORT === 'dsh' || TRANSPORT === 'sidecar';
-            toast(openedNew
-              ? (isZh ? '\u5DF2\u5728\u65B0\u5BF9\u8BDD\u4E2D\u6253\u5F00\u5E76\u53D1\u9001' : 'Started in a new chat')
-              : (isZh ? '\u5DF2\u53D1\u9001\u5230\u5BF9\u8BDD' : 'Sent to chat'));
-          })
-            .catch(function () { toast(prompt); });
+          openChatLaunchComposer(id);
           return;
         }
 
@@ -22118,8 +23450,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       document.getElementById('detailBackdrop').addEventListener('click', function (e) {
         if (e.target === document.getElementById('detailBackdrop') || e.target.closest('[data-close-modal]')) {
+          chatLaunchState = null;
           selectedAdapterId = null;
           renderDetailModal();
+          return;
+        }
+        const launchBtn = e.target.closest('button[data-launch-action]');
+        if (launchBtn) {
+          void handleChatLaunchAction(launchBtn.getAttribute('data-launch-action'), launchBtn);
           return;
         }
         const btn = e.target.closest('button[data-modal-action]');
@@ -22127,6 +23465,83 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'));
         }
       });
+
+      document.getElementById('detailBackdrop').addEventListener('input', function (e) {
+        if (!chatLaunchState || !e.target) return;
+        const target = e.target;
+        if (target.id === 'launchBaseDirInput') {
+          chatLaunchState.baseDir = target.value;
+        } else if (target.id === 'launchFolderNameInput') {
+          chatLaunchState.folderName = target.value;
+        } else if (target.id === 'launchExistingDirInput') {
+          chatLaunchState.existingDir = target.value;
+        } else if (target.id === 'launchPromptTextarea') {
+          chatLaunchState.promptText = target.value;
+          return;
+        } else {
+          return;
+        }
+        const previewEl = document.getElementById('launchPathPreview');
+        if (previewEl) {
+          const previewPath = chatLaunchState.dirMode === 'new'
+            ? joinPreviewPath(chatLaunchState.baseDir, chatLaunchState.folderName)
+            : String(chatLaunchState.existingDir || '').trim();
+          previewEl.innerHTML = esc(chatLaunchState.dirMode === 'new'
+            ? (isZh ? '\u5C06\u81EA\u52A8\u521B\u5EFA\u5E76\u7ED1\u5B9A\u76EE\u5F55\uFF1A' : 'Will create and use folder: ')
+            : (isZh ? '\u5F53\u524D\u9009\u4E2D\u9879\u76EE\u76EE\u5F55\uFF1A' : 'Selected project folder: '))
+            + '<strong>' + esc(previewPath || '--') + '</strong>';
+        }
+      });
+
+      const btnOpenGuideStrip = document.getElementById('btnOpenGuideFromStrip');
+      if (btnOpenGuideStrip) btnOpenGuideStrip.addEventListener('click', function () { setView('guide'); });
+      const btnDismissGuideStrip = document.getElementById('btnDismissOnboarding');
+      if (btnDismissGuideStrip) {
+        btnDismissGuideStrip.addEventListener('click', function () {
+          try { localStorage.setItem(GUIDE_DISMISSED_KEY, '1'); } catch {}
+          renderOnboardingStrip();
+        });
+      }
+      const btnGuideBack = document.getElementById('btnGuideGoConnections');
+      if (btnGuideBack) btnGuideBack.addEventListener('click', function () { setView('connections'); });
+      const guideContainerEl = document.getElementById('guideContainer');
+      if (guideContainerEl) {
+        guideContainerEl.addEventListener('click', function (e) {
+          const actBtn = e.target.closest('button[data-guide-action]');
+          if (actBtn) {
+            const act = actBtn.getAttribute('data-guide-action') || '';
+            if (act === 'go-settings') { setView('settings'); return; }
+            if (act === 'go-connections') { setView('connections'); return; }
+            if (act === 'go-doctor') { setView('doctor'); return; }
+            if (act === 'go-cases') { setView('cases'); return; }
+            if (act.indexOf('launch:') === 0) {
+              openChatLaunchComposer(act.slice(7));
+              return;
+            }
+          }
+          const tryBtn = e.target.closest('button[data-guide-try]');
+          if (tryBtn) {
+            openChatLaunchComposer(tryBtn.getAttribute('data-guide-try'), tryBtn.getAttribute('data-guide-prompt') || '');
+            return;
+          }
+          const openAdapterBtn = e.target.closest('button[data-guide-open-adapter]');
+          if (openAdapterBtn) {
+            const aid = openAdapterBtn.getAttribute('data-guide-open-adapter');
+            setView('connections');
+            if (aid) {
+              chatLaunchState = null;
+              selectedAdapterId = aid;
+              renderDetailModal();
+            }
+            return;
+          }
+          const copyBtn = e.target.closest('button[data-guide-copy]');
+          if (copyBtn) {
+            const pr = copyBtn.getAttribute('data-guide-copy') || '';
+            if (pr) copyTextWithToast(pr, isZh ? '\u5DF2\u590D\u5236\u5DE5\u7A0B\u793A\u8303\u6307\u4EE4' : 'Example prompt copied');
+          }
+        });
+      }
 
       const btnCheckUpdEl = document.getElementById('btnCheckUpdate');
       if (btnCheckUpdEl) btnCheckUpdEl.addEventListener('click', function () { void checkForPluginUpdate(true, false); });
@@ -22849,7 +24264,7 @@ var PersistentMcpStdioClient = class {
   }
   sendRpcRaw(method, params, timeoutMs) {
     const id = this.nextId++;
-    return new Promise((resolve10, reject) => {
+    return new Promise((resolve11, reject) => {
       if (!this.child?.stdin || this.child.stdin.destroyed) {
         reject(new Error(`Adapter "${this.adapterId}" stdin is closed.`));
         return;
@@ -22859,7 +24274,7 @@ var PersistentMcpStdioClient = class {
         reject(new Error(`Adapter "${this.adapterId}" timed out on ${method} after ${timeoutMs}ms.`));
       }, timeoutMs);
       timer.unref();
-      this.pending.set(id, { resolve: resolve10, reject, timer });
+      this.pending.set(id, { resolve: resolve11, reject, timer });
       try {
         this.child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, ...params ? { params } : {} })}
 `);
@@ -23487,7 +24902,7 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
     persistent: resolvedToken.persistent,
     host,
     ...resolvedToken.tokenFilePath ? { tokenFilePath: resolvedToken.tokenFilePath } : {},
-    close: () => new Promise((resolve10, reject) => server.close((err) => err ? reject(err) : resolve10()))
+    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
   };
 }
 function escapeHtmlAttr(value) {
@@ -24009,6 +25424,62 @@ var ConnectorMcpServer = class {
             install_plugin: {
               type: "boolean",
               description: "When true and software_id has a managed in-app plugin (such as AutoCAD), immediately build and install the in-app plugin after saving."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "connector_pick_directory",
+        title: "Pick Project Directory",
+        description: "Open the native OS folder chooser dialog so the user can select an existing project folder or parent directory.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            title: {
+              type: "string",
+              description: "Optional dialog title shown to the user."
+            },
+            initial_dir: {
+              type: "string",
+              description: "Optional initial directory to open in the folder chooser."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "connector_prepare_project_dir",
+        title: "Prepare Project Directory",
+        description: "Create a new engineering project directory or validate an existing project directory before launching a software chat session.",
+        inputSchema: {
+          type: "object",
+          required: ["mode"],
+          properties: {
+            mode: {
+              type: "string",
+              enum: ["new", "existing"],
+              description: "Whether to create a new project folder or use an existing folder."
+            },
+            base_dir: {
+              type: "string",
+              description: 'Parent directory used when mode is "new" (defaults to ~/EngiAxis-Projects).'
+            },
+            folder_name: {
+              type: "string",
+              description: 'Subfolder name to create when mode is "new".'
+            },
+            path: {
+              type: "string",
+              description: 'Target existing folder path when mode is "existing".'
+            },
+            software_id: {
+              type: "string",
+              description: "Optional software identifier used to suggest a clean default subfolder name."
+            },
+            create_if_missing: {
+              type: "boolean",
+              description: 'When mode is "existing" and true, create the directory if it does not yet exist.'
             }
           },
           additionalProperties: false
@@ -24812,6 +26283,7 @@ var ConnectorMcpServer = class {
       edition: EDITION_SPECS[this.config.edition],
       primaryHost,
       homeDir: this.config.homeDir,
+      defaultProjectsRoot: join19(homedir11(), "EngiAxis-Projects"),
       autoUpdateSupported,
       ...cachedUpdate ? { update: cachedUpdate } : {},
       license,
@@ -25403,6 +26875,57 @@ var ConnectorMcpServer = class {
         ...inAppPluginResult ? { inAppPluginResult } : {},
         ...payload
       }, !ok);
+    }
+    if (name === "connector_pick_directory") {
+      const title = typeof rawArgs.title === "string" && rawArgs.title.trim() ? rawArgs.title.trim().slice(0, 120) : "\u9009\u62E9\u5DE5\u7A0B\u9879\u76EE\u6587\u4EF6\u5939";
+      const initialDir = typeof rawArgs.initial_dir === "string" && rawArgs.initial_dir.trim() ? rawArgs.initial_dir.trim().replace(/^"+|"+$/g, "") : join19(homedir11(), "EngiAxis-Projects");
+      const picked = await pickNativeDirectory(title, initialDir);
+      return jsonText(picked, !picked.ok);
+    }
+    if (name === "connector_prepare_project_dir") {
+      const mode = rawArgs.mode === "existing" ? "existing" : "new";
+      const defaultRoot = join19(homedir11(), "EngiAxis-Projects");
+      if (mode === "existing") {
+        const rawPath = typeof rawArgs.path === "string" ? rawArgs.path.trim().replace(/^"+|"+$/g, "") : "";
+        if (!rawPath) {
+          return jsonText({ ok: false, error: "\u8BF7\u9009\u62E9\u6216\u8F93\u5165\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u8DEF\u5F84\u3002" }, true);
+        }
+        const target2 = isAbsolute7(rawPath) ? resolve9(rawPath) : resolve9(defaultRoot, rawPath);
+        if (!existsSync20(target2)) {
+          if (rawArgs.create_if_missing === true) {
+            try {
+              mkdirSync16(target2, { recursive: true });
+              return jsonText({ ok: true, path: target2, created: true });
+            } catch (err) {
+              return jsonText({ ok: false, error: `\u65E0\u6CD5\u521B\u5EFA\u76EE\u5F55 ${target2}\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+            }
+          }
+          return jsonText({ ok: false, error: `\u76EE\u5F55\u4E0D\u5B58\u5728\uFF1A${target2}\uFF08\u8BF7\u5148\u901A\u8FC7\u300C\u6D4F\u89C8\u300D\u9009\u62E9\u6709\u6548\u6587\u4EF6\u5939\uFF0C\u6216\u5207\u6362\u4E3A\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF09\u3002` }, true);
+        }
+        try {
+          if (!statSync8(target2).isDirectory()) {
+            return jsonText({ ok: false, error: `\u6240\u9009\u8DEF\u5F84\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A${target2}` }, true);
+          }
+        } catch (err) {
+          return jsonText({ ok: false, error: `\u65E0\u6CD5\u8BBF\u95EE\u76EE\u5F55 ${target2}\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+        }
+        return jsonText({ ok: true, path: target2, created: false });
+      }
+      const rawBase = typeof rawArgs.base_dir === "string" && rawArgs.base_dir.trim() ? rawArgs.base_dir.trim().replace(/^"+|"+$/g, "") : defaultRoot;
+      const baseDir = isAbsolute7(rawBase) ? resolve9(rawBase) : resolve9(defaultRoot, rawBase);
+      const softwareSlug = typeof rawArgs.software_id === "string" ? rawArgs.software_id.replace(/[^a-zA-Z0-9_-]+/gu, "-").replace(/^-+|-+$/gu, "") || "project" : "project";
+      const now = /* @__PURE__ */ new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+      const rawName = typeof rawArgs.folder_name === "string" ? rawArgs.folder_name.trim() : "";
+      const sanitizedName = rawName.replace(/[<>:"/\\|?*\x00-\x1f]+/gu, "-").replace(/^\.+|\.+$/gu, "").trim() || `${softwareSlug}-${stamp}`;
+      const target = join19(baseDir, sanitizedName);
+      try {
+        const existed = existsSync20(target);
+        mkdirSync16(target, { recursive: true });
+        return jsonText({ ok: true, path: target, created: !existed });
+      } catch (err) {
+        return jsonText({ ok: false, error: `\u521B\u5EFA\u9879\u76EE\u76EE\u5F55\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+      }
     }
     if (name === "connector_start_bridge") {
       const softwareId = typeof rawArgs.software_id === "string" ? rawArgs.software_id : "";
@@ -26217,13 +27740,82 @@ var ConnectorMcpServer = class {
     process.once("SIGTERM", onSignal);
   }
 };
+var execFileAsync4 = promisify4(execFile5);
+async function pickNativeDirectory(title, initialDir) {
+  try {
+    if (process.platform === "win32") {
+      const script = [
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+        "Add-Type -AssemblyName System.Windows.Forms",
+        "$owner = New-Object System.Windows.Forms.Form",
+        "$owner.TopMost = $true",
+        "$owner.ShowInTaskbar = $false",
+        "$owner.WindowState = [System.Windows.Forms.FormWindowState]::Minimized",
+        "$dlg = New-Object System.Windows.Forms.FolderBrowserDialog",
+        "$dlg.Description = $env:EA_PICK_TITLE",
+        "$dlg.UseDescriptionForTitle = $true",
+        "$dlg.ShowNewFolderButton = $true",
+        "if ($env:EA_PICK_INIT -and (Test-Path -LiteralPath $env:EA_PICK_INIT -PathType Container)) { $dlg.SelectedPath = $env:EA_PICK_INIT }",
+        "$res = $dlg.ShowDialog($owner)",
+        "$owner.Dispose()",
+        "if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dlg.SelectedPath) { [Console]::WriteLine($dlg.SelectedPath) }"
+      ].join("\n");
+      const { stdout } = await execFileAsync4(
+        "powershell.exe",
+        ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script],
+        {
+          timeout: 18e4,
+          windowsHide: true,
+          env: {
+            ...process.env,
+            EA_PICK_TITLE: title,
+            EA_PICK_INIT: initialDir
+          }
+        }
+      );
+      const picked = stdout.trim().split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
+      if (!picked) return { ok: true, cancelled: true };
+      return { ok: true, cancelled: false, path: picked };
+    }
+    if (process.platform === "darwin") {
+      const safeTitle = title.replace(/"/gu, '\\"');
+      const { stdout } = await execFileAsync4(
+        "osascript",
+        ["-e", `POSIX path of (choose folder with prompt "${safeTitle}")`],
+        { timeout: 18e4 }
+      );
+      const picked = stdout.trim().replace(/\/+$/u, "");
+      if (!picked) return { ok: true, cancelled: true };
+      return { ok: true, cancelled: false, path: picked };
+    }
+    for (const [cmd, args] of [
+      ["zenity", ["--file-selection", "--directory", `--title=${title}`]],
+      ["kdialog", ["--getexistingdirectory", existsSync20(initialDir) ? initialDir : homedir11(), "--title", title]]
+    ]) {
+      try {
+        const { stdout } = await execFileAsync4(cmd, [...args], { timeout: 18e4 });
+        const picked = stdout.trim();
+        if (!picked) return { ok: true, cancelled: true };
+        return { ok: true, cancelled: false, path: picked };
+      } catch (err) {
+        const code = err?.code;
+        if (code === 1) return { ok: true, cancelled: true };
+      }
+    }
+    return { ok: false, error: "\u5F53\u524D\u73AF\u5883\u4E0D\u652F\u6301\u7CFB\u7EDF\u6587\u4EF6\u5939\u9009\u62E9\u5F39\u7A97\uFF0C\u8BF7\u76F4\u63A5\u7C98\u8D34\u76EE\u5F55\u8DEF\u5F84\u3002" };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/User canceled|-128/i.test(msg)) return { ok: true, cancelled: true };
+    return { ok: false, error: `\u6253\u5F00\u6587\u4EF6\u5939\u9009\u62E9\u5668\u5931\u8D25\uFF1A${msg}` };
+  }
+}
 
 // packages/mcp-server/src/sidecar-server.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
 import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 import { existsSync as existsSync21, readFileSync as readFileSync17 } from "node:fs";
 import { createServer as createServer2 } from "node:http";
-import { homedir as homedir11 } from "node:os";
+import { homedir as homedir12 } from "node:os";
 import { join as join20 } from "node:path";
 var MAX_BODY_BYTES2 = 128 * 1024;
 var FALLBACK_PRELOAD_JS = [
@@ -26243,7 +27835,7 @@ var FALLBACK_PRELOAD_JS = [
 function loadOfficialPreloadJs(env) {
   const candidates = [
     env.ANTIGRAVITY_APP_DATA_DIR ? join20(env.ANTIGRAVITY_APP_DATA_DIR, "lib", "node_modules", "sidecar_sdk", "preload.js") : "",
-    join20(homedir11(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
+    join20(homedir12(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
   ].filter(Boolean);
   for (const candidate of candidates) {
     if (existsSync21(candidate)) {
@@ -26405,16 +27997,16 @@ async function startSidecarServer(config, options = {}) {
       }
     })();
   });
-  await new Promise((resolve10, reject) => {
+  await new Promise((resolve11, reject) => {
     server.once("error", reject);
-    server.listen(port, host, () => resolve10());
+    server.listen(port, host, () => resolve11());
   });
   const addr = server.address();
   const actualPort = typeof addr === "object" && addr ? addr.port : port;
   return {
     port: actualPort,
     url: `http://${host}:${actualPort}`,
-    close: () => new Promise((resolve10, reject) => server.close((err) => err ? reject(err) : resolve10()))
+    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
   };
 }
 
@@ -26698,15 +28290,15 @@ async function startWizardServer(config, options = {}) {
   });
   const host = options.host ?? "127.0.0.1";
   const port = options.port ?? 48760;
-  await new Promise((resolve10, reject) => {
+  await new Promise((resolve11, reject) => {
     server.once("error", reject);
-    server.listen(port, host, () => resolve10());
+    server.listen(port, host, () => resolve11());
   });
   const addr = server.address();
   const actualPort = typeof addr === "object" && addr ? addr.port : port;
   return {
     url: `http://${host}:${actualPort}`,
-    close: () => new Promise((resolve10, reject) => server.close((err) => err ? reject(err) : resolve10()))
+    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
   };
 }
 
@@ -26736,7 +28328,7 @@ async function main() {
   const explicitBundledMcpDir = readFlag(args, "--bundled-mcp") ?? process.env.ENGIAXIS_BUNDLED_MCP_DIR;
   const pluginRoot = readFlag(args, "--plugin-root") ?? process.env.ENGIAXIS_PLUGIN_ROOT ?? (explicitBundledMcpDir ? dirname20(explicitBundledMcpDir) : (() => {
     try {
-      return resolve9(dirname20(fileURLToPath4(import.meta.url)), "..");
+      return resolve10(dirname20(fileURLToPath4(import.meta.url)), "..");
     } catch {
       return void 0;
     }

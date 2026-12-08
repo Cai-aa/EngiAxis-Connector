@@ -9,7 +9,7 @@ const PLUGIN_ID = "engiaxis-connector-suite";
 const EDITION = "suite";
 const EDITION_SKU = "EA-CONN-SUITE";
 const EDITION_NAME_ZH = "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）";
-const EXPECTED_VERSION = "1.6.24";
+const EXPECTED_VERSION = "1.6.25";
 const PACKAGE_ITEMS = ['assets', 'bundled-mcp', 'docs', 'rules', 'runtime', 'scripts', 'sidecars', 'skills', 'package.json', 'plugin.json', 'mcp_config.json', 'README.md', 'install.ps1', 'uninstall.ps1', 'install.sh', 'uninstall.sh'];
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');

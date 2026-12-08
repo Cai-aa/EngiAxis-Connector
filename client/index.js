@@ -90,6 +90,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
       if (msg.type === "engiaxis-dsh-send-prompt" && typeof msg.requestId === "string" && typeof msg.prompt === "string") {
         const requestId = msg.requestId;
         const prompt = msg.prompt;
+        const projectDir = typeof msg.projectDir === "string" && msg.projectDir.trim() ? msg.projectDir.trim() : void 0;
         if (!sendPromptToSession) {
           iframeWin.postMessage({
             type: "engiaxis-dsh-send-prompt-result",
@@ -99,7 +100,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
           }, "*");
           return;
         }
-        void sendPromptToSession(prompt).then(
+        void sendPromptToSession(prompt, projectDir ? { projectDir } : void 0).then(
           () => {
             iframeWin.postMessage({
               type: "engiaxis-dsh-send-prompt-result",
@@ -217,10 +218,13 @@ function resolveTargetWorkspaceId(workspaces, byId) {
   }
   return recentWsId ?? items[0]?.workspaceId;
 }
+function normalizeDirForCompare(p) {
+  return p.trim().replace(/[\\/]+$/u, "").replaceAll("\\", "/").toLowerCase();
+}
 function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), "ui-engiaxis-connector: dictionaries");
   const t = ctx.locale.bind(NS);
-  const sendPromptToSession = async (promptText) => {
+  const sendPromptToSession = async (promptText, options) => {
     const sessions = ctx.get?.("sessions");
     if (!sessions) {
       throw new Error("DeepSeek Harness session controller is not available.");
@@ -228,8 +232,26 @@ function apply(ctx) {
     const workspaces = ctx.get?.("workspaces");
     const uiWorkspace = ctx.get?.("uiWorkspace");
     const byId = sessions.list.getSnapshot().byId;
-    const workspaceId = resolveTargetWorkspaceId(workspaces, byId);
-    const sessionId = await sessions.create(workspaceId ? { workspaceId } : void 0);
+    const requestedDir = options?.projectDir?.trim();
+    let sessionId;
+    if (requestedDir) {
+      const targetNorm = normalizeDirForCompare(requestedDir);
+      const items = workspaces?.list.getSnapshot().items ?? [];
+      let matchedWsId = items.find(
+        (item) => typeof item.path === "string" && normalizeDirForCompare(item.path) === targetNorm
+      )?.workspaceId;
+      if (!matchedWsId && typeof workspaces?.create === "function") {
+        try {
+          const createdWs = await workspaces.create({ path: requestedDir });
+          if (createdWs?.workspaceId) matchedWsId = createdWs.workspaceId;
+        } catch {
+        }
+      }
+      sessionId = matchedWsId ? await sessions.create({ workspaceId: matchedWsId }) : await sessions.create({ cwd: requestedDir });
+    } else {
+      const workspaceId = resolveTargetWorkspaceId(workspaces, byId);
+      sessionId = await sessions.create(workspaceId ? { workspaceId } : void 0);
+    }
     uiWorkspace?.openSession(sessionId);
     await sessions.using(sessionId, { source: "engiaxisConnectorPrompt" }, async (reference) => {
       await reference.ready;
