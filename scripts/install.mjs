@@ -9,7 +9,7 @@ const PLUGIN_ID = "engiaxis-connector-suite";
 const EDITION = "suite";
 const EDITION_SKU = "EA-CONN-SUITE";
 const EDITION_NAME_ZH = "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）";
-const EXPECTED_VERSION = "1.6.27";
+const EXPECTED_VERSION = "1.6.28";
 const PACKAGE_ITEMS = ['assets', 'bundled-mcp', 'docs', 'rules', 'runtime', 'scripts', 'sidecars', 'skills', 'package.json', 'plugin.json', 'mcp_config.json', 'README.md', 'install.ps1', 'uninstall.ps1', 'install.sh', 'uninstall.sh'];
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -323,7 +323,7 @@ async function main() {
       console.log(`配置文件: ${result.configPath}`);
       console.log(`安装凭证: ${result.receiptPath} (${result.fileCount} 个文件 SHA-256 校验通过)`);
       if (licenseResult) {
-        console.log(licenseResult.ok ? '商业授权已激活。' : ('授权激活提示: ' + (licenseResult.stderr || licenseResult.stdout)));
+        console.log(licenseResult.ok ? '软件授权已激活。' : ('授权激活提示: ' + (licenseResult.stderr || licenseResult.stdout)));
       }
       console.log('安装过程中未关闭 Antigravity，也未修改其他插件、账号或聊天记录。');
       console.log('完成当前任务后重新打开 Antigravity，即可在右侧辅助面板打开 EngiAxis 软件连接工作区。');

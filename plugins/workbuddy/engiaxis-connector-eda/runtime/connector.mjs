@@ -11236,7 +11236,7 @@ async function runEnvironmentDoctor(options = {}) {
       titleEn: "Python 3.10+ Runtime",
       status: "error",
       value: "\u672A\u68C0\u6D4B\u5230\u53EF\u7528 Python 3.10+",
-      detailZh: licenseActivated ? "\u672A\u68C0\u6D4B\u5230\u672C\u673A Python 3.10+\uFF08\u5DF2\u81EA\u52A8\u8FC7\u6EE4\u5FAE\u8F6F\u5546\u5E97 9009 \u7A7A\u58F3\uFF09\u3002\u70B9\u51FB\u53F3\u4FA7\u300C\u4E00\u952E\u5B89\u88C5\u72EC\u7ACB Python 3.12\u300D\uFF0C\u6216\u76F4\u63A5\u5728\u300C\u8FDE\u63A5\u300D\u9875\u70B9 + \u81EA\u52A8\u9759\u9ED8\u5B89\u88C5\u3002" : "\u672A\u68C0\u6D4B\u5230\u672C\u673A Python 3.10+\uFF08\u5168\u90E8 16 \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6 MCP \u5747\u9700 Python\uFF09\u3002\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743\u53EF\u4E00\u952E\u514D\u7BA1\u7406\u5458\u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12\uFF0C\u6216\u624B\u52A8\u5B89\u88C5 Python 3.11/3.12 \u5E76\u52FE\u9009 Add python.exe to PATH\u3002",
+      detailZh: licenseActivated ? "\u672A\u68C0\u6D4B\u5230\u672C\u673A Python 3.10+\uFF08\u5DF2\u81EA\u52A8\u8FC7\u6EE4\u5FAE\u8F6F\u5546\u5E97 9009 \u7A7A\u58F3\uFF09\u3002\u70B9\u51FB\u53F3\u4FA7\u300C\u4E00\u952E\u5B89\u88C5\u72EC\u7ACB Python 3.12\u300D\uFF0C\u6216\u76F4\u63A5\u5728\u300C\u8FDE\u63A5\u300D\u9875\u70B9 + \u81EA\u52A8\u9759\u9ED8\u5B89\u88C5\u3002" : "\u672A\u68C0\u6D4B\u5230\u672C\u673A Python 3.10+\uFF08\u5168\u90E8 16 \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6 MCP \u5747\u9700 Python\uFF09\u3002\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743\u53EF\u4E00\u952E\u514D\u7BA1\u7406\u5458\u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12\uFF0C\u6216\u624B\u52A8\u5B89\u88C5 Python 3.11/3.12 \u5E76\u52FE\u9009 Add python.exe to PATH\u3002",
       detailEn: licenseActivated ? "Python 3.10+ not found. Click to auto-install isolated Python 3.12 under ~/.engiaxis-connector/tools (no admin needed)." : "Python 3.10+ not found. Activate a license for 1-click zero-admin install, or install Python 3.11/3.12 manually with PATH enabled.",
       fixAction: "install_managed_python",
       fixLabelZh: licenseActivated ? "\u4E00\u952E\u5B89\u88C5\u72EC\u7ACB Python 3.12" : "\u4ED8\u8D39\u4E00\u952E\u5B89\u88C5 Python 3.12",
@@ -11503,7 +11503,7 @@ async function applyDoctorFix(action, options = {}) {
     return {
       ok: false,
       requiresLicense: true,
-      message: "\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u300D\u4E3A\u5546\u4E1A\u6388\u6743\u529F\u80FD\uFF0C\u8BF7\u5148\u524D\u5F80\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5546\u4E1A\u5151\u6362\u7801\u6216\u6388\u6743\u5BC6\u94A5\u3002"
+      message: "\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u300D\u4E3A\u6388\u6743\u7248\u529F\u80FD\uFF0C\u8BF7\u5148\u524D\u5F80\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5151\u6362\u7801\u6216\u6388\u6743\u5BC6\u94A5\u3002"
     };
   }
   if (action === "install_managed_python") {
@@ -12096,7 +12096,7 @@ function installCommercialSkillToUserDir(skillName, options) {
     return {
       ok: false,
       requiresLicense: true,
-      error: `\u6280\u80FD "${spec.name}" \u5C5E\u4E8E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743\u540E\u518D\u4E00\u952E\u540C\u6B65\u3002`
+      error: `\u6280\u80FD "${spec.name}" \u5C5E\u4E8E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743\u540E\u518D\u4E00\u952E\u540C\u6B65\u3002`
     };
   }
   const sourceDir = findCommercialSkillSourceDir(spec.dirName, options.pluginRoot);
@@ -12803,7 +12803,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.27";
+var CONNECTOR_VERSION = "1.6.28";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -12960,7 +12960,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
   const skillsLayoutKey = `engiaxis-connector:skills-layout:${edition}`;
   const preloadTag = transport === "sidecar" ? '\n  <script src="/preload.js"></script>' : "";
   return `<!doctype html>
-<html lang="zh-CN" data-surface="${surface}" data-edition="${edition}" data-transport="${transport}">
+<html lang="zh-CN" data-surface="${surface}" data-edition="${edition}" data-transport="${transport}" data-host="${primaryHost}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13018,6 +13018,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       --ea-rose: #e11d48;
       --ea-rose-soft: rgba(225, 29, 72, 0.1);
       --ea-safe-top: 0px;
+      --ea-host-safe-top: 0px;
       --ea-safe-right: 0px;
       --ea-safe-bottom: 0px;
       --ea-safe-left: 0px;
@@ -13151,7 +13152,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     .workspace {
       display: flex;
       min-height: 100vh;
-      padding: var(--ea-safe-top) var(--ea-safe-right) var(--ea-safe-bottom) var(--ea-safe-left);
+      padding: 0 var(--ea-safe-right) var(--ea-safe-bottom) var(--ea-safe-left);
     }
 
     html[data-surface="global"] .workspace {
@@ -13166,7 +13167,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       flex-shrink: 0;
       background: var(--ea-sidebar-bg);
       border-right: 1px solid var(--ea-border);
-      padding: 20px 12px 12px;
+      padding: max(20px, var(--ea-safe-top)) 12px 12px;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -13455,11 +13456,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 28px 36px 56px;
+      padding: max(28px, var(--ea-safe-top)) 36px 56px;
     }
     html[data-surface="global"] .main.is-skills-wide .container {
       max-width: 1220px;
-      padding: 24px 32px 48px;
+      padding: max(24px, var(--ea-safe-top)) 32px 48px;
     }
     @media (min-width: 781px) {
       html[data-surface="global"] .main.is-skills-split {
@@ -13468,7 +13469,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       html[data-surface="global"] .main.is-skills-split .container {
         max-width: 1480px;
         height: 100%;
-        padding: 22px 28px 20px;
+        padding: max(22px, var(--ea-safe-top)) 28px 20px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -13500,14 +13501,51 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     }
     html[data-surface="thread"] .container {
       max-width: 100%;
-      padding: 18px 18px 32px;
+      padding: max(18px, var(--ea-safe-top)) 18px 32px;
     }
     html[data-surface="widget"] .container {
       max-width: 100%;
-      padding: 14px 16px 20px;
+      padding: max(14px, var(--ea-safe-top)) 16px 20px;
     }
     @media (max-width: 780px) {
-      .container { padding: 18px 16px 32px; }
+      .container { padding: max(18px, var(--ea-safe-top)) 16px 32px; }
+    }
+
+    /* ChatGPT Desktop / Codex global view: Codex Desktop already renders a ~46px white host header
+       above the fullscreen MCP App iframe, so keep internal top padding minimal (4px) while still
+       preserving non-zero safeAreaInsets.top on macOS or modal/inline surfaces. */
+    html[data-host="chatgpt"][data-surface="global"] .sidebar {
+      padding-top: max(4px, var(--ea-safe-top));
+    }
+    html[data-host="chatgpt"][data-surface="global"] .sb-head {
+      padding: 0 10px 10px;
+    }
+    html[data-host="chatgpt"][data-surface="global"] .container,
+    html[data-host="chatgpt"][data-surface="global"] .main.is-skills-wide .container,
+    html[data-host="chatgpt"][data-surface="global"] .main.is-skills-split .container {
+      padding-top: max(4px, var(--ea-safe-top));
+    }
+    @media (max-width: 780px) {
+      html[data-host="chatgpt"][data-surface="global"] .container {
+        padding-top: max(4px, var(--ea-safe-top));
+      }
+      html[data-host="chatgpt"][data-surface="global"] .mobile-nav {
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+    }
+    /* Windows ChatGPT Desktop: when the host overlays a compact top-right panel toggle button
+       (signaled via safeAreaInsets.top > 0), reserve right-edge header clearance rather than
+       pushing the entire workspace down by a full-width top blank strip. */
+    @media (max-width: 1360px) {
+      html[data-host="chatgpt"][data-surface="global"][data-os="windows"][data-host-safe-top="1"] .page-header {
+        padding-right: 48px;
+      }
+    }
+    @media (max-width: 1760px) {
+      html[data-host="chatgpt"][data-surface="global"][data-os="windows"][data-host-safe-top="1"] .cc-header {
+        padding-right: 48px;
+      }
     }
 
     /* Page header matching EngiAxis */
@@ -17167,7 +17205,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     .bento-kpi-icon.tone-violet { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
     html[data-theme="dark"] .bento-kpi-icon.tone-violet { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
 
-    /* ---- Licensed Commercial Skills Cards ---- */
+    /* ---- Licensed Skills Cards ---- */
     .sk-comm-banner {
       display: flex;
       align-items: center;
@@ -17684,7 +17722,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           </div>
         </section>` : ""}
 
-        <!-- View 1.6: Cross-Host 3-Tier Visual Skills Manager (My Skills + Free Templates + Licensed Commercial Skills) -->
+        <!-- View 1.6: Cross-Host 3-Tier Visual Skills Manager (My Skills + Free Templates + Licensed Skills) -->
         <section class="view hidden" id="viewSkills">
           <div class="cc-header">
             <div class="cc-header-left">
@@ -17816,13 +17854,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           <div id="caseSpaceContainer"></div>
         </section>
 
-        <!-- View 2.5: Runtime Environment Check (Commercial License Required) -->
+        <!-- View 2.5: Runtime Environment Check (License Required) -->
         <section class="view hidden" id="viewDoctor">
           <div class="page-header">
             <div>
               <div class="page-title-row">
                 <h1 class="page-title" id="doctorPageTitle">\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B</h1>
-                <span class="badge warn" id="doctorFreeBadge">\u9700\u5546\u4E1A\u6388\u6743</span>
+                <span class="badge warn" id="doctorFreeBadge">\u9700\u6FC0\u6D3B\u6388\u6743</span>
               </div>
               <p class="page-subtitle" id="doctorPageSubtitle">\u4E00\u952E\u68C0\u6D4B Node / Python / uv / Git\u3001\u6B8B\u7559\u4EE3\u7406\u7AEF\u53E3\u3001\u955C\u50CF\u6E90\u8FDE\u901A\u6027\u4E0E\u672C\u673A\u5DE5\u7A0B\u8F6F\u4EF6\u5C31\u7EEA\u72B6\u6001\uFF0C\u652F\u6301\u72EC\u7ACB\u8FD0\u884C\u65F6\u81EA\u52A8\u90E8\u7F72</p>
             </div>
@@ -17861,7 +17899,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 <h1 class="page-title" id="settingsTitle">\u6388\u6743\u4E0E\u8BBE\u7F6E</h1>
                 <span class="ed-tag">${spec.sku}</span>
               </div>
-              <p class="page-subtitle" id="settingsSubtitle">${spec.nameZh} \xB7 \u7BA1\u7406\u5546\u4E1A\u6388\u6743\u3001\u5BBF\u4E3B\u540C\u6B65\u4E0E\u8FD0\u884C\u65E5\u5FD7</p>
+              <p class="page-subtitle" id="settingsSubtitle">${spec.nameZh} \xB7 \u7BA1\u7406\u8F6F\u4EF6\u6388\u6743\u3001\u5BBF\u4E3B\u540C\u6B65\u4E0E\u8FD0\u884C\u65E5\u5FD7</p>
             </div>
             <div class="header-controls">
               <button type="button" class="btn" id="btnBackToConnections">\u8FD4\u56DE\u8FDE\u63A5</button>
@@ -17872,7 +17910,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             <div class="s-card">
               <div class="s-card-head">
                 <div>
-                  <h2 class="s-card-title" id="secLicTitle">\u5546\u4E1A\u6388\u6743</h2>
+                  <h2 class="s-card-title" id="secLicTitle">\u8F6F\u4EF6\u6388\u6743</h2>
                   <p class="s-card-desc" id="secLicDesc">\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08\u81EA\u52A8\u7ED1\u5B9A\u672C\u673A\u6C38\u4E45\u751F\u6548\uFF09\u53CA\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002</p>
                 </div>
                 <span class="badge warn" id="settingsLicBadge">\u672A\u6FC0\u6D3B</span>
@@ -17986,7 +18024,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     <div class="modal" id="skillEditorModal" role="dialog" aria-modal="true" style="max-width:620px"></div>
   </div>
 
-  <!-- Cross-Host Skill Preview Modal (My Skills / Templates / Licensed Commercial Skills) -->
+  <!-- Cross-Host Skill Preview Modal (My Skills / Templates / Licensed Skills) -->
   <div class="modal-backdrop" id="skillBentoPreviewBackdrop" aria-hidden="true">
     <div class="modal bento-modal-wide" id="skillBentoPreviewModal" role="dialog" aria-modal="true"></div>
   </div>
@@ -18001,6 +18039,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const TRANSPORT = ${JSON.stringify(transport)};
       const PRIMARY_HOST = ${JSON.stringify(primaryHost)};
       const IS_DSH_HOST = PRIMARY_HOST === 'dsh';
+      const CLIENT_OS = (function () {
+        try {
+          const ua = String((navigator && navigator.userAgent) || '');
+          const plat = String((navigator && ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform)) || '');
+          const raw = (plat + ' ' + ua).toLowerCase();
+          if (raw.indexOf('win') >= 0) return 'windows';
+          if (raw.indexOf('mac') >= 0 || raw.indexOf('darwin') >= 0) return 'macos';
+        } catch {}
+        return 'other';
+      })();
+      document.documentElement.setAttribute('data-os', CLIENT_OS);
       const SIDECAR_TOKEN = (function () {
         try { return new URLSearchParams(window.location.search).get('token') || ''; } catch { return ''; }
       })();
@@ -18182,10 +18231,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           caseGoConnect: '\u53BB\u8FDE\u63A5\u8F6F\u4EF6',
           caseUnlockedHead: '\u5B8C\u6574\u590D\u73B0\u63D0\u793A\u8BCD \xB7 \u6388\u6743\u5DF2\u89E3\u9501',
           caseLockedHead: '\u590D\u73B0\u63D0\u793A\u8BCD\u9884\u89C8\uFF08\u6388\u6743\u89E3\u9501\u5168\u6587\uFF09',
-          caseProBadge: '\u5546\u4E1A\u6388\u6743\u4E13\u4EAB',
-          caseLockTitle: '\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743\u540E\u89E3\u9501\u5B8C\u6574\u590D\u73B0\u63D0\u793A\u8BCD\u4E0E\u4E00\u952E\u6267\u884C',
+          caseProBadge: '\u6388\u6743\u7248\u4E13\u4EAB',
+          caseLockTitle: '\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743\u540E\u89E3\u9501\u5B8C\u6574\u590D\u73B0\u63D0\u793A\u8BCD\u4E0E\u4E00\u952E\u6267\u884C',
           caseLockSub: '\u5305\u542B\u5B8C\u6574\u5C3A\u5BF8\u53C2\u6570\u3001MCP \u9632\u5446\u89C4\u5219\u3001\u7F51\u683C\u6536\u655B\u4E0E\u5DE5\u7A0B\u4EA4\u4ED8\u9A8C\u6536\u6807\u51C6',
-          caseLicActivePrefix: '\u5546\u4E1A\u6388\u6743\u5DF2\u6FC0\u6D3B',
+          caseLicActivePrefix: '\u8F6F\u4EF6\u6388\u6743\u5DF2\u6FC0\u6D3B',
           caseLicActiveDesc: '\u5DF2\u89E3\u9501\u5168\u90E8\u6848\u4F8B\u7684\u5B8C\u6574\u590D\u73B0\u63D0\u793A\u8BCD\uFF0C\u652F\u6301\u4E00\u952E\u590D\u5236\u6216\u76F4\u63A5\u53D1\u9001\u5230\u5F53\u524D\u5BF9\u8BDD\u6267\u884C',
           caseLicPreviewPrefix: '\u9884\u89C8\u6A21\u5F0F',
           caseLicPreviewDesc: '\u53EF\u514D\u8D39\u6D4F\u89C8\u6210\u679C\u56FE\u4E0E\u6838\u5FC3\u53C2\u6570\uFF0C\u6FC0\u6D3B\u6388\u6743\u540E\u89E3\u9501\u5B8C\u6574\u63D0\u793A\u8BCD\u4E0E\u4E00\u952E\u590D\u73B0',
@@ -18195,7 +18244,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           caseSourcePrefix: '\u6848\u4F8B\u6765\u6E90\uFF1A',
           caseSentToast: '\u5DF2\u5C06\u590D\u73B0\u63D0\u793A\u8BCD\u53D1\u9001\u5230\u5F53\u524D\u5BF9\u8BDD',
           caseCopiedToast: '\u5DF2\u590D\u5236\u5B8C\u6574\u590D\u73B0\u63D0\u793A\u8BCD',
-          caseNeedLicToast: '\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5BF9\u5E94\u5546\u4E1A\u6388\u6743',
+          caseNeedLicToast: '\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5BF9\u5E94\u8F6F\u4EF6\u6388\u6743',
           caseNotReadyToast: '\u63D0\u793A\uFF1A\u6240\u9700\u8F6F\u4EF6 MCP \u5C1A\u672A\u5168\u90E8\u5F00\u542F\uFF0C\u5DF2\u5148\u4E3A\u60A8\u53D1\u9001/\u51C6\u5907\u63D0\u793A\u8BCD',
           caseSummaryFmt: function (total, ready) { return '\u5171 ' + total + ' \u4E2A\u6848\u4F8B \xB7 \u672C\u673A\u53EF\u76F4\u63A5\u590D\u73B0 ' + ready + ' \u4E2A'; },
           sbInstalled: '\u5DF2\u5B89\u88C5',
@@ -18205,7 +18254,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           search: '\u641C\u7D22\u8FDE\u63A5',
           refreshTitle: '\u5237\u65B0\u626B\u63CF',
           settingsTitle: '\u6388\u6743\u4E0E\u8BBE\u7F6E',
-          settingsSubtitle: '\u7BA1\u7406\u5546\u4E1A\u6388\u6743\u3001\u5BBF\u4E3B\u540C\u6B65\u4E0E\u8FD0\u884C\u65E5\u5FD7',
+          settingsSubtitle: '\u7BA1\u7406\u8F6F\u4EF6\u6388\u6743\u3001\u5BBF\u4E3B\u540C\u6B65\u4E0E\u8FD0\u884C\u65E5\u5FD7',
           backToConnections: '\u8FD4\u56DE\u8FDE\u63A5',
           all: '\u5168\u90E8',
           connectedOnly: '\u5DF2\u8FDE\u63A5',
@@ -18225,7 +18274,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           perpetual: '\u6C38\u4E45 / Perpetual',
           activate: '\u6FC0\u6D3B\u6388\u6743',
           buyLicense: '\u83B7\u53D6\u6FC0\u6D3B\u7801',
-          purchaseTitle: '\u83B7\u53D6\u5546\u4E1A\u6FC0\u6D3B\u7801',
+          purchaseTitle: '\u83B7\u53D6\u6FC0\u6D3B\u7801',
           purchaseSub: '\u5FAE\u4FE1 / \u54D4\u54E9\u54D4\u54E9\u626B\u7801\u8FDB\u5165\u300C\u53BB\u98DEGoFly\u7684\u5C0F\u5E97\u300D\u8D2D\u4E70\u5361\u5BC6',
           purchaseTip: '\u4E0B\u5355\u83B7\u53D6\u5361\u5BC6\uFF08EA-...\uFF09\u540E\uFF0C\u56DE\u5230\u6B64\u5904\u7C98\u8D34\u5E76\u70B9\u51FB\u300C\u6FC0\u6D3B\u6388\u6743\u300D\u5373\u53EF\u6C38\u4E45\u751F\u6548\uFF0C\u540C\u4E00\u53F0\u7535\u8111\u56DB\u7AEF\u5171\u7528\u3002',
           purchaseEnterKey: '\u53BB\u8F93\u5165\u6FC0\u6D3B\u7801',
@@ -18235,7 +18284,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           copied: '\u673A\u5668\u7801\u5DF2\u590D\u5236',
           needKey: '\u8BF7\u5148\u8F93\u5165\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1....\uFF09',
           keyPlaceholder: '\u8F93\u5165\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1.xxx\uFF09',
-          secLicTitle: '\u5546\u4E1A\u6388\u6743',
+          secLicTitle: '\u8F6F\u4EF6\u6388\u6743',
           secLicDesc: '\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08\u81EA\u52A8\u7ED1\u5B9A\u672C\u673A\u6C38\u4E45\u751F\u6548\uFF09\u53CA\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002',
           secSyncTitle: '\u540C\u6B65\u5230 Agent \u684C\u9762\u7AEF',
           secSyncDesc: '\u5C06\u5DF2\u542F\u7528\u7684\u5DE5\u7A0B\u8F6F\u4EF6 MCP \u9002\u914D\u5668\u4E00\u952E\u540C\u6B65\u5230\u672C\u673A\u4EFB\u610F\u652F\u6301 MCP \u7684\u684C\u9762\u7AEF Agent\u3002',
@@ -18281,7 +18330,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           metaCustomer: '\u6388\u6743\u5F52\u5C5E',
           metaExpiry: '\u6709\u6548\u671F',
           metaMachine: '\u672C\u673A\u673A\u5668\u7801',
-          needLicenseFirst: '\u8BF7\u5148\u6FC0\u6D3B\u8986\u76D6\u8BE5\u7248\u672C\u7684\u5546\u4E1A\u6388\u6743\u540E\u518D\u63A5\u5165\u3002',
+          needLicenseFirst: '\u8BF7\u5148\u6FC0\u6D3B\u8986\u76D6\u8BE5\u7248\u672C\u7684\u8F6F\u4EF6\u6388\u6743\u540E\u518D\u63A5\u5165\u3002',
           summaryFmt: function (ready, total) { return '\u5DF2\u8FDE\u63A5 ' + ready + ' / ' + total; },
           disclaimer: '\u58F0\u660E\uFF1AEngiAxis Connector \u4E3A\u72EC\u7ACB\u7B2C\u4E09\u65B9\u8FDE\u63A5\u5DE5\u5177\uFF0C\u4E0E\u4E0A\u8FF0\u5DE5\u7A0B\u8F6F\u4EF6\u5382\u5546\u65E0\u96B6\u5C5E\u3001\u8D5E\u52A9\u6216\u5B98\u65B9\u6388\u6743\u5173\u7CFB\uFF1B\u76F8\u5173\u8F6F\u4EF6\u540D\u79F0\u4EC5\u7528\u4E8E\u8BF4\u660E\u517C\u5BB9\u6027\uFF0C\u5176\u5546\u6807\u5F52\u5404\u81EA\u6743\u5229\u4EBA\u6240\u6709\u3002',
         },
@@ -18343,7 +18392,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           caseUnlockedHead: 'Full Reproducible Prompt \xB7 Unlocked',
           caseLockedHead: 'Prompt Preview (License Required)',
           caseProBadge: 'Licensed Feature',
-          caseLockTitle: 'Activate a commercial license to unlock full prompts and 1-click runs',
+          caseLockTitle: 'Activate a license to unlock full prompts and 1-click runs',
           caseLockSub: 'Includes complete engineering dimensions, MCP guardrails, convergence checks, and deliverables',
           caseLicActivePrefix: 'License Active',
           caseLicActiveDesc: 'All case prompts are unlocked for instant copy or direct execution in chat',
@@ -18365,7 +18414,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           search: 'Search connections',
           refreshTitle: 'Refresh scan',
           settingsTitle: 'License & Settings',
-          settingsSubtitle: 'Manage commercial license, host sync, and activity logs',
+          settingsSubtitle: 'Manage product license, host sync, and activity logs',
           backToConnections: 'Back',
           all: 'All',
           connectedOnly: 'Connected',
@@ -18385,7 +18434,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           perpetual: 'Perpetual',
           activate: 'Activate',
           buyLicense: 'Get License',
-          purchaseTitle: 'Get Commercial License',
+          purchaseTitle: 'Get Product License',
           purchaseSub: 'Scan the QR code to purchase a redeem code from GoFly Store',
           purchaseTip: 'After receiving your redeem code (EA-...), paste it here and click Activate for permanent offline use across all 4 hosts.',
           purchaseEnterKey: 'Enter License Key',
@@ -18395,7 +18444,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           copied: 'Machine ID copied',
           needKey: 'Please enter a redeem code (EA-...) or offline key (EA1....).',
           keyPlaceholder: 'Enter redeem code (EA-CAD-XXXX-XXXX-XXXX) or offline key (EA1.xxx)',
-          secLicTitle: 'Commercial License',
+          secLicTitle: 'Product License',
           secLicDesc: 'Supports online redeem codes (auto-bound permanently) and offline Ed25519 keys.',
           secSyncTitle: 'Sync to Agent Desktop Apps',
           secSyncDesc: 'Sync active engineering MCP adapters to any MCP-compatible desktop Agent client.',
@@ -18441,7 +18490,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           metaCustomer: 'License Holder',
           metaExpiry: 'Validity',
           metaMachine: 'Machine Fingerprint',
-          needLicenseFirst: 'Activate a matching commercial license before connecting.',
+          needLicenseFirst: 'Activate a matching license before connecting.',
           summaryFmt: function (ready, total) { return ready + ' / ' + total + ' connected'; },
           disclaimer: 'Notice: EngiAxis Connector is an independent third-party tool and is not affiliated with, endorsed by, or sponsored by any CAD, CAE, or EDA software vendor. Software names are used for compatibility reference only; all trademarks belong to their respective owners.',
         },
@@ -18550,7 +18599,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (docFree) {
           const licActive = isLicensedActive();
           docFree.className = 'badge ' + (licActive ? 'ok' : 'warn');
-          docFree.textContent = licActive ? (isZh ? '\u6388\u6743\u7248' : 'Licensed') : (isZh ? '\u9700\u5546\u4E1A\u6388\u6743' : 'License Required');
+          docFree.textContent = licActive ? (isZh ? '\u6388\u6743\u7248' : 'Licensed') : (isZh ? '\u9700\u6FC0\u6D3B\u6388\u6743' : 'License Required');
         }
         if (docSub) docSub.textContent = isZh ? '\u4E00\u952E\u68C0\u6D4B Node / Python / uv / Git\u3001\u6B8B\u7559\u4EE3\u7406\u7AEF\u53E3\u3001\u955C\u50CF\u6E90\u8FDE\u901A\u6027\u4E0E\u672C\u673A\u5DE5\u7A0B\u8F6F\u4EF6\u5C31\u7EEA\u72B6\u6001\uFF0C\u652F\u6301\u72EC\u7ACB\u8FD0\u884C\u65F6\u81EA\u52A8\u90E8\u7F72' : 'Check Node, Python, uv, Git, stale proxy ports, mirror reachability, local engineering apps, and deploy isolated runtimes';
         if (docBtn) docBtn.textContent = isZh ? '\u91CD\u65B0\u68C0\u6D4B' : 'Re-check';
@@ -18564,7 +18613,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (skTitle) skTitle.textContent = isZh ? '\u6280\u80FD\u7BA1\u7406' : 'Skills';
         if (skSub) skSub.textContent = isZh
           ? ('\u7EDF\u4E00\u7BA1\u7406 ' + primaryDirFull + ' \u4E0E ~/.agents/skills \u4E2D\u7684\u6211\u7684\u6280\u80FD\u3001\u514D\u8D39\u6A21\u677F\u5E93\u53CA\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u652F\u6301\u5206\u680F\u4E0E\u770B\u677F\u89C6\u56FE\u5207\u6362')
-          : ('Manage ' + primaryDirFull + ' & ~/.agents/skills, free engineering templates, and licensed commercial Skills');
+          : ('Manage ' + primaryDirFull + ' & ~/.agents/skills, free engineering templates, and licensed Skills');
         if (skAdd) skAdd.textContent = isZh ? '+ \u65B0\u5EFA\u6280\u80FD' : '+ New Skill';
         if (skRef) skRef.title = isZh ? '\u5237\u65B0\u6280\u80FD\u5217\u8868' : 'Refresh skills';
         if (skSplitLbl) skSplitLbl.textContent = isZh ? '\u5206\u680F' : 'Split';
@@ -18678,6 +18727,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           isZh = ctx.locale.toLowerCase().startsWith('zh');
           applyStaticLabels();
           if (state) render();
+          else {
+            renderOnboardingStrip();
+            if (activeView === 'guide') renderGuideView();
+          }
         }
         if (ctx.styles && ctx.styles.variables && typeof ctx.styles.variables === 'object') {
           for (const [k, v] of Object.entries(ctx.styles.variables)) {
@@ -18688,10 +18741,24 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         if (ctx.safeAreaInsets && typeof ctx.safeAreaInsets === 'object') {
           const ins = ctx.safeAreaInsets;
-          if (typeof ins.top === 'number') document.documentElement.style.setProperty('--ea-safe-top', ins.top + 'px');
-          if (typeof ins.right === 'number') document.documentElement.style.setProperty('--ea-safe-right', ins.right + 'px');
-          if (typeof ins.bottom === 'number') document.documentElement.style.setProperty('--ea-safe-bottom', ins.bottom + 'px');
-          if (typeof ins.left === 'number') document.documentElement.style.setProperty('--ea-safe-left', ins.left + 'px');
+          if (typeof ins.top === 'number') {
+            const rawTop = Math.max(0, ins.top);
+            document.documentElement.style.setProperty('--ea-host-safe-top', rawTop + 'px');
+            const isWinChatGptGlobal = PRIMARY_HOST === 'chatgpt'
+              && document.documentElement.getAttribute('data-surface') === 'global'
+              && CLIENT_OS === 'windows';
+            if (isWinChatGptGlobal) {
+              document.documentElement.style.setProperty('--ea-safe-top', '0px');
+              if (rawTop > 0) document.documentElement.setAttribute('data-host-safe-top', '1');
+              else document.documentElement.removeAttribute('data-host-safe-top');
+            } else {
+              document.documentElement.style.setProperty('--ea-safe-top', rawTop + 'px');
+              document.documentElement.removeAttribute('data-host-safe-top');
+            }
+          }
+          if (typeof ins.right === 'number') document.documentElement.style.setProperty('--ea-safe-right', Math.max(0, ins.right) + 'px');
+          if (typeof ins.bottom === 'number') document.documentElement.style.setProperty('--ea-safe-bottom', Math.max(0, ins.bottom) + 'px');
+          if (typeof ins.left === 'number') document.documentElement.style.setProperty('--ea-safe-left', Math.max(0, ins.left) + 'px');
         }
       }
 
@@ -19905,10 +19972,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           {
             num: 1,
             done: p.licOk,
-            titleZh: '\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743',
-            titleEn: 'Activate Commercial License',
+            titleZh: '\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743',
+            titleEn: 'Activate Product License',
             descZh: p.licOk
-              ? '\u672C\u673A\u5546\u4E1A\u6388\u6743\u5DF2\u6C38\u4E45\u6FC0\u6D3B\uFF0C\u53EF\u89E3\u9501\u5F53\u524D\u7248\u672C\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u4E00\u952E\u63A5\u5165\u3001\u6848\u4F8B\u7A7A\u95F4\u4E0E\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3002'
+              ? '\u672C\u673A\u8F6F\u4EF6\u6388\u6743\u5DF2\u6C38\u4E45\u6FC0\u6D3B\uFF0C\u53EF\u89E3\u9501\u5F53\u524D\u7248\u672C\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u4E00\u952E\u63A5\u5165\u3001\u6848\u4F8B\u7A7A\u95F4\u4E0E\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3002'
               : '\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u4E2D\u8F93\u5165\u5151\u6362\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1...\uFF09\uFF0C\u81EA\u52A8\u6C38\u4E45\u7ED1\u5B9A\u672C\u673A\u673A\u5668\u7801\uFF0C\u4E94\u7AEF\u5171\u4EAB\u3002',
             descEn: p.licOk
               ? 'Your license is active on this PC and shared across all supported desktop hosts.'
@@ -19979,7 +20046,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 25 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA \u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
               { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\uFF08\u5E26\u76EE\u5F55\uFF09', desc: '\u652F\u6301\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\u6216\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\uFF0C\u5185\u7F6E\u5404\u8F6F\u4EF6\u9AD8\u4EF7\u503C\u5B9E\u6218\u6A21\u677F\uFF0C\u6BCF\u6B21\u81EA\u52A8\u5F00\u542F\u5E72\u51C0\u7684\u65B0\u5BF9\u8BDD\u3002' },
               { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
-              { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u5546\u4E1A\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
+              { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
               { title: '5. \u8FD0\u884C\u73AF\u5883\u68C0\u6D4B', desc: '\u4E00\u952E\u6392\u67E5 Python/Node/uv/Git\u3001\u4EE3\u7406\u51B2\u7A81\u4E0E\u955C\u50CF\u8FDE\u901A\u6027\uFF0C\u65E0\u9700\u6298\u817E\u73AF\u5883\u53D8\u91CF\u5373\u53EF\u90E8\u7F72\u9694\u79BB\u8FD0\u884C\u65F6\u3002' },
               { title: '6. \u4E94\u7AEF\u540C\u6B65\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u5957\u6388\u6743\u8986\u76D6 DeepSeek Harness / Antigravity / WorkBuddy / \u8C46\u5305 / ChatGPT\uFF0C\u652F\u6301\u4FDD\u7559\u914D\u7F6E\u4E00\u952E\u539F\u5730\u5347\u7EA7\u3002' },
             ]
@@ -20098,8 +20165,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 a: 'Windows COM \u8981\u6C42\u8C03\u7528\u65B9\u4E0E SolidWorks \u5904\u4E8E\u76F8\u540C\u7684\u6743\u9650\u7EA7\u522B\u3002\u5982\u679C SolidWorks \u662F\u201C\u4EE5\u7BA1\u7406\u5458\u8EAB\u4EFD\u8FD0\u884C\u201D\uFF0C\u8BF7\u6539\u7528\u666E\u901A\u6743\u9650\u6253\u5F00 SolidWorks\uFF08\u6216\u540C\u6743\u9650\u6253\u5F00\u5BBF\u4E3B\u5BA2\u6237\u7AEF\uFF09\uFF0C\u5373\u53EF\u6B63\u5E38\u8FDE\u63A5\u3002',
               },
               {
-                q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u5546\u4E1A\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
-                a: '\u4E0D\u4F1A\u3002\u5546\u4E1A\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
+                q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
+                a: '\u4E0D\u4F1A\u3002\u8F6F\u4EF6\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
               },
             ]
           : [
@@ -20925,7 +20992,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           note.textContent = isZh ? info.manualGuidanceZh : (info.manualGuidanceEn || info.manualGuidanceZh);
         } else {
           note.textContent = autoSupported
-            ? (isZh ? '\u652F\u6301\u81EA\u52A8\u4ECE GitHub Releases\uFF08SHA-256 \u6821\u9A8C\uFF09\u6216\u9AD8\u901F npmmirror \u955C\u50CF\u6E90\u539F\u5730\u66F4\u65B0\u63D2\u4EF6\uFF0C\u5347\u7EA7\u8FC7\u7A0B\u4E0D\u4F1A\u8986\u76D6\u5546\u4E1A\u6388\u6743\u4E0E\u4E2A\u4EBA\u914D\u7F6E\u3002' : 'Supports verified in-place upgrades via GitHub Releases (SHA-256) or npmmirror without touching license keys.')
+            ? (isZh ? '\u652F\u6301\u81EA\u52A8\u4ECE GitHub Releases\uFF08SHA-256 \u6821\u9A8C\uFF09\u6216\u9AD8\u901F npmmirror \u955C\u50CF\u6E90\u539F\u5730\u66F4\u65B0\u63D2\u4EF6\uFF0C\u5347\u7EA7\u8FC7\u7A0B\u4E0D\u4F1A\u8986\u76D6\u8F6F\u4EF6\u6388\u6743\u4E0E\u4E2A\u4EBA\u914D\u7F6E\u3002' : 'Supports verified in-place upgrades via GitHub Releases (SHA-256) or npmmirror without touching license keys.')
             : (isZh ? '\u70B9\u51FB\u300C\u68C0\u67E5\u66F4\u65B0\u300D\u67E5\u770B\u6700\u65B0\u7248\u672C\u4FE1\u606F\u4E0E\u5F53\u524D\u5BA2\u6237\u7AEF\u63A8\u8350\u7684\u5347\u7EA7\u65B9\u5F0F\u3002' : 'Click Check Updates to inspect the latest version and recommended upgrade path.');
         }
 
@@ -22454,8 +22521,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           + '<div class="sk-comm-banner-info">'
           + '<span class="case-dot" style="background:' + (licensed ? 'var(--ea-ok)' : '#7c3aed') + '"></span>'
           + '<span>' + esc(licensed
-            ? (isZh ? ('\u5546\u4E1A\u6388\u6743\u5DF2\u6FC0\u6D3B \xB7 \u53EF\u4E00\u952E\u5C06\u6388\u6743\u4E13\u5C5E Skill \u5B8C\u6574\u76EE\u5F55\uFF08\u542B\u6A21\u677F\u4E0E\u811A\u672C\uFF09\u540C\u6B65\u81F3 ' + primaryFull) : ('License active \xB7 Sync full commercial Skill bundles to ' + primaryFull))
-            : (isZh ? '\u6388\u6743\u4E13\u5C5E Skill \u5305\u542B\u5B8C\u6574\u5DE5\u7A0B\u53C2\u6570\u6A21\u677F\u3001\u53C2\u8003\u624B\u518C\u4E0E\u81EA\u52A8\u5316\u811A\u672C\uFF1B\u6FC0\u6D3B\u5BF9\u5E94\u7248\u672C\u6388\u6743\u540E\u7ACB\u5373\u89E3\u9501\u3002' : 'Commercial Skills include full templates, references, and scripts. Activate a commercial license to unlock.'))
+            ? (isZh ? ('\u8F6F\u4EF6\u6388\u6743\u5DF2\u6FC0\u6D3B \xB7 \u53EF\u4E00\u952E\u5C06\u6388\u6743\u4E13\u5C5E Skill \u5B8C\u6574\u76EE\u5F55\uFF08\u542B\u6A21\u677F\u4E0E\u811A\u672C\uFF09\u540C\u6B65\u81F3 ' + primaryFull) : ('License active \xB7 Sync full licensed Skill bundles to ' + primaryFull))
+            : (isZh ? '\u6388\u6743\u4E13\u5C5E Skill \u5305\u542B\u5B8C\u6574\u5DE5\u7A0B\u53C2\u6570\u6A21\u677F\u3001\u53C2\u8003\u624B\u518C\u4E0E\u81EA\u52A8\u5316\u811A\u672C\uFF1B\u6FC0\u6D3B\u5BF9\u5E94\u7248\u672C\u6388\u6743\u540E\u7ACB\u5373\u89E3\u9501\u3002' : 'Licensed Skills include full templates, references, and scripts. Activate a license to unlock.'))
           + '</span></div>'
           + (!licensed
             ? '<button type="button" class="btn primary sm" data-skill-go-license="1">' + esc(isZh ? '\u53BB\u6FC0\u6D3B\u6388\u6743' : 'Activate License') + '</button>'
@@ -22463,7 +22530,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           + '</div>';
 
         if (list.length === 0) {
-          return bannerHtml + '<div class="empty">' + esc(isZh ? '\u6CA1\u6709\u5339\u914D\u7684\u6388\u6743\u4E13\u5C5E Skill' : 'No matching commercial skills') + '</div>';
+          return bannerHtml + '<div class="empty">' + esc(isZh ? '\u6CA1\u6709\u5339\u914D\u7684\u6388\u6743\u4E13\u5C5E Skill' : 'No matching licensed skills') + '</div>';
         }
 
         const cardsHtml = list.map(function (item) {
@@ -22578,7 +22645,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           const unlockedCnt = commercialSkills.filter(function (c) { return !c.locked; }).length;
           summaryEl.textContent = isZh
             ? ('\u5171 ' + commercialSkills.length + ' \u5957\u6388\u6743\u4E13\u5C5E Skill \xB7 \u5DF2\u89E3\u9501 ' + unlockedCnt + ' \u5957')
-            : (commercialSkills.length + ' commercial skills \xB7 ' + unlockedCnt + ' unlocked');
+            : (commercialSkills.length + ' licensed skills \xB7 ' + unlockedCnt + ' unlocked');
           if (paneComm) {
             paneComm.innerHTML = renderCommercialSkillsPaneHtml(commercialSkills, skillsSearchQuery);
           }
@@ -22835,7 +22902,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         if (searchEl) {
           searchEl.placeholder = skillsSubtab === 'commercial'
-            ? (isZh ? '\u68C0\u7D22\u6388\u6743\u4E13\u5C5E Skill\u3001\u8F6F\u4EF6\u6216\u6587\u4EF6...' : 'Search licensed commercial skills...')
+            ? (isZh ? '\u68C0\u7D22\u6388\u6743\u4E13\u5C5E Skill\u3001\u8F6F\u4EF6\u6216\u6587\u4EF6...' : 'Search licensed skills...')
             : (skillsSubtab === 'templates'
               ? (isZh ? ('\u68C0\u7D22 ' + templates.length + ' \u5957\u5DE5\u7A0B\u4E0E\u529E\u516C\u6A21\u677F...') : ('Search ' + templates.length + ' free templates...'))
               : (skills.length > 0
@@ -23338,7 +23405,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const fileCnt = Array.isArray(res.data.copiedFiles) ? res.data.copiedFiles.length : 0;
             toast(isZh
               ? ('\u5DF2\u540C\u6B65\u6388\u6743\u4E13\u5C5E Skill\uFF1A' + skillName + (fileCnt > 0 ? ('\uFF08\u5171 ' + fileCnt + ' \u4E2A\u6587\u4EF6\uFF09') : ''))
-              : ('Synced commercial skill: ' + skillName));
+              : ('Synced licensed skill: ' + skillName));
             appendLog('\u6388\u6743\u4E13\u5C5E Skill: \u5DF2\u540C\u6B65 ' + skillName + ' -> ' + (res.data.targetDir || formatSkillScopeFull(primaryScope)));
           } else {
             const msg = (res.data && res.data.error) || (isZh ? '\u540C\u6B65\u6388\u6743\u4E13\u5C5E Skill \u5931\u8D25' : 'Sync failed');
@@ -23355,13 +23422,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
-      // ---- Runtime Environment Check & Managed Runtime Engine (Commercial License Required) ----
+      // ---- Runtime Environment Check & Managed Runtime Engine (License Required) ----
       async function runDoctorScan() {
         if (doctorLoading) return;
         if (!isLicensedActive()) {
           doctorData = { locked: true, requiresLicense: true, licenseActivated: false };
           renderDoctorView();
-          toast(isZh ? '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E3A\u5546\u4E1A\u6388\u6743\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743' : 'Runtime Environment Check requires an active commercial license');
+          toast(isZh ? '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E3A\u6388\u6743\u7248\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743' : 'Runtime Environment Check requires an active license');
           return;
         }
         doctorLoading = true;
@@ -23390,7 +23457,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       async function applyDoctorQuickFix(action) {
         if (doctorFixingAction) return;
         if (!isLicensedActive() || (doctorData && !doctorData.licenseActivated)) {
-          toast(isZh ? '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u4E3A\u5546\u4E1A\u6388\u6743\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743' : 'Runtime Environment fixes require an active commercial license');
+          toast(isZh ? '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u4E3A\u6388\u6743\u7248\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743' : 'Runtime Environment fixes require an active license');
           setView('settings');
           return;
         }
@@ -23403,7 +23470,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             doctorData = Object.assign({}, res.data, prevSw ? { softwareReadiness: prevSw } : {});
           }
           if (res.data && (res.data.requiresLicense || (res.data.fix && res.data.fix.requiresLicense))) {
-            toast((res.data.fix && res.data.fix.message) || res.data.error || (isZh ? '\u8BF7\u5148\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743' : 'Commercial license required'));
+            toast((res.data.fix && res.data.fix.message) || res.data.error || (isZh ? '\u8BF7\u5148\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743' : 'License required'));
             setView('settings');
             return;
           }
@@ -23425,7 +23492,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const licensedNow = isLicensedActive();
         if (badge) {
           badge.className = 'badge ' + (licensedNow ? 'ok' : 'warn');
-          badge.textContent = licensedNow ? (isZh ? '\u6388\u6743\u7248' : 'Licensed') : (isZh ? '\u9700\u5546\u4E1A\u6388\u6743' : 'License Required');
+          badge.textContent = licensedNow ? (isZh ? '\u6388\u6743\u7248' : 'Licensed') : (isZh ? '\u9700\u6FC0\u6D3B\u6388\u6743' : 'License Required');
         }
         if (runBtn) {
           runBtn.classList.toggle('hidden', !licensedNow);
@@ -23436,10 +23503,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           container.innerHTML = '<div class="s-card">'
             + '<div class="s-card-head">'
             + '<div>'
-            + '<h2 class="s-card-title">' + esc(isZh ? '\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743\u540E\u89E3\u9501\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u300D\u4E0E\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE' : 'Activate Commercial License to Unlock Runtime Environment Check') + '</h2>'
+            + '<h2 class="s-card-title">' + esc(isZh ? '\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743\u540E\u89E3\u9501\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u300D\u4E0E\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE' : 'Activate License to Unlock Runtime Environment Check') + '</h2>'
             + '<p class="s-card-desc">' + esc(isZh ? '\u4E00\u7AD9\u5F0F\u68C0\u6D4B\u5E76\u81EA\u52A8\u8865\u9F50\u5DE5\u7A0B\u8F6F\u4EF6 MCP \u6240\u9700\u7684\u5168\u90E8\u672C\u5730\u8FD0\u884C\u73AF\u5883\uFF0C\u6FC0\u6D3B\u5BF9\u5E94\u7248\u672C\u6388\u6743\u540E\u7ACB\u5373\u89E3\u9501\u3002' : 'Inspect and auto-provision all local runtimes required by engineering software MCP servers.') + '</p>'
             + '</div>'
-            + '<span class="badge warn">' + esc(isZh ? '\u9700\u5546\u4E1A\u6388\u6743' : 'License Required') + '</span>'
+            + '<span class="badge warn">' + esc(isZh ? '\u9700\u6FC0\u6D3B\u6388\u6743' : 'License Required') + '</span>'
             + '</div>'
             + '<ul class="sk-comm-highlights">'
             + '<li>' + esc(isZh ? '\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE\uFF1A\u514D\u7BA1\u7406\u5458\u6743\u9650\u3001\u514D\u6539 PATH \u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12 / uv / Node 22 \u5230\u63D2\u4EF6\u4E13\u5C5E\u76EE\u5F55' : 'Zero-Admin Managed Runtime Engine: auto-installs isolated Python 3.12, uv, and Node 22 without touching global PATH') + '</li>'
@@ -23447,7 +23514,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 25 \u6B3E CAD/CAE/EDA \u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
             + '</ul>'
             + '<div class="s-card-actions" style="padding-top:4px">'
-            + '<button type="button" class="btn primary" data-doc-go-activate="1">' + esc(isZh ? '\u6FC0\u6D3B\u5546\u4E1A\u6388\u6743\u89E3\u9501' : 'Activate License') + '</button>'
+            + '<button type="button" class="btn primary" data-doc-go-activate="1">' + esc(isZh ? '\u6FC0\u6D3B\u6388\u6743\u89E3\u9501' : 'Activate License') + '</button>'
             + '<button type="button" class="btn buy-btn" data-doc-open-purchase="1">' + esc(isZh ? '\u83B7\u53D6\u6FC0\u6D3B\u7801' : 'Get License') + '</button>'
             + '</div>'
             + '</div>';
@@ -23571,14 +23638,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           + groupsHtml;
       }
 
-      // Event bindings
-      document.getElementById('navConnections').addEventListener('click', function () { setView('connections'); });
-      const navMcpBtn = document.getElementById('navMcpManager');
-      if (navMcpBtn) navMcpBtn.addEventListener('click', function () { setView('mcp-manager'); });
-      const navSkillsBtn = document.getElementById('navSkills');
-      if (navSkillsBtn) navSkillsBtn.addEventListener('click', function () { setView('skills'); });
-      const navDoctorBtn = document.getElementById('navDoctor');
-      if (navDoctorBtn) navDoctorBtn.addEventListener('click', function () { setView('doctor'); });
+      // Event bindings (delegate sidebar navigation via data-nav so all views including guide work consistently)
+      const sbNavEl = document.querySelector('.sb-nav');
+      if (sbNavEl) {
+        sbNavEl.addEventListener('click', function (e) {
+          const btn = e.target && e.target.closest ? e.target.closest('button[data-nav]') : null;
+          if (!btn) return;
+          const targetView = btn.getAttribute('data-nav');
+          if (targetView) setView(targetView);
+        });
+      }
       const btnRunDoctorEl = document.getElementById('btnRunDoctor');
       if (btnRunDoctorEl) btnRunDoctorEl.addEventListener('click', function () { void runDoctorScan(); });
       const doctorContainerEl = document.getElementById('doctorContainer');
@@ -23598,12 +23667,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           if (btn) void applyDoctorQuickFix(btn.getAttribute('data-doc-fix'));
         });
       }
-      document.getElementById('navCases').addEventListener('click', function () { setView('cases'); });
-      document.getElementById('navSettings').addEventListener('click', function () { setView('settings'); });
       const mobileNavEl = document.getElementById('mobileNav');
       if (mobileNavEl) {
         mobileNavEl.addEventListener('click', function (e) {
-          const btn = e.target.closest('button[data-mobile-nav]');
+          const btn = e.target && e.target.closest ? e.target.closest('button[data-mobile-nav]') : null;
           if (btn) setView(btn.getAttribute('data-mobile-nav'));
         });
       }
@@ -24335,6 +24402,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       // Hydrate from localStorage for instant sidebar rendering (stale-while-revalidate)
       applyStaticLabels();
+      renderOnboardingStrip();
       renderCaseSpace();
       try {
         const cached = localStorage.getItem(CACHE_KEY);
@@ -24422,10 +24490,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 isZh = nextZh;
                 applyStaticLabels();
                 render();
+                renderOnboardingStrip();
                 renderCaseSpace();
                 renderDoctorView();
                 renderSkillsView();
                 renderUpdateCard();
+                if (activeView === 'guide') renderGuideView();
                 if (IS_DSH_HOST) {
                   renderMcpManager();
                   if (mcpSubtab === 'migrate') renderMcpMigrate();
@@ -25562,7 +25632,7 @@ var ConnectorMcpServer = class {
       {
         name: "connector_open_ui",
         title: sidebarTitle,
-        description: `Open the interactive ${editionSpec.nameEn} MCP App visual workspace (Connections, Case Space, and Commercial License) directly inside the host UI.`,
+        description: `Open the interactive ${editionSpec.nameEn} MCP App visual workspace (Connections, Case Space, and License & Settings) directly inside the host UI.`,
         inputSchema: {
           type: "object",
           properties: {},
@@ -25661,7 +25731,7 @@ var ConnectorMcpServer = class {
           properties: {
             license_key: {
               type: "string",
-              description: "Commercial license key starting with EA1."
+              description: "Product license key starting with EA1."
             }
           },
           additionalProperties: false
@@ -25975,7 +26045,7 @@ var ConnectorMcpServer = class {
       {
         name: "connector_get_case_prompt",
         title: "Get Case Reproduction Prompt",
-        description: "Return the full reproducible engineering prompt for a Case Space item. Requires an active commercial license covering this edition.",
+        description: "Return the full reproducible engineering prompt for a Case Space item. Requires an active license covering this edition.",
         inputSchema: {
           type: "object",
           required: ["case_id"],
@@ -25991,7 +26061,7 @@ var ConnectorMcpServer = class {
       {
         name: "connector_env_doctor",
         title: "Run Runtime Environment Check",
-        description: "Licensed Runtime Environment Check: inspect Node.js, npm/npx, Python, pip, uv/uvx, Git, stale proxy ports, mirror reachability (npmmirror / Tsinghua PyPI), and local CAD/CAE/EDA readiness. Requires an active commercial license.",
+        description: "Licensed Runtime Environment Check: inspect Node.js, npm/npx, Python, pip, uv/uvx, Git, stale proxy ports, mirror reachability (npmmirror / Tsinghua PyPI), and local CAD/CAE/EDA readiness. Requires an active license.",
         inputSchema: {
           type: "object",
           properties: {},
@@ -26002,7 +26072,7 @@ var ConnectorMcpServer = class {
       {
         name: "connector_env_fix",
         title: "Apply Runtime Environment Fix",
-        description: "Licensed Runtime Environment helper: apply mirror / DSH conflict fixes or automatically install isolated Python 3.12, uv/uvx, or portable Node.js 22 LTS under ~/.engiaxis-connector/tools/. Requires an active commercial license.",
+        description: "Licensed Runtime Environment helper: apply mirror / DSH conflict fixes or automatically install isolated Python 3.12, uv/uvx, or portable Node.js 22 LTS under ~/.engiaxis-connector/tools/. Requires an active license.",
         inputSchema: {
           type: "object",
           required: ["action"],
@@ -26039,7 +26109,7 @@ var ConnectorMcpServer = class {
         {
           name: "dsh_mcp_upsert",
           title: "Add or Update DeepSeek Harness MCP Server",
-          description: "Free universal DeepSeek Harness MCP Manager: add or update any stdio or streamable-http MCP server in DeepSeek Harness live (no restart required, no commercial license required).",
+          description: "Free universal DeepSeek Harness MCP Manager: add or update any stdio or streamable-http MCP server in DeepSeek Harness live (no restart required, no license activation required).",
           inputSchema: {
             type: "object",
             required: ["name"],
@@ -26166,8 +26236,8 @@ var ConnectorMcpServer = class {
       ] : [],
       {
         name: "dsh_skills_list",
-        title: "List User Skills, Free Templates and Commercial Skills",
-        description: "Cross-host 3-tier Skills Manager: list local user skills, built-in free engineering templates, and license-gated commercial Skills for the active AI client.",
+        title: "List User Skills, Free Templates and Licensed Skills",
+        description: "Cross-host 3-tier Skills Manager: list local user skills, built-in free engineering templates, and license-gated domain Skills for the active AI client.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
         annotations: readOnlyAnnotations
       },
@@ -26236,8 +26306,8 @@ var ConnectorMcpServer = class {
       },
       {
         name: "dsh_skills_install_commercial",
-        title: "Install Licensed Commercial Skill",
-        description: "Sync a license-gated commercial engineering Skill bundle (SKILL.md, templates, references, scripts) into the active host global skills directory.",
+        title: "Install Licensed Skill",
+        description: "Sync a license-gated engineering Skill bundle (SKILL.md, templates, references, scripts) into the active host global skills directory.",
         inputSchema: {
           type: "object",
           required: ["skill_name"],
@@ -26264,7 +26334,7 @@ var ConnectorMcpServer = class {
       {
         name: "connector_apply_update",
         title: "Apply Online Plugin Update",
-        description: "Download, cryptographically verify, and apply an in-place plugin update for Antigravity 2.0 or Tencent WorkBuddy Desktop while preserving commercial license and settings.",
+        description: "Download, cryptographically verify, and apply an in-place plugin update for Antigravity 2.0 or Tencent WorkBuddy Desktop while preserving product license and settings.",
         inputSchema: {
           type: "object",
           properties: {
@@ -27419,7 +27489,7 @@ var ConnectorMcpServer = class {
           ok: false,
           locked: true,
           case_id: item.id,
-          error: "Commercial license required to unlock full reproduction prompts."
+          error: "Active license required to unlock full reproduction prompts."
         }, true);
       }
       const resolved = resolvePublicCase(item, true, await this.buildCasePromptContext());
@@ -27627,8 +27697,8 @@ var ConnectorMcpServer = class {
           locked: true,
           requiresLicense: true,
           licenseActivated: false,
-          messageZh: "\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3001\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u90E8\u7F72\u4E0E\u955C\u50CF\u6E90\u4E00\u952E\u4FEE\u590D\u4E3A\u5546\u4E1A\u6388\u6743\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743\u540E\u89E3\u9501\u3002",
-          messageEn: "Runtime Environment Check, managed runtime auto-install, and one-click mirror fixes require an active commercial license."
+          messageZh: "\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3001\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u90E8\u7F72\u4E0E\u955C\u50CF\u6E90\u4E00\u952E\u4FEE\u590D\u4E3A\u6388\u6743\u7248\u529F\u80FD\uFF0C\u8BF7\u5148\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u6388\u6743\u540E\u89E3\u9501\u3002",
+          messageEn: "Runtime Environment Check, managed runtime auto-install, and one-click mirror fixes require an active license."
         });
       }
       const [doctor, adapters] = await Promise.all([
@@ -27664,9 +27734,9 @@ var ConnectorMcpServer = class {
           fix: {
             ok: false,
             requiresLicense: true,
-            message: "\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u300D\u4E3A\u5546\u4E1A\u6388\u6743\u529F\u80FD\uFF0C\u8BF7\u5148\u524D\u5F80\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5546\u4E1A\u5151\u6362\u7801\u6216\u6388\u6743\u5BC6\u94A5\u3002"
+            message: "\u300C\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u4E0E\u4E00\u952E\u4FEE\u590D\u300D\u4E3A\u6388\u6743\u7248\u529F\u80FD\uFF0C\u8BF7\u5148\u524D\u5F80\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u6FC0\u6D3B\u5151\u6362\u7801\u6216\u6388\u6743\u5BC6\u94A5\u3002"
           },
-          error: "Runtime Environment Check and one-click fixes require an active commercial license."
+          error: "Runtime Environment Check and one-click fixes require an active license."
         }, true);
       }
       const fixResult = await applyDoctorFix(action, { homeDir: this.config.homeDir, licenseActivated });

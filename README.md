@@ -1,6 +1,6 @@
 # EngiAxis Connector (维界工程软件连接器)
 
-Version: **v1.6.27** | Unified 5-Platform Plugin Distribution Repository
+Version: **v1.6.28** | Unified 5-Platform Plugin Distribution Repository
 
 将 **CAD / CAE / EDA** 工业软件（SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric `v0.8.0`、EPLAN、Abaqus、Ansys Workbench / Fluent / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、Keysight ADS 等 25 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**三层技能管理**与**工程案例空间**。
 
@@ -16,7 +16,7 @@ Version: **v1.6.27** | Unified 5-Platform Plugin Distribution Repository
 
 ## 2. DeepSeek Harness (`dsh`)
 
-> **免费工具套件 + 商业授权核心能力**：DSH 版免费内置 **高密度通用 MCP 控制台 + 跨客户端 MCP 一键搬家/反向同步**；四端开放 **双视图（分栏 / Bento 看板）技能管理与 6 套免费工程模板**；激活商业授权后解锁 **运行环境检测与零环境独立运行时引擎（免管理员、免改 PATH 自动部署 Python 3.12 / uv / Node 22）**、**授权专属 Skill** 与 **案例空间一键复现**。
+> **免费工具套件 + 授权版核心能力**：DSH 版免费内置 **高密度通用 MCP 控制台 + 跨客户端 MCP 一键搬家/反向同步**；四端开放 **双视图（分栏 / Bento 看板）技能管理与 6 套免费工程模板**；激活软件授权后解锁 **运行环境检测与零环境独立运行时引擎（免管理员、免改 PATH 自动部署 Python 3.12 / uv / Node 22）**、**授权专属 Skill** 与 **案例空间一键复现**。
 
 ### 方式 A：通过 npm 包名安装（推荐，支持中国大陆镜像源与原生一键在线更新）
 1. 打开 **DeepSeek Harness** → 左侧 **插件** → 点击右上角 **+ 添加插件**。
@@ -56,13 +56,13 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 
 ## 5. 豆包桌面端 (`Doubao Desktop`)
 
-- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.6.27-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
+- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.6.28-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
 - **极简 1 行接入（0 参数、0 环境变量）**：脚本自动生成锁定本机 Node 路径的免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包电脑版（本地电脑模式）点「连接器 → 添加连接器 → 新建自定义连接器（STDIO）」，名称填 `engiaxis-connector-suite`，命令直接 `Ctrl+V` 粘贴这 1 行路径，**参数和环境变量全部留空**保存即可（后续 25 款软件全部热推送，无需逐个配置或重启豆包）。
 - **双形态常驻 UI**：既可点击本机永久固定链接（`http://127.0.0.1:48766/?token=...`）在豆包右键「固定标签页」，也可在 `chrome://extensions`（或 `doubao://extensions`）加载随包附带的 `doubao-extension/` MV3 扩展，实现右上角图标一键滑出原生右侧边栏。
 
 ---
 
-## 商业版本与授权说明
+## 产品版本与授权说明
 
 | 版本 SKU | 插件标识 | 覆盖软件 |
 | :--- | :--- | :--- |

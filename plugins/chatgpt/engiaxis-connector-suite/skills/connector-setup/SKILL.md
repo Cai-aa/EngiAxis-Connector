@@ -5,7 +5,7 @@ description: Quick Start onboarding guide, license activation, project directory
 
 # EngiAxis Connector Quick Start, Setup & Troubleshooting
 
-Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Start / 新手引导), wants to connect an engineering desktop application, activate a commercial license key, choose a project directory, or debug an MCP bridge.
+Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Start / 新手引导), wants to connect an engineering desktop application, activate a product license key, choose a project directory, or debug an MCP bridge.
 
 ## 4-Step Quick Start Guide (新手引导)
 1. **Activate License (激活授权)**: Open **License & Settings (授权与设置)** and activate with a redeem code (`EA-...`) or offline key (`EA1...`). One machine-bound license works across all supported desktop hosts.
@@ -20,4 +20,4 @@ Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Star
 1. Call `connector_status` to check edition (`cad`, `cae`, `eda`, or `suite`), license state, machine fingerprint, detected software executables, prerequisite checklist, and bridge port status.
 2. If the license is not yet active and the user provides an `EA-...` or `EA1...` key, call `connector_activate_license`.
 3. Call `connector_setup` with `software_id` to provision the isolated runtime and verify the stdio MCP handshake.
-4. Use `connector_prepare_project_dir` when creating or validating an engineering project folder, and distinguish MCP transport health from downstream commercial app bridges (`48161`, `9056`, `48152`, `9885`, `48326`).
+4. Use `connector_prepare_project_dir` when creating or validating an engineering project folder, and distinguish MCP transport health from downstream desktop app bridges (`48161`, `9056`, `48152`, `9885`, `48326`).

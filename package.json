@@ -1,9 +1,9 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.6.27",
+  "version": "1.6.28",
   "description": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
   "type": "module",
-  "license": "Commercial",
+  "license": "Proprietary",
   "author": "EngiAxis",
   "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
   "repository": {

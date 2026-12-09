@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA) — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA） · `v1.6.27` · SKU `EA-CONN-SUITE`
+EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA） · `v1.6.28` · SKU `EA-CONN-SUITE`
 
 ## 核心特性 / Features
 
@@ -9,7 +9,7 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA） · `v1.6.27` · SKU `
 - **永久固定标签页 UI**：本地工作区固定使用首选端口 `http://127.0.0.1:48766/?token=...` 与持久化令牌（`~/.engiaxis-connector/doubao-ui-token`），在豆包内置浏览器打开后右键「固定标签页」即可长期常驻，重启电脑或重启豆包后直接刷新恢复。
 - **可选原生右侧边栏扩展（MV3 `sidePanel`）**：随包附带极轻量 `doubao-extension/` 扩展；在豆包地址栏打开 `chrome://extensions`（或 `doubao://extensions`）开启开发者模式并加载该目录后，点击豆包右上角 **EngiAxis 图标**即可从右侧滑出原生常驻工作区。
 - **三层技能管理自动同步**：自动识别豆包活动 Profile 的 `.doubao/agent_mode/workspace/.user_skills` 目录，支持「我的技能 + 免费模板库 + 授权专属 Skill（如 `fluent-aircraft-cfd`）」一键管理。
-- **纯 Node 双通道在线自动更新**：在工作区「授权与设置」一键检测并原地升级（GitHub Release ZIP + `npmmirror` 镜像兜底，完整保留商业授权、聚合清单、启动器与固定链接）。
+- **纯 Node 双通道在线自动更新**：在工作区「授权与设置」一键检测并原地升级（GitHub Release ZIP + `npmmirror` 镜像兜底，完整保留软件授权、聚合清单、启动器与固定链接）。
 
 ## 快速安装 / Quick Install
 

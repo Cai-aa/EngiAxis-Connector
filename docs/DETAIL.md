@@ -1,16 +1,16 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA)
 
-> Version `v1.6.27` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.28` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
 ## Key Capabilities
 
-- **Native DSH Sidebar Panel**: Adds an **EngiAxis Connector** entry in the left sidebar opening the full Software Connections, Case Space (15 curated workflows), and Commercial License & Multi-Host Sync workspace.
+- **Native DSH Sidebar Panel**: Adds an **EngiAxis Connector** entry in the left sidebar opening the full Software Connections, Case Space (15 curated workflows), and Product License & Multi-Host Sync workspace.
 - **Live `mcp-manager` Integration**: One-click setup provisions isolated Python/Node MCP runtimes, probes stdio tools, and writes revision-checked `mcp-manager` Settings so tools appear live in DeepSeek sessions without restarting.
 - **Direct Session Dispatch**: Send any unlocked Case Space reproduction prompt straight into your active DeepSeek Harness chat session in one click.
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
-- **Commercial Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
+- **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
 ## Supported Engineering Software (18 Ready / 25 Total)
 

@@ -5,6 +5,6 @@ When the user asks to detect, activate, configure, troubleshoot, or run local en
 2. Call `connector_status` first to inspect license activation state, detected software executables, bridge ports, and configured MCP adapters.
 3. If the user provides a redeem code (`EA-...`) or offline Ed25519 key (`EA1.xxx`), activate it via `connector_activate_license`.
 4. Use `connector_setup` with `sync_host: "antigravity"` to provision isolated runtimes, verify the MCP stdio handshake, and register the engineering MCP server into Antigravity.
-5. Remind the user that visual management (Software Connections, 3-Tier Skills Manager, Case Space, Environment Doctor, Commercial License & One-Click Online Update) is directly available in the Antigravity Auxiliary Pane (`EngiAxis Connector`), and can be expanded to full width with the pane expand button.
+5. Remind the user that visual management (Software Connections, 3-Tier Skills Manager, Case Space, Environment Doctor, Product License & One-Click Online Update) is directly available in the Antigravity Auxiliary Pane (`EngiAxis Connector`), and can be expanded to full width with the pane expand button.
 6. Use `connector_check_update` and `connector_apply_update` when the user asks to check or update the EngiAxis Connector plugin version.
 7. Never fabricate simulation/CAD results when a local engineering application or bridge port is offline; report the exact bridge status and guide the user to start the desktop software.

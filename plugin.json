@@ -1,11 +1,11 @@
 {
   "name": "engiaxis-connector-suite",
   "displayName": "EngiAxis Connector · Suite",
-  "version": "1.6.27",
+  "version": "1.6.28",
   "description": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "检查本机已安装的 CAD / CAE / EDA 工程软件与商业授权状态",
+    "检查本机已安装的 CAD / CAE / EDA 工程软件与授权状态",
     "帮我一键配置已检测到的工程软件 MCP 并同步到 Antigravity",
     "浏览 EngiAxis 案例空间并列出本机可直接复现的工程案例"
   ]
