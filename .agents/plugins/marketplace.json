@@ -59,7 +59,7 @@
         "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
         "path": "plugins/chatgpt/siemens-plc-engineering",
         "ref": "main",
-        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+        "sha": "5454ac158619126fb956feb686c61ba4521222c0"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -74,7 +74,7 @@
         "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
         "path": "plugins/chatgpt/siemens-hmi-design",
         "ref": "main",
-        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+        "sha": "5454ac158619126fb956feb686c61ba4521222c0"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -89,7 +89,7 @@
         "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
         "path": "plugins/chatgpt/siemens-upper-computer",
         "ref": "main",
-        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+        "sha": "5454ac158619126fb956feb686c61ba4521222c0"
       },
       "policy": {
         "installation": "AVAILABLE",
