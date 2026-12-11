@@ -51,6 +51,51 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Engineering"
+    },
+    {
+      "name": "siemens-plc-engineering",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
+        "path": "plugins/chatgpt/siemens-plc-engineering",
+        "ref": "main",
+        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
+    },
+    {
+      "name": "siemens-hmi-design",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
+        "path": "plugins/chatgpt/siemens-hmi-design",
+        "ref": "main",
+        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
+    },
+    {
+      "name": "siemens-upper-computer",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/S2mon123/AI4-Industrial-Automation.git",
+        "path": "plugins/chatgpt/siemens-upper-computer",
+        "ref": "main",
+        "sha": "f7d9dd092606e1e89e99360e2cf563324a662999"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
     }
   ]
 }
