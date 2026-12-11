@@ -12803,7 +12803,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.28";
+var CONNECTOR_VERSION = "1.6.29";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -19080,6 +19080,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         try {
           const res = await callTool('connector_status', {});
           setState(res.data);
+          if (TRANSPORT === 'dsh' && window.parent && window.parent !== window) {
+            try { window.parent.postMessage({ type: 'engiaxis-dsh-connections-changed' }, '*'); } catch {}
+          }
           if (!silent) {
             appendLog('\u5DF2\u5237\u65B0\u626B\u63CF\uFF1A\u5171 ' + (res.data && res.data.adapters ? res.data.adapters.length : 0) + ' \u4E2A\u9002\u914D\u5668\u3002');
           }
@@ -20044,7 +20047,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const features = isZh
           ? [
               { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 25 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA \u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
-              { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\uFF08\u5E26\u76EE\u5F55\uFF09', desc: '\u652F\u6301\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\u6216\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\uFF0C\u5185\u7F6E\u5404\u8F6F\u4EF6\u9AD8\u4EF7\u503C\u5B9E\u6218\u6A21\u677F\uFF0C\u6BCF\u6B21\u81EA\u52A8\u5F00\u542F\u5E72\u51C0\u7684\u65B0\u5BF9\u8BDD\u3002' },
+              { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA\u8F6F\u4EF6', desc: '\u652F\u6301\u9009\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u5B9E\u6218\u6A21\u677F\uFF1B\u63A5\u5165\u540E\u4E5F\u53EF\u5728\u4EFB\u610F\u5BF9\u8BDD\u6846\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5E76\u70B9\u9009\u5DF2\u8FDE\u63A5\u7684\u8F6F\u4EF6\uFF08\u5982 @Creo\u3001@SolidWorks\u3001@Ansys Workbench\uFF09\u3002' },
               { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
               { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
               { title: '5. \u8FD0\u884C\u73AF\u5883\u68C0\u6D4B', desc: '\u4E00\u952E\u6392\u67E5 Python/Node/uv/Git\u3001\u4EE3\u7406\u51B2\u7A81\u4E0E\u955C\u50CF\u8FDE\u901A\u6027\uFF0C\u65E0\u9700\u6298\u817E\u73AF\u5883\u53D8\u91CF\u5373\u53EF\u90E8\u7F72\u9694\u79BB\u8FD0\u884C\u65F6\u3002' },
@@ -20052,7 +20055,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             ]
           : [
               { title: '1. Software Connections', desc: 'Auto-detects 25 CAD/CAE/EDA tools and provisions isolated runtimes and in-app plugins with one click.' },
-              { title: '2. Use in Chat + Project Folder', desc: 'Create a new project folder or pick an existing one, choose a starter task, and launch directly in a fresh chat.' },
+              { title: '2. Use in Chat & @ Mentions', desc: 'Pick a project folder and starter template, or type @ directly in any chat box to mention connected software (e.g. @Creo, @SolidWorks, @Ansys Workbench).' },
               { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts, parameters, and deliverables.' },
               { title: '4. Skills Manager', desc: 'Manage custom, template, and licensed domain skills so your Agent follows engineering conventions.' },
               { title: '5. Runtime Check', desc: 'Diagnose Python/Node/uv/Git, stale proxies, and mirrors with 1-click isolated runtime provisioning.' },
@@ -25439,6 +25442,41 @@ html,body{margin:0;padding:0;width:100%;height:100%;min-height:740px;overflow:hi
 }
 
 // packages/mcp-server/src/mcp-server.ts
+var SOFTWARE_MENTION_SCHEME = "engiaxis-software:";
+var SOFTWARE_RESOURCE_URI_PREFIX = "engiaxis://software/";
+function defaultSkillForCategory(category) {
+  if (category === "cad") return "cad-connector";
+  if (category === "cae") return "cae-connector";
+  if (category === "eda") return "eda-connector";
+  return void 0;
+}
+var SOFTWARE_SEARCH_KEYWORDS = {
+  solidworks: ["sw", "solid", "solidworks", "\u4E09\u7EF4", "\u673A\u68B0"],
+  catia: ["catia", "\u8FBE\u7D22", "dassault"],
+  nx: ["nx", "ug", "siemens", "\u897F\u95E8\u5B50"],
+  creo: ["creo", "ptc", "proe", "pro/e", "proengineer"],
+  inventor: ["inventor", "autodesk"],
+  autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4"],
+  fusion: ["fusion", "fusion360", "autodesk"],
+  eplan: ["eplan", "\u7535\u6C14"],
+  abaqus: ["abaqus", "simulia", "fea", "\u6709\u9650\u5143"],
+  "ansys-workbench": ["ansys", "wb", "workbench", "mechanical", "\u7ED3\u6784\u4EFF\u771F", "\u6709\u9650\u5143"],
+  "ansys-fluent": ["ansys", "fluent", "cfd", "\u6D41\u4F53"],
+  "ansys-aedt": ["ansys", "aedt", "hfss", "maxwell", "\u7535\u78C1"],
+  comsol: ["comsol", "multiphysics", "\u591A\u7269\u7406\u573A"],
+  cst: ["cst", "\u7535\u78C1", "\u5929\u7EBF"],
+  ansa: ["ansa", "\u7F51\u683C", "\u524D\u5904\u7406"],
+  hyperworks: ["hyperworks", "hypermesh", "altair", "\u7F51\u683C"],
+  "star-ccm": ["star-ccm", "starccm", "cfd", "\u6D41\u4F53"],
+  flotherm: ["flotherm", "\u70ED\u4EFF\u771F", "\u6563\u70ED"],
+  adams: ["adams", "\u591A\u4F53", "\u52A8\u529B\u5B66"],
+  flac3d: ["flac3d", "\u5CA9\u571F", "\u5730\u8D28"],
+  calculix: ["calculix", "ccx", "\u6709\u9650\u5143"],
+  "easyeda-pro": ["easyeda", "jlc", "lceda", "\u7ACB\u521B", "\u5609\u7ACB\u521B", "pcb", "\u539F\u7406\u56FE"],
+  kicad: ["kicad", "pcb", "\u539F\u7406\u56FE", "\u7535\u8DEF"],
+  "altium-designer": ["altium", "ad", "pcb", "\u539F\u7406\u56FE"],
+  ads: ["ads", "keysight", "\u5C04\u9891", "rf"]
+};
 var DSH_SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 function normalizeStringRecord(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -26345,9 +26383,218 @@ var ConnectorMcpServer = class {
       }
     ];
   }
+  listSoftwareMentions() {
+    const registry = this.provisioner.readRegistry();
+    const probeCache = this.provisioner.readProbeCache();
+    const editionAdapters = adaptersForEdition(this.config.edition);
+    const managedByName = /* @__PURE__ */ new Map();
+    const serverConfigs = this.dshBridge?.listServerConfigs?.() ?? {};
+    if (this.dshBridge) {
+      for (const row of this.dshBridge.listManagedServers()) {
+        const prev = managedByName.get(row.name);
+        if (!prev || row.configured && !prev.configured || row.configured === prev.configured && row.status.state === "connected") {
+          managedByName.set(row.name, row);
+        }
+      }
+    }
+    const claimedServerNames = /* @__PURE__ */ new Set();
+    const items = [];
+    for (const adapter of editionAdapters) {
+      const aliases = resolveAdapterHostServerNames(adapter.id);
+      for (const alias of aliases) claimedServerNames.add(alias);
+      const record = registry[adapter.id];
+      const probe = probeCache[adapter.id];
+      if (this.dshBridge) {
+        const matchedRows = aliases.map((alias) => managedByName.get(alias)).filter((r) => r !== void 0);
+        const row = matchedRows.find((r) => r.configured && r.status.state === "connected") ?? matchedRows.find((r) => r.configured) ?? matchedRows.find((r) => r.status.state === "connected") ?? matchedRows[0];
+        const configuredAlias = aliases.find((alias) => serverConfigs[alias] !== void 0);
+        const cfg = configuredAlias ? serverConfigs[configuredAlias] : void 0;
+        const explicitlyDisabled = cfg?.enabled === false || row?.status.state === "disabled";
+        const hostConfigured = Boolean(cfg || row?.configured);
+        const hostConnected = row?.status.state === "connected";
+        if (explicitlyDisabled) continue;
+        if (!hostConnected && !hostConfigured && !record) continue;
+        const mcpServerName = row?.name ?? configuredAlias ?? adapter.id;
+        const cachedTools = probe?.toolNames ?? [];
+        const toolCount = hostConnected && typeof row?.status.toolCount === "number" ? row.status.toolCount : cachedTools.length > 0 ? cachedTools.length : null;
+        const keywords = [.../* @__PURE__ */ new Set([
+          adapter.id,
+          adapter.title.toLowerCase(),
+          adapter.titleZh.toLowerCase(),
+          adapter.category,
+          mcpServerName.toLowerCase(),
+          ...aliases.map((a) => a.toLowerCase()),
+          ...SOFTWARE_SEARCH_KEYWORDS[adapter.id] ?? []
+        ])];
+        const skillName = defaultSkillForCategory(adapter.category);
+        items.push({
+          id: adapter.id,
+          kind: "adapter",
+          title: adapter.title,
+          titleZh: adapter.titleZh,
+          category: adapter.category,
+          mcpServerName,
+          ...skillName ? { skillName } : {},
+          connected: hostConnected,
+          state: row?.status.state ?? (hostConfigured ? "configured" : "provisioned"),
+          toolCount,
+          toolNames: cachedTools,
+          keywords
+        });
+      } else {
+        if (!record) continue;
+        const cachedTools = probe?.toolNames ?? [];
+        const keywords = [.../* @__PURE__ */ new Set([
+          adapter.id,
+          adapter.title.toLowerCase(),
+          adapter.titleZh.toLowerCase(),
+          adapter.category,
+          ...aliases.map((a) => a.toLowerCase()),
+          ...SOFTWARE_SEARCH_KEYWORDS[adapter.id] ?? []
+        ])];
+        const skillName = defaultSkillForCategory(adapter.category);
+        items.push({
+          id: adapter.id,
+          kind: "adapter",
+          title: adapter.title,
+          titleZh: adapter.titleZh,
+          category: adapter.category,
+          mcpServerName: adapter.id,
+          ...skillName ? { skillName } : {},
+          connected: true,
+          state: "connected",
+          toolCount: cachedTools.length > 0 ? cachedTools.length : null,
+          toolNames: cachedTools,
+          keywords
+        });
+      }
+    }
+    if (this.dshBridge) {
+      const customNames = /* @__PURE__ */ new Set([...Object.keys(serverConfigs), ...managedByName.keys()]);
+      const customItems = [];
+      for (const serverName of [...customNames].sort((a, b) => a.localeCompare(b))) {
+        if (claimedServerNames.has(serverName)) continue;
+        if (/^engiaxis-connector(?:-[a-z]+)?$/iu.test(serverName)) continue;
+        const row = managedByName.get(serverName);
+        const cfg = serverConfigs[serverName];
+        const configured = Boolean(cfg || row?.configured);
+        if (!configured) continue;
+        if (cfg?.enabled === false || row?.status.state === "disabled") continue;
+        const connected = row?.status.state === "connected";
+        customItems.push({
+          id: serverName,
+          kind: "custom",
+          title: serverName,
+          titleZh: serverName,
+          category: "custom",
+          mcpServerName: serverName,
+          connected,
+          state: row?.status.state ?? "configured",
+          toolCount: connected && typeof row?.status.toolCount === "number" ? row.status.toolCount : null,
+          toolNames: [],
+          keywords: [serverName.toLowerCase(), "mcp", "custom"]
+        });
+      }
+      customItems.sort((a, b) => Number(b.connected) - Number(a.connected) || a.id.localeCompare(b.id));
+      items.sort((a, b) => Number(b.connected) - Number(a.connected));
+      items.push(...customItems);
+    }
+    return items;
+  }
+  renderSoftwareMentionResource(item) {
+    const statusLabel = item.connected ? "connected" : item.state;
+    const mentionUri = item.mcpServerName !== item.id ? `${SOFTWARE_MENTION_SCHEME}${item.id}?mcp=${encodeURIComponent(item.mcpServerName)}` : `${SOFTWARE_MENTION_SCHEME}${item.id}`;
+    const lines = [
+      `# ${item.title} (${item.category.toUpperCase()})`,
+      "",
+      `- Adapter ID: \`${item.id}\``,
+      `- MCP Server: \`${item.mcpServerName}\``,
+      ...item.skillName ? [`- Domain Skill: \`${item.skillName}\``] : [],
+      `- Status: ${statusLabel}`,
+      ...item.toolCount !== null ? [`- Available tools: ${item.toolCount}`] : [],
+      `- Mention token: \`@[${item.title}](${mentionUri})\``,
+      "",
+      item.skillName ? `Use the MCP tools exposed by \`${item.mcpServerName}\` and follow the \`${item.skillName}\` engineering skill to inspect, model, simulate, or modify files in ${item.title}.` : `Use the MCP tools exposed by \`${item.mcpServerName}\` to inspect, model, simulate, or modify files in ${item.title}.`
+    ];
+    if (item.toolNames.length > 0) {
+      const preview = item.toolNames.slice(0, 40);
+      lines.push("", "## Cached tool names", "", preview.map((t) => `- \`${t}\``).join("\n"));
+      if (item.toolNames.length > preview.length) {
+        lines.push(`- ... and ${item.toolNames.length - preview.length} more tools`);
+      }
+    }
+    return `${lines.join("\n")}
+`;
+  }
+  readSoftwareMentionResource(uri) {
+    if (!uri.startsWith(SOFTWARE_RESOURCE_URI_PREFIX)) return null;
+    const rawId = uri.slice(SOFTWARE_RESOURCE_URI_PREFIX.length);
+    if (!rawId) return null;
+    let targetId;
+    try {
+      targetId = decodeURIComponent(rawId);
+    } catch {
+      targetId = rawId;
+    }
+    const item = this.listSoftwareMentions().find((entry) => entry.id === targetId);
+    if (!item) return null;
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: "text/markdown",
+          text: this.renderSoftwareMentionResource(item)
+        }
+      ]
+    };
+  }
+  getPromptDefinitions() {
+    return this.listSoftwareMentions().map((item) => ({
+      name: `use-${item.id}`,
+      title: `@${item.title}`,
+      description: item.toolCount !== null ? `Use connected ${item.title} (${item.category.toUpperCase()}, MCP: ${item.mcpServerName}, ${item.toolCount} tools) in this conversation.` : `Use ${item.title} (${item.category.toUpperCase()}, MCP: ${item.mcpServerName}) in this conversation.`,
+      arguments: [
+        {
+          name: "task",
+          description: `Optional engineering task to run in ${item.title}.`,
+          required: false
+        }
+      ]
+    }));
+  }
+  getPrompt(name, args = {}) {
+    if (!name.startsWith("use-")) return null;
+    const targetId = name.slice("use-".length);
+    const item = this.listSoftwareMentions().find((entry) => entry.id === targetId);
+    if (!item) return null;
+    const task = typeof args.task === "string" ? args.task.trim() : "";
+    const mentionUri = item.mcpServerName !== item.id ? `${SOFTWARE_MENTION_SCHEME}${item.id}?mcp=${encodeURIComponent(item.mcpServerName)}` : `${SOFTWARE_MENTION_SCHEME}${item.id}`;
+    const mention = `@[${item.title}](${mentionUri})`;
+    const skillSuffix = item.skillName ? `\uFF0C\u5E76\u9075\u5FAA ${item.skillName} \u5DE5\u7A0B\u89C4\u8303` : "";
+    const text = task ? `${mention} ${task}` : `${mention} \u8BF7\u4F7F\u7528\u5DF2\u8FDE\u63A5\u7684 ${item.title} \u5DE5\u7A0B\u8F6F\u4EF6\u9002\u914D\u5668\uFF08MCP: ${item.mcpServerName}${skillSuffix}\uFF09\u534F\u52A9\u5904\u7406\u5F53\u524D\u4EFB\u52A1\u3002`;
+    return {
+      description: `Target ${item.title} (${item.mcpServerName})`,
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text
+          }
+        }
+      ]
+    };
+  }
   getResourceDefinitions() {
     const title = sidebarTitleForEdition(this.config.edition);
     const uris = mcpAppUrisForEdition(this.config.edition);
+    const softwareResources = this.listSoftwareMentions().map((item) => ({
+      uri: `${SOFTWARE_RESOURCE_URI_PREFIX}${encodeURIComponent(item.id)}`,
+      name: item.id,
+      title: `${item.title} (${item.category.toUpperCase()}${item.connected ? " \xB7 Connected" : ""})`,
+      description: item.toolCount !== null ? `Connected ${item.title} engineering software adapter (MCP: ${item.mcpServerName}, ${item.toolCount} tools).` : `Configured ${item.title} engineering software adapter (MCP: ${item.mcpServerName}).`,
+      mimeType: "text/markdown"
+    }));
     return [
       {
         uri: uris.global,
@@ -26369,10 +26616,13 @@ var ConnectorMcpServer = class {
         title: `${title} Status`,
         description: "Inline status widget for EngiAxis engineering software connections.",
         mimeType: MCP_APP_MIME_TYPE
-      }
+      },
+      ...softwareResources
     ];
   }
   async readResourceAsync(uri) {
+    const softwareResource = this.readSoftwareMentionResource(uri);
+    if (softwareResource) return softwareResource;
     if (!this.isLoopbackHostPrimary()) {
       return this.readResource(uri);
     }
@@ -26402,6 +26652,8 @@ var ConnectorMcpServer = class {
     };
   }
   readResource(uri) {
+    const softwareResource = this.readSoftwareMentionResource(uri);
+    if (softwareResource) return softwareResource;
     const uris = mcpAppUrisForEdition(this.config.edition);
     const entries = [
       ["global", uris.global],
@@ -28027,7 +28279,8 @@ var ConnectorMcpServer = class {
           protocolVersion: requestedVersion,
           capabilities: {
             tools: this.isDoubaoPrimary() ? { listChanged: true } : {},
-            resources: {}
+            resources: {},
+            prompts: {}
           },
           serverInfo: {
             name: `engiaxis-connector-${this.config.edition}`,
@@ -28092,7 +28345,25 @@ var ConnectorMcpServer = class {
       return {
         jsonrpc: "2.0",
         id,
-        result: { prompts: [] }
+        result: { prompts: this.getPromptDefinitions() }
+      };
+    }
+    if (method === "prompts/get") {
+      const params = request.params ?? {};
+      const promptName = typeof params.name === "string" ? params.name : "";
+      const promptArgs = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
+      const prompt = this.getPrompt(promptName, promptArgs);
+      if (!prompt) {
+        return {
+          jsonrpc: "2.0",
+          id,
+          error: { code: -32602, message: `Prompt not found: ${promptName}` }
+        };
+      }
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: prompt
       };
     }
     if (id === void 0) return null;

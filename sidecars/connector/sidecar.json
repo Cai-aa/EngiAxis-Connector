@@ -6,7 +6,7 @@
   "env": {
     "ENGIAXIS_EDITION": "suite",
     "ENGIAXIS_PRIMARY_HOST": "antigravity",
-    "ENGIAXIS_CONNECTOR_VERSION": "1.6.28",
+    "ENGIAXIS_CONNECTOR_VERSION": "1.6.29",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",
