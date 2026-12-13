@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Install EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA) (engiaxis-connector-suite) into DeepSeek Harness (Windows).
+  Install EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA + IA) (engiaxis-connector-suite) into DeepSeek Harness (Windows).
 #>
 [CmdletBinding(PositionalBinding=$false)]
 param(

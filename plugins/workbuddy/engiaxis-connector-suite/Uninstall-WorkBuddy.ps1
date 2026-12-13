@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Uninstall EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA) from Tencent WorkBuddy Desktop (Windows).
+  Uninstall EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA + IA) from Tencent WorkBuddy Desktop (Windows).
 #>
 [CmdletBinding(PositionalBinding=$false)]
 param(

@@ -44,12 +44,12 @@ var EDITION_SPECS = {
     id: "suite",
     sku: "EA-CONN-SUITE",
     slug: "engiaxis-connector-suite",
-    nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA)",
-    nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA\uFF09",
-    shortLabel: "CAD + CAE + EDA",
-    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
-    descriptionZh: "\u4E09\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 25 \u6B3E CAD\u3001CAE \u4E0E EDA \u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
-    categories: ["cad", "cae", "eda"]
+    nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA + IA)",
+    nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA + \u5DE5\u4E1A\u81EA\u52A8\u5316\uFF09",
+    shortLabel: "CAD + CAE + EDA + IA",
+    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 28 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    categories: ["cad", "cae", "eda", "ia"]
   }
 };
 function isEditionId(value) {
@@ -74,6 +74,16 @@ import { dirname, join } from "node:path";
 var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
+var SIEMENS_IA_GITHUB_OWNER = "S2mon123";
+var SIEMENS_IA_PINNED_REVISION = "5dbef2e4aa3ddd507f80e33869259e8e73525dbb";
+var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${SIEMENS_IA_PINNED_REVISION}/MCP`;
+function tiaPortalRootFromExecutable(executable) {
+  if (/Siemens\.Automation\.Portal\.exe$/iu.test(executable)) {
+    const binDir = dirname(executable);
+    return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
+  }
+  return executable;
+}
 function executableEnv(key, discoveredExecutable, transform) {
   if (!discoveredExecutable)
     return {};
@@ -903,6 +913,159 @@ var SOFTWARE_CATALOG = [
       ...runtimeConfigPath ? { ADS_MCP_CONFIG: runtimeConfigPath } : {},
       PYTHONUNBUFFERED: "1"
     })
+  },
+  // ── Industrial Automation (IA, 3) ─────────────────────────────────────────
+  {
+    id: "siemens-tia-plc",
+    title: "Siemens TIA PLC",
+    titleZh: "\u897F\u95E8\u5B50\u535A\u9014 PLC",
+    subtitleEn: "TIA Portal V21 ladder & PLC design",
+    subtitleZh: "\u897F\u95E8\u5B50\u68AF\u5F62\u56FE\u4E0E\u903B\u8F91\u8BBE\u8BA1",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${IA_SIEMENS_REPO}/Siemens-TIA-PLC`,
+    prerequisitesEn: "Windows x64 with .NET Framework 4.8 and Python 3.12 (auto-provisioned). Supports TIA Portal V21 / STEP 7 via local Openness (no Siemens DLLs bundled; set SIEMENS_TIA_V21_ROOT or select Portal V21 path). Starts in read-only/offline-safe mode by default; check plc_bridge_health first.",
+    prerequisitesZh: "\u9700 Windows x64\u3001\u672C\u673A .NET Framework 4.8 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u652F\u6301\u535A\u9014 TIA Portal V21 / STEP 7\uFF08\u52A8\u6001\u52A0\u8F7D\u672C\u673A V21 API\uFF0C\u4E0D\u5206\u53D1\u5B98\u65B9 DLL\uFF1B\u53EF\u81EA\u52A8\u63A2\u6D4B\u6216\u624B\u52A8\u6307\u5B9A Portal V21 \u76EE\u5F55\uFF09\u3002\u9ED8\u8BA4\u4E0D\u6388\u4E88\u65E2\u6709\u5DE5\u7A0B\u5199\u6743\u9650\uFF0C\u8BF7\u5148\u6267\u884C plc_bridge_health\u3002",
+    supportedVersionsEn: "TIA Portal V21 / STEP 7 (Windows x64, .NET 4.8 bridge)",
+    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF08Windows x64\uFF0C\u672C\u673A .NET 4.8 \u6865\u63A5\uFF09",
+    capabilities: [
+      "Siemens TIA PLC MCP v2.2.0 (30 tools, unified STDIO service)",
+      "Editable ladder logic design JSON validation & interlock checking",
+      "Offline TIA Portal V21 project build, compile & native readback",
+      "SHA-256 verified prebuilt .NET 4.8 Openness bridge (zero Siemens DLLs)"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: SIEMENS_IA_GITHUB_OWNER,
+      githubRef: SIEMENS_IA_PINNED_REVISION,
+      repoSubpath: "MCP/Siemens-TIA-PLC",
+      bundledDir: "siemens-tia-plc",
+      minSourceVersion: "2.2.0",
+      requiredSourceFiles: [
+        "start_mcp.py",
+        "requirements.txt",
+        "bridge.json",
+        "tools.json",
+        "SKILL.md",
+        "prebuilt/SiemensPlcMcp.exe"
+      ],
+      bridgeManifestFile: "bridge.json"
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["start_mcp.py"],
+      unbuffered: true
+    },
+    buildEnv: ({ discoveredExecutable }) => {
+      const tiaRoot = discoveredExecutable ? tiaPortalRootFromExecutable(discoveredExecutable) : void 0;
+      return {
+        ...tiaRoot ? { SIEMENS_TIA_V21_ROOT: tiaRoot, TiaPortalLocation: tiaRoot } : {},
+        PYTHONUNBUFFERED: "1"
+      };
+    }
+  },
+  {
+    id: "siemens-tia-hmi",
+    title: "Siemens TIA HMI",
+    titleZh: "\u897F\u95E8\u5B50\u535A\u9014 HMI",
+    subtitleEn: "WinCC Classic screen & tag audit",
+    subtitleZh: "\u7ECF\u5178\u9762\u677F\u753B\u9762\u4E0E\u53D8\u91CF\u68C0\u67E5",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${IA_SIEMENS_REPO}/Siemens-TIA-HMI`,
+    prerequisitesEn: "Windows x64 with .NET Framework 4.8 and Python 3.12 (auto-provisioned). Supports TIA Portal V21 / WinCC Classic panels (isolated copy protection for screen edits; test projects need a configured start screen). Check hmi_bridge_health and Hmi_List first.",
+    prerequisitesZh: "\u9700 Windows x64\u3001\u672C\u673A .NET Framework 4.8 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u652F\u6301\u535A\u9014 TIA Portal V21 \u7ECF\u5178 WinCC \u9762\u677F\uFF08\u7F16\u8F91\u9ED8\u8BA4\u521B\u5EFA\u9694\u79BB\u526F\u672C\u4FDD\u62A4\uFF0C\u6D4B\u8BD5\u5DE5\u7A0B\u9700\u5DF2\u914D\u7F6E\u542F\u52A8\u753B\u9762\uFF09\u3002\u8BF7\u5148\u8C03\u7528 hmi_bridge_health \u4E0E Hmi_List\u3002",
+    supportedVersionsEn: "TIA Portal V21 / WinCC Classic (Windows x64, .NET 4.8 bridge)",
+    supportedVersionsZh: "TIA Portal V21 / WinCC \u7ECF\u5178\u9762\u677F\uFF08Windows x64\uFF0C\u672C\u673A .NET 4.8 \u6865\u63A5\uFF09",
+    capabilities: [
+      "Siemens TIA HMI MCP v2.2.0 (7 tools, read-only & isolated-copy edit)",
+      "Classic WinCC screen, template & tag binding inspection (SimaticML XML)",
+      "Layout JSON preview rendering & safe copy import/compile verification",
+      "SHA-256 verified prebuilt .NET 4.8 Openness bridge (zero Siemens DLLs)"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: SIEMENS_IA_GITHUB_OWNER,
+      githubRef: SIEMENS_IA_PINNED_REVISION,
+      repoSubpath: "MCP/Siemens-TIA-HMI",
+      bundledDir: "siemens-tia-hmi",
+      minSourceVersion: "2.2.0",
+      requiredSourceFiles: [
+        "start_mcp.py",
+        "requirements.txt",
+        "bridge.json",
+        "tools.json",
+        "SKILL.md",
+        "prebuilt/TiaHmiMcp.exe"
+      ],
+      bridgeManifestFile: "bridge.json"
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["start_mcp.py"],
+      unbuffered: true
+    },
+    buildEnv: ({ discoveredExecutable }) => {
+      const tiaRoot = discoveredExecutable ? tiaPortalRootFromExecutable(discoveredExecutable) : void 0;
+      return {
+        ...tiaRoot ? { SIEMENS_TIA_V21_ROOT: tiaRoot, TiaPortalLocation: tiaRoot } : {},
+        PYTHONUNBUFFERED: "1"
+      };
+    }
+  },
+  {
+    id: "siemens-upper-computer",
+    title: "Upper Computer (Visual Studio)",
+    titleZh: "\u4E0A\u4F4D\u673A\uFF08Visual Studio\uFF09",
+    subtitleEn: "Modbus TCP & WinForms starter",
+    subtitleZh: "\u4E0A\u4F4D\u673A\u4E0E\u5DE5\u4E1A\u901A\u4FE1\u5F00\u53D1",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${IA_SIEMENS_REPO}/Siemens-Upper-Computer`,
+    prerequisitesEn: "Windows x64 with isolated Python 3.12 (auto-provisioned). Modbus TCP map validation, S7 input decoding, and WinForms starter generation work without Visual Studio; compiling WinForms requires a .NET 10 SDK. Pass local config via SIEMENS_UPPER_PROFILE; read-only by default.",
+    prerequisitesZh: "\u9700 Windows x64 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002Modbus TCP \u70B9\u8868\u6821\u9A8C\u3001S7 \u8F93\u5165\u89E3\u7801\u4E0E WinForms \u6A21\u677F\u751F\u6210\u65E0\u9700\u5B89\u88C5 Visual Studio\uFF1B\u4EC5\u7F16\u8BD1\u684C\u9762\u6A21\u677F\u65F6\u9700 .NET 10 SDK\u3002\u53EF\u901A\u8FC7 SIEMENS_UPPER_PROFILE \u4F20\u5165\u672C\u5730\u914D\u7F6E\uFF0C\u9ED8\u8BA4\u53EA\u8BFB\u4E14\u4E0D\u8FDE\u63A5\u73B0\u573A\u8BBE\u5907\u3002",
+    supportedVersionsEn: "Python 3.12 / Modbus TCP / .NET 10 WinForms (Visual Studio optional)",
+    supportedVersionsZh: "Python 3.12 / Modbus TCP / .NET 10 WinForms\uFF08Visual Studio \u53EF\u9009\uFF09",
+    capabilities: [
+      "Siemens Upper Computer MCP v2.2.0 (9 tools, read-only & offline first)",
+      "Modbus TCP register contract validation & S7 I-area snapshot decoding",
+      "WinForms starter project generation, control binding checks & dry-run write plans",
+      "Works standalone without Visual Studio; compiles desktop builds with .NET 10 SDK"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: SIEMENS_IA_GITHUB_OWNER,
+      githubRef: SIEMENS_IA_PINNED_REVISION,
+      repoSubpath: "MCP/Siemens-Upper-Computer",
+      bundledDir: "siemens-upper-computer",
+      minSourceVersion: "2.2.0",
+      requiredSourceFiles: [
+        "src/server.py",
+        "requirements.txt",
+        "SKILL.md"
+      ]
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["src/server.py"],
+      unbuffered: true
+    },
+    buildEnv: () => ({
+      ...process.env.SIEMENS_UPPER_PROFILE ? { SIEMENS_UPPER_PROFILE: process.env.SIEMENS_UPPER_PROFILE } : {},
+      PYTHONUNBUFFERED: "1"
+    })
   }
 ];
 function adapterById(id) {
@@ -940,7 +1103,10 @@ var HOST_SERVER_ALIASES = {
   "easyeda-pro": ["easyeda-pro", "easyeda", "jlc-eda", "lceda-pro", "easyeda-mcp"],
   kicad: ["kicad", "kicad-mcp", "kicad-agent-mcp", "kicad-mcp-server", "kicad-native", "kicad_native"],
   "altium-designer": ["altium-designer", "altium", "altium-mcp"],
-  ads: ["ads", "keysight-ads", "pathwave-ads", "ads-mcp"]
+  ads: ["ads", "keysight-ads", "pathwave-ads", "ads-mcp"],
+  "siemens-tia-plc": ["siemens-tia-plc", "siemens_tia_plc", "tia-plc", "siemens-plc", "plc-mcp"],
+  "siemens-tia-hmi": ["siemens-tia-hmi", "siemens_tia_hmi", "tia-hmi", "siemens-hmi", "hmi-mcp", "wincc-mcp"],
+  "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"]
 };
 function resolveAdapterHostServerNames(id) {
   return HOST_SERVER_ALIASES[id] ?? [id];
@@ -2247,6 +2413,28 @@ var ENV_DISCOVERY_RULES = {
     rootKeys: ["ADS_INSTALL_ROOT", "HPEESOF_DIR"],
     rootPatterns: [],
     relativePaths: [win32.join("bin", "ads.exe"), win32.join("bin", "hpeesofde.exe"), "ads.exe"]
+  },
+  "siemens-tia-plc": {
+    directKeys: ["SIEMENS_TIA_PORTAL_EXE"],
+    rootKeys: ["SIEMENS_TIA_V21_ROOT", "TiaPortalLocation", "TIA_PORTAL_ROOT"],
+    rootPatterns: [/^SIEMENS_TIA_V\d+_ROOT$/i],
+    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
+  },
+  "siemens-tia-hmi": {
+    directKeys: ["SIEMENS_TIA_PORTAL_EXE"],
+    rootKeys: ["SIEMENS_TIA_V21_ROOT", "TiaPortalLocation", "TIA_PORTAL_ROOT"],
+    rootPatterns: [/^SIEMENS_TIA_V\d+_ROOT$/i],
+    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
+  },
+  "siemens-upper-computer": {
+    directKeys: ["VISUAL_STUDIO_EXE", "DEVENV_EXE", "DOTNET_EXE"],
+    rootKeys: ["VSINSTALLDIR", "DOTNET_ROOT"],
+    rootPatterns: [],
+    relativePaths: [
+      win32.join("Common7", "IDE", "devenv.exe"),
+      "devenv.exe",
+      "dotnet.exe"
+    ]
   }
 };
 function isFile(filePath) {
@@ -2725,6 +2913,25 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           ...subdirectories(win32.join(programs, "Agilent")).filter((dir) => /ads/i.test(win32.basename(dir))),
           ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win32.basename(dir)))
         ]).flatMap((root) => [win32.join(root, "bin", "ads.exe"), win32.join(root, "bin", "hpeesofde.exe")]);
+      case "siemens-tia-plc":
+      case "siemens-tia-hmi": {
+        const portalRoots = sortNewestFirst([
+          win32.join(programs, "Siemens", "Automation", "Portal V21"),
+          ...subdirectories(win32.join(programs, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win32.basename(dir))),
+          ...subdirectories(win32.join(drive, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win32.basename(dir)))
+        ]);
+        return portalRoots.map((root) => win32.join(root, "Bin", "Siemens.Automation.Portal.exe"));
+      }
+      case "siemens-upper-computer": {
+        const vsRoots = sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Microsoft Visual Studio")).flatMap(subdirectories),
+          ...subdirectories(win32.join(drive, "Program Files (x86)", "Microsoft Visual Studio")).flatMap(subdirectories)
+        ]);
+        return [
+          ...vsRoots.map((editionDir) => win32.join(editionDir, "Common7", "IDE", "devenv.exe")),
+          win32.join(programs, "dotnet", "dotnet.exe")
+        ];
+      }
     }
   });
 }
@@ -2753,7 +2960,10 @@ var PATH_COMMANDS = {
   kicad: "kicad.exe",
   "easyeda-pro": "lceda-pro.exe",
   "altium-designer": "X2.EXE",
-  ads: "ads.exe"
+  ads: "ads.exe",
+  "siemens-tia-plc": "Siemens.Automation.Portal.exe",
+  "siemens-tia-hmi": "Siemens.Automation.Portal.exe",
+  "siemens-upper-computer": "devenv.exe"
 };
 async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
   if (explicitPath) {
@@ -2774,6 +2984,14 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
       if (resolved)
         return { installed: true, detail: resolved };
       if (existsSync3(win32.join(trimmed, "accoremgd.dll"))) {
+        return { installed: true, detail: trimmed };
+      }
+    }
+    if ((id === "siemens-tia-plc" || id === "siemens-tia-hmi") && trimmed) {
+      const portalExe = win32.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
+      if (isFile(portalExe))
+        return { installed: true, detail: portalExe };
+      if (existsSync3(win32.join(trimmed, "PublicAPI"))) {
         return { installed: true, detail: trimmed };
       }
     }
@@ -2975,6 +3193,18 @@ ${line}`;
     }
   }
   return [];
+}
+function parseRequirementsTxt(requirementsText) {
+  const deps = [];
+  for (const rawLine of requirementsText.split(/\r?\n/u)) {
+    const cleaned = rawLine.replace(/^\uFEFF/u, "").replace(/(?:^|\s+)#.*$/u, "").trim();
+    if (!cleaned)
+      continue;
+    if (cleaned.startsWith("-"))
+      continue;
+    deps.push(cleaned);
+  }
+  return deps;
 }
 async function extractTarGzStreamSubpath(compressedStream, subpath, destinationDir, options) {
   const normalizedSubpath = subpath.replace(/^\/+|\/+$/gu, "");
@@ -4176,7 +4406,7 @@ async function callMcpStdioTool(launch, toolName, args, options = {}) {
 }
 
 // packages/core/dist/provisioner.js
-import { randomBytes } from "node:crypto";
+import { createHash as createHash4, randomBytes } from "node:crypto";
 import { execFile as execFile5, spawn as spawn3 } from "node:child_process";
 import { createReadStream, existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync6, readFileSync as readFileSync12, statSync as statSync7, writeFileSync as writeFileSync10 } from "node:fs";
 import { cp, mkdir as mkdir3, readdir, readFile, rename as rename2, rm as rm2 } from "node:fs/promises";
@@ -9834,8 +10064,10 @@ function validateSourceDir(dir, spec) {
     if (!existsSync14(join14(dir, "pyproject.toml")))
       return { checkOk: false, launchArgs: [] };
     for (const script of launch.scripts) {
-      if (existsSync14(join14(dir, script))) {
-        return { checkOk: true, launchArgs: [join14(dir, script)], pythonPath: dir };
+      const scriptPath = join14(dir, ...script.split("/"));
+      if (existsSync14(scriptPath)) {
+        const launchArgs = launch.unbuffered ? ["-u", scriptPath] : [scriptPath];
+        return { checkOk: true, launchArgs, pythonPath: dir };
       }
     }
     return { checkOk: false, launchArgs: [] };
@@ -9878,6 +10110,62 @@ function sourceFilesSatisfied(dir, requiredFiles) {
   if (!requiredFiles || requiredFiles.length === 0)
     return true;
   return requiredFiles.every((rel) => existsSync14(join14(dir, ...rel.split("/"))));
+}
+function sha256FileHex(filePath) {
+  return createHash4("sha256").update(readFileSync12(filePath)).digest("hex");
+}
+function verifyBridgeManifest(dir, manifestRelPath) {
+  if (!manifestRelPath)
+    return { ok: true };
+  const manifestPath = join14(dir, ...manifestRelPath.split("/"));
+  if (!existsSync14(manifestPath)) {
+    return { ok: false, detail: `Missing bridge integrity manifest: ${manifestRelPath}` };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync12(manifestPath, "utf8"));
+  } catch (err) {
+    return { ok: false, detail: `Invalid ${manifestRelPath}: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  if (parsed.sha256 && typeof parsed.sha256 === "object" && !Array.isArray(parsed.sha256)) {
+    for (const [fileName, expected] of Object.entries(parsed.sha256)) {
+      if (typeof expected !== "string" || !/^[0-9a-f]{64}$/iu.test(expected.trim())) {
+        return { ok: false, detail: `Invalid sha256 entry for ${fileName} in ${manifestRelPath}` };
+      }
+      if (!fileName || fileName.includes("..") || fileName.includes("/") || fileName.includes("\\")) {
+        return { ok: false, detail: `Unsafe prebuilt filename "${fileName}" in ${manifestRelPath}` };
+      }
+      const target = join14(dir, "prebuilt", fileName);
+      if (!existsSync14(target)) {
+        return { ok: false, detail: `Missing prebuilt file listed in ${manifestRelPath}: prebuilt/${fileName}` };
+      }
+      const actual = sha256FileHex(target);
+      if (actual !== expected.trim().toLowerCase()) {
+        return { ok: false, detail: `SHA-256 mismatch for prebuilt/${fileName} (expected ${expected.trim().toLowerCase().slice(0, 12)}..., got ${actual.slice(0, 12)}...)` };
+      }
+    }
+  }
+  if (typeof parsed.tools_sha256 === "string" && parsed.tools_sha256.trim()) {
+    const toolsPath = join14(dir, "tools.json");
+    if (!existsSync14(toolsPath)) {
+      return { ok: false, detail: `Missing tools.json required by ${manifestRelPath}` };
+    }
+    const actualTools = sha256FileHex(toolsPath);
+    if (actualTools !== parsed.tools_sha256.trim().toLowerCase()) {
+      return { ok: false, detail: `SHA-256 mismatch for tools.json in ${manifestRelPath}` };
+    }
+  }
+  return { ok: true };
+}
+function resolveSourceArchiveTarget(defaultBaseUrl, defaultRef, source) {
+  const cleanBase = defaultBaseUrl.replace(/\/+$/gu, "");
+  const ghMatch = /^(https:\/\/(?:codeload\.)?github\.com)\/[^/]+$/iu.exec(cleanBase);
+  if (ghMatch) {
+    const baseUrl = source.githubOwner ? `${ghMatch[1]}/${source.githubOwner}` : cleanBase;
+    const ref = source.githubRef ?? defaultRef;
+    return { baseUrl, ref };
+  }
+  return { baseUrl: cleanBase, ref: defaultRef };
 }
 async function replaceDirectoryResilient(srcDir, dstDir, moveSource = false) {
   await mkdir3(dirname15(dstDir), { recursive: true });
@@ -10456,6 +10744,10 @@ ${probe.stderr ?? ""}`;
       for (const candidate of candidates) {
         const checked = validateSourceDir(candidate, spec);
         if (checked.checkOk) {
+          const manifestCheck = verifyBridgeManifest(candidate, source.bridgeManifestFile);
+          if (!manifestCheck.ok) {
+            return { ok: false, detail: manifestCheck.detail ?? "Bridge integrity verification failed." };
+          }
           const sourceVersion = readSourcePackageVersion(candidate, spec);
           return {
             ok: true,
@@ -10476,11 +10768,16 @@ ${probe.stderr ?? ""}`;
         const writableCopy = join14(this.sourcesDir, "bundled", spec.id);
         const existingCheck = existsSync14(writableCopy) ? validateSourceDir(writableCopy, spec) : void 0;
         const existingVersion = existingCheck?.checkOk ? readSourcePackageVersion(writableCopy, spec) : void 0;
-        const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
+        const existingManifestOk = existingCheck?.checkOk ? verifyBridgeManifest(writableCopy, source.bridgeManifestFile).ok : false;
+        const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || !existingManifestOk || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
         if (needsCopy) {
           await replaceDirectoryResilient(bundledSource, writableCopy, false);
         }
         const copiedCheck = validateSourceDir(writableCopy, spec);
+        const manifestCheck = verifyBridgeManifest(writableCopy, source.bridgeManifestFile);
+        if (!manifestCheck.ok) {
+          return { ok: false, detail: manifestCheck.detail ?? "Bridge integrity verification failed." };
+        }
         const sourceVersion = readSourcePackageVersion(writableCopy, spec);
         return {
           ok: true,
@@ -10495,7 +10792,8 @@ ${probe.stderr ?? ""}`;
     const cachedDir = join14(this.sourcesDir, spec.source.repo, ...spec.source.repoSubpath.split("/"));
     const cachedCheck = validateSourceDir(cachedDir, spec);
     const cachedVersion = cachedCheck.checkOk ? readSourcePackageVersion(cachedDir, spec) : void 0;
-    const cacheSatisfiesMinimum = cachedCheck.checkOk && sourceVersionSatisfies(cachedVersion, minVersion) && sourceFilesSatisfied(cachedDir, source.requiredSourceFiles);
+    const cachedManifestOk = cachedCheck.checkOk ? verifyBridgeManifest(cachedDir, source.bridgeManifestFile).ok : false;
+    const cacheSatisfiesMinimum = cachedCheck.checkOk && sourceVersionSatisfies(cachedVersion, minVersion) && sourceFilesSatisfied(cachedDir, source.requiredSourceFiles) && cachedManifestOk;
     if (!forceRefresh && cacheSatisfiesMinimum) {
       return {
         ok: true,
@@ -10508,8 +10806,9 @@ ${probe.stderr ?? ""}`;
     }
     const stagingDir = `${cachedDir}.staging`;
     const errors = [];
+    const archiveTarget = resolveSourceArchiveTarget(this.config.sourceArchiveBaseUrl, this.config.sourceArchiveRef, spec.source);
     try {
-      const ghTarget = parseGitHubRepoTarget(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
+      const ghTarget = parseGitHubRepoTarget(archiveTarget.baseUrl, spec.source.repo, archiveTarget.ref);
       if (ghTarget) {
         try {
           await rm2(stagingDir, { recursive: true, force: true });
@@ -10517,7 +10816,8 @@ ${probe.stderr ?? ""}`;
           const subtreeRes = await tryDownloadSubtreeViaGitHubApi(ghTarget, spec.source.repoSubpath, stagingDir, Math.min(this.config.sourceDownloadTimeoutMs, 6e4), signal);
           if (subtreeRes.ok) {
             const downloadedCheck = validateSourceDir(stagingDir, spec);
-            if (downloadedCheck.checkOk) {
+            const manifestCheck = downloadedCheck.checkOk ? verifyBridgeManifest(stagingDir, source.bridgeManifestFile) : { ok: false, detail: `subtree(${spec.source.repoSubpath}): entrypoint missing after download` };
+            if (downloadedCheck.checkOk && manifestCheck.ok) {
               await replaceDirectoryResilient(stagingDir, cachedDir, true);
               const finalCheck = validateSourceDir(cachedDir, spec);
               const finalVersion = readSourcePackageVersion(cachedDir, spec);
@@ -10530,7 +10830,7 @@ ${probe.stderr ?? ""}`;
                 ...finalCheck.pythonPath ? { pythonPath: finalCheck.pythonPath } : {}
               };
             }
-            errors.push(`subtree(${spec.source.repoSubpath}): entrypoint missing after download`);
+            errors.push(manifestCheck.detail ?? `subtree(${spec.source.repoSubpath}): entrypoint missing after download`);
           } else if (subtreeRes.detail) {
             errors.push(`subtree: ${subtreeRes.detail}`);
           }
@@ -10538,7 +10838,7 @@ ${probe.stderr ?? ""}`;
           errors.push(`subtree: ${summarizeArchiveSubprocessError(subErr)}`);
         }
       }
-      const candidateUrls = buildSourceArchiveUrls(this.config.sourceArchiveBaseUrl, spec.source.repo, this.config.sourceArchiveRef);
+      const candidateUrls = buildSourceArchiveUrls(archiveTarget.baseUrl, spec.source.repo, archiveTarget.ref);
       const perAttemptTimeoutMs = candidateUrls.length > 1 ? Math.min(this.config.sourceDownloadTimeoutMs, 9e4) : this.config.sourceDownloadTimeoutMs;
       for (const candidateUrl of candidateUrls) {
         if (signal?.aborted)
@@ -10554,6 +10854,11 @@ ${probe.stderr ?? ""}`;
             const extractedFiles = existsSync14(stagingDir) ? readdirSync6(stagingDir) : [];
             const detail2 = extractedFiles.length > 0 ? `Extracted ${spec.source.repoSubpath} from ${candidateUrl}, but expected MCP entrypoint was not found (files: ${extractedFiles.slice(0, 8).join(", ")}).` : `Subpath ${spec.source.repoSubpath} not found in ${candidateUrl}.`;
             errors.push(detail2);
+            continue;
+          }
+          const manifestCheck = verifyBridgeManifest(stagingDir, source.bridgeManifestFile);
+          if (!manifestCheck.ok) {
+            errors.push(manifestCheck.detail ?? `Bridge integrity verification failed for ${candidateUrl}`);
             continue;
           }
           await replaceDirectoryResilient(stagingDir, cachedDir, true);
@@ -10649,7 +10954,10 @@ ${probe.stderr ?? ""}`;
     }
     const toml = await readFile(join14(sourceDir, "pyproject.toml"), "utf8");
     const pySources = await readAllPythonSources(sourceDir);
-    const baseDeps = constrainFastMcpDependencies(parsePyprojectDependencies(toml), pySources);
+    const pyprojectDeps = parsePyprojectDependencies(toml);
+    const reqPath = join14(sourceDir, "requirements.txt");
+    const reqDeps = existsSync14(reqPath) ? parseRequirementsTxt(await readFile(reqPath, "utf8")) : [];
+    const baseDeps = constrainFastMcpDependencies([...pyprojectDeps, ...reqDeps], pySources);
     const extraDeps = spec.source?.extraPythonDeps ?? [];
     const deps = [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
     const venvPython = runtimePythonPath(this.runtimesDir, spec.id);
@@ -10696,7 +11004,8 @@ ${probe.stderr ?? ""}`;
           uvCmd = autoRes.uvExecutable;
         discoveredPy = discoverPythonInterpreter({
           homeDir: this.config.homeDir,
-          candidates: [autoRes.pythonExecutable]
+          candidates: [autoRes.pythonExecutable],
+          minMinor: spec.minPythonMinor ?? 10
         });
       } else {
         autoProvisionError = autoRes.message;
@@ -10827,7 +11136,8 @@ function buildSourceArchiveUrls(baseUrl, repo, ref) {
   const codeloadMatch = /^https:\/\/codeload\.github\.com\/([^/]+)\/([^/]+)\/tar\.gz\/(.+)$/iu.exec(primary);
   if (codeloadMatch) {
     const [, owner, repoName, refPart] = codeloadMatch;
-    const archiveRefPath = /^refs\//iu.test(refPart) ? refPart : `refs/heads/${refPart}`;
+    const isCommitSha = /^[0-9a-f]{40}$/iu.test(refPart);
+    const archiveRefPath = isCommitSha || /^refs\//iu.test(refPart) ? refPart : `refs/heads/${refPart}`;
     const githubTarGz = `https://github.com/${owner}/${repoName}/archive/${archiveRefPath}.tar.gz`;
     for (const prefix of SOURCE_ARCHIVE_MIRROR_PREFIXES) {
       urls.push(`${prefix}${githubTarGz}`);
@@ -12134,7 +12444,7 @@ function installCommercialSkillToUserDir(skillName, options) {
 
 // packages/core/dist/updater.js
 import { spawn as spawn4 } from "node:child_process";
-import { createHash as createHash4, randomUUID } from "node:crypto";
+import { createHash as createHash5, randomUUID } from "node:crypto";
 import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync4, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname as dirname17, join as join17, relative as relative3, resolve as resolve8 } from "node:path";
@@ -12373,7 +12683,7 @@ function verifyTarballIntegrity(buf, integrity, shasum) {
       const algo = integrity.slice(0, dash).toLowerCase();
       const expectedB64 = integrity.slice(dash + 1);
       if (algo === "sha512" || algo === "sha256" || algo === "sha384") {
-        const actualB64 = createHash4(algo).update(buf).digest("base64");
+        const actualB64 = createHash5(algo).update(buf).digest("base64");
         if (actualB64 !== expectedB64) {
           throw new Error(`Tarball ${algo} integrity mismatch.`);
         }
@@ -12382,7 +12692,7 @@ function verifyTarballIntegrity(buf, integrity, shasum) {
     }
   }
   if (shasum) {
-    const actualSha1 = createHash4("sha1").update(buf).digest("hex");
+    const actualSha1 = createHash5("sha1").update(buf).digest("hex");
     if (actualSha1.toLowerCase() !== shasum.toLowerCase()) {
       throw new Error("Tarball SHA-1 checksum mismatch.");
     }
@@ -12429,7 +12739,7 @@ function collectFilesWithSha256(rootDir, curDir = rootDir, out = []) {
       collectFilesWithSha256(rootDir, full, out);
     } else if (st.isFile()) {
       const rel = relative3(rootDir, full).replaceAll("\\", "/");
-      const hash = createHash4("sha256").update(readFileSync15(full)).digest("hex");
+      const hash = createHash5("sha256").update(readFileSync15(full)).digest("hex");
       out.push({ path: rel, sha256: hash });
     }
   }
@@ -12592,7 +12902,7 @@ async function applyPluginUpdate(options) {
         }
         const zipBuf = await downloadBuffer(check.githubZipUrl, options.timeoutMs ?? 15e3, options.fetchImpl);
         if (expectedSha256) {
-          const actualSha256 = createHash4("sha256").update(zipBuf).digest("hex");
+          const actualSha256 = createHash5("sha256").update(zipBuf).digest("hex");
           if (actualSha256 !== expectedSha256) {
             throw new Error(`GitHub ZIP SHA-256 verification failed (${actualSha256} !== ${expectedSha256}).`);
           }
@@ -12792,7 +13102,10 @@ var SOFTWARE_ICON_DATA_URIS = {
   "easyeda-pro": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2Vhc3llZGFwcm8iIHgxPSIxMiIgeTE9IjYiIHgyPSI2OCIgeTI9Ijc2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBFMzU2MyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA3MUIzNiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJoaV9lYXN5ZWRhcHJvIiB4MT0iNDAiIHkxPSIwIiB4Mj0iNDAiIHkyPSIzNCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMC4xOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9Ijc4IiBoZWlnaHQ9Ijc4IiByeD0iMTgiIGZpbGw9InVybCgjYmdfZWFzeWVkYXBybykiIHN0cm9rZT0icmdiYSg1NiwxODksMjQ4LDAuNDQpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0xOSAySDYxQzcwLjQgMiA3OCA5LjYgNzggMTlWMjhDNjIgMzQgMTggMzQgMiAyOFYxOUMyIDkuNiA5LjYgMiAxOSAyWiIgZmlsbD0idXJsKCNoaV9lYXN5ZWRhcHJvKSIvPjxwYXRoIGQ9Ik0xNiwyMyBIMjggTDM1LDMwIEg0OCBMNTQsMjQgSDY0IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTYsMzUgSDI1IEwzMiw0MiBINDggTDU1LDM1IEg2NCIgc3Ryb2tlPSIjMjJEM0VFIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI0LDQ4IEg0MiBMNDgsNDIiIHN0cm9rZT0iIzYwQTVGQSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMjMiIHI9IjMuNCIgZmlsbD0iI0ZBQ0MxNSIgc3Ryb2tlPSIjMDgyRjQ5IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMjQiIHI9IjMuNCIgZmlsbD0iI0ZBQ0MxNSIgc3Ryb2tlPSIjMDgyRjQ5IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iIzM0RDM5OSIgc3Ryb2tlPSIjMDgyRjQ5IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iIzM0RDM5OSIgc3Ryb2tlPSIjMDgyRjQ5IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxyZWN0IHg9IjM2IiB5PSIyNiIgd2lkdGg9IjkiIGhlaWdodD0iOSIgcng9IjIiIGZpbGw9IiNFMEYyRkUiLz48dGV4dCB4PSI0MCIgeT0iNzAuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzdERDNGQyIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sQmxpbmtNYWNTeXN0ZW1Gb250LCdTZWdvZSBVSScsc3lzdGVtLXVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjEuMSI+RURBPC90ZXh0Pjwvc3ZnPg==",
   "kicad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2tpY2FkIiB4MT0iMTIiIHkxPSI2IiB4Mj0iNjgiIHkyPSI3NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxQTJENkIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwRDE3M0EiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaGlfa2ljYWQiIHgxPSI0MCIgeTE9IjAiIHgyPSI0MCIgeTI9IjM0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIgc3RvcC1vcGFjaXR5PSIwLjE4Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNzgiIGhlaWdodD0iNzgiIHJ4PSIxOCIgZmlsbD0idXJsKCNiZ19raWNhZCkiIHN0cm9rZT0icmdiYSgxMjksMTQwLDI0OCwwLjQ0KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfa2ljYWQpIi8+PHJlY3QgeD0iMjUiIHk9IjE4IiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMzEyRTgxIiBzdHJva2U9IiNBNUI0RkMiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0zMiwxOCBWMTIgTTQwLDE4IFYxMiBNNDgsMTggVjEyIE0zMiw1NCBWNDggTTQwLDU0IFY0OCBNNDgsNTQgVjQ4IE0yNSwyNSBIMTggTTI1LDMzIEgxOCBNMjUsNDEgSDE4IE02MiwyNSBINTUgTTYyLDMzIEg1NSBNNjIsNDEgSDU1IiBzdHJva2U9IiNGQkJGMjQiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI1IiByPSIyLjQiIGZpbGw9IiMzNEQzOTkiLz48cGF0aCBkPSJNMzMsMzkgTDQwLDI5IEw0NywzOSIgc3Ryb2tlPSIjRTBFN0ZGIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHRleHQgeD0iNDAiIHk9IjcwLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDN0QyRkUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLEJsaW5rTWFjU3lzdGVtRm9udCwnU2Vnb2UgVUknLHN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIxLjEiPktpPC90ZXh0Pjwvc3ZnPg==",
   "altium-designer": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2FsdGl1bWRlc2lnbmVyIiB4MT0iMTIiIHkxPSI2IiB4Mj0iNjgiIHkyPSI3NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzNjJGMTQiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxOTE2MDgiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaGlfYWx0aXVtZGVzaWduZXIiIHgxPSI0MCIgeTE9IjAiIHgyPSI0MCIgeTI9IjM0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIgc3RvcC1vcGFjaXR5PSIwLjE4Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNzgiIGhlaWdodD0iNzgiIHJ4PSIxOCIgZmlsbD0idXJsKCNiZ19hbHRpdW1kZXNpZ25lcikiIHN0cm9rZT0icmdiYSgyMTcsMTk5LDExNywwLjQ1KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfYWx0aXVtZGVzaWduZXIpIi8+PHJlY3QgeD0iMjQiIHk9IjE4IiB3aWR0aD0iMzIiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjNzEzRjEyIiBmaWxsLW9wYWNpdHk9IjAuNTUiIHN0cm9rZT0iI0ZERTA0NyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI2IiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjI2IiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjI2IiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjM0IiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjM0IiByPSIyLjMiIGZpbGw9IiMzNEQzOTkiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjM0IiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjQyIiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQyIiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjQyIiByPSIyLjMiIGZpbGw9IiNGREUwNDciLz48cGF0aCBkPSJNMTYsMjYgSDI0IE01NiwyNiBINjQgTTE2LDQyIEgyNCBNNTYsNDIgSDY0IiBzdHJva2U9IiNGQUNDMTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iNDAiIHk9IjcwLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYwOEEiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLEJsaW5rTWFjU3lzdGVtRm9udCwnU2Vnb2UgVUknLHN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIxLjEiPkFEPC90ZXh0Pjwvc3ZnPg==",
-  "ads": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2FkcyIgeDE9IjEyIiB5MT0iNiIgeDI9IjY4IiB5Mj0iNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNDUxMjIxIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMUUwODEwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImhpX2FkcyIgeDE9IjQwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iMzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAuMTgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI3OCIgaGVpZ2h0PSI3OCIgcng9IjE4IiBmaWxsPSJ1cmwoI2JnX2FkcykiIHN0cm9rZT0icmdiYSgyNTEsMTEzLDEzMywwLjQ0KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfYWRzKSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMzMiIHI9IjE3IiBzdHJva2U9IiNGQjcxODUiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0yNywyMSBBMTQsMTQgMCAwIDEgNTMsNDUiIHN0cm9rZT0iI0ZEQTRBRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTEzLDM0IEgyMiBMMjgsMTkgTDM1LDQ4IEw0MiwxNSBMNDksNDUgTDU1LDI5IEw2MCwzNCBINjciIHN0cm9rZT0iI0ZCNzE4NSIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjQwIiB5PSI3MC41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDREQzIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSxCbGlua01hY1N5c3RlbUZvbnQsJ1NlZ29lIFVJJyxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMS4xIj5BRFM8L3RleHQ+PC9zdmc+"
+  "ads": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2FkcyIgeDE9IjEyIiB5MT0iNiIgeDI9IjY4IiB5Mj0iNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNDUxMjIxIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMUUwODEwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImhpX2FkcyIgeDE9IjQwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iMzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAuMTgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI3OCIgaGVpZ2h0PSI3OCIgcng9IjE4IiBmaWxsPSJ1cmwoI2JnX2FkcykiIHN0cm9rZT0icmdiYSgyNTEsMTEzLDEzMywwLjQ0KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfYWRzKSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMzMiIHI9IjE3IiBzdHJva2U9IiNGQjcxODUiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0yNywyMSBBMTQsMTQgMCAwIDEgNTMsNDUiIHN0cm9rZT0iI0ZEQTRBRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTEzLDM0IEgyMiBMMjgsMTkgTDM1LDQ4IEw0MiwxNSBMNDksNDUgTDU1LDI5IEw2MCwzNCBINjciIHN0cm9rZT0iI0ZCNzE4NSIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjQwIiB5PSI3MC41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDREQzIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSxCbGlua01hY1N5c3RlbUZvbnQsJ1NlZ29lIFVJJyxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMS4xIj5BRFM8L3RleHQ+PC9zdmc+",
+  "siemens-tia-plc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzAwNmU3MSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTMgMTR2MzZtMzgtMzZ2MzZNMTMgMzJoMTFtMC04djE2bTctMTZ2MTZtMC04aDZtNy03cS05IDcgMCAxNG0xLTE0cTkgNyAwIDE0bTQtN2gyIi8+PC9nPjwvc3ZnPg==",
+  "siemens-tia-hmi": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI0NTVBQiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSI0NCIgaGVpZ2h0PSIzMSIgcng9IjQiLz48cGF0aCBkPSJNMjEgNTJoMjJtLTExLTd2N00xOCAzN3YtN205IDdWMjJtOSAxNVYyNm05IDExdi00Ii8+PC9nPjwvc3ZnPg==",
+  "siemens-upper-computer": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzczNDQ5NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI5IiB5PSIxMiIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjM0IiByeD0iNCIvPjxwYXRoIGQ9Ik0yMSA1M2gyMm0tMTEtN3Y3TTE1IDMwaDhsNS05IDcgMTcgNS04aDkiLz48L2c+PC9zdmc+"
 };
 function softwareIconsForEdition(edition) {
   const out = {};
@@ -12803,7 +13116,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.29";
+var CONNECTOR_VERSION = "1.6.30";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -18159,17 +18472,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       let nextRpcId = 1;
       const pending = new Map();
 
-      const CAT_ORDER = ['cad', 'cae', 'eda'];
+      const CAT_ORDER = ['cad', 'cae', 'eda', 'ia'];
       const CAT_LABELS = {
         zh: {
           cad: 'CAD \xB7 \u4E09\u7EF4\u9020\u578B\u4E0E\u5DE5\u7A0B\u5236\u56FE',
           cae: 'CAE \xB7 \u4EFF\u771F\u8BA1\u7B97\u4E0E\u5DE5\u7A0B\u5206\u6790',
           eda: 'EDA \xB7 \u539F\u7406\u56FE\u4E0E PCB \u8BBE\u8BA1',
+          ia: '\u5DE5\u4E1A\u81EA\u52A8\u5316 \xB7 \u897F\u95E8\u5B50 PLC / HMI / \u4E0A\u4F4D\u673A',
         },
         en: {
           cad: 'CAD \xB7 Modeling and engineering drawings',
           cae: 'CAE \xB7 Simulation and engineering analysis',
           eda: 'EDA \xB7 Schematic and PCB design',
+          ia: 'Industrial Automation \xB7 Siemens PLC / HMI / Upper Computer',
         },
       };
 
@@ -19190,7 +19505,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (cats.length > 1) {
           options = [{ id: 'all', label: t('all') }].concat(
             CAT_ORDER.filter(function (c) { return cats.includes(c); }).map(function (c) {
-              return { id: c, label: c.toUpperCase() };
+              return { id: c, label: c === 'ia' ? (isZh ? '\u5DE5\u4E1A\u81EA\u52A8\u5316' : 'IA') : c.toUpperCase() };
             })
           );
         } else {
@@ -19549,6 +19864,98 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptZh: '',
               titleEn: 'Custom Simulation Task',
               descEn: 'Start with a blank prompt and describe your own analysis goal',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'siemens-tia-plc') {
+          return [
+            {
+              titleZh: '\u{1F6E1}\uFE0F \u68C0\u67E5\u68AF\u5F62\u56FE\u8BBE\u8BA1\u903B\u8F91\u4E0E\u4E92\u9501',
+              descZh: '\u53EA\u8BFB\u6838\u5BF9\u793A\u4F8B direction-design.json \u7684\u903B\u8F91\u3001\u4E92\u9501\u6761\u4EF6\u5E76\u8F93\u51FA\u62A5\u544A',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 plc_bridge_health \u786E\u8BA4\u897F\u95E8\u5B50\u535A\u9014 PLC \u6865\u63A5\u72B6\u6001\uFF0C\u7136\u540E\u68C0\u67E5\u793A\u4F8B direction-design.json \u7684\u903B\u8F91\u5E76\u5217\u51FA\u4E92\u9501\u6761\u4EF6\u4E0E\u552F\u4E00\u5199\u5165\u8005\uFF0C\u628A\u6821\u9A8C\u62A5\u544A\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Check Ladder Logic & Interlocks',
+              descEn: 'Verify sample direction-design.json interlocks & save report',
+              promptEn: 'Call plc_bridge_health first, then validate the sample direction-design.json logic, list all interlock conditions and output writers, and save the report to the project directory.',
+            },
+            {
+              titleZh: '\u{1F50D} \u8BFB\u53D6\u6D4B\u8BD5\u5DE5\u7A0B PLC \u5757\u4E0E\u53D8\u91CF\u8868',
+              descZh: '\u53EA\u8BFB\u5206\u6790\u5DF2\u6253\u5F00\u6D4B\u8BD5\u5DE5\u7A0B\u7684\u7A0B\u5E8F\u5757\u3001\u6807\u7B7E\u53CA\u6BCF\u4E2A\u8F93\u51FA\u7684\u5199\u5165\u8005',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 plc_bridge_health \u4E0E plc_health\uFF0C\u518D\u8BFB\u53D6\u5DF2\u6253\u5F00\u6D4B\u8BD5\u5DE5\u7A0B\u7684 PLC \u5757\u548C\u53D8\u91CF\u8868\uFF0C\u8BF4\u660E\u6BCF\u4E2A\u8F93\u51FA\u7684\u5199\u5165\u8005\u4E0E\u5173\u952E\u4E92\u9501\u903B\u8F91\uFF08\u53EA\u8BFB\u4E0D\u4FDD\u5B58\uFF09\u3002',
+              titleEn: 'Inspect Active PLC Blocks & Tags',
+              descEn: 'Read blocks, tag tables, and output writers without saving',
+              promptEn: 'Call plc_bridge_health and plc_health, then inspect PLC blocks and tag tables of the open test project and explain each output writer (read-only).',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 PLC \u903B\u8F91\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684\u542F\u505C/\u4E92\u9501/\u987A\u5E8F\u63A7\u5236\u8981\u6C42',
+              promptZh: '',
+              titleEn: 'Custom PLC Task',
+              descEn: 'Start with a blank prompt and describe your ladder requirements',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'siemens-tia-hmi') {
+          return [
+            {
+              titleZh: '\u{1F50D} \u5217\u51FA\u7ECF\u5178\u9762\u677F\u3001\u753B\u9762\u4E0E\u53D8\u91CF\u8868',
+              descZh: '\u5148\u63A2\u6D3B\u518D\u7528 Hmi_List \u6838\u5BF9\u76EE\u6807\u9762\u677F\u4E0E\u753B\u9762\u7ED3\u6784\uFF0C\u4E0D\u4FDD\u5B58\u5DE5\u7A0B',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 hmi_bridge_health\uFF0C\u518D\u4F7F\u7528 Hmi_List \u5217\u51FA\u6307\u5B9A\u6D4B\u8BD5\u5DE5\u7A0B\u7684\u7ECF\u5178 WinCC \u9762\u677F\u3001\u753B\u9762\u548C\u53D8\u91CF\u8868\uFF08\u53EA\u8BFB\u4E0D\u4FDD\u5B58\uFF09\u3002',
+              titleEn: 'List Classic HMI Panels & Screens',
+              descEn: 'Inspect panels, screens, and tag tables read-only',
+              promptEn: 'Call hmi_bridge_health first, then use Hmi_List to inspect the Classic WinCC panels, screens, and tag tables of the test project without saving.',
+            },
+            {
+              titleZh: '\u{1F5BC}\uFE0F \u5BFC\u51FA\u753B\u9762 XML \u5E76\u751F\u6210\u5E03\u5C40\u9884\u89C8',
+              descZh: '\u5C06\u6307\u5B9A\u753B\u9762\u5B89\u5168\u5BFC\u51FA\u5230\u9879\u76EE\u76EE\u5F55\uFF0C\u6838\u5BF9\u70B9\u8868\u5E76\u9884\u89C8\u7248\u5F0F',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 hmi_bridge_health \u548C Hmi_List \u786E\u8BA4\u8F6F\u4EF6\u540D\u79F0\uFF0C\u7136\u540E\u5BFC\u51FA\u6307\u5B9A\u753B\u9762\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u7684\u65B0\u6587\u4EF6\uFF0C\u6838\u5BF9\u53D8\u91CF\u7ED1\u5B9A\u70B9\u8868\u5E76\u751F\u6210\u5E03\u5C40\u9884\u89C8\u3002',
+              titleEn: 'Export Screen XML & Layout Preview',
+              descEn: 'Export a screen to a fresh file, audit bindings & preview layout',
+              promptEn: 'Call hmi_bridge_health and Hmi_List, export the chosen screen to a fresh file in the project directory, audit its tag bindings, and render a layout preview.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 HMI \u753B\u9762\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u7684\u7ECF\u5178\u9762\u677F\u68C0\u67E5\u6216\u526F\u672C\u7F16\u8F91\u4EFB\u52A1',
+              promptZh: '',
+              titleEn: 'Custom HMI Task',
+              descEn: 'Start with a blank prompt and describe your HMI task',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'siemens-upper-computer') {
+          return [
+            {
+              titleZh: '\u{1FA7A} \u68C0\u67E5\u4E0A\u4F4D\u673A\u5F00\u53D1\u73AF\u5883\u4E0E\u4F9D\u8D56',
+              descZh: '\u8C03\u7528 upper_health \u4E0E upper_environment\uFF0C\u6838\u5BF9 Python / .NET SDK \u72B6\u6001',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 upper_health \u548C upper_environment \u68C0\u67E5\u5F53\u524D\u4E0A\u4F4D\u673A\u5F00\u53D1\u73AF\u5883\uFF0C\u5E76\u8BF4\u660E\u7F16\u8BD1 WinForms \u684C\u9762\u6A21\u677F\u8FD8\u7F3A\u54EA\u4E9B\u7EC4\u4EF6\u3002',
+              titleEn: 'Check Upper-Computer Dev Environment',
+              descEn: 'Verify Python, .NET SDK, and desktop runtime readiness',
+              promptEn: 'Run upper_health and upper_environment to inspect the upper-computer environment and explain what is needed to compile WinForms starters.',
+            },
+            {
+              titleZh: '\u{1F680} \u751F\u6210\u79BB\u7EBF\u6A21\u62DF\u76D1\u89C6 WinForms \u5DE5\u7A0B',
+              descZh: '\u5728\u9879\u76EE\u76EE\u5F55\u521B\u5EFA\u6A21\u62DF\u76D1\u89C6\u754C\u9762\uFF0C\u68C0\u67E5\u65AD\u7EBF\u548C\u8FC7\u671F\u72B6\u6001\uFF0C\u4E0D\u8FDE\u73B0\u573A\u8BBE\u5907',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 upper_health\uFF0C\u7136\u540E\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u751F\u6210\u6A21\u62DF\u76D1\u89C6 WinForms \u5DE5\u7A0B\u6A21\u677F\uFF0C\u68C0\u67E5\u6709\u6599/\u7A7A\u95F2/\u6545\u969C/\u65AD\u7EBF\u4E0E\u8FC7\u671F\u72B6\u6001\uFF0C\u4E0D\u8FDE\u63A5\u771F\u5B9E\u8BBE\u5907\u3002',
+              titleEn: 'Generate Offline WinForms Starter',
+              descEn: 'Create a simulated monitor starter & check disconnect/stale states',
+              promptEn: 'Call upper_health, then generate a simulated WinForms monitor starter inside the project directory and verify fault, disconnected, and stale states without connecting to field devices.',
+            },
+            {
+              titleZh: '\u{1F4E1} \u6821\u9A8C Modbus TCP \u70B9\u8868\u4E0E\u7ED1\u5B9A\u6E05\u5355',
+              descZh: '\u6838\u5BF9 PDU \u96F6\u57FA\u5730\u5740\u5951\u7EA6\u3001\u754C\u9762\u63A7\u4EF6\u7ED1\u5B9A\u4E0E\u53EA\u8BFB\u5FEB\u7167\u89E3\u7801',
+              promptZh: '\u8BF7\u4F7F\u7528\u4E0A\u4F4D\u673A MCP \u68C0\u67E5\u5F53\u524D Modbus TCP \u5BC4\u5B58\u5668\u5951\u7EA6\u4E0E\u754C\u9762\u63A7\u4EF6\u7ED1\u5B9A\u6E05\u5355\uFF0C\u8BF4\u660E\u8BFB\u5199\u6240\u6709\u6743\u5E76\u505A\u53EA\u8BFB\u6821\u9A8C\uFF08\u4E0D\u6267\u884C\u73B0\u573A\u5199\u5165\uFF09\u3002',
+              titleEn: 'Audit Modbus TCP Contract & Bindings',
+              descEn: 'Validate 0-based PDU register map & UI bindings read-only',
+              promptEn: 'Use the Upper Computer MCP to validate the Modbus TCP register contract and UI control bindings in read-only mode without writing to field devices.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u4E0A\u4F4D\u673A\u5F00\u53D1\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684\u70B9\u8868/\u754C\u9762/\u901A\u4FE1\u8BCA\u65AD\u9700\u6C42',
+              promptZh: '',
+              titleEn: 'Custom Upper-Computer Task',
+              descEn: 'Start with a blank prompt and describe your task',
               promptEn: '',
             },
           ];
@@ -20046,7 +20453,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const features = isZh
           ? [
-              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 25 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA \u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
+              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 28 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
               { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA\u8F6F\u4EF6', desc: '\u652F\u6301\u9009\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u5B9E\u6218\u6A21\u677F\uFF1B\u63A5\u5165\u540E\u4E5F\u53EF\u5728\u4EFB\u610F\u5BF9\u8BDD\u6846\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5E76\u70B9\u9009\u5DF2\u8FDE\u63A5\u7684\u8F6F\u4EF6\uFF08\u5982 @Creo\u3001@SolidWorks\u3001@Ansys Workbench\uFF09\u3002' },
               { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
               { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
@@ -20054,7 +20461,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               { title: '6. \u4E94\u7AEF\u540C\u6B65\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u5957\u6388\u6743\u8986\u76D6 DeepSeek Harness / Antigravity / WorkBuddy / \u8C46\u5305 / ChatGPT\uFF0C\u652F\u6301\u4FDD\u7559\u914D\u7F6E\u4E00\u952E\u539F\u5730\u5347\u7EA7\u3002' },
             ]
           : [
-              { title: '1. Software Connections', desc: 'Auto-detects 25 CAD/CAE/EDA tools and provisions isolated runtimes and in-app plugins with one click.' },
+              { title: '1. Software Connections', desc: 'Auto-detects 28 CAD/CAE/EDA/IA tools and provisions isolated runtimes and in-app plugins with one click.' },
               { title: '2. Use in Chat & @ Mentions', desc: 'Pick a project folder and starter template, or type @ directly in any chat box to mention connected software (e.g. @Creo, @SolidWorks, @Ansys Workbench).' },
               { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts, parameters, and deliverables.' },
               { title: '4. Skills Manager', desc: 'Manage custom, template, and licensed domain skills so your Agent follows engineering conventions.' },
@@ -20114,6 +20521,15 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             titleEn: 'ERC/DRC Review + Gerber & BOM Export',
             promptZh: '\u8BF7\u4F7F\u7528 KiCad \u5BF9\u5F53\u524D\u5DE5\u7A0B\u8FD0\u884C ERC/DRC \u5BA1\u67E5\uFF0C\u5217\u51FA\u5168\u90E8\u9519\u8BEF\u4E0E\u4FEE\u590D\u5EFA\u8BAE\uFF0C\u5E76\u5728\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5BFC\u51FA Gerber\u3001\u94BB\u5B54\u4E0E BOM \u5236\u9020\u6587\u4EF6\u3002',
             promptEn: 'Use KiCad to run ERC/DRC on the active project, summarize fixes, and export Gerber, drill, and BOM outputs to the project directory.',
+          },
+          {
+            adapterId: 'siemens-tia-plc',
+            cat: 'ia',
+            tag: 'Siemens TIA PLC',
+            titleZh: '\u79BB\u7EBF\u68AF\u5F62\u56FE\u4E92\u9501\u6821\u9A8C\u4E0E\u8BBE\u8BA1\u62A5\u544A\u751F\u6210',
+            titleEn: 'Offline Ladder Interlock Audit & Report',
+            promptZh: '\u8BF7\u5148\u8C03\u7528 plc_bridge_health\uFF0C\u518D\u68C0\u67E5\u793A\u4F8B direction-design.json \u7684\u68AF\u5F62\u56FE\u903B\u8F91\u4E0E\u4E92\u9501\u6761\u4EF6\uFF0C\u5217\u51FA\u6BCF\u4E2A\u8F93\u51FA\u7684\u552F\u4E00\u5199\u5165\u8005\u5E76\u628A\u6821\u9A8C\u62A5\u544A\u653E\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+            promptEn: 'Call plc_bridge_health first, validate direction-design.json ladder interlocks and single-writer rules, and save the audit report to the project directory.',
           },
         ];
         const editionAdapters = (state && Array.isArray(state.adapters)) ? state.adapters : [];
@@ -23514,7 +23930,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<ul class="sk-comm-highlights">'
             + '<li>' + esc(isZh ? '\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE\uFF1A\u514D\u7BA1\u7406\u5458\u6743\u9650\u3001\u514D\u6539 PATH \u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12 / uv / Node 22 \u5230\u63D2\u4EF6\u4E13\u5C5E\u76EE\u5F55' : 'Zero-Admin Managed Runtime Engine: auto-installs isolated Python 3.12, uv, and Node 22 without touching global PATH') + '</li>'
             + '<li>' + esc(isZh ? '\u5168\u9879\u73AF\u5883\u4E0E\u4EE3\u7406\u8BCA\u65AD\uFF1A\u81EA\u52A8\u6392\u67E5 Python / uv / Node / Git\u3001\u6B8B\u7559\u6B7B\u4EE3\u7406\u7AEF\u53E3\u3001\u9AD8\u901F\u955C\u50CF\u6E90\u8FDE\u901A\u6027\u4E0E DSH \u914D\u7F6E\u51B2\u7A81' : 'Full runtime, stale proxy port, fast mirror reachability, and config collision diagnostics') + '</li>'
-            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 25 \u6B3E CAD/CAE/EDA \u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
+            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 28 \u6B3E CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
             + '</ul>'
             + '<div class="s-card-actions" style="padding-top:4px">'
             + '<button type="button" class="btn primary" data-doc-go-activate="1">' + esc(isZh ? '\u6FC0\u6D3B\u6388\u6743\u89E3\u9501' : 'Activate License') + '</button>'
@@ -24574,7 +24990,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
 // packages/mcp-server/src/mcp-hub.ts
 import { spawn as spawn5 } from "node:child_process";
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 import { existsSync as existsSync18 } from "node:fs";
 import { createInterface as createInterface2 } from "node:readline";
 function probeCacheSignature(launch) {
@@ -24589,7 +25005,7 @@ function formatHubToolName(adapterId, originalToolName) {
   const safeTool = originalToolName.replace(/[^A-Za-z0-9_-]/g, "_");
   const raw = `ea__${safeAdapter}__${safeTool}`;
   if (raw.length <= 64) return raw;
-  const hash = createHash5("sha256").update(`${adapterId}:${originalToolName}`).digest("hex").slice(0, 8);
+  const hash = createHash6("sha256").update(`${adapterId}:${originalToolName}`).digest("hex").slice(0, 8);
   return `${raw.slice(0, 55)}_${hash}`;
 }
 var PersistentMcpStdioClient = class {
@@ -25448,6 +25864,7 @@ function defaultSkillForCategory(category) {
   if (category === "cad") return "cad-connector";
   if (category === "cae") return "cae-connector";
   if (category === "eda") return "eda-connector";
+  if (category === "ia") return "ia-connector";
   return void 0;
 }
 var SOFTWARE_SEARCH_KEYWORDS = {
@@ -25475,7 +25892,10 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   "easyeda-pro": ["easyeda", "jlc", "lceda", "\u7ACB\u521B", "\u5609\u7ACB\u521B", "pcb", "\u539F\u7406\u56FE"],
   kicad: ["kicad", "pcb", "\u539F\u7406\u56FE", "\u7535\u8DEF"],
   "altium-designer": ["altium", "ad", "pcb", "\u539F\u7406\u56FE"],
-  ads: ["ads", "keysight", "\u5C04\u9891", "rf"]
+  ads: ["ads", "keysight", "\u5C04\u9891", "rf"],
+  "siemens-tia-plc": ["siemens", "plc", "tia", "portal", "step7", "lad", "ladder", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u68AF\u5F62\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
+  "siemens-tia-hmi": ["siemens", "hmi", "tia", "wincc", "panel", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u9762\u677F", "\u753B\u9762", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
+  "siemens-upper-computer": ["siemens", "upper", "modbus", "winforms", "vs", "visualstudio", "\u4E0A\u4F4D\u673A", "\u901A\u4FE1", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"]
 };
 var DSH_SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 function normalizeStringRecord(raw) {
@@ -28831,7 +29251,7 @@ function renderWizardHtml(editionTitle, editionSlug) {
 
     function renderTabs() {
       const cats = ['all', ...state.edition.categories];
-      const labels = { all: '\u5168\u90E8', cad: 'CAD', cae: 'CAE', eda: 'EDA' };
+      const labels = { all: '\u5168\u90E8', cad: 'CAD', cae: 'CAE', eda: 'EDA', ia: '\u5DE5\u4E1A\u81EA\u52A8\u5316' };
       document.getElementById('tabs').innerHTML = cats.map(c =>
         '<button class="tab ' + (activeCategory === c ? 'active' : '') + '" onclick="setCategory('' + c + '')">' + (labels[c] || c) + '</button>'
       ).join('');

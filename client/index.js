@@ -210,7 +210,7 @@ function normalizeMentionItems(raw) {
     const id = obj.id.trim();
     const title = typeof obj.title === "string" && obj.title.trim() ? obj.title.trim() : id;
     const titleZh = typeof obj.titleZh === "string" && obj.titleZh.trim() ? obj.titleZh.trim() : title;
-    const category = obj.category === "cad" || obj.category === "cae" || obj.category === "eda" || obj.category === "custom" ? obj.category : "custom";
+    const category = obj.category === "cad" || obj.category === "cae" || obj.category === "eda" || obj.category === "ia" || obj.category === "custom" ? obj.category : "custom";
     const kind = obj.kind === "custom" ? "custom" : "adapter";
     const mcpServerName = typeof obj.mcpServerName === "string" && obj.mcpServerName.trim() ? obj.mcpServerName.trim() : id;
     const connected = obj.connected === true;

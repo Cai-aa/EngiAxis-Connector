@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.6.29",
-  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
+  "version": "1.6.30",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "type": "module",
   "license": "Proprietary",
   "author": "EngiAxis",
@@ -19,7 +19,8 @@
     "mcp",
     "cad",
     "cae",
-    "eda"
+    "eda",
+    "ia"
   ],
   "engines": {
     "node": ">=20.17.0",

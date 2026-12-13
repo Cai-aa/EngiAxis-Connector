@@ -1,4 +1,4 @@
-# EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA) — DeepSeek Harness external dual-face bundle
+# EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA) — DeepSeek Harness external dual-face bundle
 # Install with: dsh plugin --profile web add <path-or-git-url>
 - insert:
     - id: engiaxis-connector-suite

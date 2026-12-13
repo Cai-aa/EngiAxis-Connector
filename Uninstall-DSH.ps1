@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Uninstall EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA) (engiaxis-connector-suite) from DeepSeek Harness (Windows).
+  Uninstall EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA + IA) (engiaxis-connector-suite) from DeepSeek Harness (Windows).
 #>
 [CmdletBinding(PositionalBinding=$false)]
 param(

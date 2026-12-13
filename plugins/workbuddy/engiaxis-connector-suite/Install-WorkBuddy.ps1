@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  One-click installer for EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA) on Tencent WorkBuddy Desktop (Windows).
+  One-click installer for EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA + IA) on Tencent WorkBuddy Desktop (Windows).
 #>
 [CmdletBinding(PositionalBinding=$false)]
 param(

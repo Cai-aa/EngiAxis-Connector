@@ -1,6 +1,6 @@
-# EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA)
+# EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.6.29` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.30` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -12,7 +12,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (18 Ready / 25 Total)
+## Supported Engineering Software (21 Ready / 28 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -41,6 +41,9 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **KiCad** | `kicad` | EDA | Ready | Open-source schematic and PCB EDA |
 | **Altium Designer** | `altium-designer` | EDA | Planned | High-speed multi-layer PCB design |
 | **Keysight ADS** | `ads` | EDA | Ready | RF, microwave, and high-speed EDA |
+| **Siemens TIA PLC** | `siemens-tia-plc` | IA | Ready | TIA Portal V21 ladder & PLC design |
+| **Siemens TIA HMI** | `siemens-tia-hmi` | IA | Ready | WinCC Classic screen & tag audit |
+| **Upper Computer (Visual Studio)** | `siemens-upper-computer` | IA | Ready | Modbus TCP & WinForms starter |
 
 ## Quick Start
 

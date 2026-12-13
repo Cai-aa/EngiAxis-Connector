@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-suite",
-  "version": "1.6.29",
-  "description": "三合一工程软件连接全能版，完整同步 EngiAxis 全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
-  "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
+  "version": "1.6.30",
+  "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 28 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
+  "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "author": {
     "name": "EngiAxis"
   },
@@ -18,7 +18,8 @@
     "connector",
     "cad",
     "cae",
-    "eda"
+    "eda",
+    "ia"
   ],
   "category": "mcp-app",
   "skills": "./skills",
@@ -28,10 +29,10 @@
     "ai.workbuddy": {
       "schemaVersion": "1.0.0",
       "display": {
-        "name": "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA）",
-        "name_en": "EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA)",
-        "description_zh": "三合一工程软件连接全能版，完整同步 EngiAxis 全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
-        "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 25 CAD, CAE, and EDA desktop software entries.",
+        "name": "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）",
+        "name_en": "EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)",
+        "description_zh": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 28 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
+        "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
         "examples_zh": [
           "打开 EngiAxis 软件连接面板，检测本机安装的 CAD/CAE/EDA 软件",
           "在 EngiAxis 案例空间浏览可复现的工程工作流",

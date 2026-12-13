@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  One-click setup for EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA) on Doubao Desktop (Windows).
+  One-click setup for EngiAxis Connector - All-in-One Suite (CAD + CAE + EDA + IA) on Doubao Desktop (Windows).
 #>
 [CmdletBinding(PositionalBinding=$false)]
 param(
