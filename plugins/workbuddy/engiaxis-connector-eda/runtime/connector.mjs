@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 // packages/mcp-server/src/cli.ts
-import { copyFileSync as copyFileSync3, existsSync as existsSync22, mkdirSync as mkdirSync17, readdirSync as readdirSync10, readFileSync as readFileSync18 } from "node:fs";
-import { dirname as dirname20, join as join21, resolve as resolve10 } from "node:path";
+import { copyFileSync as copyFileSync3, existsSync as existsSync23, mkdirSync as mkdirSync18, readdirSync as readdirSync10, readFileSync as readFileSync19 } from "node:fs";
+import { dirname as dirname21, join as join22, resolve as resolve10 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // packages/core/dist/editions.js
@@ -13118,11 +13118,132 @@ async function applyPluginUpdate(options) {
   }
 }
 
+// packages/core/dist/ui-preferences.js
+import { existsSync as existsSync18, mkdirSync as mkdirSync15, readFileSync as readFileSync16, writeFileSync as writeFileSync14 } from "node:fs";
+import { dirname as dirname18, join as join18 } from "node:path";
+var UI_SETTINGS_FILENAME = "ui-settings.json";
+function normalizeLocaleTag(raw) {
+  if (!raw || typeof raw !== "string")
+    return null;
+  const trimmed = raw.trim();
+  if (!trimmed)
+    return null;
+  const stripped = trimmed.split(".")[0]?.split("@")[0]?.trim() ?? "";
+  if (!stripped)
+    return null;
+  const lower = stripped.toLowerCase();
+  if (lower === "c" || lower === "posix")
+    return null;
+  return stripped.replace(/_/gu, "-");
+}
+function normalizeUiLanguagePreference(raw) {
+  if (typeof raw !== "string")
+    return null;
+  const lower = raw.trim().toLowerCase();
+  if (lower === "auto" || lower === "system" || lower === "default")
+    return "auto";
+  if (lower === "zh" || lower === "zh-cn" || lower === "zh-hans" || lower === "zh-tw" || lower === "zh-hk" || lower === "chinese")
+    return "zh";
+  if (lower === "en" || lower === "en-us" || lower === "en-gb" || lower === "english")
+    return "en";
+  return null;
+}
+function languageFromLocale(locale) {
+  const normalized = normalizeLocaleTag(locale);
+  if (!normalized)
+    return "en";
+  return normalized.toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+function detectSystemLocale(options = {}) {
+  const env = options.env ?? process.env;
+  const platform2 = options.platform ?? process.platform;
+  const envCandidates = [env.LC_ALL, env.LC_MESSAGES, env.LANG, env.LANGUAGE?.split(":")[0]];
+  const readIntlLocale = () => {
+    if (options.intlLocale !== void 0) {
+      return normalizeLocaleTag(options.intlLocale);
+    }
+    try {
+      return normalizeLocaleTag(Intl.DateTimeFormat().resolvedOptions().locale);
+    } catch {
+      return null;
+    }
+  };
+  if (platform2 !== "win32") {
+    for (const candidate of envCandidates) {
+      const normalized = normalizeLocaleTag(candidate);
+      if (normalized)
+        return normalized;
+    }
+    const intl2 = readIntlLocale();
+    if (intl2)
+      return intl2;
+    return "en-US";
+  }
+  const intl = readIntlLocale();
+  if (intl)
+    return intl;
+  for (const candidate of envCandidates) {
+    const normalized = normalizeLocaleTag(candidate);
+    if (normalized)
+      return normalized;
+  }
+  return "en-US";
+}
+function resolveUiSettingsPath(homeDir) {
+  return join18(homeDir, UI_SETTINGS_FILENAME);
+}
+function readUiLanguagePreference(homeDir) {
+  const settingsPath = resolveUiSettingsPath(homeDir);
+  if (!existsSync18(settingsPath))
+    return "auto";
+  try {
+    const parsed = JSON.parse(readFileSync16(settingsPath, "utf8"));
+    return normalizeUiLanguagePreference(parsed?.language) ?? "auto";
+  } catch {
+    return "auto";
+  }
+}
+function resolveUiLanguageState(homeDir, options = {}) {
+  const systemLocale = detectSystemLocale(options);
+  const systemLanguage = languageFromLocale(systemLocale);
+  const preference = homeDir ? readUiLanguagePreference(homeDir) : "auto";
+  const effective = preference === "auto" ? systemLanguage : preference;
+  return {
+    preference,
+    effective,
+    systemLocale,
+    systemLanguage
+  };
+}
+function saveUiLanguagePreference(homeDir, language, options = {}) {
+  const settingsPath = resolveUiSettingsPath(homeDir);
+  let existing = {};
+  if (existsSync18(settingsPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync16(settingsPath, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        existing = { ...parsed };
+      }
+    } catch {
+      existing = {};
+    }
+  }
+  mkdirSync15(dirname18(settingsPath), { recursive: true });
+  const next = {
+    ...existing,
+    language,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  writeFileSync14(settingsPath, `${JSON.stringify(next, null, 2)}
+`, "utf8");
+  return resolveUiLanguageState(homeDir, options);
+}
+
 // packages/mcp-server/src/mcp-server.ts
 import { execFile as execFile6 } from "node:child_process";
-import { existsSync as existsSync20, mkdirSync as mkdirSync16, statSync as statSync9, unwatchFile, watchFile } from "node:fs";
+import { existsSync as existsSync21, mkdirSync as mkdirSync17, statSync as statSync9, unwatchFile, watchFile } from "node:fs";
 import { homedir as homedir11 } from "node:os";
-import { dirname as dirname19, isAbsolute as isAbsolute7, join as join19, resolve as resolve9 } from "node:path";
+import { dirname as dirname20, isAbsolute as isAbsolute7, join as join20, resolve as resolve9 } from "node:path";
 import { createInterface as createInterface3 } from "node:readline";
 import { promisify as promisify5 } from "node:util";
 
@@ -13196,7 +13317,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.36";
+var CONNECTOR_VERSION = "1.6.37";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -13395,12 +13516,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
   const iconsJson = JSON.stringify(softwareIconsForEdition(edition));
   const caseCoversJson = JSON.stringify(caseCoversForEdition(edition));
   const initialCasesJson = JSON.stringify(projectCasesForLicense(edition, false));
+  const uiLanguage = options.uiLanguage ?? resolveUiLanguageState(options.homeDir);
+  const initialUiLanguageJson = JSON.stringify(uiLanguage);
+  const htmlLang = uiLanguage.effective === "zh" ? "zh-CN" : "en";
   const cacheKey = `engiaxis-connector:state:${edition}:v${CONNECTOR_VERSION}`;
   const caseLayoutKey = `engiaxis-connector:case-layout:${edition}`;
   const skillsLayoutKey = `engiaxis-connector:skills-layout:${edition}`;
+  const langPrefKey = "engiaxis-connector:ui-lang-pref:v1";
   const preloadTag = transport === "sidecar" ? '\n  <script src="/preload.js"></script>' : "";
   return `<!doctype html>
-<html lang="zh-CN" data-surface="${surface}" data-edition="${edition}" data-transport="${transport}" data-host="${primaryHost}">
+<html lang="${htmlLang}" data-surface="${surface}" data-edition="${edition}" data-transport="${transport}" data-host="${primaryHost}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14432,6 +14557,51 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       gap: 8px;
       flex-wrap: wrap;
       flex-shrink: 0;
+    }
+    .lang-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ea-divider);
+    }
+    .lang-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      flex-wrap: wrap;
+    }
+    .lang-seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ea-muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      white-space: nowrap;
+    }
+    .lang-seg-btn:hover { color: var(--ea-text); }
+    .lang-seg-btn.active {
+      background: var(--ea-bg);
+      color: var(--ea-text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .lang-system-hint {
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.45;
     }
 
     .host-grid {
@@ -18365,6 +18535,24 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="lic-feedback hidden" id="settingsLicenseFeedback" role="alert"></div>
             </div>
 
+            <div class="s-card" id="settingsLanguageCard">
+              <div class="s-card-head">
+                <div>
+                  <h2 class="s-card-title" id="secLangTitle">\u754C\u9762\u8BED\u8A00</h2>
+                  <p class="s-card-desc" id="secLangDesc">\u9ED8\u8BA4\u81EA\u52A8\u8BC6\u522B\u5E76\u8DDF\u968F\u7535\u8111\u7CFB\u7EDF\u8BED\u8A00\uFF0C\u4E5F\u53EF\u968F\u65F6\u624B\u52A8\u5207\u6362\u7B80\u4F53\u4E2D\u6587\u6216 English\u3002</p>
+                </div>
+                <span class="badge" id="settingsLangBadge">\u8DDF\u968F\u7CFB\u7EDF</span>
+              </div>
+              <div class="lang-picker-row">
+                <div class="lang-seg" id="langSegGroup" role="radiogroup" aria-label="Display Language">
+                  <button type="button" class="lang-seg-btn active" id="btnLangAuto" data-lang-pref="auto" role="radio" aria-checked="true">\u8DDF\u968F\u7CFB\u7EDF\uFF08\u9ED8\u8BA4\uFF09</button>
+                  <button type="button" class="lang-seg-btn" id="btnLangZh" data-lang-pref="zh" role="radio" aria-checked="false">\u7B80\u4F53\u4E2D\u6587</button>
+                  <button type="button" class="lang-seg-btn" id="btnLangEn" data-lang-pref="en" role="radio" aria-checked="false">English</button>
+                </div>
+                <div class="lang-system-hint" id="settingsLangSystemHint"></div>
+              </div>
+            </div>
+
             <div class="s-card" id="settingsUpdateCard">
               <div class="s-card-head">
                 <div>
@@ -18496,6 +18684,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const CACHE_KEY = ${JSON.stringify(cacheKey)};
       const CASE_LAYOUT_KEY = ${JSON.stringify(caseLayoutKey)};
       const SKILLS_LAYOUT_KEY = ${JSON.stringify(skillsLayoutKey)};
+      const LANG_PREF_KEY = ${JSON.stringify(langPrefKey)};
+      const INITIAL_UI_LANGUAGE = ${initialUiLanguageJson};
       const SOFTWARE_ICONS = ${iconsJson};
       const CASE_COVERS = ${caseCoversJson};
       const PURCHASE_POSTER = ${JSON.stringify(PURCHASE_POSTER_DATA_URI)};
@@ -18503,7 +18693,31 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const BLEED_ICONS = new Set(Object.keys(SOFTWARE_ICONS));
       const PROTOCOL_VERSION = '2026-01-26';
 
-      let isZh = (navigator.language || 'zh').toLowerCase().startsWith('zh');
+      let systemLocale = (INITIAL_UI_LANGUAGE && typeof INITIAL_UI_LANGUAGE.systemLocale === 'string' && INITIAL_UI_LANGUAGE.systemLocale)
+        ? INITIAL_UI_LANGUAGE.systemLocale
+        : (navigator.language || 'en-US');
+      let hasAuthoritativeSystemLocale = Boolean(INITIAL_UI_LANGUAGE && typeof INITIAL_UI_LANGUAGE.systemLocale === 'string' && INITIAL_UI_LANGUAGE.systemLocale);
+      let systemIsZh = INITIAL_UI_LANGUAGE && (INITIAL_UI_LANGUAGE.systemLanguage === 'zh' || INITIAL_UI_LANGUAGE.systemLanguage === 'en')
+        ? INITIAL_UI_LANGUAGE.systemLanguage === 'zh'
+        : String(systemLocale).toLowerCase().startsWith('zh');
+      let langPref = (INITIAL_UI_LANGUAGE && (INITIAL_UI_LANGUAGE.preference === 'auto' || INITIAL_UI_LANGUAGE.preference === 'zh' || INITIAL_UI_LANGUAGE.preference === 'en'))
+        ? INITIAL_UI_LANGUAGE.preference
+        : 'auto';
+      if (langPref === 'auto') {
+        try {
+          const cachedLangPref = localStorage.getItem(LANG_PREF_KEY);
+          if (cachedLangPref === 'zh' || cachedLangPref === 'en' || cachedLangPref === 'auto') {
+            langPref = cachedLangPref;
+          }
+        } catch {}
+      }
+      function computeEffectiveIsZh() {
+        if (langPref === 'zh') return true;
+        if (langPref === 'en') return false;
+        return systemIsZh;
+      }
+      let isZh = computeEffectiveIsZh();
+      document.documentElement.lang = isZh ? 'zh-CN' : 'en';
       let state = null;
       let activeView = 'connections';
       let activeFilter = 'all';
@@ -18969,7 +19183,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       function appendLog(msg) {
         const el = document.getElementById('logContent');
         const line = '[' + new Date().toLocaleTimeString() + '] ' + msg;
-        el.textContent = (el.textContent === '\u5C31\u7EEA\u3002' || !el.textContent) ? line : (el.textContent + '\\n' + line);
+        el.textContent = (el.textContent === '\u5C31\u7EEA\u3002' || el.textContent === 'Ready.' || !el.textContent) ? line : (el.textContent + '\\n' + line);
         el.scrollTop = el.scrollHeight;
       }
 
@@ -19157,7 +19371,126 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         document.getElementById('btnCopyExportJson').textContent = t('copyJsonBtn');
         document.getElementById('secLogTitle').textContent = t('secLogTitle');
         document.getElementById('btnClearLog').textContent = t('clearLog');
+        const logBoxEl = document.getElementById('logContent');
+        if (logBoxEl && (logBoxEl.textContent === '\u5C31\u7EEA\u3002' || logBoxEl.textContent === 'Ready.')) {
+          logBoxEl.textContent = isZh ? '\u5C31\u7EEA\u3002' : 'Ready.';
+        }
+        renderLanguageCard();
         document.getElementById('disclaimerFooter').textContent = t('disclaimer');
+      }
+
+      function renderLanguageCard() {
+        const titleEl = document.getElementById('secLangTitle');
+        const descEl = document.getElementById('secLangDesc');
+        const badgeEl = document.getElementById('settingsLangBadge');
+        const btnAuto = document.getElementById('btnLangAuto');
+        const btnZh = document.getElementById('btnLangZh');
+        const btnEn = document.getElementById('btnLangEn');
+        const hintEl = document.getElementById('settingsLangSystemHint');
+        if (titleEl) titleEl.textContent = isZh ? '\u754C\u9762\u8BED\u8A00' : 'Display Language';
+        if (descEl) descEl.textContent = isZh
+          ? '\u9ED8\u8BA4\u81EA\u52A8\u8BC6\u522B\u5E76\u8DDF\u968F\u7535\u8111\u7CFB\u7EDF\u8BED\u8A00\uFF0C\u4E5F\u53EF\u968F\u65F6\u624B\u52A8\u5207\u6362\u7B80\u4F53\u4E2D\u6587\u6216 English\uFF08\u8DE8\u7AEF\u81EA\u52A8\u8BB0\u5FC6\uFF09\u3002'
+          : 'Automatically matches your computer OS language by default, or switch manually between Simplified Chinese and English (persisted across hosts).';
+        const sysName = systemIsZh
+          ? (isZh ? '\u7B80\u4F53\u4E2D\u6587' : 'Simplified Chinese')
+          : 'English';
+        if (badgeEl) {
+          if (langPref === 'auto') {
+            badgeEl.textContent = isZh ? ('\u8DDF\u968F\u7CFB\u7EDF \xB7 ' + sysName) : ('System \xB7 ' + sysName);
+          } else if (langPref === 'zh') {
+            badgeEl.textContent = '\u7B80\u4F53\u4E2D\u6587';
+          } else {
+            badgeEl.textContent = 'English';
+          }
+        }
+        if (btnAuto) {
+          btnAuto.textContent = isZh ? '\u8DDF\u968F\u7CFB\u7EDF\uFF08\u9ED8\u8BA4\uFF09' : 'System Default';
+          btnAuto.classList.toggle('active', langPref === 'auto');
+          btnAuto.setAttribute('aria-checked', String(langPref === 'auto'));
+        }
+        if (btnZh) {
+          btnZh.textContent = '\u7B80\u4F53\u4E2D\u6587';
+          btnZh.classList.toggle('active', langPref === 'zh');
+          btnZh.setAttribute('aria-checked', String(langPref === 'zh'));
+        }
+        if (btnEn) {
+          btnEn.textContent = 'English';
+          btnEn.classList.toggle('active', langPref === 'en');
+          btnEn.setAttribute('aria-checked', String(langPref === 'en'));
+        }
+        if (hintEl) {
+          hintEl.textContent = isZh
+            ? ('\u68C0\u6D4B\u5230\u7535\u8111\u7CFB\u7EDF\u8BED\u8A00\uFF1A' + sysName + '\uFF08' + systemLocale + '\uFF09')
+            : ('Detected computer OS language: ' + sysName + ' (' + systemLocale + ')');
+        }
+      }
+
+      function rerenderAllViewsForLanguage() {
+        document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        applyStaticLabels();
+        if (state) {
+          render();
+          renderCaseSpace();
+          renderDoctorView();
+          renderSkillsView();
+          renderUpdateCard();
+          if (IS_DSH_HOST) {
+            renderMcpManager();
+            if (mcpSubtab === 'migrate') renderMcpMigrate();
+          }
+          if (selectedAdapterId) renderDetailModal();
+          if (selectedCaseId) renderCaseModal();
+        } else {
+          renderOnboardingStrip();
+          renderCaseSpace();
+        }
+        if (activeView === 'guide') renderGuideView();
+      }
+
+      async function setUiLanguagePreference(nextPref, persist) {
+        const cleanPref = (nextPref === 'zh' || nextPref === 'en') ? nextPref : 'auto';
+        const prevZh = isZh;
+        const prevPref = langPref;
+        langPref = cleanPref;
+        isZh = computeEffectiveIsZh();
+        try { localStorage.setItem(LANG_PREF_KEY, cleanPref); } catch {}
+        if (prevZh !== isZh || prevPref !== cleanPref) {
+          rerenderAllViewsForLanguage();
+        } else {
+          renderLanguageCard();
+        }
+        if (!persist) return;
+        try {
+          const res = await callTool('connector_set_language', { language: cleanPref });
+          const nextLang = res && res.uiLanguage;
+          if (nextLang && typeof nextLang === 'object') {
+            if (typeof nextLang.systemLocale === 'string' && nextLang.systemLocale) {
+              systemLocale = nextLang.systemLocale;
+              hasAuthoritativeSystemLocale = true;
+            }
+            if (nextLang.systemLanguage === 'zh' || nextLang.systemLanguage === 'en') {
+              systemIsZh = nextLang.systemLanguage === 'zh';
+            }
+            if (nextLang.preference === 'auto' || nextLang.preference === 'zh' || nextLang.preference === 'en') {
+              langPref = nextLang.preference;
+            }
+            const resolvedZh = computeEffectiveIsZh();
+            if (resolvedZh !== isZh) {
+              isZh = resolvedZh;
+              rerenderAllViewsForLanguage();
+            } else {
+              renderLanguageCard();
+            }
+          }
+          toast(isZh
+            ? (cleanPref === 'auto' ? '\u5DF2\u5207\u6362\u4E3A\u8DDF\u968F\u7CFB\u7EDF\u8BED\u8A00' : '\u754C\u9762\u8BED\u8A00\u5DF2\u5207\u6362\u4E3A\u7B80\u4F53\u4E2D\u6587')
+            : (cleanPref === 'auto' ? 'Switched to system default language' : 'Display language switched to English'));
+          appendLog(isZh
+            ? ('\u754C\u9762\u8BED\u8A00\u5DF2\u4FDD\u5B58\uFF1A' + (cleanPref === 'auto' ? ('\u8DDF\u968F\u7CFB\u7EDF (' + systemLocale + ')') : cleanPref))
+            : ('Saved display language: ' + (cleanPref === 'auto' ? ('system (' + systemLocale + ')') : cleanPref)));
+        } catch (err) {
+          appendLog((isZh ? '\u4FDD\u5B58\u8BED\u8A00\u8BBE\u7F6E\u5931\u8D25\uFF1A' : 'Failed to save language preference: ') + (err && err.message ? err.message : String(err)));
+        }
       }
 
       function applyHostContext(ctx) {
@@ -19165,13 +19498,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (ctx.theme === 'dark' || ctx.theme === 'light') {
           document.documentElement.setAttribute('data-theme', ctx.theme);
         }
-        if (typeof ctx.locale === 'string' && ctx.locale) {
-          isZh = ctx.locale.toLowerCase().startsWith('zh');
-          applyStaticLabels();
-          if (state) render();
-          else {
-            renderOnboardingStrip();
-            if (activeView === 'guide') renderGuideView();
+        if (typeof ctx.locale === 'string' && ctx.locale && langPref === 'auto' && !hasAuthoritativeSystemLocale) {
+          const nextZh = ctx.locale.toLowerCase().startsWith('zh');
+          if (nextZh !== isZh) {
+            isZh = nextZh;
+            rerenderAllViewsForLanguage();
           }
         }
         if (ctx.styles && ctx.styles.variables && typeof ctx.styles.variables === 'object') {
@@ -19476,6 +19807,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           void refreshDshSkills(true);
         }
         if (activeView === 'settings') {
+          renderLanguageCard();
           renderUpdateCard();
         }
       }
@@ -19483,6 +19815,28 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       function setState(next) {
         if (!next || !Array.isArray(next.adapters)) return;
         state = next;
+        if (next.uiLanguage && typeof next.uiLanguage === 'object') {
+          const ul = next.uiLanguage;
+          if (typeof ul.systemLocale === 'string' && ul.systemLocale) {
+            systemLocale = ul.systemLocale;
+            hasAuthoritativeSystemLocale = true;
+          }
+          if (ul.systemLanguage === 'zh' || ul.systemLanguage === 'en') {
+            systemIsZh = ul.systemLanguage === 'zh';
+          }
+          if (ul.preference === 'auto' || ul.preference === 'zh' || ul.preference === 'en') {
+            langPref = ul.preference;
+            try { localStorage.setItem(LANG_PREF_KEY, langPref); } catch {}
+          }
+          const nextZh = computeEffectiveIsZh();
+          if (nextZh !== isZh) {
+            isZh = nextZh;
+            document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+            applyStaticLabels();
+          } else {
+            renderLanguageCard();
+          }
+        }
         if (IS_DSH_HOST && next.dshMcp && Array.isArray(next.dshMcp.servers)) {
           mcpManagerData = next.dshMcp;
         }
@@ -24550,6 +24904,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         });
       }
 
+      const langSegGroupEl = document.getElementById('langSegGroup');
+      if (langSegGroupEl) {
+        langSegGroupEl.addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-lang-pref]');
+          if (!btn) return;
+          const pref = btn.getAttribute('data-lang-pref');
+          if (pref === 'auto' || pref === 'zh' || pref === 'en') {
+            void setUiLanguagePreference(pref, true);
+          }
+        });
+      }
       const btnCheckUpdEl = document.getElementById('btnCheckUpdate');
       if (btnCheckUpdEl) btnCheckUpdEl.addEventListener('click', function () { void checkForPluginUpdate(true, false); });
       const btnApplyUpdEl = document.getElementById('btnApplyUpdate');
@@ -25075,22 +25440,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             if (msg.theme === 'dark' || msg.theme === 'light') {
               document.documentElement.setAttribute('data-theme', msg.theme);
             }
-            if (typeof msg.lang === 'string') {
+            if (typeof msg.lang === 'string' && langPref === 'auto' && !hasAuthoritativeSystemLocale) {
               const nextZh = msg.lang.toLowerCase().startsWith('zh');
               if (nextZh !== isZh) {
                 isZh = nextZh;
-                applyStaticLabels();
-                render();
-                renderOnboardingStrip();
-                renderCaseSpace();
-                renderDoctorView();
-                renderSkillsView();
-                renderUpdateCard();
-                if (activeView === 'guide') renderGuideView();
-                if (IS_DSH_HOST) {
-                  renderMcpManager();
-                  if (mcpSubtab === 'migrate') renderMcpMigrate();
-                }
+                rerenderAllViewsForLanguage();
               }
             }
           } else if (msg.type === resultType && typeof msg.requestId === 'string') {
@@ -25163,7 +25517,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 // packages/mcp-server/src/mcp-hub.ts
 import { spawn as spawn5 } from "node:child_process";
 import { createHash as createHash6 } from "node:crypto";
-import { existsSync as existsSync18 } from "node:fs";
+import { existsSync as existsSync19 } from "node:fs";
 import { createInterface as createInterface2 } from "node:readline";
 function probeCacheSignature(launch) {
   return JSON.stringify([launch.command, launch.args]);
@@ -25522,15 +25876,15 @@ var DoubaoMcpHub = class {
 };
 function isPathCommandMissing(command) {
   const looksLikePath = command.includes("/") || command.includes("\\");
-  return looksLikePath && !existsSync18(command);
+  return looksLikePath && !existsSync19(command);
 }
 
 // packages/mcp-server/src/workbuddy-ui.ts
 import { spawn as spawn6 } from "node:child_process";
 import { randomBytes as randomBytes2, timingSafeEqual } from "node:crypto";
-import { existsSync as existsSync19, mkdirSync as mkdirSync15, readFileSync as readFileSync16, writeFileSync as writeFileSync14 } from "node:fs";
+import { existsSync as existsSync20, mkdirSync as mkdirSync16, readFileSync as readFileSync17, writeFileSync as writeFileSync15 } from "node:fs";
 import { createServer } from "node:http";
-import { dirname as dirname18, join as join18 } from "node:path";
+import { dirname as dirname19, join as join19 } from "node:path";
 var MAX_BODY_BYTES = 128 * 1024;
 var DEFAULT_WORKBUDDY_UI_PORT = 48765;
 var DEFAULT_DOUBAO_UI_PORT = DOUBAO_DEFAULT_UI_PORT;
@@ -25552,11 +25906,11 @@ function resolveOrCreateWorkBuddyUiToken(options = {}) {
     return { token: fromEnv, persistent: true };
   }
   const defaultFilename = host === "doubao" ? DOUBAO_UI_TOKEN_FILENAME : WORKBUDDY_UI_TOKEN_FILENAME;
-  const tokenFilePath = options.tokenFilePath ?? join18(options.homeDir ?? defaultConnectorHomeDir(), defaultFilename);
+  const tokenFilePath = options.tokenFilePath ?? join19(options.homeDir ?? defaultConnectorHomeDir(), defaultFilename);
   const readExisting = () => {
-    if (!existsSync19(tokenFilePath)) return null;
+    if (!existsSync20(tokenFilePath)) return null;
     try {
-      const content = readFileSync16(tokenFilePath, "utf8").trim();
+      const content = readFileSync17(tokenFilePath, "utf8").trim();
       return isValidToken(content) ? content : null;
     } catch {
       return null;
@@ -25568,10 +25922,10 @@ function resolveOrCreateWorkBuddyUiToken(options = {}) {
   }
   const generated = randomBytes2(24).toString("hex");
   try {
-    mkdirSync15(dirname18(tokenFilePath), { recursive: true, mode: 448 });
-    if (!existsSync19(tokenFilePath)) {
+    mkdirSync16(dirname19(tokenFilePath), { recursive: true, mode: 448 });
+    if (!existsSync20(tokenFilePath)) {
       try {
-        writeFileSync14(tokenFilePath, `${generated}
+        writeFileSync15(tokenFilePath, `${generated}
 `, { encoding: "utf8", mode: 384, flag: "wx" });
         return { token: generated, persistent: true, tokenFilePath };
       } catch (err) {
@@ -25582,7 +25936,7 @@ function resolveOrCreateWorkBuddyUiToken(options = {}) {
         throw err;
       }
     }
-    writeFileSync14(tokenFilePath, `${generated}
+    writeFileSync15(tokenFilePath, `${generated}
 `, { encoding: "utf8", mode: 384 });
     return { token: generated, persistent: true, tokenFilePath };
   } catch {
@@ -25690,7 +26044,7 @@ async function waitForPortRelease(port, maxWaitMs = 2e3) {
   }
 }
 async function spawnDetachedDoubaoUiDaemon(edition, spec, port, homeDir) {
-  if (!existsSync19(spec.connectorJsPath)) return false;
+  if (!existsSync20(spec.connectorJsPath)) return false;
   const nodeBin = spec.nodeExecutable?.trim() || process.execPath;
   const args = [
     spec.connectorJsPath,
@@ -25788,7 +26142,8 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
   }
   const html = renderMcpAppHtml(edition, "global", {
     transport: host,
-    primaryHost: host
+    primaryHost: host,
+    ...options.homeDir ? { homeDir: options.homeDir } : {}
   });
   let listeningPort = 0;
   const server = createServer((req, res) => {
@@ -26183,7 +26538,7 @@ var ConnectorMcpServer = class {
     return this.config.primaryHost ?? "chatgpt";
   }
   resolvePluginRoot() {
-    return this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname19(this.config.bundledMcpDir) : void 0);
+    return this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname20(this.config.bundledMcpDir) : void 0);
   }
   isCategoryLicensed(category) {
     const state = this.resolveLicenseState();
@@ -26202,9 +26557,9 @@ var ConnectorMcpServer = class {
   ensureWorkBuddyLoopback() {
     if (!this.workbuddyLoopback) {
       const pluginRoot = this.resolvePluginRoot();
-      const connectorJsPath = pluginRoot ? join19(pluginRoot, "runtime", "connector.mjs") : void 0;
+      const connectorJsPath = pluginRoot ? join20(pluginRoot, "runtime", "connector.mjs") : void 0;
       const canAutoSpawnDaemon = Boolean(
-        this.isDoubaoPrimary() && this.stdioActive && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1" && pluginRoot && connectorJsPath && existsSync20(connectorJsPath)
+        this.isDoubaoPrimary() && this.stdioActive && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1" && pluginRoot && connectorJsPath && existsSync21(connectorJsPath)
       );
       this.workbuddyLoopback = startWorkBuddyLoopbackServer(this.config.edition, this, {
         host: this.isDoubaoPrimary() ? "doubao" : "workbuddy",
@@ -26218,7 +26573,7 @@ var ConnectorMcpServer = class {
     if (!this.isDoubaoPrimary() || this.watchedDoubaoFiles.length > 0) return;
     const paths = [
       this.resolveTargetDoubaoHubConfigPath(),
-      join19(this.config.homeDir, "provisioned.json")
+      join20(this.config.homeDir, "provisioned.json")
     ];
     for (const filePath of paths) {
       this.watchedDoubaoFiles.push(filePath);
@@ -26473,6 +26828,23 @@ var ConnectorMcpServer = class {
             install_plugin: {
               type: "boolean",
               description: "When true and software_id has a managed in-app plugin (such as AutoCAD), immediately build and install the in-app plugin after saving."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "connector_set_language",
+        title: "Set Display Language",
+        description: 'Persist the EngiAxis Connector UI display language preference: "auto" (match computer OS system language), "zh" (Simplified Chinese), or "en" (English).',
+        inputSchema: {
+          type: "object",
+          required: ["language"],
+          properties: {
+            language: {
+              type: "string",
+              enum: ["auto", "zh", "en"],
+              description: 'Preferred UI language ("auto" follows the computer OS locale, "zh" for Simplified Chinese, "en" for English).'
             }
           },
           additionalProperties: false
@@ -27265,7 +27637,8 @@ var ConnectorMcpServer = class {
           mimeType: MCP_APP_MIME_TYPE,
           text: renderMcpAppHtml(this.config.edition, surface, {
             transport: "mcp-app",
-            primaryHost: this.isDoubaoPrimary() ? "doubao" : "chatgpt"
+            primaryHost: this.isDoubaoPrimary() ? "doubao" : "chatgpt",
+            homeDir: this.config.homeDir
           }),
           _meta: {
             "openai/ui": {
@@ -27542,14 +27915,16 @@ var ConnectorMcpServer = class {
     const dshSkills = this.buildDshSkillsPayload();
     const primaryHost = this.resolvePrimaryHost();
     const pluginRoot = this.resolvePluginRoot();
-    const autoUpdateSupported = (primaryHost === "antigravity" || primaryHost === "workbuddy") && Boolean(pluginRoot && existsSync20(join19(pluginRoot, "runtime", "connector.mjs")));
+    const autoUpdateSupported = (primaryHost === "antigravity" || primaryHost === "workbuddy") && Boolean(pluginRoot && existsSync21(join20(pluginRoot, "runtime", "connector.mjs")));
     const cachedUpdate = getCachedPluginUpdate(this.config.edition, primaryHost, CONNECTOR_VERSION);
+    const uiLanguage = resolveUiLanguageState(this.config.homeDir);
     return {
       version: CONNECTOR_VERSION,
       edition: EDITION_SPECS[this.config.edition],
       primaryHost,
       homeDir: this.config.homeDir,
-      defaultProjectsRoot: join19(homedir11(), "EngiAxis-Projects"),
+      defaultProjectsRoot: join20(homedir11(), "EngiAxis-Projects"),
+      uiLanguage,
       autoUpdateSupported,
       ...cachedUpdate ? { update: cachedUpdate } : {},
       license,
@@ -27562,24 +27937,24 @@ var ConnectorMcpServer = class {
     };
   }
   async buildCasePromptContext(adapters) {
-    const pluginRoot = this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname19(this.config.bundledMcpDir) : void 0);
+    const pluginRoot = this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname20(this.config.bundledMcpDir) : void 0);
     const detectedExecutables = {};
     const fluentAdapter = adapters?.find((a) => a.id === "ansys-fluent");
-    if (fluentAdapter?.appInstalled && fluentAdapter.appDetail && existsSync20(fluentAdapter.appDetail)) {
+    if (fluentAdapter?.appInstalled && fluentAdapter.appDetail && existsSync21(fluentAdapter.appDetail)) {
       detectedExecutables["ansys-fluent"] = fluentAdapter.appDetail;
     } else if (!adapters) {
       const probe = await detectSoftwareExecutable("ansys-fluent", this.config.executablePaths?.["ansys-fluent"]);
-      if (probe.installed && probe.detail && existsSync20(probe.detail)) {
+      if (probe.installed && probe.detail && existsSync21(probe.detail)) {
         detectedExecutables["ansys-fluent"] = probe.detail;
       }
     }
     const runtimePythons = {};
     const regFluent = this.provisioner.readRegistry()["ansys-fluent"];
-    if (regFluent?.command && existsSync20(regFluent.command)) {
+    if (regFluent?.command && existsSync21(regFluent.command)) {
       runtimePythons["ansys-fluent"] = regFluent.command;
     } else {
-      const candidatePy = runtimePythonPath(join19(this.config.homeDir, "runtimes"), "ansys-fluent");
-      if (existsSync20(candidatePy)) runtimePythons["ansys-fluent"] = candidatePy;
+      const candidatePy = runtimePythonPath(join20(this.config.homeDir, "runtimes"), "ansys-fluent");
+      if (existsSync21(candidatePy)) runtimePythons["ansys-fluent"] = candidatePy;
     }
     return {
       homeDir: this.config.homeDir,
@@ -27624,7 +27999,7 @@ var ConnectorMcpServer = class {
       const managedByName = this.dshBridge ? new Map(this.dshBridge.listManagedServers().map((row) => [row.name, row])) : null;
       const out = [];
       for (const record of Object.values(registry)) {
-        if (!allowed.has(record.id) || !existsSync20(record.command)) continue;
+        if (!allowed.has(record.id) || !existsSync21(record.command)) continue;
         const row = managedByName ? resolveAdapterHostServerNames(record.id).map((alias) => managedByName.get(alias)).find(Boolean) : void 0;
         const enabled = row ? row.configured && row.status.state !== "disabled" : true;
         if (!includeDisabled && !enabled) continue;
@@ -27640,11 +28015,11 @@ var ConnectorMcpServer = class {
       }
       return out;
     }
-    const hostRead = this.isAntigravityPrimary() ? existsSync20(this.resolveTargetAntigravityConfigPath()) ? readAntigravityMcpServers(this.resolveTargetAntigravityConfigPath()) : null : this.isWorkBuddyPrimary() ? existsSync20(this.resolveTargetWorkBuddyConfigPath()) ? readWorkBuddyMcpServers(this.resolveTargetWorkBuddyConfigPath()) : null : this.isDoubaoPrimary() ? existsSync20(this.resolveTargetDoubaoHubConfigPath()) ? readDoubaoHubMcpServers(this.resolveTargetDoubaoHubConfigPath()) : null : existsSync20(this.resolveTargetCodexConfigPath()) ? readChatGptDesktopMcpServers(this.resolveTargetCodexConfigPath()) : null;
+    const hostRead = this.isAntigravityPrimary() ? existsSync21(this.resolveTargetAntigravityConfigPath()) ? readAntigravityMcpServers(this.resolveTargetAntigravityConfigPath()) : null : this.isWorkBuddyPrimary() ? existsSync21(this.resolveTargetWorkBuddyConfigPath()) ? readWorkBuddyMcpServers(this.resolveTargetWorkBuddyConfigPath()) : null : this.isDoubaoPrimary() ? existsSync21(this.resolveTargetDoubaoHubConfigPath()) ? readDoubaoHubMcpServers(this.resolveTargetDoubaoHubConfigPath()) : null : existsSync21(this.resolveTargetCodexConfigPath()) ? readChatGptDesktopMcpServers(this.resolveTargetCodexConfigPath()) : null;
     const existingHost = hostRead && hostRead.exists ? new Map(hostRead.servers.map((s) => [s.name, s])) : null;
     const byCanonicalId = /* @__PURE__ */ new Map();
     for (const record of Object.values(registry)) {
-      if (!allowed.has(record.id) || !existsSync20(record.command)) continue;
+      if (!allowed.has(record.id) || !existsSync21(record.command)) continue;
       const aliases = resolveAdapterHostServerNames(record.id);
       const existingEntry = existingHost ? aliases.map((alias) => existingHost.get(alias)).find(Boolean) : void 0;
       if (existingHost && !existingEntry) continue;
@@ -27702,7 +28077,7 @@ var ConnectorMcpServer = class {
     const syncTo = (hostId) => {
       if (hostId === "chatgpt") {
         const nonCanonicalAliases = resolveAdapterHostServerNames(record.id).filter((alias) => alias !== record.id);
-        if (nonCanonicalAliases.length > 0 && existsSync20(codexPath)) {
+        if (nonCanonicalAliases.length > 0 && existsSync21(codexPath)) {
           removeChatGptDesktopServers(nonCanonicalAliases, codexPath);
         }
         results.chatgpt = syncChatGptDesktopConfig([server], codexPath);
@@ -27873,10 +28248,10 @@ var ConnectorMcpServer = class {
           env: outcome.record.env,
           enabled: true
         }];
-        if (!existsSync20(dbPath)) {
+        if (!existsSync21(dbPath)) {
           const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
           for (const rec of Object.values(this.provisioner.readRegistry())) {
-            if (rec.id === outcome.record.id || !allowedIds.has(rec.id) || !existsSync20(rec.command)) continue;
+            if (rec.id === outcome.record.id || !allowedIds.has(rec.id) || !existsSync21(rec.command)) continue;
             toSync.push({
               name: rec.id,
               command: rec.command,
@@ -27942,7 +28317,7 @@ var ConnectorMcpServer = class {
           }
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync20(record.command)) {
+          if (!record || !existsSync21(record.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           const upserted = await this.dshBridge.upsertServer(record);
@@ -27956,10 +28331,10 @@ var ConnectorMcpServer = class {
         }
       } else if (this.isDoubaoPrimary()) {
         const dbPath = this.resolveTargetDoubaoHubConfigPath();
-        if (!existsSync20(dbPath)) {
+        if (!existsSync21(dbPath)) {
           const registry = this.provisioner.readRegistry();
           const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
-          const seeded = Object.values(registry).filter((r) => allowedIds.has(r.id) && existsSync20(r.command)).map((r) => ({
+          const seeded = Object.values(registry).filter((r) => allowedIds.has(r.id) && existsSync21(r.command)).map((r) => ({
             name: r.id,
             command: r.command,
             args: r.args,
@@ -27976,7 +28351,7 @@ var ConnectorMcpServer = class {
           toggleDoubaoHubMcpServer(current.hostServerName, enabled, dbPath);
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync20(record.command)) {
+          if (!record || !existsSync21(record.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncDoubaoHubConfig([{
@@ -27998,7 +28373,7 @@ var ConnectorMcpServer = class {
           toggleWorkBuddyMcpServer(current.hostServerName, enabled, wbPath);
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync20(record.command)) {
+          if (!record || !existsSync21(record.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncWorkBuddyDesktopConfig([{
@@ -28016,7 +28391,7 @@ var ConnectorMcpServer = class {
           toggleAntigravityMcpServer(current.hostServerName, enabled, explicitAgPath);
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync20(record.command)) {
+          if (!record || !existsSync21(record.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncAgentHost("antigravity", [{
@@ -28035,7 +28410,7 @@ var ConnectorMcpServer = class {
           toggleChatGptDesktopServer(current.hostServerName, enabled, targetConfigPath);
         } else if (enabled) {
           const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync20(record.command)) {
+          if (!record || !existsSync21(record.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncChatGptDesktopConfig([{
@@ -28082,7 +28457,7 @@ var ConnectorMcpServer = class {
         }
       } else if (this.config.codexConfigPath !== null) {
         const targetConfigPath = this.resolveTargetCodexConfigPath();
-        if (existsSync20(targetConfigPath)) {
+        if (existsSync21(targetConfigPath)) {
           removeChatGptDesktopServers(resolveAdapterHostServerNames(id), targetConfigPath);
         }
       }
@@ -28142,25 +28517,33 @@ var ConnectorMcpServer = class {
         ...payload
       }, !ok);
     }
+    if (name === "connector_set_language") {
+      const normalized = normalizeUiLanguagePreference(rawArgs.language);
+      if (!normalized) {
+        return jsonText({ ok: false, error: 'Invalid language preference. Expected "auto", "zh", or "en".' }, true);
+      }
+      const uiLanguage = saveUiLanguagePreference(this.config.homeDir, normalized);
+      return jsonText({ ok: true, uiLanguage });
+    }
     if (name === "connector_pick_directory") {
       const title = typeof rawArgs.title === "string" && rawArgs.title.trim() ? rawArgs.title.trim().slice(0, 120) : "\u9009\u62E9\u5DE5\u7A0B\u9879\u76EE\u6587\u4EF6\u5939";
-      const initialDir = typeof rawArgs.initial_dir === "string" && rawArgs.initial_dir.trim() ? rawArgs.initial_dir.trim().replace(/^"+|"+$/g, "") : join19(homedir11(), "EngiAxis-Projects");
+      const initialDir = typeof rawArgs.initial_dir === "string" && rawArgs.initial_dir.trim() ? rawArgs.initial_dir.trim().replace(/^"+|"+$/g, "") : join20(homedir11(), "EngiAxis-Projects");
       const picked = await pickNativeDirectory(title, initialDir);
       return jsonText(picked, !picked.ok);
     }
     if (name === "connector_prepare_project_dir") {
       const mode = rawArgs.mode === "existing" ? "existing" : "new";
-      const defaultRoot = join19(homedir11(), "EngiAxis-Projects");
+      const defaultRoot = join20(homedir11(), "EngiAxis-Projects");
       if (mode === "existing") {
         const rawPath = typeof rawArgs.path === "string" ? rawArgs.path.trim().replace(/^"+|"+$/g, "") : "";
         if (!rawPath) {
           return jsonText({ ok: false, error: "\u8BF7\u9009\u62E9\u6216\u8F93\u5165\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u8DEF\u5F84\u3002" }, true);
         }
         const target2 = isAbsolute7(rawPath) ? resolve9(rawPath) : resolve9(defaultRoot, rawPath);
-        if (!existsSync20(target2)) {
+        if (!existsSync21(target2)) {
           if (rawArgs.create_if_missing === true) {
             try {
-              mkdirSync16(target2, { recursive: true });
+              mkdirSync17(target2, { recursive: true });
               return jsonText({ ok: true, path: target2, created: true });
             } catch (err) {
               return jsonText({ ok: false, error: `\u65E0\u6CD5\u521B\u5EFA\u76EE\u5F55 ${target2}\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
@@ -28184,10 +28567,10 @@ var ConnectorMcpServer = class {
       const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
       const rawName = typeof rawArgs.folder_name === "string" ? rawArgs.folder_name.trim() : "";
       const sanitizedName = rawName.replace(/[<>:"/\\|?*\x00-\x1f]+/gu, "-").replace(/^\.+|\.+$/gu, "").trim() || `${softwareSlug}-${stamp}`;
-      const target = join19(baseDir, sanitizedName);
+      const target = join20(baseDir, sanitizedName);
       try {
-        const existed = existsSync20(target);
-        mkdirSync16(target, { recursive: true });
+        const existed = existsSync21(target);
+        mkdirSync17(target, { recursive: true });
         return jsonText({ ok: true, path: target, created: !existed });
       } catch (err) {
         return jsonText({ ok: false, error: `\u521B\u5EFA\u9879\u76EE\u76EE\u5F55\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
@@ -29075,7 +29458,7 @@ async function pickNativeDirectory(title, initialDir) {
     }
     for (const [cmd, args] of [
       ["zenity", ["--file-selection", "--directory", `--title=${title}`]],
-      ["kdialog", ["--getexistingdirectory", existsSync20(initialDir) ? initialDir : homedir11(), "--title", title]]
+      ["kdialog", ["--getexistingdirectory", existsSync21(initialDir) ? initialDir : homedir11(), "--title", title]]
     ]) {
       try {
         const { stdout } = await execFileAsync5(cmd, [...args], { timeout: 18e4 });
@@ -29098,10 +29481,10 @@ async function pickNativeDirectory(title, initialDir) {
 // packages/mcp-server/src/sidecar-server.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
 import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-import { existsSync as existsSync21, readFileSync as readFileSync17 } from "node:fs";
+import { existsSync as existsSync22, readFileSync as readFileSync18 } from "node:fs";
 import { createServer as createServer2 } from "node:http";
 import { homedir as homedir12 } from "node:os";
-import { join as join20 } from "node:path";
+import { join as join21 } from "node:path";
 var MAX_BODY_BYTES2 = 128 * 1024;
 var FALLBACK_PRELOAD_JS = [
   "(function(){",
@@ -29119,13 +29502,13 @@ var FALLBACK_PRELOAD_JS = [
 ].join("\n");
 function loadOfficialPreloadJs(env) {
   const candidates = [
-    env.ANTIGRAVITY_APP_DATA_DIR ? join20(env.ANTIGRAVITY_APP_DATA_DIR, "lib", "node_modules", "sidecar_sdk", "preload.js") : "",
-    join20(homedir12(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
+    env.ANTIGRAVITY_APP_DATA_DIR ? join21(env.ANTIGRAVITY_APP_DATA_DIR, "lib", "node_modules", "sidecar_sdk", "preload.js") : "",
+    join21(homedir12(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
   ].filter(Boolean);
   for (const candidate of candidates) {
-    if (existsSync21(candidate)) {
+    if (existsSync22(candidate)) {
       try {
-        return readFileSync17(candidate, "utf8");
+        return readFileSync18(candidate, "utf8");
       } catch {
       }
     }
@@ -29181,7 +29564,8 @@ async function startSidecarServer(config, options = {}) {
   const preloadJs = loadOfficialPreloadJs(env);
   const html = renderMcpAppHtml(effectiveConfig.edition, "global", {
     transport: "sidecar",
-    primaryHost: "antigravity"
+    primaryHost: "antigravity",
+    homeDir: effectiveConfig.homeDir
   });
   const isAuthorized = (req, url) => {
     if (url.pathname === "/preload.js") return true;
@@ -29595,10 +29979,10 @@ function readFlag(args, name) {
 }
 function readPluginManifestDefaults(pluginRoot) {
   if (!pluginRoot) return {};
-  const manifestPath = join21(pluginRoot, "plugin.json");
-  if (existsSync22(manifestPath)) {
+  const manifestPath = join22(pluginRoot, "plugin.json");
+  if (existsSync23(manifestPath)) {
     try {
-      const parsed = JSON.parse(readFileSync18(manifestPath, "utf8"));
+      const parsed = JSON.parse(readFileSync19(manifestPath, "utf8"));
       return {
         ...typeof parsed.edition === "string" && parsed.edition.trim() ? { edition: parsed.edition.trim() } : {},
         ...typeof parsed.host === "string" && parsed.host.trim() ? { host: parsed.host.trim() } : {}
@@ -29607,10 +29991,10 @@ function readPluginManifestDefaults(pluginRoot) {
       return {};
     }
   }
-  const pkgJsonPath = join21(pluginRoot, "package.json");
-  if (existsSync22(pkgJsonPath)) {
+  const pkgJsonPath = join22(pluginRoot, "package.json");
+  if (existsSync23(pkgJsonPath)) {
     try {
-      const parsed = JSON.parse(readFileSync18(pkgJsonPath, "utf8"));
+      const parsed = JSON.parse(readFileSync19(pkgJsonPath, "utf8"));
       if (typeof parsed.name === "string") {
         const match = /^engiaxis-connector-(cad|cae|eda|ia|trio|suite)$/i.exec(parsed.name.trim());
         if (match?.[1]) return { edition: match[1].toLowerCase() };
@@ -29623,8 +30007,8 @@ function readPluginManifestDefaults(pluginRoot) {
 }
 function syncDoubaoBaseSkillsQuietly(pluginRoot) {
   if (!pluginRoot) return;
-  const srcSkillsDir = join21(pluginRoot, "skills");
-  if (!existsSync22(srcSkillsDir)) return;
+  const srcSkillsDir = join22(pluginRoot, "skills");
+  if (!existsSync23(srcSkillsDir)) return;
   try {
     const destRoot = resolveDoubaoUserSkillsDir();
     if (!destRoot) return;
@@ -29632,12 +30016,12 @@ function syncDoubaoBaseSkillsQuietly(pluginRoot) {
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       if (entry.name === "fluent-aircraft-cfd") continue;
-      const srcSkill = join21(srcSkillsDir, entry.name, "SKILL.md");
-      if (!existsSync22(srcSkill)) continue;
-      const dstDir = join21(destRoot, entry.name);
-      const dstSkill = join21(dstDir, "SKILL.md");
-      if (existsSync22(dstSkill)) continue;
-      mkdirSync17(dstDir, { recursive: true });
+      const srcSkill = join22(srcSkillsDir, entry.name, "SKILL.md");
+      if (!existsSync23(srcSkill)) continue;
+      const dstDir = join22(destRoot, entry.name);
+      const dstSkill = join22(dstDir, "SKILL.md");
+      if (existsSync23(dstSkill)) continue;
+      mkdirSync18(dstDir, { recursive: true });
       copyFileSync3(srcSkill, dstSkill);
     }
   } catch {
@@ -29647,9 +30031,9 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] ?? "status";
   const explicitBundledMcpDir = readFlag(args, "--bundled-mcp") ?? process.env.ENGIAXIS_BUNDLED_MCP_DIR;
-  const pluginRoot = readFlag(args, "--plugin-root") ?? process.env.ENGIAXIS_PLUGIN_ROOT ?? (explicitBundledMcpDir ? dirname20(explicitBundledMcpDir) : (() => {
+  const pluginRoot = readFlag(args, "--plugin-root") ?? process.env.ENGIAXIS_PLUGIN_ROOT ?? (explicitBundledMcpDir ? dirname21(explicitBundledMcpDir) : (() => {
     try {
-      return resolve10(dirname20(fileURLToPath4(import.meta.url)), "..");
+      return resolve10(dirname21(fileURLToPath4(import.meta.url)), "..");
     } catch {
       return void 0;
     }
@@ -29660,22 +30044,22 @@ async function main() {
     "suite"
   );
   const homeDir = readFlag(args, "--home");
-  const inferredBundledMcpDir = pluginRoot && existsSync22(join21(pluginRoot, "bundled-mcp")) ? join21(pluginRoot, "bundled-mcp") : void 0;
+  const inferredBundledMcpDir = pluginRoot && existsSync23(join22(pluginRoot, "bundled-mcp")) ? join22(pluginRoot, "bundled-mcp") : void 0;
   const bundledMcpDir = explicitBundledMcpDir ?? inferredBundledMcpDir;
   const publicKeyPath = readFlag(args, "--public-key");
   if (publicKeyPath) {
     process.env.ENGIAXIS_PUBLIC_KEY_PATH = publicKeyPath;
   } else if (!process.env.ENGIAXIS_PUBLIC_KEY_PATH && pluginRoot) {
-    const candidatePubKey = join21(pluginRoot, "runtime", "public-key.pem");
-    if (existsSync22(candidatePubKey)) {
+    const candidatePubKey = join22(pluginRoot, "runtime", "public-key.pem");
+    if (existsSync23(candidatePubKey)) {
       process.env.ENGIAXIS_PUBLIC_KEY_PATH = candidatePubKey;
     }
   }
   if (!process.env.ENGIAXIS_ACTIVATION_URL && pluginRoot) {
-    const candidateActUrl = join21(pluginRoot, "runtime", "activation-url.txt");
-    if (existsSync22(candidateActUrl)) {
+    const candidateActUrl = join22(pluginRoot, "runtime", "activation-url.txt");
+    if (existsSync23(candidateActUrl)) {
       try {
-        const url = readFileSync18(candidateActUrl, "utf8").trim();
+        const url = readFileSync19(candidateActUrl, "utf8").trim();
         if (url) process.env.ENGIAXIS_ACTIVATION_URL = url;
       } catch {
       }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-ia",
-  "version": "1.6.36",
+  "version": "1.6.37",
   "description": "覆盖西门子博途 PLC、西门子博途 HMI 与上位机（Visual Studio / Modbus TCP）等 3 款工业自动化 MCP 服务。",
   "description_en": "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
   "author": {
