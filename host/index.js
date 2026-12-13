@@ -13115,7 +13115,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.30";
+var CONNECTOR_VERSION = "1.6.31";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -29572,13 +29572,28 @@ function apply(ctx, rawConfig = {}) {
   withServices(ctx, ["webServer", "connection"], (webCtx) => {
     const webServer = webCtx.get("webServer") ?? webCtx.webServer;
     if (!webServer) return;
-    const wrap = (method, handler) => async (req, res) => {
+    const wrap = (method, handler) => async (req, res, peer) => {
       const connection = webCtx.get("connection");
-      const rejection = connection?.requestRejection(req);
-      if (rejection !== void 0) {
-        res.statusCode = rejection;
-        res.end();
-        return;
+      if (typeof connection?.requestRejection === "function") {
+        const rejection = connection.requestRejection(req);
+        if (rejection !== void 0) {
+          res.statusCode = rejection;
+          res.end();
+          return;
+        }
+      } else if (peer === void 0) {
+        if (typeof connection?.admit === "function") {
+          const admission = connection.admit(req);
+          if (admission && "rejection" in admission && typeof admission.rejection === "number") {
+            res.statusCode = admission.rejection;
+            res.end();
+            return;
+          }
+        } else {
+          res.statusCode = 401;
+          res.end();
+          return;
+        }
       }
       if (req.method !== method) {
         res.statusCode = 405;
@@ -29598,7 +29613,7 @@ function apply(ctx, rawConfig = {}) {
     };
     const registerExact = (path, method, handler) => {
       webCtx.effect(
-        () => webServer.register({ kind: "exact", path, handler: wrap(method, handler) }),
+        () => webServer.register({ kind: "exact", path, auth: "required", handler: wrap(method, handler) }),
         `engiaxis-connector: ${method} ${path}`
       );
     };
