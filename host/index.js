@@ -13148,7 +13148,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.34";
+var CONNECTOR_VERSION = "1.6.35";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -19018,10 +19018,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const wbDockBtns = document.querySelectorAll('.js-wb-dock');
         wbDockBtns.forEach(function (wbDockBtn) {
-          const isLoopbackHost = PRIMARY_HOST === 'workbuddy' || PRIMARY_HOST === 'doubao';
+          const isLoopbackTransport = TRANSPORT === 'workbuddy' || TRANSPORT === 'doubao';
           const isDoubaoHost = PRIMARY_HOST === 'doubao';
           const inFrame = window.self !== window.top;
-          wbDockBtn.classList.toggle('hidden', !isLoopbackHost);
+          wbDockBtn.classList.toggle('hidden', !isLoopbackTransport);
           if (inFrame) {
             wbDockBtn.textContent = isDoubaoHost
               ? (isZh ? '\u2197 \u56FA\u5B9A\u6807\u7B7E\u9875' : '\u2197 Pin Tab')
@@ -27169,7 +27169,7 @@ var ConnectorMcpServer = class {
     const softwareResource = this.readSoftwareMentionResource(uri);
     if (softwareResource)
       return softwareResource;
-    if (!this.isLoopbackHostPrimary()) {
+    if (!this.isWorkBuddyPrimary()) {
       return this.readResource(uri);
     }
     const uris = mcpAppUrisForEdition(this.config.edition);
@@ -27220,7 +27220,10 @@ var ConnectorMcpServer = class {
         {
           uri,
           mimeType: MCP_APP_MIME_TYPE,
-          text: renderMcpAppHtml(this.config.edition, surface),
+          text: renderMcpAppHtml(this.config.edition, surface, {
+            transport: "mcp-app",
+            primaryHost: this.isDoubaoPrimary() ? "doubao" : "chatgpt"
+          }),
           _meta: {
             "openai/ui": {
               preferredDisplayMode,

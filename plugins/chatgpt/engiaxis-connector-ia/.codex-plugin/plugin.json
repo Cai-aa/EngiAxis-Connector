@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-ia",
-  "version": "1.6.34",
+  "version": "1.6.35",
   "description": "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
