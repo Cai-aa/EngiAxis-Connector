@@ -7031,9 +7031,9 @@ async function uninstallInAppPlugin(id, ctx = {}) {
 }
 
 // packages/core/dist/hosts/agent-hosts.js
-import { existsSync as existsSync11, mkdirSync as mkdirSync8, readFileSync as readFileSync9, writeFileSync as writeFileSync7 } from "node:fs";
-import { homedir as homedir5 } from "node:os";
-import { dirname as dirname12, isAbsolute as isAbsolute4, join as join11 } from "node:path";
+import { existsSync as existsSync12, mkdirSync as mkdirSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync8 } from "node:fs";
+import { homedir as homedir6 } from "node:os";
+import { dirname as dirname13, isAbsolute as isAbsolute5, join as join12 } from "node:path";
 
 // packages/core/dist/hosts/chatgpt-desktop.js
 import { existsSync as existsSync8, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync4 } from "node:fs";
@@ -7401,17 +7401,364 @@ function syncChatGptDesktopConfig(servers, configPath = resolveChatGptConfigToml
 }
 
 // packages/core/dist/hosts/dsh.js
-import { existsSync as existsSync9, mkdirSync as mkdirSync6, readFileSync as readFileSync7, writeFileSync as writeFileSync5 } from "node:fs";
+import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync6 } from "node:fs";
+import { homedir as homedir4 } from "node:os";
+import { dirname as dirname11, join as join10 } from "node:path";
+
+// packages/core/dist/hosts/doubao.js
+import { chmodSync as chmodSync2, existsSync as existsSync9, mkdirSync as mkdirSync6, readdirSync as readdirSync4, readFileSync as readFileSync7, statSync as statSync5, writeFileSync as writeFileSync5 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
-import { dirname as dirname10, join as join9 } from "node:path";
+import { dirname as dirname10, isAbsolute as isAbsolute3, join as join9, resolve as resolve5 } from "node:path";
+var DOUBAO_DEFAULT_UI_PORT = 48766;
+var DOUBAO_HUB_CONFIG_FILENAME = "doubao-hub.json";
+var DOUBAO_LAUNCHER_CMD_NAME = "engiaxis-doubao.cmd";
+var DOUBAO_LAUNCHER_SH_NAME = "engiaxis-doubao.sh";
+var DOUBAO_ENTRY_MJS_NAME = "doubao-mcp.mjs";
+var DOUBAO_UI_DAEMON_VBS_NAME = "engiaxis-doubao-ui.vbs";
+var DOUBAO_UI_DAEMON_SH_NAME = "engiaxis-doubao-ui.sh";
+function renderDoubaoEntryMjs(edition) {
+  return [
+    "// Zero-arg, zero-env MCP entry for Doubao Desktop.",
+    "import { dirname, join } from 'node:path'",
+    "import { fileURLToPath, pathToFileURL } from 'node:url'",
+    "",
+    "const pluginRoot = dirname(fileURLToPath(import.meta.url))",
+    "process.env.ENGIAXIS_PRIMARY_HOST ||= 'doubao'",
+    "process.env.ENGIAXIS_PLUGIN_ROOT ||= pluginRoot",
+    "process.env.ENGIAXIS_BUNDLED_MCP_DIR ||= join(pluginRoot, 'bundled-mcp')",
+    "process.env.ENGIAXIS_PUBLIC_KEY_PATH ||= join(pluginRoot, 'runtime', 'public-key.pem')",
+    `process.argv.splice(2, 0, 'mcp', '--edition', ${JSON.stringify(edition)}, '--primary-host', 'doubao')`,
+    "await import(pathToFileURL(join(pluginRoot, 'runtime', 'connector.mjs')).href)",
+    ""
+  ].join("\n");
+}
+function renderDoubaoLauncherCmd(nodeExecutable) {
+  const trimmed = nodeExecutable?.trim();
+  if (!trimmed) {
+    return [
+      "@echo off",
+      "setlocal",
+      `node "%~dp0${DOUBAO_ENTRY_MJS_NAME}"`,
+      ""
+    ].join("\r\n");
+  }
+  const escaped = trimmed.replaceAll("%", "%%");
+  const lines = ["@echo off", "setlocal"];
+  if (/[^\x00-\x7F]/.test(trimmed)) {
+    lines.push("chcp 65001 >nul");
+  }
+  lines.push(`set "NODE_EXE=${escaped}"`, 'if not exist "%NODE_EXE%" set "NODE_EXE=node"', `"%NODE_EXE%" "%~dp0${DOUBAO_ENTRY_MJS_NAME}"`, "");
+  return lines.join("\r\n");
+}
+function renderDoubaoLauncherSh(nodeExecutable) {
+  const trimmed = nodeExecutable?.trim();
+  if (!trimmed) {
+    return [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+      `exec node "$DIR/${DOUBAO_ENTRY_MJS_NAME}"`,
+      ""
+    ].join("\n");
+  }
+  const singleQuoted = trimmed.replaceAll("'", "'\\''");
+  return [
+    "#!/usr/bin/env bash",
+    "set -euo pipefail",
+    'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+    `NODE_BIN='${singleQuoted}'`,
+    'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi',
+    `exec "$NODE_BIN" "$DIR/${DOUBAO_ENTRY_MJS_NAME}"`,
+    ""
+  ].join("\n");
+}
+function renderDoubaoUiDaemonVbs(nodeExecutable, connectorJsPath, edition) {
+  const esc = (s) => s.replaceAll('"', '""');
+  const nodePath = esc(nodeExecutable.trim() || "node");
+  const jsPath = esc(connectorJsPath);
+  const cmd = `""${nodePath}"" ""${jsPath}"" doubao-ui --edition ${edition} --primary-host doubao`;
+  return [
+    "' Silent background UI server launcher for EngiAxis Connector (Doubao Desktop).",
+    'Set WshShell = CreateObject("WScript.Shell")',
+    `WshShell.Run "${cmd}", 0, False`,
+    ""
+  ].join("\r\n");
+}
+function renderDoubaoUiDaemonSh(nodeExecutable, edition) {
+  const singleQuoted = (nodeExecutable.trim() || "node").replaceAll("'", "'\\''");
+  return [
+    "#!/usr/bin/env bash",
+    "set -euo pipefail",
+    'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+    `NODE_BIN='${singleQuoted}'`,
+    'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi',
+    `nohup "$NODE_BIN" "$DIR/runtime/connector.mjs" doubao-ui --edition ${edition} --primary-host doubao --plugin-root "$DIR" >/dev/null 2>&1 &`,
+    ""
+  ].join("\n");
+}
+function ensureDoubaoLaunchers(pluginRoot, edition, options = {}) {
+  const root = resolve5(pluginRoot);
+  mkdirSync6(root, { recursive: true });
+  const entryMjsPath = join9(root, DOUBAO_ENTRY_MJS_NAME);
+  const cmdPath = join9(root, DOUBAO_LAUNCHER_CMD_NAME);
+  const shPath = join9(root, DOUBAO_LAUNCHER_SH_NAME);
+  const uiDaemonVbsPath = join9(root, DOUBAO_UI_DAEMON_VBS_NAME);
+  const uiDaemonShPath = join9(root, DOUBAO_UI_DAEMON_SH_NAME);
+  writeFileSync5(entryMjsPath, renderDoubaoEntryMjs(edition), "utf8");
+  const nodeExe = options.nodeExecutable?.trim() || process.execPath;
+  const existingCmd = existsSync9(cmdPath) ? readFileSync7(cmdPath, "utf8") : "";
+  if (options.overwriteLaunchers || !existingCmd || !existingCmd.includes("NODE_EXE=")) {
+    writeFileSync5(cmdPath, renderDoubaoLauncherCmd(nodeExe), "utf8");
+  }
+  const existingSh = existsSync9(shPath) ? readFileSync7(shPath, "utf8") : "";
+  if (options.overwriteLaunchers || !existingSh || !existingSh.includes("NODE_BIN=")) {
+    writeFileSync5(shPath, renderDoubaoLauncherSh(nodeExe), "utf8");
+    try {
+      chmodSync2(shPath, 493);
+    } catch {
+    }
+  }
+  writeFileSync5(uiDaemonVbsPath, renderDoubaoUiDaemonVbs(nodeExe, join9(root, "runtime", "connector.mjs"), edition), "utf8");
+  writeFileSync5(uiDaemonShPath, renderDoubaoUiDaemonSh(nodeExe, edition), "utf8");
+  try {
+    chmodSync2(uiDaemonShPath, 493);
+  } catch {
+  }
+  return { entryMjsPath, cmdPath, shPath, uiDaemonVbsPath, uiDaemonShPath };
+}
+function readJsonObject(filePath) {
+  if (!existsSync9(filePath))
+    return {};
+  try {
+    const parsed = JSON.parse(readFileSync7(filePath, "utf8"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+  }
+  return {};
+}
+function resolveDoubaoUserDataDir(platform2 = process.platform) {
+  const override = process.env.DOUBAO_USER_DATA_DIR?.trim();
+  if (override)
+    return resolve5(override);
+  if (platform2 === "win32") {
+    const localAppData = process.env.LOCALAPPDATA?.trim() || join9(homedir3(), "AppData", "Local");
+    return join9(localAppData, "Doubao", "User Data");
+  }
+  if (platform2 === "darwin") {
+    return join9(homedir3(), "Library", "Application Support", "Doubao");
+  }
+  return join9(process.env.XDG_CONFIG_HOME?.trim() || join9(homedir3(), ".config"), "Doubao");
+}
+function resolveDoubaoProfileDir(userDataDir = resolveDoubaoUserDataDir()) {
+  const override = process.env.DOUBAO_PROFILE_DIR?.trim();
+  if (override)
+    return resolve5(override);
+  const localStatePath = join9(userDataDir, "Local State");
+  if (existsSync9(localStatePath)) {
+    const state = readJsonObject(localStatePath);
+    const profileObj = state.profile;
+    if (profileObj && typeof profileObj === "object" && !Array.isArray(profileObj)) {
+      const p = profileObj;
+      const candidates = [];
+      if (Array.isArray(p.last_active_profiles)) {
+        for (const item of p.last_active_profiles) {
+          if (typeof item === "string" && item.trim())
+            candidates.push(item.trim());
+        }
+      }
+      if (typeof p.last_used === "string" && p.last_used.trim()) {
+        candidates.push(p.last_used.trim());
+      }
+      for (const name2 of candidates) {
+        const dir = join9(userDataDir, name2);
+        if (existsSync9(join9(dir, ".doubao", "agent_mode", "workspace")))
+          return dir;
+      }
+      for (const name2 of candidates) {
+        const dir = join9(userDataDir, name2);
+        if (existsSync9(dir))
+          return dir;
+      }
+    }
+  }
+  if (existsSync9(userDataDir)) {
+    try {
+      const entries = readdirSync4(userDataDir, { withFileTypes: true }).filter((e) => e.isDirectory() && (e.name === "Default" || /^Profile \d+$/i.test(e.name))).map((e) => {
+        const dir = join9(userDataDir, e.name);
+        const ws = join9(dir, ".doubao", "agent_mode", "workspace");
+        const existsWs = existsSync9(ws);
+        let mtime = 0;
+        try {
+          mtime = statSync5(existsWs ? ws : dir).mtimeMs;
+        } catch {
+          mtime = 0;
+        }
+        return { dir, existsWs, mtime };
+      }).sort((a, b) => Number(b.existsWs) - Number(a.existsWs) || b.mtime - a.mtime);
+      if (entries[0])
+        return entries[0].dir;
+    } catch {
+    }
+  }
+  return join9(userDataDir, "Default");
+}
+function resolveDoubaoUserSkillsDir(customDoubaoHome) {
+  const envOverride = process.env.DOUBAO_SKILLS_DIR?.trim();
+  if (envOverride)
+    return resolve5(envOverride);
+  if (customDoubaoHome && customDoubaoHome.trim()) {
+    const resolved = resolve5(customDoubaoHome.trim());
+    const normalized = resolved.replaceAll("\\", "/");
+    if (normalized.endsWith("/.user_skills") || normalized.endsWith("/skills")) {
+      return resolved;
+    }
+    return join9(resolved, ".doubao", "agent_mode", "workspace", ".user_skills");
+  }
+  return join9(resolveDoubaoProfileDir(), ".doubao", "agent_mode", "workspace", ".user_skills");
+}
+function resolveDoubaoHubConfigPath(homeDir) {
+  const override = process.env.DOUBAO_HUB_CONFIG?.trim();
+  if (override)
+    return resolve5(override);
+  const base = homeDir?.trim() || process.env.ENGIAXIS_CONNECTOR_HOME?.trim() || join9(homedir3(), ".engiaxis-connector");
+  return join9(base, DOUBAO_HUB_CONFIG_FILENAME);
+}
+function readDoubaoHubMcpServers(configPath = resolveDoubaoHubConfigPath()) {
+  if (!existsSync9(configPath)) {
+    return { exists: false, configPath, servers: [] };
+  }
+  const root = readJsonObject(configPath);
+  const map = root.mcpServers;
+  if (!map || typeof map !== "object" || Array.isArray(map)) {
+    return { exists: true, configPath, servers: [] };
+  }
+  const servers = [];
+  for (const [name2, raw] of Object.entries(map)) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      continue;
+    const entry = raw;
+    const enabled = entry.disabled === true || entry.enabled === false ? false : true;
+    const url = typeof entry.url === "string" && entry.url.trim() ? entry.url.trim() : void 0;
+    const command = typeof entry.command === "string" && entry.command.trim() ? entry.command.trim() : void 0;
+    const args = Array.isArray(entry.args) ? entry.args.filter((v) => typeof v === "string") : [];
+    const cwd = typeof entry.cwd === "string" && entry.cwd.trim() ? entry.cwd.trim() : void 0;
+    const env = {};
+    if (entry.env && typeof entry.env === "object" && !Array.isArray(entry.env)) {
+      for (const [k, v] of Object.entries(entry.env)) {
+        if (typeof v === "string")
+          env[k] = v;
+      }
+    }
+    const transport = url && !command ? "http" : "stdio";
+    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute3(command) || existsSync9(command)));
+    servers.push({
+      name: name2,
+      transport,
+      enabled,
+      ...command ? { command } : {},
+      args,
+      ...cwd ? { cwd } : {},
+      env,
+      ...url ? { url } : {},
+      commandValid
+    });
+  }
+  return { exists: true, configPath, servers };
+}
+function upsertDoubaoHubJson(existingContent, servers) {
+  let root = {};
+  if (existingContent.trim()) {
+    try {
+      const parsed = JSON.parse(existingContent);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        root = parsed;
+      }
+    } catch {
+      root = {};
+    }
+  }
+  const existingMap = root.mcpServers && typeof root.mcpServers === "object" && !Array.isArray(root.mcpServers) ? { ...root.mcpServers } : {};
+  for (const server of servers) {
+    existingMap[server.name] = {
+      type: "stdio",
+      command: server.command,
+      args: [...server.args],
+      ...server.cwd ? { cwd: server.cwd } : {},
+      ...server.env && Object.keys(server.env).length > 0 ? { env: { ...server.env } } : {},
+      ...server.enabled === false ? { disabled: true } : {}
+    };
+  }
+  root.mcpServers = existingMap;
+  return `${JSON.stringify(root, null, 2)}
+`;
+}
+function syncDoubaoHubConfig(servers, configPath = resolveDoubaoHubConfigPath()) {
+  const existing = existsSync9(configPath) ? readFileSync7(configPath, "utf8") : "";
+  const next = upsertDoubaoHubJson(existing, servers);
+  mkdirSync6(dirname10(configPath), { recursive: true });
+  writeFileSync5(configPath, next, "utf8");
+  return { configPath, updatedServers: servers.map((s) => s.name) };
+}
+function toggleDoubaoHubMcpServer(serverName, enabled, configPath = resolveDoubaoHubConfigPath()) {
+  if (!existsSync9(configPath))
+    return { updated: false, configPath };
+  const root = readJsonObject(configPath);
+  const map = root.mcpServers;
+  if (!map || typeof map !== "object" || Array.isArray(map))
+    return { updated: false, configPath };
+  const servers = { ...map };
+  const entry = servers[serverName];
+  if (!entry || typeof entry !== "object" || Array.isArray(entry))
+    return { updated: false, configPath };
+  const nextEntry = { ...entry };
+  if (enabled) {
+    delete nextEntry.disabled;
+    delete nextEntry.enabled;
+  } else {
+    nextEntry.disabled = true;
+  }
+  servers[serverName] = nextEntry;
+  root.mcpServers = servers;
+  writeFileSync5(configPath, `${JSON.stringify(root, null, 2)}
+`, "utf8");
+  return { updated: true, configPath };
+}
+function removeDoubaoHubMcpServers(serverNames, configPath = resolveDoubaoHubConfigPath()) {
+  if (!existsSync9(configPath) || serverNames.length === 0) {
+    return { removed: [], configPath };
+  }
+  const root = readJsonObject(configPath);
+  const map = root.mcpServers;
+  if (!map || typeof map !== "object" || Array.isArray(map)) {
+    return { removed: [], configPath };
+  }
+  const servers = { ...map };
+  const removed = [];
+  for (const name2 of serverNames) {
+    if (name2 in servers) {
+      delete servers[name2];
+      removed.push(name2);
+    }
+  }
+  if (removed.length > 0) {
+    root.mcpServers = servers;
+    writeFileSync5(configPath, `${JSON.stringify(root, null, 2)}
+`, "utf8");
+  }
+  return { removed, configPath };
+}
+
+// packages/core/dist/hosts/dsh.js
 function resolveDshHomeDir() {
   const fromEnv = process.env.DSH_HOME?.trim();
   if (fromEnv)
     return fromEnv;
-  return join9(homedir3(), ".dsh");
+  return join10(homedir4(), ".dsh");
 }
 function resolveDshProfilePatchPath(profile = "desktop") {
-  return join9(resolveDshHomeDir(), "profiles", profile, "cordis.patch.yml");
+  return join10(resolveDshHomeDir(), "profiles", profile, "cordis.patch.yml");
 }
 function yamlQuote(value) {
   return JSON.stringify(value);
@@ -7539,19 +7886,19 @@ function cleanupDshProfileStaticConflicts(patchPaths, targetServerNames) {
   const visited = /* @__PURE__ */ new Set();
   for (const rawPath of patchPaths) {
     const patchPath = rawPath.trim();
-    if (!patchPath || visited.has(patchPath) || !existsSync9(patchPath))
+    if (!patchPath || visited.has(patchPath) || !existsSync10(patchPath))
       continue;
     visited.add(patchPath);
     try {
-      const existing = readFileSync7(patchPath, "utf8");
+      const existing = readFileSync8(patchPath, "utf8");
       const res = removeConflictingStaticDshMcpClients(existing, targetServerNames);
       if (!res.removed)
         continue;
       const backupPath = `${patchPath}.bak-engiaxis-cleanup`;
-      if (!existsSync9(backupPath)) {
-        writeFileSync5(backupPath, existing, "utf8");
+      if (!existsSync10(backupPath)) {
+        writeFileSync6(backupPath, existing, "utf8");
       }
-      writeFileSync5(patchPath, res.content, "utf8");
+      writeFileSync6(patchPath, res.content, "utf8");
       cleanedFiles.push(patchPath);
       for (const n of res.removedNames)
         removedNames.add(n);
@@ -7584,7 +7931,7 @@ function renderDshMcpManagerServerEntry(server) {
   return lines.join("\n");
 }
 function syncDshProfileConfig(servers, profile = "desktop", patchPath = resolveDshProfilePatchPath(profile)) {
-  const existing = existsSync9(patchPath) ? readFileSync7(patchPath, "utf8") : "";
+  const existing = existsSync10(patchPath) ? readFileSync8(patchPath, "utf8") : "";
   const stripped = removeConflictingStaticDshMcpClients(existing, servers.map((s) => s.name)).content.trimEnd();
   const hasMcpManager = /^\s*-\s+id:\s*mcp-manager\b/m.test(stripped);
   let next;
@@ -7621,23 +7968,23 @@ ${managerBlock}
     next = stripped ? `${stripped}
 ` : "";
   }
-  mkdirSync6(dirname10(patchPath), { recursive: true });
-  writeFileSync5(patchPath, next, "utf8");
+  mkdirSync7(dirname11(patchPath), { recursive: true });
+  writeFileSync6(patchPath, next, "utf8");
   return { configPath: patchPath, updatedServers: servers.map((s) => s.name) };
 }
 
 // packages/core/dist/hosts/workbuddy.js
-import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync6 } from "node:fs";
-import { homedir as homedir4 } from "node:os";
-import { dirname as dirname11, isAbsolute as isAbsolute3, join as join10 } from "node:path";
+import { existsSync as existsSync11, mkdirSync as mkdirSync8, readFileSync as readFileSync9, statSync as statSync6, writeFileSync as writeFileSync7 } from "node:fs";
+import { homedir as homedir5 } from "node:os";
+import { dirname as dirname12, isAbsolute as isAbsolute4, join as join11 } from "node:path";
 function latestWorkBuddyMtime(dir) {
   let latest = 0;
-  for (const rel of ["mcp.json", join10("plugins", "installed_plugins.json"), "settings.json"]) {
-    const file = join10(dir, rel);
-    if (!existsSync10(file))
+  for (const rel of ["mcp.json", join11("plugins", "installed_plugins.json"), "settings.json"]) {
+    const file = join11(dir, rel);
+    if (!existsSync11(file))
       continue;
     try {
-      const mtime = statSync5(file).mtimeMs;
+      const mtime = statSync6(file).mtimeMs;
       if (mtime > latest)
         latest = mtime;
     } catch {
@@ -7649,8 +7996,8 @@ function resolveWorkBuddyHomeDir() {
   const override = process.env.WORKBUDDY_HOME?.trim();
   if (override)
     return override;
-  const cnDir = join10(homedir4(), ".workbuddy");
-  const intlDir = join10(homedir4(), ".workbuddy-ai");
+  const cnDir = join11(homedir5(), ".workbuddy");
+  const intlDir = join11(homedir5(), ".workbuddy-ai");
   const norm = (p) => p.replaceAll("\\", "/").toLowerCase();
   const hints = [process.env.ENGIAXIS_PLUGIN_ROOT, process.cwd()].filter((v) => Boolean(v && v.trim()));
   for (const hint of hints) {
@@ -7660,8 +8007,8 @@ function resolveWorkBuddyHomeDir() {
     if (nh === norm(intlDir) || nh.startsWith(`${norm(intlDir)}/`))
       return intlDir;
   }
-  const cnExists = existsSync10(cnDir);
-  const intlExists = existsSync10(intlDir);
+  const cnExists = existsSync11(cnDir);
+  const intlExists = existsSync11(intlDir);
   if (cnExists && intlExists) {
     return latestWorkBuddyMtime(cnDir) >= latestWorkBuddyMtime(intlDir) ? cnDir : intlDir;
   }
@@ -7675,13 +8022,13 @@ function resolveWorkBuddyMcpJsonPath() {
   const override = process.env.WORKBUDDY_MCP_CONFIG?.trim();
   if (override)
     return override;
-  return join10(resolveWorkBuddyHomeDir(), "mcp.json");
+  return join11(resolveWorkBuddyHomeDir(), "mcp.json");
 }
-function readJsonObject(filePath) {
-  if (!existsSync10(filePath))
+function readJsonObject2(filePath) {
+  if (!existsSync11(filePath))
     return {};
   try {
-    const parsed = JSON.parse(readFileSync8(filePath, "utf8"));
+    const parsed = JSON.parse(readFileSync9(filePath, "utf8"));
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed;
     }
@@ -7690,10 +8037,10 @@ function readJsonObject(filePath) {
   return {};
 }
 function readWorkBuddyMcpServers(configPath = resolveWorkBuddyMcpJsonPath()) {
-  if (!existsSync10(configPath)) {
+  if (!existsSync11(configPath)) {
     return { exists: false, configPath, servers: [] };
   }
-  const root = readJsonObject(configPath);
+  const root = readJsonObject2(configPath);
   const map = root.mcpServers;
   if (!map || typeof map !== "object" || Array.isArray(map)) {
     return { exists: true, configPath, servers: [] };
@@ -7716,7 +8063,7 @@ function readWorkBuddyMcpServers(configPath = resolveWorkBuddyMcpJsonPath()) {
       }
     }
     const transport = url && !command ? "http" : "stdio";
-    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute3(command) || existsSync10(command)));
+    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute4(command) || existsSync11(command)));
     servers.push({
       name: name2,
       transport,
@@ -7759,16 +8106,16 @@ function upsertWorkBuddyMcpJson(existingContent, servers) {
 `;
 }
 function syncWorkBuddyDesktopConfig(servers, configPath = resolveWorkBuddyMcpJsonPath()) {
-  const existing = existsSync10(configPath) ? readFileSync8(configPath, "utf8") : "";
+  const existing = existsSync11(configPath) ? readFileSync9(configPath, "utf8") : "";
   const next = upsertWorkBuddyMcpJson(existing, servers);
-  mkdirSync7(dirname11(configPath), { recursive: true });
-  writeFileSync6(configPath, next, "utf8");
+  mkdirSync8(dirname12(configPath), { recursive: true });
+  writeFileSync7(configPath, next, "utf8");
   return { configPath, updatedServers: servers.map((s) => s.name) };
 }
 function toggleWorkBuddyMcpServer(serverName, enabled, configPath = resolveWorkBuddyMcpJsonPath()) {
-  if (!existsSync10(configPath))
+  if (!existsSync11(configPath))
     return { updated: false, configPath };
-  const root = readJsonObject(configPath);
+  const root = readJsonObject2(configPath);
   const map = root.mcpServers;
   if (!map || typeof map !== "object" || Array.isArray(map))
     return { updated: false, configPath };
@@ -7785,15 +8132,15 @@ function toggleWorkBuddyMcpServer(serverName, enabled, configPath = resolveWorkB
   }
   servers[serverName] = nextEntry;
   root.mcpServers = servers;
-  writeFileSync6(configPath, `${JSON.stringify(root, null, 2)}
+  writeFileSync7(configPath, `${JSON.stringify(root, null, 2)}
 `, "utf8");
   return { updated: true, configPath };
 }
 function removeWorkBuddyMcpServers(serverNames, configPath = resolveWorkBuddyMcpJsonPath()) {
-  if (!existsSync10(configPath) || serverNames.length === 0) {
+  if (!existsSync11(configPath) || serverNames.length === 0) {
     return { removed: [], configPath };
   }
-  const root = readJsonObject(configPath);
+  const root = readJsonObject2(configPath);
   const map = root.mcpServers;
   if (!map || typeof map !== "object" || Array.isArray(map)) {
     return { removed: [], configPath };
@@ -7808,7 +8155,7 @@ function removeWorkBuddyMcpServers(serverNames, configPath = resolveWorkBuddyMcp
   }
   if (removed.length > 0) {
     root.mcpServers = servers;
-    writeFileSync6(configPath, `${JSON.stringify(root, null, 2)}
+    writeFileSync7(configPath, `${JSON.stringify(root, null, 2)}
 `, "utf8");
   }
   return { removed, configPath };
@@ -7817,25 +8164,25 @@ function removeWorkBuddyMcpServers(serverNames, configPath = resolveWorkBuddyMcp
 // packages/core/dist/hosts/agent-hosts.js
 function platformUserConfigRoot(platform2 = process.platform) {
   if (platform2 === "win32") {
-    return process.env.APPDATA?.trim() || join11(homedir5(), "AppData", "Roaming");
+    return process.env.APPDATA?.trim() || join12(homedir6(), "AppData", "Roaming");
   }
   if (platform2 === "darwin") {
-    return join11(homedir5(), "Library", "Application Support");
+    return join12(homedir6(), "Library", "Application Support");
   }
-  return process.env.XDG_CONFIG_HOME?.trim() || join11(homedir5(), ".config");
+  return process.env.XDG_CONFIG_HOME?.trim() || join12(homedir6(), ".config");
 }
 function resolveAntigravityV2McpConfigPath() {
-  return join11(homedir5(), ".gemini", "config", "mcp_config.json");
+  return join12(homedir6(), ".gemini", "config", "mcp_config.json");
 }
 function resolveAntigravityIdeMcpConfigPath() {
-  return join11(homedir5(), ".gemini", "antigravity", "mcp_config.json");
+  return join12(homedir6(), ".gemini", "antigravity", "mcp_config.json");
 }
 function resolveAntigravityMcpConfigPath() {
   const override = process.env.ANTIGRAVITY_MCP_CONFIG?.trim();
   if (override)
     return override;
   const v2Path = resolveAntigravityV2McpConfigPath();
-  if (existsSync11(v2Path) || existsSync11(dirname12(v2Path)))
+  if (existsSync12(v2Path) || existsSync12(dirname13(v2Path)))
     return v2Path;
   return resolveAntigravityIdeMcpConfigPath();
 }
@@ -7849,43 +8196,43 @@ function resolveAntigravityMirrorMcpConfigPaths(explicitConfigPath) {
   const v2Path = resolveAntigravityV2McpConfigPath();
   const idePath = resolveAntigravityIdeMcpConfigPath();
   const secondary = primary === v2Path ? idePath : v2Path;
-  return existsSync11(dirname12(secondary)) ? [primary, secondary] : [primary];
+  return existsSync12(dirname13(secondary)) ? [primary, secondary] : [primary];
 }
 function resolveCursorMcpJsonPath() {
   const override = process.env.CURSOR_MCP_CONFIG?.trim();
   if (override)
     return override;
-  return join11(homedir5(), ".cursor", "mcp.json");
+  return join12(homedir6(), ".cursor", "mcp.json");
 }
 function resolveVsCodeMcpJsonPath() {
   const override = process.env.VSCODE_MCP_CONFIG?.trim();
   if (override)
     return override;
-  return join11(platformUserConfigRoot(), "Code", "User", "mcp.json");
+  return join12(platformUserConfigRoot(), "Code", "User", "mcp.json");
 }
 function resolveClaudeDesktopConfigPath() {
   const override = process.env.CLAUDE_DESKTOP_CONFIG?.trim();
   if (override)
     return override;
-  return join11(platformUserConfigRoot(), "Claude", "claude_desktop_config.json");
+  return join12(platformUserConfigRoot(), "Claude", "claude_desktop_config.json");
 }
 function resolveClaudeCodeConfigPath() {
   const override = process.env.CLAUDE_CODE_CONFIG?.trim();
   if (override)
     return override;
-  return join11(homedir5(), ".claude.json");
+  return join12(homedir6(), ".claude.json");
 }
 function resolveWindsurfMcpConfigPath() {
   const override = process.env.WINDSURF_MCP_CONFIG?.trim();
   if (override)
     return override;
-  return join11(homedir5(), ".codeium", "windsurf", "mcp_config.json");
+  return join12(homedir6(), ".codeium", "windsurf", "mcp_config.json");
 }
 function resolveTraeMcpJsonPath() {
   const override = process.env.TRAE_MCP_CONFIG?.trim();
   if (override)
     return override;
-  return join11(platformUserConfigRoot(), "Trae", "User", "mcp.json");
+  return join12(platformUserConfigRoot(), "Trae", "User", "mcp.json");
 }
 var ALL_AGENT_HOSTS = [
   "chatgpt",
@@ -7908,7 +8255,7 @@ var AGENT_HOST_SPECS = {
     format: "toml",
     shortPathHint: "~/.codex/config.toml",
     resolveConfigPath: (opts) => opts?.codexConfigPath ?? resolveChatGptConfigTomlPath(),
-    resolveDetectDirs: (opts) => [dirname12(opts?.codexConfigPath ?? resolveChatGptConfigTomlPath())]
+    resolveDetectDirs: (opts) => [dirname13(opts?.codexConfigPath ?? resolveChatGptConfigTomlPath())]
   },
   workbuddy: {
     id: "workbuddy",
@@ -7922,9 +8269,9 @@ var AGENT_HOST_SPECS = {
     shortPathHint: "~/.workbuddy/mcp.json",
     resolveConfigPath: () => resolveWorkBuddyMcpJsonPath(),
     resolveDetectDirs: () => [
-      dirname12(resolveWorkBuddyMcpJsonPath()),
-      join11(homedir5(), ".workbuddy"),
-      join11(homedir5(), ".workbuddy-ai")
+      dirname13(resolveWorkBuddyMcpJsonPath()),
+      join12(homedir6(), ".workbuddy"),
+      join12(homedir6(), ".workbuddy-ai")
     ]
   },
   antigravity: {
@@ -7939,9 +8286,9 @@ var AGENT_HOST_SPECS = {
     shortPathHint: "~/.gemini/config/mcp_config.json",
     resolveConfigPath: () => resolveAntigravityMcpConfigPath(),
     resolveDetectDirs: () => [
-      dirname12(resolveAntigravityMcpConfigPath()),
-      dirname12(resolveAntigravityV2McpConfigPath()),
-      dirname12(resolveAntigravityIdeMcpConfigPath())
+      dirname13(resolveAntigravityMcpConfigPath()),
+      dirname13(resolveAntigravityV2McpConfigPath()),
+      dirname13(resolveAntigravityIdeMcpConfigPath())
     ]
   },
   cursor: {
@@ -7955,7 +8302,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "url",
     shortPathHint: "~/.cursor/mcp.json",
     resolveConfigPath: () => resolveCursorMcpJsonPath(),
-    resolveDetectDirs: () => [dirname12(resolveCursorMcpJsonPath())]
+    resolveDetectDirs: () => [dirname13(resolveCursorMcpJsonPath())]
   },
   vscode: {
     id: "vscode",
@@ -7968,7 +8315,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "url",
     shortPathHint: "Code/User/mcp.json",
     resolveConfigPath: () => resolveVsCodeMcpJsonPath(),
-    resolveDetectDirs: () => [dirname12(resolveVsCodeMcpJsonPath())]
+    resolveDetectDirs: () => [dirname13(resolveVsCodeMcpJsonPath())]
   },
   "claude-desktop": {
     id: "claude-desktop",
@@ -7981,7 +8328,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "unsupported",
     shortPathHint: "Claude/claude_desktop_config.json",
     resolveConfigPath: () => resolveClaudeDesktopConfigPath(),
-    resolveDetectDirs: () => [dirname12(resolveClaudeDesktopConfigPath())]
+    resolveDetectDirs: () => [dirname13(resolveClaudeDesktopConfigPath())]
   },
   "claude-code": {
     id: "claude-code",
@@ -7994,7 +8341,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "url",
     shortPathHint: "~/.claude.json",
     resolveConfigPath: () => resolveClaudeCodeConfigPath(),
-    resolveDetectDirs: () => [join11(homedir5(), ".claude")]
+    resolveDetectDirs: () => [join12(homedir6(), ".claude")]
   },
   dsh: {
     id: "dsh",
@@ -8017,7 +8364,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "serverUrl",
     shortPathHint: "~/.codeium/windsurf/mcp_config.json",
     resolveConfigPath: () => resolveWindsurfMcpConfigPath(),
-    resolveDetectDirs: () => [dirname12(resolveWindsurfMcpConfigPath())]
+    resolveDetectDirs: () => [dirname13(resolveWindsurfMcpConfigPath())]
   },
   trae: {
     id: "trae",
@@ -8030,7 +8377,7 @@ var AGENT_HOST_SPECS = {
     httpUrlField: "url",
     shortPathHint: "Trae/User/mcp.json",
     resolveConfigPath: () => resolveTraeMcpJsonPath(),
-    resolveDetectDirs: () => [dirname12(resolveTraeMcpJsonPath())]
+    resolveDetectDirs: () => [dirname13(resolveTraeMcpJsonPath())]
   }
 };
 function isAgentHostId(value) {
@@ -8160,7 +8507,7 @@ function syncAgentHost(hostId, servers, options = {}) {
     };
   }
   if (hostId === "workbuddy") {
-    const existing2 = existsSync11(configPath) ? readFileSync9(configPath, "utf8") : "";
+    const existing2 = existsSync12(configPath) ? readFileSync10(configPath, "utf8") : "";
     const hasHttp = servers.some((s) => s.transport === "http" || !s.command && Boolean(s.url));
     if (!hasHttp) {
       const res = syncWorkBuddyDesktopConfig(toStdioServers(servers), configPath);
@@ -8177,8 +8524,8 @@ function syncAgentHost(hostId, servers, options = {}) {
       httpUrlField: "url",
       configPathForError: configPath
     });
-    mkdirSync8(dirname12(configPath), { recursive: true });
-    writeFileSync7(configPath, merged2.content, "utf8");
+    mkdirSync9(dirname13(configPath), { recursive: true });
+    writeFileSync8(configPath, merged2.content, "utf8");
     return {
       host: hostId,
       configPath,
@@ -8187,29 +8534,29 @@ function syncAgentHost(hostId, servers, options = {}) {
       containerKey: merged2.containerKey
     };
   }
-  const existing = existsSync11(configPath) ? readFileSync9(configPath, "utf8") : "";
+  const existing = existsSync12(configPath) ? readFileSync10(configPath, "utf8") : "";
   const merged = upsertJsonMcpConfig(existing, servers, {
     containerKey: spec.containerKey ?? "mcpServers",
     includeTypeField: spec.includeTypeField,
     httpUrlField: spec.httpUrlField,
     configPathForError: configPath
   });
-  mkdirSync8(dirname12(configPath), { recursive: true });
-  writeFileSync7(configPath, merged.content, "utf8");
+  mkdirSync9(dirname13(configPath), { recursive: true });
+  writeFileSync8(configPath, merged.content, "utf8");
   if (hostId === "antigravity" && !options.configPath && !process.env.ANTIGRAVITY_MCP_CONFIG?.trim()) {
     for (const mirrorPath of resolveAntigravityMirrorMcpConfigPaths()) {
       if (mirrorPath === configPath)
         continue;
       try {
-        const mirrorExisting = existsSync11(mirrorPath) ? readFileSync9(mirrorPath, "utf8") : "";
+        const mirrorExisting = existsSync12(mirrorPath) ? readFileSync10(mirrorPath, "utf8") : "";
         const mirrorMerged = upsertJsonMcpConfig(mirrorExisting, servers, {
           containerKey: "mcpServers",
           includeTypeField: false,
           httpUrlField: "serverUrl",
           configPathForError: mirrorPath
         });
-        mkdirSync8(dirname12(mirrorPath), { recursive: true });
-        writeFileSync7(mirrorPath, mirrorMerged.content, "utf8");
+        mkdirSync9(dirname13(mirrorPath), { recursive: true });
+        writeFileSync8(mirrorPath, mirrorMerged.content, "utf8");
       } catch {
       }
     }
@@ -8226,15 +8573,15 @@ function isCommandAvailable(command) {
   if (!command || !command.trim())
     return false;
   const trimmed = command.trim();
-  const looksLikePath = isAbsolute4(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
-  return looksLikePath ? existsSync11(trimmed) : true;
+  const looksLikePath = isAbsolute5(trimmed) || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.includes("/") || trimmed.includes("\\");
+  return looksLikePath ? existsSync12(trimmed) : true;
 }
 function readAntigravityMcpServers(configPath = resolveAntigravityMcpConfigPath()) {
-  if (!existsSync11(configPath)) {
+  if (!existsSync12(configPath)) {
     return { exists: false, configPath, servers: [] };
   }
   try {
-    const parsed = JSON.parse(readFileSync9(configPath, "utf8"));
+    const parsed = JSON.parse(readFileSync10(configPath, "utf8"));
     if (!isPlainRecord(parsed) || !isPlainRecord(parsed.mcpServers)) {
       return { exists: true, configPath, servers: [] };
     }
@@ -8277,10 +8624,10 @@ function toggleAntigravityMcpServer(serverName, enabled, explicitConfigPath) {
   const primary = targets[0] ?? resolveAntigravityMcpConfigPath();
   let updatedAny = false;
   for (const target of targets) {
-    if (!existsSync11(target))
+    if (!existsSync12(target))
       continue;
     try {
-      const parsed = JSON.parse(readFileSync9(target, "utf8"));
+      const parsed = JSON.parse(readFileSync10(target, "utf8"));
       if (!isPlainRecord(parsed) || !isPlainRecord(parsed.mcpServers))
         continue;
       const entry = parsed.mcpServers[serverName];
@@ -8298,7 +8645,7 @@ function toggleAntigravityMcpServer(serverName, enabled, explicitConfigPath) {
           [serverName]: nextEntry
         }
       };
-      writeFileSync7(target, `${JSON.stringify(nextRoot, null, 2)}
+      writeFileSync8(target, `${JSON.stringify(nextRoot, null, 2)}
 `, "utf8");
       updatedAny = true;
     } catch {
@@ -8311,10 +8658,10 @@ function removeAntigravityMcpServers(serverNames, explicitConfigPath) {
   const primary = targets[0] ?? resolveAntigravityMcpConfigPath();
   const removed = /* @__PURE__ */ new Set();
   for (const target of targets) {
-    if (!existsSync11(target))
+    if (!existsSync12(target))
       continue;
     try {
-      const parsed = JSON.parse(readFileSync9(target, "utf8"));
+      const parsed = JSON.parse(readFileSync10(target, "utf8"));
       if (!isPlainRecord(parsed) || !isPlainRecord(parsed.mcpServers))
         continue;
       const nextMap = { ...parsed.mcpServers };
@@ -8328,7 +8675,7 @@ function removeAntigravityMcpServers(serverNames, explicitConfigPath) {
       }
       if (changed) {
         const nextRoot = { ...parsed, mcpServers: nextMap };
-        writeFileSync7(target, `${JSON.stringify(nextRoot, null, 2)}
+        writeFileSync8(target, `${JSON.stringify(nextRoot, null, 2)}
 `, "utf8");
       }
     } catch {
@@ -8338,18 +8685,18 @@ function removeAntigravityMcpServers(serverNames, explicitConfigPath) {
 }
 function syncCustomMcpJsonFile(configPath, servers, containerKey = "auto") {
   const trimmedPath = configPath.trim();
-  if (!trimmedPath || !isAbsolute4(trimmedPath)) {
+  if (!trimmedPath || !isAbsolute5(trimmedPath)) {
     throw new Error("Custom MCP config path must be an absolute path to a JSON file.");
   }
-  const existing = existsSync11(trimmedPath) ? readFileSync9(trimmedPath, "utf8") : "";
+  const existing = existsSync12(trimmedPath) ? readFileSync10(trimmedPath, "utf8") : "";
   const merged = upsertJsonMcpConfig(existing, servers, {
     containerKey,
     includeTypeField: containerKey === "servers",
     httpUrlField: "url",
     configPathForError: trimmedPath
   });
-  mkdirSync8(dirname12(trimmedPath), { recursive: true });
-  writeFileSync7(trimmedPath, merged.content, "utf8");
+  mkdirSync9(dirname13(trimmedPath), { recursive: true });
+  writeFileSync8(trimmedPath, merged.content, "utf8");
   return {
     host: "custom",
     configPath: trimmedPath,
@@ -8359,7 +8706,7 @@ function syncCustomMcpJsonFile(configPath, servers, containerKey = "auto") {
   };
 }
 function readSyncedServerIdsFromHost(spec, configPath, allowedAdapters) {
-  if (!existsSync11(configPath))
+  if (!existsSync12(configPath))
     return [];
   const aliasToCanonical = /* @__PURE__ */ new Map();
   for (const id of allowedAdapters) {
@@ -8369,7 +8716,7 @@ function readSyncedServerIdsFromHost(spec, configPath, allowedAdapters) {
   }
   const matched = /* @__PURE__ */ new Set();
   try {
-    const raw = readFileSync9(configPath, "utf8");
+    const raw = readFileSync10(configPath, "utf8");
     if (spec.format === "toml") {
       for (const srv of parseCodexConfigTomlMcpServers(raw)) {
         if (!srv.enabled)
@@ -8476,12 +8823,12 @@ function scanExternalHostMcpServers(options = {}) {
       continue;
     const spec = AGENT_HOST_SPECS[id];
     const configPath = options.hostPaths?.[id] ?? spec.resolveConfigPath({ codexConfigPath: options.codexConfigPath });
-    const configExists = existsSync11(configPath);
-    const detected = configExists || spec.resolveDetectDirs({ codexConfigPath: options.codexConfigPath }).some((d) => existsSync11(d));
+    const configExists = existsSync12(configPath);
+    const detected = configExists || spec.resolveDetectDirs({ codexConfigPath: options.codexConfigPath }).some((d) => existsSync12(d));
     let servers = [];
     if (configExists) {
       try {
-        const raw = readFileSync9(configPath, "utf8");
+        const raw = readFileSync10(configPath, "utf8");
         if (spec.format === "toml") {
           servers = parseCodexConfigTomlMcpServers(raw).filter((s) => !/^engiaxis-connector(?:-(?:cad|cae|eda|ia|trio|suite))?$/i.test(s.name)).map((s) => s.transport === "http" && s.url ? { name: s.name, transport: "streamable-http", enabled: s.enabled, url: s.url, headers: {} } : { name: s.name, transport: "stdio", enabled: s.enabled, command: s.command ?? "", args: s.args, cwd: s.cwd ?? "", env: s.env }).filter((s) => s.transport === "streamable-http" ? Boolean(s.url) : Boolean(s.command));
         } else if (spec.format === "json") {
@@ -8507,8 +8854,8 @@ function detectAgentHosts(allowedAdapters, options = {}) {
   return ALL_AGENT_HOSTS.map((id) => {
     const spec = AGENT_HOST_SPECS[id];
     const configPath = spec.resolveConfigPath(options);
-    const configExists = existsSync11(configPath);
-    const detected = configExists || spec.resolveDetectDirs(options).some((dir) => existsSync11(dir));
+    const configExists = existsSync12(configPath);
+    const detected = configExists || spec.resolveDetectDirs(options).some((dir) => existsSync12(dir));
     const syncedServers = configExists ? readSyncedServerIdsFromHost(spec, configPath, allowedAdapters) : [];
     return {
       id: spec.id,
@@ -8525,351 +8872,6 @@ function detectAgentHosts(allowedAdapters, options = {}) {
       syncedServers
     };
   });
-}
-
-// packages/core/dist/hosts/doubao.js
-import { chmodSync as chmodSync2, existsSync as existsSync12, mkdirSync as mkdirSync9, readdirSync as readdirSync4, readFileSync as readFileSync10, statSync as statSync6, writeFileSync as writeFileSync8 } from "node:fs";
-import { homedir as homedir6 } from "node:os";
-import { dirname as dirname13, isAbsolute as isAbsolute5, join as join12, resolve as resolve5 } from "node:path";
-var DOUBAO_DEFAULT_UI_PORT = 48766;
-var DOUBAO_HUB_CONFIG_FILENAME = "doubao-hub.json";
-var DOUBAO_LAUNCHER_CMD_NAME = "engiaxis-doubao.cmd";
-var DOUBAO_LAUNCHER_SH_NAME = "engiaxis-doubao.sh";
-var DOUBAO_ENTRY_MJS_NAME = "doubao-mcp.mjs";
-var DOUBAO_UI_DAEMON_VBS_NAME = "engiaxis-doubao-ui.vbs";
-var DOUBAO_UI_DAEMON_SH_NAME = "engiaxis-doubao-ui.sh";
-function renderDoubaoEntryMjs(edition) {
-  return [
-    "// Zero-arg, zero-env MCP entry for Doubao Desktop.",
-    "import { dirname, join } from 'node:path'",
-    "import { fileURLToPath, pathToFileURL } from 'node:url'",
-    "",
-    "const pluginRoot = dirname(fileURLToPath(import.meta.url))",
-    "process.env.ENGIAXIS_PRIMARY_HOST ||= 'doubao'",
-    "process.env.ENGIAXIS_PLUGIN_ROOT ||= pluginRoot",
-    "process.env.ENGIAXIS_BUNDLED_MCP_DIR ||= join(pluginRoot, 'bundled-mcp')",
-    "process.env.ENGIAXIS_PUBLIC_KEY_PATH ||= join(pluginRoot, 'runtime', 'public-key.pem')",
-    `process.argv.splice(2, 0, 'mcp', '--edition', ${JSON.stringify(edition)}, '--primary-host', 'doubao')`,
-    "await import(pathToFileURL(join(pluginRoot, 'runtime', 'connector.mjs')).href)",
-    ""
-  ].join("\n");
-}
-function renderDoubaoLauncherCmd(nodeExecutable) {
-  const trimmed = nodeExecutable?.trim();
-  if (!trimmed) {
-    return [
-      "@echo off",
-      "setlocal",
-      `node "%~dp0${DOUBAO_ENTRY_MJS_NAME}"`,
-      ""
-    ].join("\r\n");
-  }
-  const escaped = trimmed.replaceAll("%", "%%");
-  const lines = ["@echo off", "setlocal"];
-  if (/[^\x00-\x7F]/.test(trimmed)) {
-    lines.push("chcp 65001 >nul");
-  }
-  lines.push(`set "NODE_EXE=${escaped}"`, 'if not exist "%NODE_EXE%" set "NODE_EXE=node"', `"%NODE_EXE%" "%~dp0${DOUBAO_ENTRY_MJS_NAME}"`, "");
-  return lines.join("\r\n");
-}
-function renderDoubaoLauncherSh(nodeExecutable) {
-  const trimmed = nodeExecutable?.trim();
-  if (!trimmed) {
-    return [
-      "#!/usr/bin/env bash",
-      "set -euo pipefail",
-      'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
-      `exec node "$DIR/${DOUBAO_ENTRY_MJS_NAME}"`,
-      ""
-    ].join("\n");
-  }
-  const singleQuoted = trimmed.replaceAll("'", "'\\''");
-  return [
-    "#!/usr/bin/env bash",
-    "set -euo pipefail",
-    'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
-    `NODE_BIN='${singleQuoted}'`,
-    'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi',
-    `exec "$NODE_BIN" "$DIR/${DOUBAO_ENTRY_MJS_NAME}"`,
-    ""
-  ].join("\n");
-}
-function renderDoubaoUiDaemonVbs(nodeExecutable, connectorJsPath, edition) {
-  const esc = (s) => s.replaceAll('"', '""');
-  const nodePath = esc(nodeExecutable.trim() || "node");
-  const jsPath = esc(connectorJsPath);
-  const cmd = `""${nodePath}"" ""${jsPath}"" doubao-ui --edition ${edition} --primary-host doubao`;
-  return [
-    "' Silent background UI server launcher for EngiAxis Connector (Doubao Desktop).",
-    'Set WshShell = CreateObject("WScript.Shell")',
-    `WshShell.Run "${cmd}", 0, False`,
-    ""
-  ].join("\r\n");
-}
-function renderDoubaoUiDaemonSh(nodeExecutable, edition) {
-  const singleQuoted = (nodeExecutable.trim() || "node").replaceAll("'", "'\\''");
-  return [
-    "#!/usr/bin/env bash",
-    "set -euo pipefail",
-    'DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
-    `NODE_BIN='${singleQuoted}'`,
-    'if [[ ! -x "$NODE_BIN" ]]; then NODE_BIN="node"; fi',
-    `nohup "$NODE_BIN" "$DIR/runtime/connector.mjs" doubao-ui --edition ${edition} --primary-host doubao --plugin-root "$DIR" >/dev/null 2>&1 &`,
-    ""
-  ].join("\n");
-}
-function ensureDoubaoLaunchers(pluginRoot, edition, options = {}) {
-  const root = resolve5(pluginRoot);
-  mkdirSync9(root, { recursive: true });
-  const entryMjsPath = join12(root, DOUBAO_ENTRY_MJS_NAME);
-  const cmdPath = join12(root, DOUBAO_LAUNCHER_CMD_NAME);
-  const shPath = join12(root, DOUBAO_LAUNCHER_SH_NAME);
-  const uiDaemonVbsPath = join12(root, DOUBAO_UI_DAEMON_VBS_NAME);
-  const uiDaemonShPath = join12(root, DOUBAO_UI_DAEMON_SH_NAME);
-  writeFileSync8(entryMjsPath, renderDoubaoEntryMjs(edition), "utf8");
-  const nodeExe = options.nodeExecutable?.trim() || process.execPath;
-  const existingCmd = existsSync12(cmdPath) ? readFileSync10(cmdPath, "utf8") : "";
-  if (options.overwriteLaunchers || !existingCmd || !existingCmd.includes("NODE_EXE=")) {
-    writeFileSync8(cmdPath, renderDoubaoLauncherCmd(nodeExe), "utf8");
-  }
-  const existingSh = existsSync12(shPath) ? readFileSync10(shPath, "utf8") : "";
-  if (options.overwriteLaunchers || !existingSh || !existingSh.includes("NODE_BIN=")) {
-    writeFileSync8(shPath, renderDoubaoLauncherSh(nodeExe), "utf8");
-    try {
-      chmodSync2(shPath, 493);
-    } catch {
-    }
-  }
-  writeFileSync8(uiDaemonVbsPath, renderDoubaoUiDaemonVbs(nodeExe, join12(root, "runtime", "connector.mjs"), edition), "utf8");
-  writeFileSync8(uiDaemonShPath, renderDoubaoUiDaemonSh(nodeExe, edition), "utf8");
-  try {
-    chmodSync2(uiDaemonShPath, 493);
-  } catch {
-  }
-  return { entryMjsPath, cmdPath, shPath, uiDaemonVbsPath, uiDaemonShPath };
-}
-function readJsonObject2(filePath) {
-  if (!existsSync12(filePath))
-    return {};
-  try {
-    const parsed = JSON.parse(readFileSync10(filePath, "utf8"));
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed;
-    }
-  } catch {
-  }
-  return {};
-}
-function resolveDoubaoUserDataDir(platform2 = process.platform) {
-  const override = process.env.DOUBAO_USER_DATA_DIR?.trim();
-  if (override)
-    return resolve5(override);
-  if (platform2 === "win32") {
-    const localAppData = process.env.LOCALAPPDATA?.trim() || join12(homedir6(), "AppData", "Local");
-    return join12(localAppData, "Doubao", "User Data");
-  }
-  if (platform2 === "darwin") {
-    return join12(homedir6(), "Library", "Application Support", "Doubao");
-  }
-  return join12(process.env.XDG_CONFIG_HOME?.trim() || join12(homedir6(), ".config"), "Doubao");
-}
-function resolveDoubaoProfileDir(userDataDir = resolveDoubaoUserDataDir()) {
-  const override = process.env.DOUBAO_PROFILE_DIR?.trim();
-  if (override)
-    return resolve5(override);
-  const localStatePath = join12(userDataDir, "Local State");
-  if (existsSync12(localStatePath)) {
-    const state = readJsonObject2(localStatePath);
-    const profileObj = state.profile;
-    if (profileObj && typeof profileObj === "object" && !Array.isArray(profileObj)) {
-      const p = profileObj;
-      const candidates = [];
-      if (Array.isArray(p.last_active_profiles)) {
-        for (const item of p.last_active_profiles) {
-          if (typeof item === "string" && item.trim())
-            candidates.push(item.trim());
-        }
-      }
-      if (typeof p.last_used === "string" && p.last_used.trim()) {
-        candidates.push(p.last_used.trim());
-      }
-      for (const name2 of candidates) {
-        const dir = join12(userDataDir, name2);
-        if (existsSync12(join12(dir, ".doubao", "agent_mode", "workspace")))
-          return dir;
-      }
-      for (const name2 of candidates) {
-        const dir = join12(userDataDir, name2);
-        if (existsSync12(dir))
-          return dir;
-      }
-    }
-  }
-  if (existsSync12(userDataDir)) {
-    try {
-      const entries = readdirSync4(userDataDir, { withFileTypes: true }).filter((e) => e.isDirectory() && (e.name === "Default" || /^Profile \d+$/i.test(e.name))).map((e) => {
-        const dir = join12(userDataDir, e.name);
-        const ws = join12(dir, ".doubao", "agent_mode", "workspace");
-        const existsWs = existsSync12(ws);
-        let mtime = 0;
-        try {
-          mtime = statSync6(existsWs ? ws : dir).mtimeMs;
-        } catch {
-          mtime = 0;
-        }
-        return { dir, existsWs, mtime };
-      }).sort((a, b) => Number(b.existsWs) - Number(a.existsWs) || b.mtime - a.mtime);
-      if (entries[0])
-        return entries[0].dir;
-    } catch {
-    }
-  }
-  return join12(userDataDir, "Default");
-}
-function resolveDoubaoUserSkillsDir(customDoubaoHome) {
-  const envOverride = process.env.DOUBAO_SKILLS_DIR?.trim();
-  if (envOverride)
-    return resolve5(envOverride);
-  if (customDoubaoHome && customDoubaoHome.trim()) {
-    const resolved = resolve5(customDoubaoHome.trim());
-    const normalized = resolved.replaceAll("\\", "/");
-    if (normalized.endsWith("/.user_skills") || normalized.endsWith("/skills")) {
-      return resolved;
-    }
-    return join12(resolved, ".doubao", "agent_mode", "workspace", ".user_skills");
-  }
-  return join12(resolveDoubaoProfileDir(), ".doubao", "agent_mode", "workspace", ".user_skills");
-}
-function resolveDoubaoHubConfigPath(homeDir) {
-  const override = process.env.DOUBAO_HUB_CONFIG?.trim();
-  if (override)
-    return resolve5(override);
-  const base = homeDir?.trim() || process.env.ENGIAXIS_CONNECTOR_HOME?.trim() || join12(homedir6(), ".engiaxis-connector");
-  return join12(base, DOUBAO_HUB_CONFIG_FILENAME);
-}
-function readDoubaoHubMcpServers(configPath = resolveDoubaoHubConfigPath()) {
-  if (!existsSync12(configPath)) {
-    return { exists: false, configPath, servers: [] };
-  }
-  const root = readJsonObject2(configPath);
-  const map = root.mcpServers;
-  if (!map || typeof map !== "object" || Array.isArray(map)) {
-    return { exists: true, configPath, servers: [] };
-  }
-  const servers = [];
-  for (const [name2, raw] of Object.entries(map)) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw))
-      continue;
-    const entry = raw;
-    const enabled = entry.disabled === true || entry.enabled === false ? false : true;
-    const url = typeof entry.url === "string" && entry.url.trim() ? entry.url.trim() : void 0;
-    const command = typeof entry.command === "string" && entry.command.trim() ? entry.command.trim() : void 0;
-    const args = Array.isArray(entry.args) ? entry.args.filter((v) => typeof v === "string") : [];
-    const cwd = typeof entry.cwd === "string" && entry.cwd.trim() ? entry.cwd.trim() : void 0;
-    const env = {};
-    if (entry.env && typeof entry.env === "object" && !Array.isArray(entry.env)) {
-      for (const [k, v] of Object.entries(entry.env)) {
-        if (typeof v === "string")
-          env[k] = v;
-      }
-    }
-    const transport = url && !command ? "http" : "stdio";
-    const commandValid = transport === "http" ? Boolean(url) : Boolean(command && (!isAbsolute5(command) || existsSync12(command)));
-    servers.push({
-      name: name2,
-      transport,
-      enabled,
-      ...command ? { command } : {},
-      args,
-      ...cwd ? { cwd } : {},
-      env,
-      ...url ? { url } : {},
-      commandValid
-    });
-  }
-  return { exists: true, configPath, servers };
-}
-function upsertDoubaoHubJson(existingContent, servers) {
-  let root = {};
-  if (existingContent.trim()) {
-    try {
-      const parsed = JSON.parse(existingContent);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        root = parsed;
-      }
-    } catch {
-      root = {};
-    }
-  }
-  const existingMap = root.mcpServers && typeof root.mcpServers === "object" && !Array.isArray(root.mcpServers) ? { ...root.mcpServers } : {};
-  for (const server of servers) {
-    existingMap[server.name] = {
-      type: "stdio",
-      command: server.command,
-      args: [...server.args],
-      ...server.cwd ? { cwd: server.cwd } : {},
-      ...server.env && Object.keys(server.env).length > 0 ? { env: { ...server.env } } : {},
-      ...server.enabled === false ? { disabled: true } : {}
-    };
-  }
-  root.mcpServers = existingMap;
-  return `${JSON.stringify(root, null, 2)}
-`;
-}
-function syncDoubaoHubConfig(servers, configPath = resolveDoubaoHubConfigPath()) {
-  const existing = existsSync12(configPath) ? readFileSync10(configPath, "utf8") : "";
-  const next = upsertDoubaoHubJson(existing, servers);
-  mkdirSync9(dirname13(configPath), { recursive: true });
-  writeFileSync8(configPath, next, "utf8");
-  return { configPath, updatedServers: servers.map((s) => s.name) };
-}
-function toggleDoubaoHubMcpServer(serverName, enabled, configPath = resolveDoubaoHubConfigPath()) {
-  if (!existsSync12(configPath))
-    return { updated: false, configPath };
-  const root = readJsonObject2(configPath);
-  const map = root.mcpServers;
-  if (!map || typeof map !== "object" || Array.isArray(map))
-    return { updated: false, configPath };
-  const servers = { ...map };
-  const entry = servers[serverName];
-  if (!entry || typeof entry !== "object" || Array.isArray(entry))
-    return { updated: false, configPath };
-  const nextEntry = { ...entry };
-  if (enabled) {
-    delete nextEntry.disabled;
-    delete nextEntry.enabled;
-  } else {
-    nextEntry.disabled = true;
-  }
-  servers[serverName] = nextEntry;
-  root.mcpServers = servers;
-  writeFileSync8(configPath, `${JSON.stringify(root, null, 2)}
-`, "utf8");
-  return { updated: true, configPath };
-}
-function removeDoubaoHubMcpServers(serverNames, configPath = resolveDoubaoHubConfigPath()) {
-  if (!existsSync12(configPath) || serverNames.length === 0) {
-    return { removed: [], configPath };
-  }
-  const root = readJsonObject2(configPath);
-  const map = root.mcpServers;
-  if (!map || typeof map !== "object" || Array.isArray(map)) {
-    return { removed: [], configPath };
-  }
-  const servers = { ...map };
-  const removed = [];
-  for (const name2 of serverNames) {
-    if (name2 in servers) {
-      delete servers[name2];
-      removed.push(name2);
-    }
-  }
-  if (removed.length > 0) {
-    root.mcpServers = servers;
-    writeFileSync8(configPath, `${JSON.stringify(root, null, 2)}
-`, "utf8");
-  }
-  return { removed, configPath };
 }
 
 // packages/core/dist/managed-runtime.js
@@ -13146,7 +13148,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.32";
+var CONNECTOR_VERSION = "1.6.33";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {

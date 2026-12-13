@@ -1,10 +1,11 @@
 # EngiAxis Connector — Industrial Automation Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 工业自动化版 · `v1.6.32` · SKU `EA-CONN-IA`
+EngiAxis 工程连接器 · 工业自动化版 · `v1.6.33` · SKU `EA-CONN-IA`
 
 ## 核心特性 / Features
 
-- **免参数、免环境变量极简接入（1 行命令即可完成）**：一键脚本自动生成本机启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包「新建自定义连接器（STDIO）」中只需填写名称并粘贴这 **1 行路径**，**参数和环境变量全部留空**。
+- **`npx` 免下载极速接入（推荐）**：无需下载 ZIP、无需运行安装脚本；在豆包「新建自定义连接器（STDIO）」中直接填命令 `npx`（Windows 也可填 `npx.cmd`）、参数填 `-y engiaxis-connector-ia`（国内加速可加 `--registry=https://registry.npmmirror.com`），环境变量全部留空即可启动。
+- **离线包免参启动器（含原生右侧边栏扩展）**：若需完全离线或加载原生右侧边栏扩展，运行一键脚本 `Install-Doubao.ps1` 自动生成免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板。
 - **单入口 MCP 聚合网关（Single-Entry MCP Hub）**：在豆包中只需添加**一次**本连接器，后续在可视化工作区点击 `+` 启用或关闭全部 28 款 CAD / CAE / EDA / 工业自动化软件时，工具自动聚合并通过 `notifications/tools/list_changed` 热推送到豆包，**无需手动添加多个连接器，无需重启豆包**。
 - **永久固定标签页 UI**：本地工作区固定使用首选端口 `http://127.0.0.1:48766/?token=...` 与持久化令牌（`~/.engiaxis-connector/doubao-ui-token`），在豆包内置浏览器打开后右键「固定标签页」即可长期常驻，重启电脑或重启豆包后直接刷新恢复。
 - **可选原生右侧边栏扩展（MV3 `sidePanel`）**：随包附带极轻量 `doubao-extension/` 扩展；在豆包地址栏打开 `chrome://extensions`（或 `doubao://extensions`）开启开发者模式并加载该目录后，点击豆包右上角 **EngiAxis 图标**即可从右侧滑出原生常驻工作区。
@@ -13,7 +14,24 @@ EngiAxis 工程连接器 · 工业自动化版 · `v1.6.32` · SKU `EA-CONN-IA`
 
 ## 快速安装 / Quick Install
 
-### 第 1 步：运行一键准备脚本
+### 方式 A：`npx` 免下载接入（最简单，无需解压 ZIP，需本机已装 Node.js）
+
+> 请确认处于 **豆包电脑版 · 本地电脑模式**（豆包限制自定义 STDIO 连接器仅在本地电脑生效）。
+
+1. 打开 **豆包桌面端** → 对话框下方点 **「连接器」→「添加/管理连接器」** → **「新建自定义连接器」**。
+2. **服务器名称**：填 `engiaxis-connector-ia`。
+3. **传输类型**：从默认的 `HTTP` 切换为 **`STDIO`**。
+4. **命令**：Windows 填 `npx.cmd`（或 `npx`），macOS / Linux 填 `npx`。
+5. **参数**：
+   - 国际网络：`-y engiaxis-connector-ia`
+   - 中国大陆镜像加速（推荐）：`--registry=https://registry.npmmirror.com -y engiaxis-connector-ia`
+   - 每次自动拉最新版可写为：`engiaxis-connector-ia@latest`
+6. **环境变量**：**全部留空**，点 **「保存」** 并在对话框下方的连接器菜单开启开关即可。
+7. 在豆包对话里说 **「打开 EngiAxis 软件连接面板」**，点击返回的固定链接（`http://127.0.0.1:48766/?token=...`），右键「固定标签页」常驻。
+
+### 方式 B：离线压缩包一键安装（含原生右侧边栏扩展，离线环境推荐）
+
+#### 第 1 步：运行一键准备脚本
 
 Windows（PowerShell）：
 ```powershell

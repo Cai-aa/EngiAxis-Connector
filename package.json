@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.6.32",
+  "version": "1.6.33",
   "description": "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "type": "module",
   "license": "Proprietary",
@@ -12,9 +12,14 @@
   },
   "icon": "./assets/logo.png",
   "main": "./host/index.js",
+  "bin": {
+    "engiaxis-connector-suite": "./runtime/npx-entry.mjs",
+    "engiaxis-doubao": "./runtime/npx-entry.mjs"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh-bundle",
+    "doubao",
     "engineering",
     "mcp",
     "cad",
