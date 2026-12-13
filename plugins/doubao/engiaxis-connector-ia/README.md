@@ -1,0 +1,56 @@
+# EngiAxis Connector — Industrial Automation Edition — 豆包桌面端版 (Doubao Desktop Plugin)
+
+EngiAxis 工程连接器 · 工业自动化版 · `v1.6.32` · SKU `EA-CONN-IA`
+
+## 核心特性 / Features
+
+- **免参数、免环境变量极简接入（1 行命令即可完成）**：一键脚本自动生成本机启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包「新建自定义连接器（STDIO）」中只需填写名称并粘贴这 **1 行路径**，**参数和环境变量全部留空**。
+- **单入口 MCP 聚合网关（Single-Entry MCP Hub）**：在豆包中只需添加**一次**本连接器，后续在可视化工作区点击 `+` 启用或关闭全部 28 款 CAD / CAE / EDA / 工业自动化软件时，工具自动聚合并通过 `notifications/tools/list_changed` 热推送到豆包，**无需手动添加多个连接器，无需重启豆包**。
+- **永久固定标签页 UI**：本地工作区固定使用首选端口 `http://127.0.0.1:48766/?token=...` 与持久化令牌（`~/.engiaxis-connector/doubao-ui-token`），在豆包内置浏览器打开后右键「固定标签页」即可长期常驻，重启电脑或重启豆包后直接刷新恢复。
+- **可选原生右侧边栏扩展（MV3 `sidePanel`）**：随包附带极轻量 `doubao-extension/` 扩展；在豆包地址栏打开 `chrome://extensions`（或 `doubao://extensions`）开启开发者模式并加载该目录后，点击豆包右上角 **EngiAxis 图标**即可从右侧滑出原生常驻工作区。
+- **三层技能管理自动同步**：自动识别豆包活动 Profile 的 `.doubao/agent_mode/workspace/.user_skills` 目录，支持「我的技能 + 免费模板库 + 授权专属 Skill（如 `fluent-aircraft-cfd`）」一键管理。
+- **纯 Node 双通道在线自动更新**：在工作区「授权与设置」一键检测并原地升级（GitHub Release ZIP + `npmmirror` 镜像兜底，完整保留软件授权、聚合清单、启动器与固定链接）。
+
+## 快速安装 / Quick Install
+
+### 第 1 步：运行一键准备脚本
+
+Windows（PowerShell）：
+```powershell
+.\Install-Doubao.ps1
+```
+
+macOS / Linux：
+```bash
+bash ./install.sh
+```
+
+脚本会自动完成 4 件事：
+1. 生成免参免环境变量的本机启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`，已锁定当前 Node 绝对路径）并自动将这 **1 行路径**复制到剪贴板；
+2. 生成参考配置文件 `doubao-mcp-config.json` 与备用入口 `doubao-mcp.mjs`；
+3. 生成/复用本机永久固定 UI 链接并写入 `doubao-extension/local-url.json`；
+4. 将基础 `SKILL.md` 同步到豆包 `.user_skills` 目录。
+
+### 第 2 步：在豆包中添加唯一连接器（仅需填 2 项，0 参数 0 环境变量）
+
+> 请确认处于 **豆包电脑版 · 本地电脑模式**（豆包限制自定义 STDIO 连接器仅在本地电脑生效）。
+
+1. 打开 **豆包桌面端** → 对话输入框下方点 **「连接器」→「添加连接器 / 管理连接器」**（或左侧 **「技能•连接器」→「管理」→「连接器」**）→ 点击 **「新建自定义连接器」**。
+2. **服务器名称**：填 `engiaxis-connector-ia`。
+3. **传输类型**：选 **`STDIO`**。
+4. **命令**：直接 **`Ctrl+V`** 粘贴脚本复制好的 1 行路径（即本目录下的 `engiaxis-doubao.cmd` / `engiaxis-doubao.sh`）。
+5. **参数 / 环境变量**：**全部留空，不用填任何内容！**
+6. 点击 **「保存」** 并在对话输入框的「连接器」菜单里打开开关即可。
+
+> **备用填法**（若个别企业安全策略禁止运行 `.cmd`）：命令填 `node`（或本机 `node.exe` 路径），**参数只填 1 行**本目录下的 `doubao-mcp.mjs`，**环境变量依然全部留空**。
+
+### 第 3 步：打开可视化工作区（任选一种）
+
+- **方式 A（零门槛固定标签页）**：在豆包本地任务会话中让 AI 调用 `connector_open_ui`，直接点击返回的固定链接（或粘贴脚本输出的 `Fixed UI URL` 到豆包标签页），右键标签页选择 **「固定标签页」**。
+- **方式 B（右上角图标 · 原生右侧边栏）**：在豆包地址栏输入 `chrome://extensions`（或 `doubao://extensions`）→ 打开右上角 **开发者模式** → 点击 **加载已解压的扩展程序** → 选择本目录下的 `doubao-extension` 文件夹 → 点击工具栏 **EngiAxis 图标** 即可从右侧滑出工作区。
+
+## 支持的工程软件 (3)
+
+- **Siemens TIA PLC** (西门子博途 PLC) — `siemens-tia-plc`
+- **Siemens TIA HMI** (西门子博途 HMI) — `siemens-tia-hmi`
+- **Upper Computer (Visual Studio)** (上位机（Visual Studio）) — `siemens-upper-computer`

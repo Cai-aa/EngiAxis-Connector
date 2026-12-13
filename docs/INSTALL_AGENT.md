@@ -1,19 +1,19 @@
 # Agent 安装指南
 
-适用于 Antigravity 2.0、Codex 和其他可以运行本地命令的 Agent，用于自动安装 **EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）**（`engiaxis-connector-suite` v1.6.31）。安装本身不发送模型请求，不修改 Antigravity 安装包，也不使用任何界面注入或调试端口。
+适用于 Antigravity 2.0、Codex 和其他可以运行本地命令的 Agent，用于自动安装 **EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）**（`engiaxis-connector-suite` v1.6.32）。安装本身不发送模型请求，不修改 Antigravity 安装包，也不使用任何界面注入或调试端口。
 
 ## 从 GitHub 安装（推荐）
 
 官方仓库：`https://github.com/Cai-aa/EngiAxis-Connector`
 
 1. 先阅读仓库根目录的 `README.md` 和本文件（`docs/INSTALL_AGENT.md`）。
-2. **全能版（Suite，默认）**：克隆仓库 `https://github.com/Cai-aa/EngiAxis-Connector` 到临时目录，或从 Releases 下载 `engiaxis-connector-suite-v1.6.31-antigravity.zip` 并解压。
-3. 若用户需要其他版本（`cad` / `cae` / `eda` / `suite`），从最新 GitHub Release 下载对应的 `engiaxis-connector-<edition>-v<version>-antigravity.zip` 并解压。
+2. **全能版（Suite，默认）**：克隆仓库 `https://github.com/Cai-aa/EngiAxis-Connector` 到临时目录，或从 Releases 下载 `engiaxis-connector-suite-v1.6.32-antigravity.zip` 并解压。
+3. 若用户需要其他版本（`cad` / `cae` / `eda` / `ia` / `trio` / `suite`），从最新 GitHub Release 下载对应的 `engiaxis-connector-<edition>-v<version>-antigravity.zip` 并解压。
 4. 按下方「已下载并解压本地目录」步骤执行统一安装器。
 
 ## 已下载并解压本地目录
 
-1. 确认目录内有 `plugin.json`，其中 `name` 为 `engiaxis-connector-suite`，读取 `package.json` 确认版本为 `1.6.31`。
+1. 确认目录内有 `plugin.json`，其中 `name` 为 `engiaxis-connector-suite`，读取 `package.json` 确认版本为 `1.6.32`。
 2. Windows 在该目录执行：`powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1`；macOS / Linux / WSL2 执行：`sh ./install.sh`。
 3. 安装器优先使用本机 Node.js `>= 20.17`，若未安装则自动调用 Antigravity 自带的 `agy-node`，全程无需 `npm install` 或管理员权限。
 4. 检查命令成功退出，并核对 `~/.gemini/config/plugins/engiaxis-connector-suite/.agy-install.json` 中的版本与 SHA-256 校验记录，以及 `~/.gemini/config/config.json` 中 `plugins["engiaxis-connector-suite"].enabled === true`。
@@ -31,9 +31,9 @@
 
 > 请帮我安装 EngiAxis Connector（Antigravity 版）：https://github.com/Cai-aa/EngiAxis-Connector 。先阅读 README.md 和 docs/INSTALL_AGENT.md，使用项目提供的统一安装器（install.ps1 / install.sh），优先使用已有 Node.js 或 Antigravity 自带运行环境。保留其他插件、账号设置和聊天记录，不要强制退出当前客户端。安装后核对 .agy-install.json 版本并告诉我结果；需要重启时最后提醒我。
 
-### 单学科版本（CAD / CAE / EDA）
+### 单学科与三合一版本（CAD / CAE / EDA / IA / Trio）
 
-> 请帮我安装 EngiAxis Connector（CAD 版，如需 CAE 或 EDA 请替换版本名）：https://github.com/Cai-aa/EngiAxis-Connector 。先阅读 README.md 和 docs/INSTALL_AGENT.md，从最新 GitHub Release 下载对应版本的 antigravity ZIP 解压后使用统一安装器（install.ps1 / install.sh），优先使用已有 Node.js 或 Antigravity 自带运行环境。保留其他插件、账号设置和聊天记录，不要强制退出当前客户端。安装后核对 .agy-install.json 版本并告诉我结果；需要重启时最后提醒我。
+> 请帮我安装 EngiAxis Connector（CAD 版，如需 CAE / EDA / IA / Trio 请替换版本名）：https://github.com/Cai-aa/EngiAxis-Connector 。先阅读 README.md 和 docs/INSTALL_AGENT.md，从最新 GitHub Release 下载对应版本的 antigravity ZIP 解压后使用统一安装器（install.ps1 / install.sh），优先使用已有 Node.js 或 Antigravity 自带运行环境。保留其他插件、账号设置和聊天记录，不要强制退出当前客户端。安装后核对 .agy-install.json 版本并告诉我结果；需要重启时最后提醒我。
 
 若使用已下载的本地解压目录，将上述提示词中的 GitHub 链接替换为本地目录绝对路径即可。
 

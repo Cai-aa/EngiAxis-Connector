@@ -40,6 +40,28 @@ var EDITION_SPECS = {
     descriptionZh: "\u8986\u76D6 Keysight ADS\u3001KiCad \u53CA\u89C4\u5212\u4E2D\u7684\u5609\u7ACB\u521BEDA\uFF08EasyEDA Pro\uFF09\u3001Altium Designer \u7B49 4 \u6B3E EDA \u7535\u8DEF\u8F6F\u4EF6\u3002",
     categories: ["eda"]
   },
+  ia: {
+    id: "ia",
+    sku: "EA-CONN-IA",
+    slug: "engiaxis-connector-ia",
+    nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
+    nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
+    shortLabel: "IA",
+    descriptionEn: "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI \u4E0E\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u7B49 3 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316 MCP \u670D\u52A1\u3002",
+    categories: ["ia"]
+  },
+  trio: {
+    id: "trio",
+    sku: "EA-CONN-TRIO",
+    slug: "engiaxis-connector-trio",
+    nameEn: "EngiAxis Connector \u2014 Trio Edition (CAD + CAE + EDA)",
+    nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u7814\u53D1\u4E09\u5408\u4E00\u7248\uFF08CAD + CAE + EDA\uFF09",
+    shortLabel: "CAD + CAE + EDA",
+    descriptionEn: "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+    descriptionZh: "\u7814\u53D1\u8BBE\u8BA1\u4E09\u5408\u4E00\u7248\u672C\uFF0C\u5B8C\u6574\u8986\u76D6\u5168\u90E8 25 \u6B3E CAD\u3001CAE \u4E0E EDA \u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    categories: ["cad", "cae", "eda"]
+  },
   suite: {
     id: "suite",
     sku: "EA-CONN-SUITE",
@@ -53,7 +75,7 @@ var EDITION_SPECS = {
   }
 };
 function isEditionId(value) {
-  return value === "cad" || value === "cae" || value === "eda" || value === "suite";
+  return value === "cad" || value === "cae" || value === "eda" || value === "ia" || value === "trio" || value === "suite";
 }
 function parseEditionId(value, fallback = "suite") {
   if (!value)
@@ -61,12 +83,21 @@ function parseEditionId(value, fallback = "suite") {
   const normalized = value.trim().toLowerCase();
   if (normalized === "all" || normalized === "all-in-one" || normalized === "pro")
     return "suite";
+  if (normalized === "rd" || normalized === "cax-eda" || normalized === "cad-cae-eda")
+    return "trio";
+  if (normalized === "industrial-automation")
+    return "ia";
   if (isEditionId(normalized))
     return normalized;
-  throw new Error(`Unknown edition "${value}". Expected one of: cad, cae, eda, suite.`);
+  throw new Error(`Unknown edition "${value}". Expected one of: cad, cae, eda, ia, trio, suite.`);
 }
 function editionCoversCategory(edition, category) {
   return EDITION_SPECS[edition].categories.includes(category);
+}
+function editionCoversEdition(licenseEdition, requiredEdition) {
+  if (licenseEdition === "suite" || licenseEdition === requiredEdition)
+    return true;
+  return EDITION_SPECS[requiredEdition].categories.every((cat) => editionCoversCategory(licenseEdition, cat));
 }
 
 // packages/core/dist/catalog.js
@@ -4059,7 +4090,7 @@ function resolvePublicKeyPem(extraSearchDirs = []) {
 
 // packages/core/dist/activation.js
 var DEFAULT_ACTIVATION_API_URL = "";
-var REDEEM_CODE_PATTERN = /^EA-(CAD|CAE|EDA|SUITE)-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})$/;
+var REDEEM_CODE_PATTERN = /^EA-(CAD|CAE|EDA|IA|TRIO|SUITE)-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})$/;
 function normalizeRedeemCode(raw) {
   return raw.trim().toUpperCase().replace(/[\s_]+/g, "-");
 }
@@ -8408,7 +8439,7 @@ function parseGenericJsonHostServers(rawText, preferredKey = "mcpServers") {
   for (const [name, rawEntry] of Object.entries(container)) {
     if (!isPlainRecord(rawEntry))
       continue;
-    if (/^engiaxis-connector(?:-(?:cad|cae|eda|suite))?$/i.test(name))
+    if (/^engiaxis-connector(?:-(?:cad|cae|eda|ia|trio|suite))?$/i.test(name))
       continue;
     const enabled = rawEntry.disabled === true ? false : typeof rawEntry.enabled === "boolean" ? rawEntry.enabled : true;
     const command = typeof rawEntry.command === "string" ? rawEntry.command.trim() : "";
@@ -8454,7 +8485,7 @@ function scanExternalHostMcpServers(options = {}) {
       try {
         const raw = readFileSync9(configPath, "utf8");
         if (spec.format === "toml") {
-          servers = parseCodexConfigTomlMcpServers(raw).filter((s) => !/^engiaxis-connector(?:-(?:cad|cae|eda|suite))?$/i.test(s.name)).map((s) => s.transport === "http" && s.url ? { name: s.name, transport: "streamable-http", enabled: s.enabled, url: s.url, headers: {} } : { name: s.name, transport: "stdio", enabled: s.enabled, command: s.command ?? "", args: s.args, cwd: s.cwd ?? "", env: s.env }).filter((s) => s.transport === "streamable-http" ? Boolean(s.url) : Boolean(s.command));
+          servers = parseCodexConfigTomlMcpServers(raw).filter((s) => !/^engiaxis-connector(?:-(?:cad|cae|eda|ia|trio|suite))?$/i.test(s.name)).map((s) => s.transport === "http" && s.url ? { name: s.name, transport: "streamable-http", enabled: s.enabled, url: s.url, headers: {} } : { name: s.name, transport: "stdio", enabled: s.enabled, command: s.command ?? "", args: s.args, cwd: s.cwd ?? "", env: s.env }).filter((s) => s.transport === "streamable-http" ? Boolean(s.url) : Boolean(s.command));
         } else if (spec.format === "json") {
           servers = parseGenericJsonHostServers(raw, spec.containerKey ?? "mcpServers");
         }
@@ -13116,7 +13147,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.31";
+var CONNECTOR_VERSION = "1.6.32";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -13204,6 +13235,49 @@ function buildEditionSidebarSvg(edition, theme) {
       "</svg>"
     ].join("");
   }
+  if (edition === "ia") {
+    return [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">',
+      "<defs>",
+      '<linearGradient id="iaTop" x1="4" y1="2" x2="20" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#99F6E4"/><stop offset="100%" stop-color="#14B8A6"/></linearGradient>',
+      '<linearGradient id="iaLeft" x1="3" y1="7" x2="12" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#115E59"/></linearGradient>',
+      '<linearGradient id="iaRight" x1="12" y1="10" x2="21" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0F766E"/><stop offset="100%" stop-color="#134E4A"/></linearGradient>',
+      "</defs>",
+      `<ellipse cx="12" cy="21.5" rx="7.2" ry="1.6" fill="#0F172A" fill-opacity="${shadowOpacity}"/>`,
+      '<polygon points="12,2.4 20.6,7.1 12,11.8 3.4,7.1" fill="url(#iaTop)"/>',
+      '<polygon points="3.4,7.1 12,11.8 12,21.0 3.4,16.3" fill="url(#iaLeft)"/>',
+      '<polygon points="12,11.8 20.6,7.1 20.6,16.3 12,21.0" fill="url(#iaRight)"/>',
+      // Ladder rail & contact bars across front-left + status LEDs on top
+      '<path d="M5.4,10.2 V15.4 M10.0,12.7 V17.9 M5.4,12.8 L7.0,13.7 M8.4,14.4 L10.0,15.3 M7.0,12.6 V14.8 M8.4,13.3 V15.5" stroke="#CCFBF1" stroke-width="1.0" stroke-linecap="round"/>',
+      '<circle cx="9.6" cy="7.1" r="1.15" fill="#4ADE80"/>',
+      '<circle cx="12.2" cy="5.7" r="1.15" fill="#38BDF8"/>',
+      '<circle cx="14.8" cy="7.1" r="1.15" fill="#FACC15"/>',
+      `<path d="M3.4,7.1 L12,11.8 L20.6,7.1 M12,11.8 V21.0" stroke="${hi}" stroke-width="1.0" stroke-linecap="round"/>`,
+      `<path d="M12,2.4 L20.6,7.1 V16.3 L12,21.0 L3.4,16.3 V7.1 Z" stroke="${rim}" stroke-width="0.85" stroke-linejoin="round"/>`,
+      "</svg>"
+    ].join("");
+  }
+  if (edition === "trio") {
+    return [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">',
+      "<defs>",
+      '<linearGradient id="trTop" x1="5" y1="2" x2="19" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#BFDBFE"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>',
+      '<linearGradient id="trLeft" x1="3" y1="7" x2="12" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>',
+      '<linearGradient id="trRight" x1="12" y1="10" x2="21" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4338CA"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>',
+      "</defs>",
+      `<ellipse cx="12" cy="21.5" rx="7.2" ry="1.6" fill="#0F172A" fill-opacity="${shadowOpacity}"/>`,
+      '<polygon points="12,2.2 20.6,7.0 12,11.8 3.4,7.0" fill="url(#trTop)"/>',
+      '<polygon points="3.4,7.0 12,11.8 12,21.0 3.4,16.2" fill="url(#trLeft)"/>',
+      '<polygon points="12,11.8 20.6,7.0 20.6,16.2 12,21.0" fill="url(#trRight)"/>',
+      '<polygon points="12,4.6 15.8,6.8 12,9.0 8.2,6.8" fill="#EFF6FF"/>',
+      '<circle cx="12" cy="2.5" r="1.5" fill="#38BDF8"/>',
+      '<circle cx="20.2" cy="15.8" r="1.5" fill="#FB923C"/>',
+      '<circle cx="3.8" cy="15.8" r="1.5" fill="#34D399"/>',
+      `<path d="M3.4,7.0 L12,11.8 L20.6,7.0 M12,11.8 V21.0" stroke="${hi}" stroke-width="1.0" stroke-linecap="round"/>`,
+      `<path d="M12,2.2 L20.6,7.0 V16.2 L12,21.0 L3.4,16.2 V7.0 Z" stroke="${rim}" stroke-width="0.8" stroke-linejoin="round"/>`,
+      "</svg>"
+    ].join("");
+  }
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">',
     "<defs>",
@@ -13248,12 +13322,16 @@ var EDITION_ACCENT_PALETTE = {
   cad: { light: "#0284C7", lightSoft: "rgba(14, 165, 233, 0.12)", dark: "#38BDF8", darkSoft: "rgba(56, 189, 248, 0.16)", tag: "CAD" },
   cae: { light: "#EA580C", lightSoft: "rgba(234, 88, 12, 0.12)", dark: "#FB923C", darkSoft: "rgba(251, 146, 60, 0.16)", tag: "CAE" },
   eda: { light: "#059669", lightSoft: "rgba(5, 150, 105, 0.12)", dark: "#34D399", darkSoft: "rgba(52, 211, 153, 0.16)", tag: "EDA" },
+  ia: { light: "#0D9488", lightSoft: "rgba(13, 148, 136, 0.12)", dark: "#2DD4BF", darkSoft: "rgba(45, 212, 191, 0.16)", tag: "IA" },
+  trio: { light: "#4F46E5", lightSoft: "rgba(79, 70, 229, 0.12)", dark: "#818CF8", darkSoft: "rgba(129, 140, 248, 0.16)", tag: "Trio" },
   suite: { light: "#7C3AED", lightSoft: "rgba(124, 58, 237, 0.12)", dark: "#A78BFA", darkSoft: "rgba(167, 139, 250, 0.16)", tag: "Suite" }
 };
 var SIDEBAR_TITLE_BY_EDITION = {
   cad: "EngiAxis CAD",
   cae: "EngiAxis CAE",
   eda: "EngiAxis EDA",
+  ia: "EngiAxis IA",
+  trio: "EngiAxis Trio",
   suite: "EngiAxis Connector"
 };
 function sidebarTitleForEdition(edition) {
@@ -20895,7 +20973,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const all = getCaseCatalog();
         const q = (document.getElementById('caseSearchInput').value || '').trim().toLowerCase();
         return all.filter(function (c) {
-          if (EDITION === 'suite' && caseCatFilter !== 'all' && c.category !== caseCatFilter) return false;
+          if ((EDITION === 'suite' || EDITION === 'trio') && caseCatFilter !== 'all' && c.category !== caseCatFilter) return false;
           if (caseReadyOnly && !isCaseReady(c)) return false;
           if (!q) return true;
           const hay = [
@@ -20960,7 +21038,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const pillsEl = document.getElementById('caseFilterPills');
         if (pillsEl) {
           const pills = [];
-          if (EDITION === 'suite') {
+          if (EDITION === 'suite' || EDITION === 'trio') {
             const cats = [
               ['all', isZh ? '\u5168\u90E8' : 'All'],
               ['cad', isZh ? 'CAD \u5EFA\u6A21' : 'CAD'],
@@ -27124,7 +27202,7 @@ var ConnectorMcpServer = class {
     }
     const verified = verifyLicense(activeKey, pubKey);
     if (verified.valid) {
-      const coversEdition = verified.payload.edition === "suite" || verified.payload.edition === this.config.edition;
+      const coversEdition = editionCoversEdition(verified.payload.edition, this.config.edition);
       return {
         activated: coversEdition,
         editionMismatch: !coversEdition,
@@ -29572,7 +29650,7 @@ async function main() {
   if (command === "setup") {
     const id = args[1];
     if (!id) {
-      console.error("Usage: engiaxis-connector setup <software-id> [--edition cad|cae|eda|suite]");
+      console.error("Usage: engiaxis-connector setup <software-id> [--edition cad|cae|eda|ia|trio|suite]");
       process.exitCode = 2;
       return;
     }

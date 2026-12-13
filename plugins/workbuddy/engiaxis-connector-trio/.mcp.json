@@ -1,0 +1,49 @@
+{
+  "mcpServers": {
+    "engiaxis-connector-trio": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CODEBUDDY_PLUGIN_ROOT}/runtime/connector.mjs",
+        "mcp",
+        "--edition",
+        "trio",
+        "--primary-host",
+        "workbuddy"
+      ],
+      "cwd": "${CODEBUDDY_PLUGIN_ROOT}",
+      "defer_loading": false,
+      "env": {
+        "ENGIAXIS_PRIMARY_HOST": "workbuddy",
+        "ENGIAXIS_PLUGIN_ROOT": "${CODEBUDDY_PLUGIN_ROOT}",
+        "ENGIAXIS_BUNDLED_MCP_DIR": "${CODEBUDDY_PLUGIN_ROOT}/bundled-mcp",
+        "ENGIAXIS_PUBLIC_KEY_PATH": "${CODEBUDDY_PLUGIN_ROOT}/runtime/public-key.pem",
+        "ENGIAXIS_LICENSE_KEY": "${ENGIAXIS_LICENSE_KEY}"
+      },
+      "x-workbuddy": {
+        "tokenSchema": {
+          "title": {
+            "zh-CN": "激活 EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）",
+            "en": "Activate EngiAxis Connector — Trio Edition (CAD + CAE + EDA)"
+          },
+          "description": {
+            "zh-CN": "输入您购买的 EngiAxis Connector 兑换卡密（EA-...）或离线授权码（EA1.xxx）。未激活时仍可使用软件探测与案例预览。",
+            "en": "Enter your EngiAxis Connector redeem code (EA-...) or offline license key (EA1.xxx). Discovery and case previews work before activation."
+          },
+          "fields": [
+            {
+              "key": "ENGIAXIS_LICENSE_KEY",
+              "label": {
+                "zh-CN": "授权码 / 兑换码 (License Key)",
+                "en": "License / Redeem Key"
+              },
+              "placeholder": "EA-SUITE-XXXX-XXXX-XXXX 或 EA1....",
+              "type": "password",
+              "required": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

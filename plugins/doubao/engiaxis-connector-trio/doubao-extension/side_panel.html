@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #111827;
+    --primary-fg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f8fafc;
+      --primary-fg: #0f172a;
+    }
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  #workspaceFrame {
+    display: none;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  #setupView {
+    box-sizing: border-box;
+    padding: 20px 18px;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .status-line {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .url-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--text);
+  }
+  button.primary {
+    background: var(--primary);
+    color: var(--primary-fg);
+    border-color: transparent;
+  }
+  ol {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+  <iframe id="workspaceFrame" allow="clipboard-write; fullscreen"></iframe>
+  <div id="setupView">
+    <div class="brand">
+      <img src="icon.png" alt="EngiAxis" />
+      <div>
+        <div class="brand-title">EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）</div>
+        <div class="brand-sub">豆包桌面端原生右侧边栏 · v1.6.32</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="status-line" id="statusText">正在检测本地工作区服务（127.0.0.1:48766）...</div>
+      <input id="urlInput" class="url-input" type="text" placeholder="http://127.0.0.1:48766/?token=..." />
+      <div class="btn-row">
+        <button id="btnConnect" class="primary" type="button">连接并打开工作区</button>
+        <button id="btnRetry" type="button">重新检测</button>
+        <button id="btnOpenTab" type="button">新标签页打开</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12.5px;font-weight:600">首次启用指引</div>
+      <ol>
+        <li>先运行插件目录中的 <code>Install-Doubao.ps1</code>（或 <code>install.sh</code>），它会自动生成免参启动命令（已复制到剪贴板）、本机固定地址并同步技能。</li>
+        <li>在豆包本地电脑模式下点击「连接器 → 添加连接器 → 新建自定义连接器（STDIO）」，名称填 <code>engiaxis-connector-trio</code>，命令直接粘贴 1 行路径（参数和环境变量全部留空），保存并启用。</li>
+        <li>进入任意豆包本地任务会话启动连接器后，点击上方「重新检测」即可在右侧边栏常驻使用。</li>
+      </ol>
+    </div>
+  </div>
+  <script src="side_panel.js"></script>
+</body>
+</html>

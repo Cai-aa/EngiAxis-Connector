@@ -1,0 +1,48 @@
+{
+  "name": "engiaxis-connector-ia",
+  "version": "1.6.32",
+  "description": "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "ia",
+    "industrial-automation",
+    "siemens-plc",
+    "tia-portal",
+    "wincc",
+    "hmi",
+    "modbus",
+    "winforms",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/connector-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "EngiAxis IA Connector",
+    "shortDescription": "Connect Siemens PLC/HMI/Modbus",
+    "longDescription": "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+    "developerName": "EngiAxis",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#0D9488",
+    "defaultPrompt": [
+      "Check my EngiAxis IA Connector license and detected TIA Portal / upper-computer tools.",
+      "Configure Siemens TIA PLC, Siemens TIA HMI, or Upper Computer using the setup wizard.",
+      "Verify my active Industrial Automation MCP adapter connection."
+    ]
+  }
+}

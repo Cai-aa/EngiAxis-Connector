@@ -1,0 +1,71 @@
+# ============================================================================
+# Aircraft external-flow CFD case config / 飞行器外流场仿真工况配置
+# The single source of truth. Copy this file, fill it in, pass it to the scripts.
+# 唯一参数来源。复制本文件，填好，交给脚本。
+# ============================================================================
+
+case_name: wing_demo
+
+# --- Geometry (Stage 1 done upstream in SpaceClaim/CAD) / 几何（上游已做好） ---
+geometry:
+  file: ./geom/wing.scdoc        # .scdoc / .pmdb / .step / .iges / .cad
+  length_unit: m                 # in / mm / m  (unit of the geometry file)
+  half_model: true               # symmetry half-model? affects reference area
+
+# --- Flight condition / 飞行工况 ---
+flow:
+  mach: 0.8395                   # freestream Mach number
+  aoa_deg: 3.06                  # angle of attack (degrees)
+  static_pressure: 80600         # Pa, ABSOLUTE (since operating_pressure = 0)
+  static_temperature: 255.56     # K
+  turbulent_intensity: 0.05      # far-field, ~5%
+  turbulent_viscosity_ratio: 10  # far-field
+
+# --- Physics choices (see SKILL.md decision tree) / 物理选择 ---
+physics:
+  compressible: true             # true -> ideal-gas + Sutherland + energy eqn
+  solver: density-based          # pressure-based | density-based
+  coupled: true                  # pressure-velocity coupling (pressure-based only)
+  turbulence: sst-komega         # spalart-allmaras | sst-komega
+  operating_pressure: 0          # Pa (0 for high-speed/altitude; 101325 low-speed)
+
+# --- Reference values for Cl/Cd / 升阻力参考值 ---
+reference:
+  area: 0.7574                   # m^2 planform/reference area (HALVE if half_model)
+  length: 0.64607                # m mean aerodynamic chord (MAC)
+
+# --- Named selections (must match the geometry/mesh) / 命名选择 ---
+zones:
+  wall: aircraft                 # body surface (force integration zone)
+  farfield: farfield             # pressure-far-field outer boundary
+  symmetry: symmetry             # symmetry plane (half-model)
+
+# --- Mesh controls (Stage 2 Fluent Meshing watertight) / 网格控制 ---
+mesh:
+  surface_max_size: 0.3          # in geometry length_unit
+  surface_min_size: 0.001
+  volume_fill: poly-hexcore      # external aero default
+  bl_layers: 10                  # boundary-layer (inflation) layers: 5-15+
+  bl_growth_rate: 1.2            # 1.1-1.2
+  first_layer_height: 1.0e-5     # m, from y+ estimator (references/parameters.md)
+
+# --- Solve (Stage 4) / 求解 ---
+solve:
+  iterations: 500
+  discretization: second-order-upwind
+  residual_target: 1.0e-5
+
+# --- Axis convention for AoA force vectors / 迎角力矢量坐标约定 ---
+# streamwise + lift axes define the plane AoA rotates in.
+# X-Z (default, matches references): drag=[cos,0,sin], lift=[-sin,0,cos]
+axes:
+  streamwise: x                  # x
+  lift: z                        # z   (use 'y' if your mesh rotates in X-Y)
+
+# --- Outputs / 输出 ---
+output:
+  dir: ./out
+  mesh_file: aircraft.msh.h5
+  case_file: aircraft.cas.h5
+  data_file: aircraft.dat.h5
+  picture_resolution: [1920, 1440]

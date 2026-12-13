@@ -1,0 +1,55 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "engiaxis-connector-trio",
+  "version": "1.6.32",
+  "description": "研发设计三合一版本，完整覆盖全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
+  "description_en": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "keywords": [
+    "workbuddy",
+    "mcp-app",
+    "engineering",
+    "mcp",
+    "connector",
+    "cad",
+    "cae",
+    "eda"
+  ],
+  "category": "mcp-app",
+  "skills": "./skills",
+  "commands": "./commands",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "name": "EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）",
+        "name_en": "EngiAxis Connector — Trio Edition (CAD + CAE + EDA)",
+        "description_zh": "研发设计三合一版本，完整覆盖全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
+        "description_en": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+        "examples_zh": [
+          "打开 EngiAxis 软件连接面板，检测本机安装的 CAD/CAE/EDA 软件",
+          "在 EngiAxis 案例空间浏览可复现的工程工作流",
+          "为本机已安装的工程软件执行一键 MCP 接入并测试连接"
+        ],
+        "examples_en": [
+          "Open the EngiAxis Connector UI panel and scan locally installed CAD/CAE/EDA software",
+          "Browse reproducible engineering workflows in EngiAxis Case Space",
+          "Run one-click MCP setup and probe tools for a detected engineering app"
+        ]
+      },
+      "policy": {
+        "mcpServers": {
+          "engiaxis-connector-trio": {
+            "timeout": 120000
+          }
+        }
+      }
+    }
+  }
+}

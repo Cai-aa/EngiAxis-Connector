@@ -1,0 +1,48 @@
+{
+  "name": "engiaxis-connector-trio",
+  "version": "1.6.32",
+  "description": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "cad",
+    "cae",
+    "eda",
+    "trio",
+    "engineering",
+    "solidworks",
+    "ansys",
+    "kicad",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/connector-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "EngiAxis Connector Trio",
+    "shortDescription": "Connect CAD, CAE & EDA tools",
+    "longDescription": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+    "developerName": "EngiAxis",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#4F46E5",
+    "defaultPrompt": [
+      "Check my EngiAxis Connector Trio license and detected CAD/CAE/EDA software.",
+      "Open the setup wizard to connect my CAD, CAE, and EDA desktop tools.",
+      "Test and verify my configured engineering software MCP adapters."
+    ]
+  }
+}

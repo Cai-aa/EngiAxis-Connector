@@ -1,0 +1,29 @@
+; ============================================================================
+; Stage 2 - Fluent Meshing watertight workflow (TUI journal) / 网格-水密工作流
+; Run: fluent 3ddp -meshing -g -i mesh.jou
+; Replace <<...>> from config_template.yaml.
+;
+; NOTE: the watertight workflow is most reliably scripted by RECORDING a journal
+; from the GUI (File > Write > Start Journal) once, then parameterizing it.
+; This skeleton drives the same workflow via the meshing TUI. VERIFY prompts.
+; ============================================================================
+
+; ---- Import geometry ----
+/file/import/cad-geometry "<<geometry.file>>"
+; (or use the workflow: /file/read-workflow ... ; then the task TUI)
+
+; ---- Surface mesh sizing ----
+; VERIFY: exact meshing TUI paths vary; prefer the recorded-journal workflow.
+; /size-functions/create-defaults
+; /boundary/remesh/... set max size <<mesh.surface_max_size>>
+
+; ---- Boundary layers (inflation) ----
+; layers = <<mesh.bl_layers>>, growth = <<mesh.bl_growth_rate>>,
+; first height = <<mesh.first_layer_height>> (from y+ target)
+
+; ---- Volume mesh ----
+; fill = <<mesh.volume_fill>>  (poly-hexcore)
+
+; ---- Write mesh & exit ----
+/file/write-mesh "<<output.mesh_file>>"
+exit

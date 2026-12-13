@@ -1,0 +1,21 @@
+{
+  "name": "engiaxis-connector-trio",
+  "version": "1.6.32",
+  "sku": "EA-CONN-TRIO",
+  "edition": "trio",
+  "host": "doubao",
+  "description": "研发设计三合一版本，完整覆盖全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
+  "description_en": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "hubMode": "single-entry-mcp-proxy",
+  "defaultUiPort": 48766,
+  "launcherWindows": "./engiaxis-doubao.cmd",
+  "launcherUnix": "./engiaxis-doubao.sh",
+  "entryModule": "./doubao-mcp.mjs",
+  "sidePanelExtensionDir": "./doubao-extension"
+}

@@ -41,6 +41,30 @@
       "category": "Engineering"
     },
     {
+      "name": "engiaxis-connector-ia",
+      "source": {
+        "source": "local",
+        "path": "./plugins/chatgpt/engiaxis-connector-ia"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
+    },
+    {
+      "name": "engiaxis-connector-trio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/chatgpt/engiaxis-connector-trio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
+    },
+    {
       "name": "engiaxis-connector-suite",
       "source": {
         "source": "local",
