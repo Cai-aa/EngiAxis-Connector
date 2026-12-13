@@ -1,11 +1,11 @@
 {
   "name": "engiaxis-connector-eda",
-  "version": "1.6.35",
+  "version": "1.6.36",
   "sku": "EA-CONN-EDA",
   "edition": "eda",
   "host": "doubao",
-  "description": "覆盖 Keysight ADS、KiCad 及规划中的嘉立创EDA（EasyEDA Pro）、Altium Designer 等 4 款 EDA 电路软件。",
-  "description_en": "Connect Keysight ADS, KiCad, and planned EDA tools (EasyEDA Pro / JLC EDA, Altium Designer) to AI desktop clients.",
+  "description": "覆盖嘉立创EDA（EasyEDA Pro）、KiCad、Keysight ADS 及规划中的 Altium Designer 等 4 款 EDA 电路软件。",
+  "description_en": "Connect EasyEDA Pro (JLC EDA), KiCad, Keysight ADS, and planned EDA tools (Altium Designer) to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
   },

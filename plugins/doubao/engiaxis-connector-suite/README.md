@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA) — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.6.35` · SKU `EA-CONN-SUITE`
+EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.6.36` · SKU `EA-CONN-SUITE`
 
 ## 核心特性 / Features
 

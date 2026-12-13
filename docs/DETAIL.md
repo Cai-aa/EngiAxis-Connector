@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.6.35` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.36` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -12,7 +12,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (21 Ready / 28 Total)
+## Supported Engineering Software (22 Ready / 28 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -37,7 +37,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **Adams** | `adams` | CAE | Ready | Multibody dynamics and kinematics |
 | **FLAC3D** | `flac3d` | CAE | Planned | 3D geotechnical and rock mechanics |
 | **CalculiX** | `calculix` | CAE | Ready | Open-source structural and thermal FEA |
-| **EasyEDA Pro (JLC EDA)** | `easyeda-pro` | EDA | Planned | Schematic, PCB, and library design |
+| **EasyEDA Pro (JLC EDA)** | `easyeda-pro` | EDA | Ready | Schematic, PCB, and library design |
 | **KiCad** | `kicad` | EDA | Ready | Open-source schematic and PCB EDA |
 | **Altium Designer** | `altium-designer` | EDA | Planned | High-speed multi-layer PCB design |
 | **Keysight ADS** | `ads` | EDA | Ready | RF, microwave, and high-speed EDA |
