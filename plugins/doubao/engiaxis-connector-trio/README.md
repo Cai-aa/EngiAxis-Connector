@@ -1,6 +1,6 @@
 # EngiAxis Connector — Trio Edition (CAD + CAE + EDA) — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.33` · SKU `EA-CONN-TRIO`
+EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.34` · SKU `EA-CONN-TRIO`
 
 ## 核心特性 / Features
 
