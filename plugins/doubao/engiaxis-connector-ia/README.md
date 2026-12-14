@@ -1,6 +1,6 @@
 # EngiAxis Connector — Industrial Automation Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 工业自动化版 · `v1.6.37` · SKU `EA-CONN-IA`
+EngiAxis 工程连接器 · 工业自动化版 · `v1.6.38` · SKU `EA-CONN-IA`
 
 ## 核心特性 / Features
 
@@ -67,8 +67,9 @@ bash ./install.sh
 - **方式 A（零门槛固定标签页）**：在豆包本地任务会话中让 AI 调用 `connector_open_ui`，直接点击返回的固定链接（或粘贴脚本输出的 `Fixed UI URL` 到豆包标签页），右键标签页选择 **「固定标签页」**。
 - **方式 B（右上角图标 · 原生右侧边栏）**：在豆包地址栏输入 `chrome://extensions`（或 `doubao://extensions`）→ 打开右上角 **开发者模式** → 点击 **加载已解压的扩展程序** → 选择本目录下的 `doubao-extension` 文件夹 → 点击工具栏 **EngiAxis 图标** 即可从右侧滑出工作区。
 
-## 支持的工程软件 (3)
+## 支持的工程软件 (4)
 
+- **EPLAN** (EPLAN) — `eplan`
 - **Siemens TIA PLC** (西门子博途 PLC) — `siemens-tia-plc`
 - **Siemens TIA HMI** (西门子博途 HMI) — `siemens-tia-hmi`
 - **Upper Computer (Visual Studio)** (上位机（Visual Studio）) — `siemens-upper-computer`

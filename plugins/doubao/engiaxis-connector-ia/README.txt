@@ -1,10 +1,11 @@
 ====================================================================
 EngiAxis Connector — Industrial Automation Edition
 EngiAxis 工程连接器 · 工业自动化版
-SKU: EA-CONN-IA | Version: v1.6.37 | Target: doubao
+SKU: EA-CONN-IA | Version: v1.6.38 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:
+  - EPLAN (EPLAN) [eplan]
   - Siemens TIA PLC (西门子博途 PLC) [siemens-tia-plc]
   - Siemens TIA HMI (西门子博途 HMI) [siemens-tia-hmi]
   - Upper Computer (Visual Studio) (上位机（Visual Studio）) [siemens-upper-computer]

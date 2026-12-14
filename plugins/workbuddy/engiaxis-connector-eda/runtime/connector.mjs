@@ -47,8 +47,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
     shortLabel: "IA",
-    descriptionEn: "Connect Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI \u4E0E\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u7B49 3 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316 MCP \u670D\u52A1\u3002",
+    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI \u4E0E\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u7B49 4 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
     categories: ["ia"]
   },
   trio: {
@@ -418,6 +418,7 @@ var SOFTWARE_CATALOG = [
     subtitleEn: "Electrical schematics and wiring",
     subtitleZh: "\u7535\u6C14\u539F\u7406\u56FE\u4E0E\u5E03\u7EBF\u8BBE\u8BA1",
     category: "cad",
+    secondaryCategories: ["ia"],
     integration: "source",
     runtime: "python",
     platformWindowsOnly: true,
@@ -1132,15 +1133,29 @@ var SOFTWARE_CATALOG = [
     })
   }
 ];
+function adapterCategories(spec) {
+  if (!spec.secondaryCategories || spec.secondaryCategories.length === 0) {
+    return [spec.category];
+  }
+  const seen = /* @__PURE__ */ new Set([spec.category]);
+  const out = [spec.category];
+  for (const cat of spec.secondaryCategories) {
+    if (!seen.has(cat)) {
+      seen.add(cat);
+      out.push(cat);
+    }
+  }
+  return out;
+}
 function adapterById(id) {
   return SOFTWARE_CATALOG.find((item) => item.id === id);
 }
 function adaptersForEdition(edition) {
-  return SOFTWARE_CATALOG.filter((item) => editionCoversCategory(edition, item.category));
+  return SOFTWARE_CATALOG.filter((item) => adapterCategories(item).some((cat) => editionCoversCategory(edition, cat)));
 }
 function isAdapterInEdition(id, edition) {
   const spec = adapterById(id);
-  return spec ? editionCoversCategory(edition, spec.category) : false;
+  return spec ? adapterCategories(spec).some((cat) => editionCoversCategory(edition, cat)) : false;
 }
 var HOST_SERVER_ALIASES = {
   solidworks: ["solidworks", "solidworks-mcp", "solidworks-agent"],
@@ -2314,11 +2329,12 @@ function checkAdapterAuthorization(adapterId, installedEdition, rawLicenseKey, p
   const verified = verifyLicense(rawLicenseKey, publicKeyPem, options);
   if (!verified.valid)
     return verified;
-  if (!editionCoversCategory(verified.payload.edition, adapter.category)) {
+  const categories = adapterCategories(adapter);
+  if (!categories.some((cat) => editionCoversCategory(verified.payload.edition, cat))) {
     return {
       valid: false,
       code: "edition-not-covered",
-      message: `License ${verified.payload.id} (${verified.payload.edition.toUpperCase()}) does not authorize ${adapter.category.toUpperCase()} software (${adapter.title}).`
+      message: `License ${verified.payload.id} (${verified.payload.edition.toUpperCase()}) does not authorize ${categories.map((c) => c.toUpperCase()).join("/")} software (${adapter.title}).`
     };
   }
   return verified;
@@ -10508,6 +10524,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       subtitleEn: spec.subtitleEn,
       subtitleZh: spec.subtitleZh,
       category: spec.category,
+      categories: adapterCategories(spec),
       integration: spec.integration,
       runtime: spec.runtime,
       sourceUrl: spec.sourceUrl,
@@ -13317,7 +13334,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.37";
+var CONNECTOR_VERSION = "1.6.38";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -18663,6 +18680,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     (function () {
       const EDITION = ${JSON.stringify(edition)};
       const EDITION_SKU = ${JSON.stringify(spec.sku)};
+      const EDITION_CATEGORIES = ${JSON.stringify(spec.categories)};
       const CURRENT_VERSION = ${JSON.stringify(CONNECTOR_VERSION)};
       const TRANSPORT = ${JSON.stringify(transport)};
       const PRIMARY_HOST = ${JSON.stringify(primaryHost)};
@@ -19978,8 +19996,28 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }).join('');
       }
 
+      function adapterCategoriesList(a) {
+        const raw = Array.isArray(a && a.categories) && a.categories.length > 0
+          ? a.categories
+          : [a && a.category];
+        const out = [];
+        for (const c of raw) {
+          const clean = String(c || '').toLowerCase();
+          if (clean && !out.includes(clean)) out.push(clean);
+        }
+        return out;
+      }
+
       function renderFilterPills(adapters) {
-        const cats = Array.from(new Set(adapters.map(function (a) { return String(a.category).toLowerCase(); })));
+        const editionCats = Array.isArray(EDITION_CATEGORIES) ? EDITION_CATEGORIES : [];
+        const cats = [];
+        for (const a of adapters) {
+          for (const c of adapterCategoriesList(a)) {
+            if ((editionCats.length === 0 || editionCats.includes(c)) && !cats.includes(c)) {
+              cats.push(c);
+            }
+          }
+        }
         const pillsEl = document.getElementById('filterPills');
 
         let options;
@@ -20012,10 +20050,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       function renderConnectionsList(adapters) {
         const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
         const filtered = adapters.filter(function (a) {
-          const cat = String(a.category || '').toLowerCase();
+          const cats = adapterCategoriesList(a);
           if (activeFilter === 'connected' && !isConnected(a)) return false;
           if (activeFilter === 'pending' && isConnected(a)) return false;
-          if (CAT_ORDER.includes(activeFilter) && cat !== activeFilter) return false;
+          if (CAT_ORDER.includes(activeFilter) && !cats.includes(activeFilter)) return false;
           if (!q) return true;
           return [
             a.id,
@@ -20023,7 +20061,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             a.titleZh,
             a.subtitleZh,
             a.subtitleEn,
-            a.category,
+            cats.join(' '),
+            cats.map(catLabel).join(' '),
             a.prerequisitesZh,
             a.prerequisitesEn,
             a.supportedVersionsZh,
@@ -20038,9 +20077,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           return;
         }
 
+        const editionCats = Array.isArray(EDITION_CATEGORIES) ? EDITION_CATEGORIES : [];
+        const targetCats = CAT_ORDER.includes(activeFilter)
+          ? [activeFilter]
+          : CAT_ORDER.filter(function (c) { return editionCats.length === 0 || editionCats.includes(c); });
         const groupedHtml = [];
-        for (const cat of CAT_ORDER) {
-          const groupItems = filtered.filter(function (a) { return String(a.category || '').toLowerCase() === cat; });
+        for (const cat of targetCats) {
+          const groupItems = filtered.filter(function (a) { return adapterCategoriesList(a).includes(cat); });
           if (groupItems.length === 0) continue;
 
           const rowsHtml = groupItems.map(function (a) {
@@ -25725,7 +25768,7 @@ var DoubaoMcpHub = class {
         const id = key;
         if (!allowedIds.has(id)) continue;
         const spec = adapterById(id);
-        if (!spec || !this.options.isCategoryLicensed(spec.category)) continue;
+        if (!spec || !adapterCategories(spec).some((cat) => this.options.isCategoryLicensed(cat))) continue;
         if (!record?.command || isPathCommandMissing(record.command)) continue;
         out.push({
           id,
@@ -25746,7 +25789,7 @@ var DoubaoMcpHub = class {
       const id = srv.name;
       if (!allowedIds.has(id)) continue;
       const spec = adapterById(id);
-      if (!spec || !this.options.isCategoryLicensed(spec.category)) continue;
+      if (!spec || !adapterCategories(spec).some((cat) => this.options.isCategoryLicensed(cat))) continue;
       if (isPathCommandMissing(srv.command)) continue;
       out.push({
         id,
@@ -26402,7 +26445,7 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   inventor: ["inventor", "autodesk"],
   autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4"],
   fusion: ["fusion", "fusion360", "autodesk"],
-  eplan: ["eplan", "\u7535\u6C14"],
+  eplan: ["eplan", "\u7535\u6C14", "\u7535\u6C14\u539F\u7406\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   abaqus: ["abaqus", "simulia", "fea", "\u6709\u9650\u5143"],
   "ansys-workbench": ["ansys", "wb", "workbench", "mechanical", "\u7ED3\u6784\u4EFF\u771F", "\u6709\u9650\u5143"],
   "ansys-fluent": ["ansys", "fluent", "cfd", "\u6D41\u4F53"],
@@ -27385,7 +27428,7 @@ var ConnectorMcpServer = class {
           adapter.id,
           adapter.title.toLowerCase(),
           adapter.titleZh.toLowerCase(),
-          adapter.category,
+          ...adapterCategories(adapter),
           mcpServerName.toLowerCase(),
           ...aliases.map((a) => a.toLowerCase()),
           ...SOFTWARE_SEARCH_KEYWORDS[adapter.id] ?? []
@@ -27412,7 +27455,7 @@ var ConnectorMcpServer = class {
           adapter.id,
           adapter.title.toLowerCase(),
           adapter.titleZh.toLowerCase(),
-          adapter.category,
+          ...adapterCategories(adapter),
           ...aliases.map((a) => a.toLowerCase()),
           ...SOFTWARE_SEARCH_KEYWORDS[adapter.id] ?? []
         ])];

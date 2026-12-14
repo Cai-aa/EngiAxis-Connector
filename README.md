@@ -1,6 +1,6 @@
 # EngiAxis Connector (维界工程软件连接器)
 
-Version: **v1.6.37** | Unified 5-Platform Plugin Distribution Repository
+Version: **v1.6.38** | Unified 5-Platform Plugin Distribution Repository
 
 将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric `v0.8.0`、AutoCAD、EPLAN、Abaqus、Ansys Workbench / Fluent / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、KiCad、Keysight ADS、西门子博途 PLC / HMI / 上位机等 28 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**三层技能管理**与**工程案例空间**。
 
@@ -69,7 +69,7 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 6. **环境变量**：**全部留空**，点「保存」并在对话输入框的「连接器」菜单中打开开关；对话里说 **「打开 EngiAxis 软件连接面板」** 即可获得本机永久固定链接（`http://127.0.0.1:48766/?token=...`），右键「固定标签页」常驻。
 
 ### 方式 B：离线压缩包安装（含原生右侧边栏扩展，离线环境推荐）
-- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.6.37-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
+- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.6.38-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
 - **极简 1 行接入（0 参数、0 环境变量）**：脚本自动生成锁定本机 Node 路径的免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包电脑版「新建自定义连接器（STDIO）」中名称填 `engiaxis-connector-suite`，命令直接 `Ctrl+V` 粘贴这 1 行路径，**参数和环境变量全部留空**保存即可（后续 28 款软件全部热推送，无需逐个配置或重启豆包）。
 - **双形态常驻 UI**：既可点击本机永久固定链接（`http://127.0.0.1:48766/?token=...`）在豆包右键「固定标签页」，也可在 `chrome://extensions`（或 `doubao://extensions`）加载随包附带的 `doubao-extension/` MV3 扩展，实现右上角图标一键滑出原生右侧边栏。
 
@@ -79,12 +79,12 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 
 | 版本 SKU | 插件标识 | 覆盖软件 |
 | :--- | :--- | :--- |
-| `EA-CONN-SUITE` | `engiaxis-connector-suite` | 全部 28 款 CAD + CAE + EDA + 工业自动化软件（21 款支持一键接入） |
-| `EA-CONN-TRIO` | `engiaxis-connector-trio` | 研发三合一：全部 25 款 CAD + CAE + EDA 软件（18 款支持一键接入） |
+| `EA-CONN-SUITE` | `engiaxis-connector-suite` | 全部 28 款 CAD + CAE + EDA + 工业自动化软件（22 款支持一键接入） |
+| `EA-CONN-TRIO` | `engiaxis-connector-trio` | 研发三合一：全部 25 款 CAD + CAE + EDA 软件（19 款支持一键接入） |
 | `EA-CONN-CAD` | `engiaxis-connector-cad` | SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric (`v0.8.0`)、AutoCAD、EPLAN 等 8 款 |
 | `EA-CONN-CAE` | `engiaxis-connector-cae` | Abaqus、Ansys (Workbench / Fluent / AEDT)、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX 等 13 款 |
 | `EA-CONN-EDA` | `engiaxis-connector-eda` | Keysight ADS、嘉立创EDA、KiCad、Altium Designer 共 4 款 |
-| `EA-CONN-IA` | `engiaxis-connector-ia` | 西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）共 3 款 |
+| `EA-CONN-IA` | `engiaxis-connector-ia` | EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）共 4 款 |
 
 - 首次安装后在插件面板「授权与设置」输入卡密（`EA-SUITE-XXXX-XXXX-XXXX` 等）或离线证书（`EA1.xxx`）激活，证书持久保存在 `~/.engiaxis-connector/license.key`，**五端共用同一份授权**，重启电脑、断网或开关 WSL 均不会失效。
 - 全部 30 个离线安装包（6 版本 × 5 平台）及 `SHA256SUMS.txt` 见 [Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases)。

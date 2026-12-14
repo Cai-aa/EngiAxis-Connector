@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-eda",
-  "version": "1.6.37",
+  "version": "1.6.38",
   "sku": "EA-CONN-EDA",
   "edition": "eda",
   "host": "doubao",
