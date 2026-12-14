@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.6.38` · SKU `EA-CONN-SUITE`
+EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.6.39` · SKU `EA-CONN-SUITE`
 
 ## Features / 核心特性
 

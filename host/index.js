@@ -13333,7 +13333,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.38";
+var CONNECTOR_VERSION = "1.6.39";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -19927,20 +19927,50 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             msg = isZh
               ? ('\u5F53\u524D\u672C\u673A\u6388\u6743\u4E3A ' + String(lic.edition).toUpperCase() + ' \u7248\uFF0C\u4E0D\u542B ' + EDITION.toUpperCase() + '\uFF1B\u8BF7\u8F93\u5165 ' + EDITION.toUpperCase() + ' \u6216 Suite \u6FC0\u6D3B\u5361\u5BC6')
               : ('Current license is ' + String(lic.edition).toUpperCase() + ' only; enter a ' + EDITION.toUpperCase() + ' or Suite code.');
+          } else if (lic && lic.errorCode === 'expired') {
+            msg = isZh
+              ? '\u672C\u673A\u4E34\u65F6\u6D4B\u8BD5\u6388\u6743\u5DF2\u5230\u671F\uFF0C\u8BF7\u8F93\u5165\u6B63\u5F0F\u6C38\u4E45\u6388\u6743\u5361\u5BC6\uFF08EA-...\uFF09\u7EE7\u7EED\u4F7F\u7528'
+              : 'Your temporary trial license has expired. Enter a full license code (EA-...) to continue.';
           }
           document.getElementById('inlineLicenseMsg').innerHTML = '<span class="lic-dot"></span><span>' + esc(msg) + '</span>';
         }
 
         // Settings view license card
+        const isTimedTrial = Boolean(activated && lic && lic.expiresAt);
         const badge = document.getElementById('settingsLicBadge');
         badge.className = 'badge ' + (activated ? 'ok' : 'warn');
-        badge.textContent = activated ? t('licensed') : (mismatch ? t('editionMismatch') : t('unlicensed'));
+        badge.textContent = activated
+          ? (isTimedTrial ? (isZh ? '\u4E34\u65F6\u4F53\u9A8C\u5DF2\u6FC0\u6D3B' : 'Trial Active') : t('licensed'))
+          : (mismatch ? t('editionMismatch') : (lic && lic.errorCode === 'expired' ? (isZh ? '\u5DF2\u8FC7\u671F' : 'Expired') : t('unlicensed')));
 
         const licEditionLabel = lic && lic.edition ? String(lic.edition).toUpperCase() : '--';
         const customerLabel = (lic && (lic.customer || lic.licenseId)) || '--';
-        const expiryLabel = lic && lic.edition
-          ? (lic.expiresAt ? String(lic.expiresAt).slice(0, 10) : t('perpetual'))
-          : '--';
+        let expiryLabel = '--';
+        if (lic && lic.edition) {
+          if (lic.expiresAt) {
+            const expMs = Date.parse(String(lic.expiresAt));
+            if (Number.isFinite(expMs)) {
+              const dt = new Date(expMs);
+              const pad2 = function (n) { return String(n).padStart(2, '0'); };
+              const localStr = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()) + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+              const remainMs = expMs - Date.now();
+              if (remainMs > 0) {
+                const remainHours = Math.floor(remainMs / 3600000);
+                const remainMins = Math.floor((remainMs % 3600000) / 60000);
+                const remainText = remainHours >= 1
+                  ? (isZh ? ('\u5269\u4F59 ' + remainHours + ' \u5C0F\u65F6 ' + remainMins + ' \u5206') : (remainHours + 'h ' + remainMins + 'm left'))
+                  : (isZh ? ('\u5269\u4F59 ' + Math.max(1, remainMins) + ' \u5206\u949F') : (Math.max(1, remainMins) + 'm left'));
+                expiryLabel = localStr + ' (' + remainText + ')';
+              } else {
+                expiryLabel = localStr + (isZh ? ' (\u5DF2\u8FC7\u671F)' : ' (Expired)');
+              }
+            } else {
+              expiryLabel = String(lic.expiresAt).slice(0, 16);
+            }
+          } else {
+            expiryLabel = t('perpetual');
+          }
+        }
 
         document.getElementById('settingsLicMeta').innerHTML = [
           '<div class="meta-item"><span class="meta-label">' + esc(t('metaEdition')) + '</span><span class="meta-val">' + esc(EDITION_SKU) + '</span></div>',

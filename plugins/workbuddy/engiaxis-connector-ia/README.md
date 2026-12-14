@@ -1,6 +1,6 @@
 # EngiAxis Connector — Industrial Automation Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 工业自动化版 · `v1.6.38` · SKU `EA-CONN-IA`
+EngiAxis 工程连接器 · 工业自动化版 · `v1.6.39` · SKU `EA-CONN-IA`
 
 ## Features / 核心特性
 
