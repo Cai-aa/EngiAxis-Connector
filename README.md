@@ -1,9 +1,10 @@
 # EngiAxis Connector (维界工程软件连接器)
 
-Version: **v1.6.40** | Unified 5-Platform Plugin Distribution Repository
+Version: **v1.6.40** | Unified 5-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
 
-将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric `v0.8.0`、AutoCAD、EPLAN、Abaqus、Ansys Workbench / Fluent / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、KiCad、Keysight ADS、西门子博途 PLC / HMI / 上位机等 28 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**三层技能管理**与**工程案例空间**。
+将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric `v0.8.0`、AutoCAD、EPLAN、Abaqus、Ansys Workbench / Fluent / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、嘉立创EDA、KiCad、Keysight ADS、西门子博途 PLC / HMI / 上位机等 28 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**三层技能管理**与**工程案例空间**。
 
+> 🌐 **官方网站**：[https://engiaxis.com/](https://engiaxis.com/)  
 > **一个仓库，五端统一分发**：直接粘贴 `https://github.com/Cai-aa/EngiAxis-Connector`（或 `Cai-aa/EngiAxis-Connector`）或下载对应平台离线包即可安装。
 
 ---
@@ -89,8 +90,9 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 - 首次安装后在插件面板「授权与设置」输入卡密（`EA-SUITE-XXXX-XXXX-XXXX` 等）或离线证书（`EA1.xxx`）激活，证书持久保存在 `~/.engiaxis-connector/license.key`，**五端共用同一份授权**，重启电脑、断网或开关 WSL 均不会失效。
 - 全部 30 个离线安装包（6 版本 × 5 平台）及 `SHA256SUMS.txt` 见 [Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases)。
 
-### 获取激活码
+### 官方网站与激活码获取
 
+- 🌐 **官方网站**：[https://engiaxis.com/](https://engiaxis.com/)
 - 🛒 **官方小店直达链接**：[https://b23.tv/NDy3FNX](https://b23.tv/NDy3FNX)（一次买断 · 持续更新 · 五端通用）
 - 📱 或使用手机扫描下方二维码查看商品并获取激活码：
 
