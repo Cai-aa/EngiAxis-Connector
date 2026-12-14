@@ -2549,17 +2549,24 @@ function defaultWindowsDrives() {
   return Array.from({ length: 24 }, (_, idx) => `${String.fromCharCode(67 + idx)}:\\`).filter(existsSync3);
 }
 function ansysVersionRoots(drive) {
+  const customParents = existingCustomParentDirs(drive);
   const parents = [
     win32.join(drive, "Program Files", "ANSYS Inc"),
     win32.join(drive, "ANSYS Inc"),
-    ...subdirectories(drive).filter((dir) => /[\\/]ansys[^\\/]*$/i.test(dir)).map((dir) => win32.join(dir, "ANSYS Inc"))
+    ...subdirectories(drive).filter((dir) => /[\\/]ansys[^\\/]*$/i.test(dir)).map((dir) => win32.join(dir, "ANSYS Inc")),
+    ...customParents.flatMap((parent) => [
+      win32.join(parent, "ANSYS Inc"),
+      ...subdirectories(parent).filter((dir) => /ansys/i.test(win32.basename(dir)))
+    ])
   ];
   return sortNewestFirst(parents.flatMap(subdirectories));
 }
 function ansysEmStandaloneRoots(drive) {
+  const customParents = existingCustomParentDirs(drive);
   const parents = [
     win32.join(drive, "Program Files", "AnsysEM"),
-    win32.join(drive, "AnsysEM")
+    win32.join(drive, "AnsysEM"),
+    ...customParents.map((parent) => win32.join(parent, "AnsysEM"))
   ];
   const direct = parents.flatMap(subdirectories);
   return sortNewestFirst([...direct, ...parents]);
@@ -2722,31 +2729,6 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
   }));
   return parseAutoCadRegistryOutput(chunks.filter(Boolean).join("\n"));
 }
-async function detectRunningAutoCadExecutables(timeoutMs = 3e3) {
-  if (process.platform !== "win32")
-    return [];
-  try {
-    const { stdout } = await execFileAsync("powershell.exe", [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      "Get-Process -Name acad -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Path } catch {} } | Where-Object { $_ } | Select-Object -Unique"
-    ], {
-      encoding: "utf8",
-      windowsHide: true,
-      timeout: timeoutMs
-    });
-    const out = [];
-    for (const line of stdout.split(/\r?\n/u)) {
-      const p = line.trim();
-      if (p && !out.includes(p))
-        out.push(p);
-    }
-    return out;
-  } catch {
-    return [];
-  }
-}
 async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
@@ -2777,14 +2759,569 @@ async function detectRunningCreoExecutables(timeoutMs = 3e3) {
     return [];
   }
 }
+var WINDOWS_DISCOVERY_RULES = {
+  solidworks: {
+    exeNames: ["sldworks.exe"],
+    uninstallNamePattern: /\bsolidworks\b/i,
+    uninstallExcludePattern: /\b(?:edrawings|composer|inspection|visualize|pdmw?|electrical|flow\s+simulation|marketplace|login\s+manager|cef|file\s+utilities|installation\s+manager)\b/i,
+    relativePaths: ["SLDWORKS.exe", win32.join("SOLIDWORKS", "SLDWORKS.exe")],
+    checkParentDir: true
+  },
+  catia: {
+    exeNames: ["cnext.exe"],
+    uninstallNamePattern: /\bcatia\b|\bdassault\s+systemes\b.*\bb\d+/i,
+    relativePaths: [
+      win32.join("win_b64", "code", "bin", "CNEXT.exe"),
+      win32.join("intel_a", "code", "bin", "CNEXT.exe"),
+      "CNEXT.exe"
+    ],
+    checkParentDir: true
+  },
+  nx: {
+    exeNames: ["ugraf.exe"],
+    uninstallNamePattern: /\bsiemens\s+nx\b|\bunigraphics\b|\bnx\s*(?:1[0-2]|18\d\d|19\d\d|2\d{3})\b/i,
+    uninstallExcludePattern: /\b(?:license|licensing|viewer|jt2go|translator)\b/i,
+    relativePaths: [win32.join("NXBIN", "ugraf.exe"), win32.join("UGII", "ugraf.exe"), "ugraf.exe"],
+    checkParentDir: true
+  },
+  creo: {
+    exeNames: ["parametric.exe"],
+    auxProcessNames: ["xtop.exe"],
+    uninstallNamePattern: /\bptc\s+creo\b|\bcreo\s+parametric\b/i,
+    uninstallExcludePattern: /\b(?:distributed\s+services|platform\s+agent|platform\s+services|thumbnail|view)\b/i,
+    relativePaths: [
+      win32.join("Parametric", "bin", "parametric.exe"),
+      win32.join("bin", "parametric.exe"),
+      "parametric.exe"
+    ],
+    checkParentDir: true
+  },
+  inventor: {
+    exeNames: ["inventor.exe"],
+    uninstallNamePattern: /\bautodesk\s+inventor\b/i,
+    uninstallExcludePattern: /\b(?:view|read-only|content\s+center|language\s+pack|vault|interoperability)\b/i,
+    relativePaths: [win32.join("Bin", "Inventor.exe"), "Inventor.exe"]
+  },
+  autocad: {
+    exeNames: ["acad.exe"],
+    uninstallNamePattern: /\bautodesk\s+autocad\b|\bautocad\s+20\d\d\b/i,
+    uninstallExcludePattern: /\b(?:language\s+pack|vba\s+enabler|object\s+enabler|performance\s+reporting|trueview)\b/i,
+    relativePaths: ["acad.exe"]
+  },
+  fusion: {
+    exeNames: ["fusion360.exe", "fusion.exe", "fusionlauncher.exe"],
+    uninstallNamePattern: /\bautodesk\s+fusion\b/i,
+    relativePaths: ["Fusion360.exe", "Fusion.exe", "FusionLauncher.exe"]
+  },
+  eplan: {
+    exeNames: ["w3u.exe", "eplan.exe"],
+    uninstallNamePattern: /\beplan\b/i,
+    uninstallExcludePattern: /\b(?:license|elm|data\s+portal|viewer)\b/i,
+    relativePaths: [win32.join("Bin", "W3u.exe"), win32.join("Bin", "EPLAN.exe"), "W3u.exe", "EPLAN.exe"]
+  },
+  abaqus: {
+    exeNames: ["abaqus.bat", "abqlauncher.exe"],
+    exePattern: /^abq\d+\.bat$/i,
+    auxProcessNames: ["abqcae.exe", "abqcaek.exe"],
+    uninstallNamePattern: /\babaqus\b|\bsimulia\s+est\b|\bdassault\s+systemes\s+simulation\b/i,
+    uninstallExcludePattern: /\b(?:licensing|license|documentation|flexnet)\b/i,
+    relativePaths: [
+      win32.join("Commands", "abaqus.bat"),
+      "abaqus.bat",
+      win32.join("win_b64", "code", "bin", "ABQLauncher.exe")
+    ],
+    exePatternSubdirs: ["", "Commands"],
+    checkParentDir: true
+  },
+  "ansys-workbench": {
+    exeNames: ["runwb2.exe", "ansyswbu.exe"],
+    uninstallNamePattern: /\bansys\b/i,
+    uninstallExcludePattern: /\b(?:licensing|license|electronics\s+desktop|electromagnetics|ansysem|spaceclaim\s+viewer|discovery\s+viewer)\b/i,
+    relativePaths: [win32.join("Framework", "bin", "Win64", "RunWB2.exe"), "RunWB2.exe"],
+    checkParentDir: true
+  },
+  "ansys-fluent": {
+    exeNames: ["fluent.exe"],
+    auxProcessNames: ["fl_mpi.exe"],
+    uninstallNamePattern: /\bansys\b/i,
+    uninstallExcludePattern: /\b(?:licensing|license|electronics\s+desktop|electromagnetics|ansysem)\b/i,
+    relativePaths: [
+      win32.join("fluent", "ntbin", "win64", "fluent.exe"),
+      win32.join("ntbin", "win64", "fluent.exe"),
+      "fluent.exe"
+    ],
+    checkParentDir: true
+  },
+  "ansys-aedt": {
+    exeNames: ["ansysedt.exe"],
+    uninstallNamePattern: /\bansys\s+electronics\b|\bansysem\b|\belectromagnetics\s+suite\b/i,
+    uninstallExcludePattern: /\b(?:licensing|license)\b/i,
+    relativePaths: [
+      "ansysedt.exe",
+      win32.join("Win64", "ansysedt.exe"),
+      win32.join("AnsysEM", "ansysedt.exe")
+    ],
+    checkParentDir: true
+  },
+  comsol: {
+    exeNames: ["comsol.exe", "comsolmphserver.exe"],
+    uninstallNamePattern: /\bcomsol\b/i,
+    uninstallExcludePattern: /\b(?:license\s+manager)\b/i,
+    relativePaths: [
+      win32.join("Multiphysics", "bin", "win64", "comsol.exe"),
+      win32.join("bin", "win64", "comsol.exe"),
+      win32.join("bin", "win64", "comsolmphserver.exe"),
+      "comsol.exe"
+    ],
+    checkParentDir: true
+  },
+  cst: {
+    exeNames: ["cst design environment_amd64.exe", "cst design environment.exe"],
+    uninstallNamePattern: /\bcst\s+studio\b|\bsimulia\s+cst\b/i,
+    uninstallExcludePattern: /\b(?:license|licensing)\b/i,
+    relativePaths: [
+      win32.join("AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
+      win32.join("AMD64", "CST DESIGN ENVIRONMENT.exe"),
+      "CST DESIGN ENVIRONMENT_AMD64.exe",
+      "CST DESIGN ENVIRONMENT.exe"
+    ]
+  },
+  ansa: {
+    exeNames: ["ansa64.bat", "ansa64.exe", "ansa.bat", "ansa.exe"],
+    uninstallNamePattern: /\bansa\b|\bbeta\s+cae\b/i,
+    relativePaths: ["ansa64.bat", "ansa64.exe", "ansa.bat", "ansa.exe"]
+  },
+  hyperworks: {
+    exeNames: ["runhwx.exe", "hmbatch.exe", "hw.exe", "hmopengl.exe"],
+    auxProcessNames: ["hwx.exe", "hm.exe"],
+    uninstallNamePattern: /\bhyperworks\b|\bhypermesh\b|\baltair\s+(?:20\d\d|hyper)/i,
+    uninstallExcludePattern: /\b(?:license|licensing)\b/i,
+    relativePaths: [
+      win32.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
+      win32.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+      win32.join("hw", "bin", "win64", "hw.exe"),
+      win32.join("hm", "bin", "win64", "hmopengl.exe")
+    ],
+    checkParentDir: true
+  },
+  "star-ccm": {
+    exeNames: ["starccm+.exe", "star-ccm+.exe"],
+    uninstallNamePattern: /\bstar-?ccm\b/i,
+    relativePaths: [
+      win32.join("star", "bin", "starccm+.exe"),
+      win32.join("STAR-CCM+", "star", "bin", "starccm+.exe"),
+      win32.join("bin", "starccm+.exe"),
+      "starccm+.exe"
+    ],
+    checkParentDir: true
+  },
+  flotherm: {
+    exeNames: ["flotherm.exe"],
+    uninstallNamePattern: /\bflotherm\b/i,
+    relativePaths: [
+      win32.join("flosuite", "bin", "flotherm.exe"),
+      win32.join("bin", "flotherm.exe"),
+      "flotherm.exe"
+    ],
+    checkParentDir: true
+  },
+  adams: {
+    exeNames: ["mdi.bat"],
+    auxProcessNames: ["aview.exe", "acar.exe", "mdi.exe"],
+    uninstallNamePattern: /\bmsc\.?adams\b|\bhexagon\s+adams\b|\badams\s+20\d\d\b/i,
+    relativePaths: [win32.join("common", "mdi.bat"), "mdi.bat"],
+    checkParentDir: true
+  },
+  flac3d: {
+    exeNames: ["flac3d900_gui.exe", "flac3d800_gui.exe", "flac3d700_gui.exe", "flac3d600_gui.exe"],
+    exePattern: /^flac3d\d*_gui\.exe$/i,
+    uninstallNamePattern: /\bflac3d\b|\bitasca\s+flac3d\b/i,
+    relativePaths: [
+      win32.join("exe64", "flac3d900_gui.exe"),
+      win32.join("exe64", "flac3d800_gui.exe"),
+      win32.join("exe64", "flac3d700_gui.exe"),
+      "flac3d900_gui.exe"
+    ],
+    exePatternSubdirs: ["", "exe64"]
+  },
+  calculix: {
+    exeNames: ["ccx.exe"],
+    exePattern: /^ccx[_.-]?\d[\d._-]*\.exe$/i,
+    uninstallNamePattern: /\bcalculix\b|\bprepomax\b|\bbconverged\b/i,
+    relativePaths: ["ccx.exe", win32.join("bin", "ccx.exe"), win32.join("Solver", "ccx.exe")],
+    exePatternSubdirs: ["", "bin", "Solver"]
+  },
+  "easyeda-pro": {
+    exeNames: ["lceda-pro.exe", "easyeda-pro.exe", "easyeda.exe"],
+    uninstallNamePattern: /easyeda|lceda|嘉立创\s*eda/i,
+    relativePaths: ["lceda-pro.exe", "easyeda-pro.exe", "easyeda.exe"]
+  },
+  kicad: {
+    exeNames: ["kicad.exe"],
+    auxProcessNames: ["pcbnew.exe", "eeschema.exe"],
+    uninstallNamePattern: /\bkicad\b/i,
+    relativePaths: [win32.join("bin", "kicad.exe"), "kicad.exe"]
+  },
+  "altium-designer": {
+    exeNames: ["x2.exe"],
+    uninstallNamePattern: /\baltium\s+designer\b/i,
+    relativePaths: ["X2.EXE", "x2.exe"]
+  },
+  ads: {
+    exeNames: ["ads.exe", "hpeesofde.exe"],
+    uninstallNamePattern: /\bkeysight\s+ads\b|\bpathwave\s+ads\b|\badvanced\s+design\s+system\b|\bagilent\s+ads\b/i,
+    uninstallExcludePattern: /\b(?:licensing|license)\b/i,
+    relativePaths: [win32.join("bin", "ads.exe"), win32.join("bin", "hpeesofde.exe"), "ads.exe"]
+  },
+  "siemens-tia-plc": {
+    exeNames: ["siemens.automation.portal.exe"],
+    uninstallNamePattern: /\btia\s+portal\b|totally\s+integrated\s+automation\s+portal/i,
+    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
+    checkParentDir: true
+  },
+  "siemens-tia-hmi": {
+    exeNames: ["siemens.automation.portal.exe"],
+    uninstallNamePattern: /\btia\s+portal\b|totally\s+integrated\s+automation\s+portal|\bwincc\b/i,
+    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
+    checkParentDir: true
+  },
+  "siemens-upper-computer": {
+    exeNames: ["devenv.exe"],
+    uninstallNamePattern: /\bvisual\s+studio\b/i,
+    uninstallExcludePattern: /\b(?:tools\s+for\s+office|installer|redistributable|runtime|cuda|sdk|build\s+tools|code)\b/i,
+    relativePaths: [win32.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
+  }
+};
+var ALL_TRACKED_APP_EXE_NAMES = [...new Set(Object.values(WINDOWS_DISCOVERY_RULES).flatMap((rule) => [...rule.exeNames, ...rule.auxProcessNames ?? []]))];
+var COMMON_CUSTOM_PARENT_FOLDERS = [
+  "Software",
+  "Soft",
+  "CAD",
+  "CAE",
+  "EDA",
+  "Tools",
+  "App",
+  "Apps",
+  "Program",
+  "Engineering"
+];
+var WINDOWS_SNAPSHOT_TTL_MS = 15e3;
+var cachedWindowsSnapshot = null;
+var inFlightWindowsSnapshot = null;
+function clearWindowsDiscoveryCache() {
+  cachedWindowsSnapshot = null;
+  inFlightWindowsSnapshot = null;
+}
+function emptyWindowsSnapshot() {
+  return { processes: [], appPaths: [], uninstall: [], applications: {} };
+}
+function extractPathFromWindowsRegValue(raw) {
+  if (!raw || typeof raw !== "string")
+    return null;
+  const trimmed = raw.trim();
+  if (!trimmed)
+    return null;
+  const quoted = /^"([a-z]:\\[^"]+)"/i.exec(trimmed);
+  if (quoted?.[1]) {
+    return quoted[1].trim().replace(/[\\/]+$/u, "");
+  }
+  const exeMatch = /^([a-z]:\\[^\r\n"]*?\.(?:exe|bat|cmd|ico))(?:\s*,|\s+|$)/i.exec(trimmed);
+  if (exeMatch?.[1]) {
+    return exeMatch[1].trim();
+  }
+  const dirClean = trimmed.replace(/,\s*-?\d+\s*$/u, "").replace(/^"+|"+$/gu, "").replace(/[\\/]+$/u, "");
+  if (/^[a-z]:\\/i.test(dirClean)) {
+    return dirClean;
+  }
+  return null;
+}
+function matchesRuleExeName(filePath, rule) {
+  const base = win32.basename(filePath).toLowerCase();
+  if (rule.exeNames.includes(base))
+    return true;
+  if (rule.exePattern && rule.exePattern.test(base))
+    return true;
+  return false;
+}
+function expandInstallRootForAdapter(id, rawRoot, rule, options = {}) {
+  const clean = rawRoot.trim().replace(/^"+|"+$/gu, "").replace(/[\\/]+$/u, "");
+  if (!clean || !/^[a-z]:\\/i.test(clean))
+    return [];
+  const out = /* @__PURE__ */ new Set();
+  const addRoot = (dir) => {
+    if (!dir || dir.length <= 3)
+      return;
+    if (id === "creo") {
+      for (const p of creoParametricCandidatesFromRoot(dir))
+        out.add(p);
+    }
+    if (id === "autocad") {
+      for (const p of autoCadExecutableCandidatesFromRoot(dir))
+        out.add(p);
+    }
+    for (const rel of rule.relativePaths) {
+      out.add(win32.join(dir, rel));
+    }
+    if (options.includeDiskPatternScan && rule.exePattern && rule.exePatternSubdirs) {
+      for (const sub of rule.exePatternSubdirs) {
+        const target = sub ? win32.join(dir, sub) : dir;
+        for (const f of filesMatching(target, rule.exePattern))
+          out.add(f);
+      }
+    }
+  };
+  if (/\.(?:exe|bat|cmd|ico)$/iu.test(clean)) {
+    if (matchesRuleExeName(clean, rule)) {
+      out.add(clean);
+    }
+    const parent = win32.dirname(clean);
+    addRoot(parent);
+    if (rule.checkParentDir) {
+      const grand = win32.dirname(parent);
+      addRoot(grand);
+      if (id === "solidworks") {
+        out.add(win32.join(grand, "SOLIDWORKS", "SLDWORKS.exe"));
+      }
+    }
+    if (id === "creo") {
+      for (const p of creoParametricCandidatesFromRoot(clean))
+        out.add(p);
+    }
+  } else {
+    addRoot(clean);
+    if (rule.checkParentDir) {
+      const parent = win32.dirname(clean);
+      addRoot(parent);
+      if (id === "solidworks") {
+        out.add(win32.join(parent, "SOLIDWORKS", "SLDWORKS.exe"));
+      }
+    }
+  }
+  return [...out];
+}
+function resolveWindowsSnapshotCandidates(id, snapshot, options = {}) {
+  const rule = WINDOWS_DISCOVERY_RULES[id];
+  if (!rule)
+    return [];
+  const processHits = [];
+  const appPathHits = [];
+  const appClassHits = [];
+  const uninstallHits = [];
+  const auxSet = new Set(rule.auxProcessNames ?? []);
+  for (const proc of snapshot.processes) {
+    const lowerName = proc.name.toLowerCase();
+    const isDirect = rule.exeNames.includes(lowerName) || Boolean(rule.exePattern?.test(lowerName));
+    const isAux = auxSet.has(lowerName);
+    if (!isDirect && !isAux)
+      continue;
+    const cleanPath = proc.path.trim();
+    if (!cleanPath)
+      continue;
+    if (isDirect) {
+      processHits.push(cleanPath);
+    }
+    if (isAux) {
+      if (id === "creo") {
+        processHits.push(...creoParametricCandidatesFromRoot(cleanPath));
+      } else if (id === "kicad") {
+        processHits.push(win32.join(win32.dirname(cleanPath), "kicad.exe"));
+      } else if (id === "abaqus") {
+        const simuliaRoot = win32.dirname(win32.dirname(win32.dirname(win32.dirname(win32.dirname(win32.dirname(cleanPath))))));
+        processHits.push(win32.join(simuliaRoot, "Commands", "abaqus.bat"));
+        processHits.push(...expandInstallRootForAdapter(id, cleanPath, rule, options));
+      } else {
+        processHits.push(...expandInstallRootForAdapter(id, cleanPath, rule, options));
+      }
+    }
+  }
+  for (const ap of snapshot.appPaths) {
+    const key = ap.key.toLowerCase();
+    const matched = rule.exeNames.includes(key) || Boolean(rule.exePattern?.test(key));
+    if (!matched)
+      continue;
+    const defPath = extractPathFromWindowsRegValue(ap.defaultPath);
+    if (defPath) {
+      if (matchesRuleExeName(defPath, rule))
+        appPathHits.push(defPath);
+      else
+        appPathHits.push(...expandInstallRootForAdapter(id, defPath, rule, options));
+    }
+    if (ap.dirPath) {
+      for (const seg of ap.dirPath.split(";")) {
+        const dir = extractPathFromWindowsRegValue(seg);
+        if (dir)
+          appPathHits.push(...expandInstallRootForAdapter(id, dir, rule, options));
+      }
+    }
+  }
+  for (const exeKey of [...rule.exeNames, ...rule.auxProcessNames ?? []]) {
+    const cmds = snapshot.applications[exeKey] ?? [];
+    for (const rawCmd of cmds) {
+      const extracted = extractPathFromWindowsRegValue(rawCmd);
+      if (!extracted)
+        continue;
+      if (matchesRuleExeName(extracted, rule))
+        appClassHits.push(extracted);
+      else
+        appClassHits.push(...expandInstallRootForAdapter(id, extracted, rule, options));
+    }
+  }
+  const matchedUninstallEntries = snapshot.uninstall.filter((entry) => {
+    if (!rule.uninstallNamePattern.test(entry.displayName))
+      return false;
+    if (rule.uninstallExcludePattern && rule.uninstallExcludePattern.test(entry.displayName))
+      return false;
+    return true;
+  }).sort((a, b) => b.displayName.localeCompare(a.displayName, void 0, { numeric: true }));
+  for (const entry of matchedUninstallEntries) {
+    const iconPath = extractPathFromWindowsRegValue(entry.displayIcon);
+    if (iconPath) {
+      uninstallHits.push(...expandInstallRootForAdapter(id, iconPath, rule, options));
+    }
+    const installLoc = extractPathFromWindowsRegValue(entry.installLocation);
+    if (installLoc) {
+      uninstallHits.push(...expandInstallRootForAdapter(id, installLoc, rule, options));
+    }
+  }
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const bucket of [
+    sortNewestFirst(processHits),
+    sortNewestFirst(appPathHits),
+    sortNewestFirst(appClassHits),
+    uninstallHits
+  ]) {
+    for (const candidate of bucket) {
+      const norm = candidate.toLowerCase();
+      if (seen.has(norm))
+        continue;
+      seen.add(norm);
+      out.push(candidate);
+    }
+  }
+  return out;
+}
+async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
+  if (process.platform !== "win32")
+    return emptyWindowsSnapshot();
+  if (cachedWindowsSnapshot && Date.now() < cachedWindowsSnapshot.expiresAt) {
+    return cachedWindowsSnapshot.data;
+  }
+  if (inFlightWindowsSnapshot) {
+    return inFlightWindowsSnapshot;
+  }
+  const exeListLiteral = ALL_TRACKED_APP_EXE_NAMES.map((name) => `'${name.replace(/'/g, "''")}'`).join(",");
+  const psScript = [
+    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+    "$procs = [System.Collections.Generic.List[object]]::new()",
+    "foreach ($p in [System.Diagnostics.Process]::GetProcesses()) {",
+    "  try {",
+    "    $fn = $p.MainModule.FileName",
+    "    if ($fn) { $procs.Add(@{ name = [System.IO.Path]::GetFileName($fn).ToLowerInvariant(); path = $fn }) }",
+    "  } catch {} finally { $p.Dispose() }",
+    "}",
+    "$appPaths = [System.Collections.Generic.List[object]]::new()",
+    "$uninst = [System.Collections.Generic.List[object]]::new()",
+    "$apps = @{}",
+    `$trackedExes = @(${exeListLiteral})`,
+    "$views = @(",
+    "  @{ h = [Microsoft.Win32.RegistryHive]::LocalMachine; v = [Microsoft.Win32.RegistryView]::Registry64 },",
+    "  @{ h = [Microsoft.Win32.RegistryHive]::LocalMachine; v = [Microsoft.Win32.RegistryView]::Registry32 },",
+    "  @{ h = [Microsoft.Win32.RegistryHive]::CurrentUser; v = [Microsoft.Win32.RegistryView]::Default }",
+    ")",
+    "foreach ($vw in $views) {",
+    "  try {",
+    "    $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($vw.h, $vw.v)",
+    "    $ap = $base.OpenSubKey('SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths')",
+    "    if ($ap) {",
+    "      foreach ($sn in $ap.GetSubKeyNames()) {",
+    "        try {",
+    "          $sk = $ap.OpenSubKey($sn)",
+    "          if ($sk) {",
+    "            $d = [string]$sk.GetValue('', '')",
+    "            $dp = [string]$sk.GetValue('Path', '')",
+    "            if ($d -or $dp) { $appPaths.Add(@{ key = $sn.ToLowerInvariant(); defaultPath = $d; dirPath = $dp }) }",
+    "            $sk.Dispose()",
+    "          }",
+    "        } catch {}",
+    "      }",
+    "      $ap.Dispose()",
+    "    }",
+    "    $uk = $base.OpenSubKey('SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall')",
+    "    if ($uk) {",
+    "      foreach ($sn in $uk.GetSubKeyNames()) {",
+    "        try {",
+    "          $sk = $uk.OpenSubKey($sn)",
+    "          if ($sk) {",
+    "            $dn = [string]$sk.GetValue('DisplayName', '')",
+    "            $il = [string]$sk.GetValue('InstallLocation', '')",
+    "            $di = [string]$sk.GetValue('DisplayIcon', '')",
+    "            if ($dn -and ($il -or $di)) { $uninst.Add(@{ displayName = $dn; installLocation = $il; displayIcon = $di }) }",
+    "            $sk.Dispose()",
+    "          }",
+    "        } catch {}",
+    "      }",
+    "      $uk.Dispose()",
+    "    }",
+    "    foreach ($exe in $trackedExes) {",
+    "      try {",
+    '        $ck = $base.OpenSubKey("SOFTWARE\\Classes\\Applications\\$exe\\shell\\open\\command")',
+    "        if ($ck) {",
+    "          $cmd = [string]$ck.GetValue('', '')",
+    "          if ($cmd) {",
+    "            if (-not $apps.ContainsKey($exe)) { $apps[$exe] = [System.Collections.Generic.List[string]]::new() }",
+    "            $apps[$exe].Add($cmd)",
+    "          }",
+    "          $ck.Dispose()",
+    "        }",
+    "      } catch {}",
+    "    }",
+    "    $base.Dispose()",
+    "  } catch {}",
+    "}",
+    "@{ processes = $procs; appPaths = $appPaths; uninstall = $uninst; applications = $apps } | ConvertTo-Json -Compress -Depth 4"
+  ].join("\n");
+  inFlightWindowsSnapshot = (async () => {
+    try {
+      const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: Math.max(timeoutMs, 5e3),
+        maxBuffer: 8 * 1024 * 1024
+      });
+      const parsed = JSON.parse(stdout.trim() || "{}");
+      const snapshot = {
+        processes: Array.isArray(parsed.processes) ? parsed.processes : [],
+        appPaths: Array.isArray(parsed.appPaths) ? parsed.appPaths : [],
+        uninstall: Array.isArray(parsed.uninstall) ? parsed.uninstall : [],
+        applications: parsed.applications && typeof parsed.applications === "object" ? parsed.applications : {}
+      };
+      cachedWindowsSnapshot = {
+        expiresAt: Date.now() + WINDOWS_SNAPSHOT_TTL_MS,
+        data: snapshot
+      };
+      return snapshot;
+    } catch {
+      return emptyWindowsSnapshot();
+    } finally {
+      inFlightWindowsSnapshot = null;
+    }
+  })();
+  return inFlightWindowsSnapshot;
+}
+function existingCustomParentDirs(drive) {
+  return COMMON_CUSTOM_PARENT_FOLDERS.map((folder) => win32.join(drive, folder)).filter(existsSync3);
+}
 function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
   return drives.flatMap((drive) => {
     const programs = win32.join(drive, "Program Files");
+    const customParents = existingCustomParentDirs(drive);
     switch (id) {
       case "solidworks": {
         const corpDirs = sortNewestFirst([
-          ...subdirectories(programs).filter((dir) => /solidworks/i.test(win32.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /solidworks/i.test(win32.basename(dir))),
+          ...subdirectories(programs).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir)))),
           win32.join(programs, "SOLIDWORKS Corp"),
           win32.join(programs, "SolidWorks Corp")
         ]);
@@ -2801,7 +3338,11 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
       case "catia": {
         const dsRoots = sortNewestFirst([
           ...subdirectories(win32.join(programs, "Dassault Systemes")),
-          ...subdirectories(win32.join(drive, "Dassault Systemes"))
+          ...subdirectories(win32.join(drive, "Dassault Systemes")),
+          ...customParents.flatMap((parent) => [
+            ...subdirectories(win32.join(parent, "Dassault Systemes")),
+            ...subdirectories(parent).filter((dir) => /catia|dassault/i.test(win32.basename(dir)))
+          ])
         ]);
         return dsRoots.flatMap((root) => [
           win32.join(root, "win_b64", "code", "bin", "CNEXT.exe"),
@@ -2813,7 +3354,11 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           ...subdirectories(win32.join(programs, "Siemens")),
           ...subdirectories(win32.join(drive, "Siemens")),
           ...subdirectories(win32.join(programs, "UGS")),
-          ...subdirectories(drive).filter((dir) => /^nx\s*\d/i.test(win32.basename(dir)))
+          ...subdirectories(drive).filter((dir) => /^nx\s*\d|siemens.*nx/i.test(win32.basename(dir))),
+          ...customParents.flatMap((parent) => [
+            ...subdirectories(win32.join(parent, "Siemens")),
+            ...subdirectories(parent).filter((dir) => /^nx\s*\d|siemens.*nx|ug/i.test(win32.basename(dir)))
+          ])
         ]);
         return nxRoots.flatMap((root) => [
           win32.join(root, "NXBIN", "ugraf.exe"),
@@ -2856,7 +3401,11 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           ...subdirectories(win32.join(programs, "EPLAN", "Platform")),
           ...subdirectories(win32.join(drive, "EPLAN", "Platform")),
           ...subdirectories(win32.join(programs, "EPLAN", "Electric P8")),
-          ...subdirectories(win32.join(drive, "EPLAN", "Electric P8"))
+          ...subdirectories(win32.join(drive, "EPLAN", "Electric P8")),
+          ...customParents.flatMap((parent) => [
+            ...subdirectories(win32.join(parent, "EPLAN", "Platform")),
+            ...subdirectories(win32.join(parent, "EPLAN", "Electric P8"))
+          ])
         ]);
         return eplanRoots.flatMap((ver) => [
           win32.join(ver, "Bin", "W3u.exe"),
@@ -2901,7 +3450,11 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win32.join(root, "CST DESIGN ENVIRONMENT.exe")
         ]);
       case "comsol":
-        return sortNewestFirst([win32.join(programs, "COMSOL"), win32.join(drive, "COMSOL")].flatMap(subdirectories)).flatMap((root) => [
+        return sortNewestFirst([
+          win32.join(programs, "COMSOL"),
+          win32.join(drive, "COMSOL"),
+          ...customParents.map((parent) => win32.join(parent, "COMSOL"))
+        ].flatMap(subdirectories)).flatMap((root) => [
           win32.join(root, "Multiphysics", "bin", "win64", "comsol.exe"),
           win32.join(root, "Multiphysics", "bin", "win64", "comsolmphserver.exe"),
           win32.join(root, "bin", "win64", "comsol.exe")
@@ -2973,6 +3526,7 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
         return sortNewestFirst([
           ...subdirectories(win32.join(programs, "KiCad")),
           ...subdirectories(win32.join(drive, "KiCad")),
+          ...customParents.flatMap((parent) => subdirectories(win32.join(parent, "KiCad"))),
           ...localKiCad
         ]).map((root) => win32.join(root, "bin", "kicad.exe"));
       }
@@ -2989,17 +3543,30 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win32.join(programs, "easyeda-pro", "easyeda-pro.exe"),
           win32.join(drive, "lceda-pro", "lceda-pro.exe"),
           win32.join(drive, "EasyEDA Pro", "lceda-pro.exe"),
+          ...customParents.flatMap((parent) => [
+            win32.join(parent, "lceda-pro", "lceda-pro.exe"),
+            win32.join(parent, "EasyEDA Pro", "lceda-pro.exe"),
+            win32.join(parent, "EasyEDA Pro", "easyeda-pro.exe")
+          ]),
           ...localEasyEda
         ];
       }
       case "altium-designer":
-        return subdirectories(win32.join(programs, "Altium")).map((root) => win32.join(root, "X2.EXE"));
+        return sortNewestFirst([
+          ...subdirectories(win32.join(programs, "Altium")),
+          ...subdirectories(win32.join(drive, "Altium")),
+          ...customParents.flatMap((parent) => subdirectories(win32.join(parent, "Altium")))
+        ]).map((root) => win32.join(root, "X2.EXE"));
       case "ads":
         return sortNewestFirst([
           ...subdirectories(win32.join(programs, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
           ...subdirectories(win32.join(drive, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
           ...subdirectories(win32.join(programs, "Agilent")).filter((dir) => /ads/i.test(win32.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win32.basename(dir)))
+          ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win32.basename(dir))),
+          ...customParents.flatMap((parent) => [
+            ...subdirectories(win32.join(parent, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
+            ...subdirectories(parent).filter((dir) => /^ads\d/i.test(win32.basename(dir)))
+          ])
         ]).flatMap((root) => [win32.join(root, "bin", "ads.exe"), win32.join(root, "bin", "hpeesofde.exe")]);
       case "siemens-tia-plc":
       case "siemens-tia-hmi": {
@@ -3083,6 +3650,12 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
         return { installed: true, detail: trimmed };
       }
     }
+    const rule = WINDOWS_DISCOVERY_RULES[id];
+    if (rule && trimmed) {
+      const expanded = expandInstallRootForAdapter(id, trimmed, rule, { includeDiskPatternScan: true }).find(isFile);
+      if (expanded)
+        return { installed: true, detail: expanded };
+    }
     return { installed: false, detail: trimmed };
   }
   const candidates = environmentCandidates(id, process.env);
@@ -3098,23 +3671,30 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
   } catch {
   }
   if (process.platform === "win32") {
-    if (id === "creo") {
-      const [regInfo, running] = await Promise.all([
-        detectCreoFromWindowsRegistry(Math.min(timeoutMs, 3e3)),
-        detectRunningCreoExecutables(Math.min(timeoutMs, 3e3))
-      ]);
-      candidates.push(...running, ...regInfo.parametricCandidates);
+    const [snapshot, creoReg, autoCadReg] = await Promise.all([
+      collectWindowsDiscoverySnapshot(timeoutMs),
+      id === "creo" ? detectCreoFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
+      id === "autocad" ? detectAutoCadFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null)
+    ]);
+    candidates.push(...resolveWindowsSnapshotCandidates(id, snapshot, { includeDiskPatternScan: true }));
+    if (creoReg) {
+      candidates.push(...creoReg.parametricCandidates);
     }
-    if (id === "autocad") {
-      const [regCandidates, running] = await Promise.all([
-        detectAutoCadFromWindowsRegistry(Math.min(timeoutMs, 3e3)),
-        detectRunningAutoCadExecutables(Math.min(timeoutMs, 3e3))
-      ]);
-      candidates.push(...running, ...regCandidates);
+    if (autoCadReg) {
+      candidates.push(...autoCadReg);
     }
     candidates.push(...standardWindowsCandidates(id));
   }
-  const matched = candidates.find(isFile);
+  const deduped = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const item of candidates) {
+    const key = item.toLowerCase();
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    deduped.push(item);
+  }
+  const matched = deduped.find(isFile);
   return matched ? { installed: true, detail: matched } : { installed: false, detail: "Not auto-detected; specify an executable path or install the vendor software." };
 }
 function probeTcpPort(port, host = "127.0.0.1", timeoutMs = 800) {
@@ -13334,7 +13914,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.39";
+var CONNECTOR_VERSION = "1.6.40";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -28260,6 +28840,7 @@ var ConnectorMcpServer = class {
       return jsonText(statusPayload);
     }
     if (name === "connector_detect") {
+      clearWindowsDiscoveryCache();
       const softwareId = typeof rawArgs.software_id === "string" ? rawArgs.software_id : void 0;
       if (softwareId) {
         if (!adapterById(softwareId) || !isAdapterInEdition(softwareId, this.config.edition)) {
