@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EngiAxis 工程连接器 · 工业自动化版",
   "short_name": "EngiAxis",
-  "version": "1.6.41",
+  "version": "1.6.42",
   "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）与 CAXA 电子图板（2D 交换）等 5 款工业自动化软件。 (豆包桌面端原生右侧边栏工作区)",
   "permissions": [
     "sidePanel",
