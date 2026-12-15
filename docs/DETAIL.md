@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.6.40` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.41` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -12,7 +12,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (22 Ready / 28 Total)
+## Supported Engineering Software (23 Ready / 29 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -44,6 +44,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **Siemens TIA PLC** | `siemens-tia-plc` | IA | Ready | TIA Portal V21 ladder & PLC design |
 | **Siemens TIA HMI** | `siemens-tia-hmi` | IA | Ready | WinCC Classic screen & tag audit |
 | **Upper Computer (Visual Studio)** | `siemens-upper-computer` | IA | Ready | Modbus TCP & WinForms starter |
+| **CAXA 2D Exchange** | `caxa-cad-2d` | IA | Ready | Electrical & 2D EXB drawing exchange |
 
 ## Quick Start
 

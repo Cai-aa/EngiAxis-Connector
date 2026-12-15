@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
-SKU: EA-CONN-SUITE | Version: v1.6.40 | Target: chatgpt-desktop
+SKU: EA-CONN-SUITE | Version: v1.6.41 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -33,6 +33,7 @@ Included Engineering Software Adapters:
   - Siemens TIA PLC (西门子博途 PLC) [siemens-tia-plc]
   - Siemens TIA HMI (西门子博途 HMI) [siemens-tia-hmi]
   - Upper Computer (Visual Studio) (上位机（Visual Studio）) [siemens-upper-computer]
+  - CAXA 2D Exchange (CAXA 电子图板 (2D)) [caxa-cad-2d]
 
 Quick Start:
   1. Import this zip/folder in ChatGPT Desktop -> Plugins, OR run .\Install-ChatGPT-Desktop.ps1 -OpenWizard

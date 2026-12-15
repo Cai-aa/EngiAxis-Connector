@@ -1,12 +1,12 @@
 ---
 name: ia-connector
-description: Engineering conventions and safety rules for Industrial Automation MCP servers (Siemens TIA Portal V21 PLC, Siemens TIA Classic WinCC HMI, and Windows Upper Computer / Modbus TCP & WinForms).
+description: Engineering conventions and safety rules for Industrial Automation MCP servers (Siemens TIA Portal V21 PLC, Siemens TIA Classic WinCC HMI, Windows Upper Computer / Modbus TCP & WinForms, and CAXA 2D Exchange).
 ---
 
-# Industrial Automation Connector Rules (Siemens PLC / HMI / Upper Computer)
+# Industrial Automation Connector Rules (Siemens PLC / HMI / Upper Computer / CAXA 2D)
 
 ## Global Safety & Verification Principles
-- **Health check first**: Always start with the read-only health tool (`plc_bridge_health`, `hmi_bridge_health`, or `upper_health`) before inspecting projects or generating artifacts. MCP protocol readiness alone does NOT prove a TIA Portal project or field device is attached.
+- **Health check first**: Always start with the read-only health tool (`plc_bridge_health`, `hmi_bridge_health`, `upper_health`, or `caxa_health`) before inspecting projects or generating artifacts. MCP protocol readiness alone does NOT prove a TIA Portal project, CAXA active document, or field device is attached.
 - **Offline-first & copy protection**: Default sessions do NOT grant project write permissions or configure live field endpoints. Never overwrite production PLC/HMI projects or write to live field devices without explicit user authorization, target project absolute path / device identity confirmation, and dry-run review.
 - **Distinguish verification tiers**: Clearly separate offline logic/binding checks, TIA Portal compilation/readback, loopback simulation, and real field-device acceptance. Never fabricate compile results, tag addresses, or live register values.
 
@@ -26,3 +26,9 @@ description: Engineering conventions and safety rules for Industrial Automation 
 - Keep Modbus TCP registers (`offset` is 0-based PDU) strictly separate from direct S7 I-area input bit decoding.
 - Verify UI control bindings via `upper_check_bindings` before modifying screens, validate contracts via `upper_contract` + `upper_read_snapshot`, and preview write sequences via `upper_plan_writes` before any authorized live writes.
 - Build and verify WinForms starters (`upper_new_winforms_starter`) in isolated output directories and validate normal, idle, fault, and disconnected/stale states.
+
+## CAXA 2D Exchange (`caxa-cad-2d`, Trial)
+- Call `caxa_health` first to inspect workspace readiness, read-only mode (`CAXA_MCP_MODE` unset by default), and local CAXA 2024 (`24.0.0.17670`) detection (`DETECTED` only proves the build exists, never an active user document).
+- Work in millimeters inside exact user-approved workspace files (`CAXA_MCP_WORKSPACE`); offline drafting (`caxa_example`, `caxa_plate`, `caxa_insert_blocks`, `caxa_plan`, `caxa_preview`), DXF/PDF review, and vector assembly PDF rebuild (`caxa_assembly_plan` → `caxa_assembly_export`) work even without local CAXA installed.
+- For isolated CAXA EXB copy operations, always call `caxa_host_plan` first, then pass the exact fields, `job_id`, and `digest` to `caxa_host_execute`; never click desktop approval dialogs automatically, keep original EXB files untouched, inspect completed jobs with `caxa_host_inventory` / `caxa_host_snapshot`, and after any timeout or `RESULT_UNKNOWN` always reconcile via `caxa_host_result` before retrying.
+- Disclose conversion limitations honestly: PDF rebuild does not recover native parametric assemblies, associative dimensions, or original layer names, and explicit `WIRE` topology is required for wiring checks.

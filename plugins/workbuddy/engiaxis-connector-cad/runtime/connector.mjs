@@ -47,8 +47,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
     shortLabel: "IA",
-    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI \u4E0E\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u7B49 4 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09\u7B49 5 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
     categories: ["ia"]
   },
   trio: {
@@ -69,8 +69,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA + IA)",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA + \u5DE5\u4E1A\u81EA\u52A8\u5316\uFF09",
     shortLabel: "CAD + CAE + EDA + IA",
-    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 28 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
-    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 28 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 29 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 29 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
     categories: ["cad", "cae", "eda", "ia"]
   }
 };
@@ -108,10 +108,20 @@ var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
 var SIEMENS_IA_GITHUB_OWNER = "S2mon123";
 var SIEMENS_IA_PINNED_REVISION = "5dbef2e4aa3ddd507f80e33869259e8e73525dbb";
 var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${SIEMENS_IA_PINNED_REVISION}/MCP`;
+var CAXA_IA_GITHUB_OWNER = "S2mon123";
+var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
+var IA_CAXA_REPO = `https://github.com/${CAXA_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${CAXA_IA_PINNED_REVISION}/MCP`;
 function tiaPortalRootFromExecutable(executable) {
   if (/Siemens\.Automation\.Portal\.exe$/iu.test(executable)) {
     const binDir = dirname(executable);
     return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
+  }
+  return executable;
+}
+function caxaRootFromExecutable(executable) {
+  if (/CDRAFT_M\.exe$/iu.test(executable)) {
+    const binDir = dirname(executable);
+    return /[\\/]Bin64$/iu.test(binDir) ? dirname(binDir) : binDir;
   }
   return executable;
 }
@@ -979,7 +989,7 @@ var SOFTWARE_CATALOG = [
       PYTHONUNBUFFERED: "1"
     })
   },
-  // ── Industrial Automation (IA, 3) ─────────────────────────────────────────
+  // ── Industrial Automation (IA, 4) ─────────────────────────────────────────
   {
     id: "siemens-tia-plc",
     title: "Siemens TIA PLC",
@@ -1131,6 +1141,59 @@ var SOFTWARE_CATALOG = [
       ...process.env.SIEMENS_UPPER_PROFILE ? { SIEMENS_UPPER_PROFILE: process.env.SIEMENS_UPPER_PROFILE } : {},
       PYTHONUNBUFFERED: "1"
     })
+  },
+  {
+    id: "caxa-cad-2d",
+    title: "CAXA 2D Exchange",
+    titleZh: "CAXA \u7535\u5B50\u56FE\u677F (2D)",
+    subtitleEn: "Electrical & 2D EXB drawing exchange",
+    subtitleZh: "\u7535\u6C14\u4E0E\u88C5\u914D\u4E8C\u7EF4\u56FE\u4EA4\u6362",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    maxPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${IA_CAXA_REPO}/CAXA-CAD-2D`,
+    prerequisitesEn: "Trial capability for Windows x64 with isolated Python 3.12 (auto-provisioned). Offline drafting, DXF/PDF review, block/wiring checks, and vector assembly PDF rebuild work without local CAXA; live EXB copy edit requires Chinese CAXA 2024 24.0.0.17670 on an interactive desktop (runs an isolated process on copies, never attaches to your active window). Starts read-only by default; call caxa_health first.",
+    prerequisitesZh: "\u8BD5\u7528\u80FD\u529B\uFF08Windows x64\uFF0C\u9694\u79BB Python 3.12 \u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u65E0\u9700\u672C\u673A\u5B89\u88C5 CAXA \u5373\u53EF\u4F7F\u7528\u79BB\u7EBF\u5236\u56FE\u3001DXF/PDF \u5BA1\u67E5\u3001\u56FE\u5757/\u63A5\u7EBF\u68C0\u67E5\u4E0E\u77E2\u91CF\u88C5\u914D\u56FE PDF \u91CD\u5EFA\uFF1B\u672C\u673A EXB \u526F\u672C\u8BFB\u5199\u9700\u4E2D\u6587 CAXA 2024\uFF0824.0.0.17670\uFF09\u4E0E\u4EA4\u4E92\u684C\u9762\uFF08\u542F\u52A8\u72EC\u7ACB\u8FDB\u7A0B\u64CD\u4F5C\u526F\u672C\uFF0C\u4E0D\u63A5\u7BA1\u7528\u6237\u6D3B\u52A8\u7A97\u53E3\uFF09\u3002\u9ED8\u8BA4\u53EA\u8BFB\uFF0C\u8BF7\u5148\u8C03\u7528 caxa_health\u3002",
+    supportedVersionsEn: "CAXA 2024 24.0.0.17670 zh-CN (trial) / offline DXF & PDF",
+    supportedVersionsZh: "CAXA 2024 24.0.0.17670 \u4E2D\u6587\u7248\uFF08\u8BD5\u7528\uFF09/ \u79BB\u7EBF DXF \u4E0E PDF",
+    capabilities: [
+      "CAXA 2D MCP v0.5.1 (29 tools, read-only default, caxa_health first)",
+      "Isolated EXB copy readback & DXF exchange without touching active windows",
+      "Layer, text, block attribute editing, wiring checks & vector assembly PDF rebuild",
+      "Offline drafting, DXF/PDF export & validation even without local CAXA installed"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: CAXA_IA_GITHUB_OWNER,
+      githubRef: CAXA_IA_PINNED_REVISION,
+      repoSubpath: "MCP/CAXA-CAD-2D",
+      bundledDir: "caxa-cad-2d",
+      minSourceVersion: "0.5.1",
+      requiredSourceFiles: [
+        "server.py",
+        "requirements.txt",
+        "pyproject.toml",
+        "SKILL.md"
+      ]
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["server.py"],
+      unbuffered: true
+    },
+    buildEnv: ({ homeDir, discoveredExecutable }) => {
+      const caxaRoot = discoveredExecutable ? caxaRootFromExecutable(discoveredExecutable) : void 0;
+      return {
+        CAXA_MCP_WORKSPACE: join(homeDir, "workspaces", "caxa-cad-2d"),
+        ...caxaRoot ? { CAXA_INSTALL_ROOT: caxaRoot } : {},
+        PYTHONUNBUFFERED: "1",
+        PYTHONUTF8: "1"
+      };
+    }
   }
 ];
 function adapterCategories(spec) {
@@ -1185,7 +1248,8 @@ var HOST_SERVER_ALIASES = {
   ads: ["ads", "keysight-ads", "pathwave-ads", "ads-mcp"],
   "siemens-tia-plc": ["siemens-tia-plc", "siemens_tia_plc", "tia-plc", "siemens-plc", "plc-mcp"],
   "siemens-tia-hmi": ["siemens-tia-hmi", "siemens_tia_hmi", "tia-hmi", "siemens-hmi", "hmi-mcp", "wincc-mcp"],
-  "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"]
+  "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"],
+  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"]
 };
 function resolveAdapterHostServerNames(id) {
   return HOST_SERVER_ALIASES[id] ?? [id];
@@ -2515,6 +2579,12 @@ var ENV_DISCOVERY_RULES = {
       "devenv.exe",
       "dotnet.exe"
     ]
+  },
+  "caxa-cad-2d": {
+    directKeys: ["CAXA_EXE", "CAXA_DRAFT_EXE"],
+    rootKeys: ["CAXA_INSTALL_ROOT", "CAXA_ROOT"],
+    rootPatterns: [/^CAXA.*_ROOT$/i],
+    relativePaths: [win32.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"]
   }
 };
 function isFile(filePath) {
@@ -2990,6 +3060,12 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bvisual\s+studio\b/i,
     uninstallExcludePattern: /\b(?:tools\s+for\s+office|installer|redistributable|runtime|cuda|sdk|build\s+tools|code)\b/i,
     relativePaths: [win32.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
+  },
+  "caxa-cad-2d": {
+    exeNames: ["cdraft_m.exe"],
+    uninstallNamePattern: /caxa.*(?:电子图板|draft|cad)|电子图板/i,
+    relativePaths: [win32.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"],
+    checkParentDir: true
   }
 };
 var ALL_TRACKED_APP_EXE_NAMES = [...new Set(Object.values(WINDOWS_DISCOVERY_RULES).flatMap((rule) => [...rule.exeNames, ...rule.auxProcessNames ?? []]))];
@@ -3587,6 +3663,25 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win32.join(programs, "dotnet", "dotnet.exe")
         ];
       }
+      case "caxa-cad-2d": {
+        const caxaParents = [
+          win32.join(programs, "CAXA"),
+          win32.join(drive, "CAXA"),
+          ...customParents.map((parent) => win32.join(parent, "CAXA"))
+        ];
+        const firstLevel = [
+          ...caxaParents.flatMap(subdirectories),
+          ...subdirectories(programs).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))))
+        ];
+        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /caxa|draft|电子图板|20\d\d/i.test(win32.basename(sub))));
+        const allRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
+        return allRoots.flatMap((root) => [
+          win32.join(root, "Bin64", "CDRAFT_M.exe"),
+          win32.join(root, "CDRAFT_M.exe")
+        ]);
+      }
     }
   });
 }
@@ -3618,7 +3713,8 @@ var PATH_COMMANDS = {
   ads: "ads.exe",
   "siemens-tia-plc": "Siemens.Automation.Portal.exe",
   "siemens-tia-hmi": "Siemens.Automation.Portal.exe",
-  "siemens-upper-computer": "devenv.exe"
+  "siemens-upper-computer": "devenv.exe",
+  "caxa-cad-2d": "CDRAFT_M.exe"
 };
 async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
   if (explicitPath) {
@@ -9613,7 +9709,7 @@ ${res.error?.message ?? ""}`.trim();
     };
   }
 }
-function probePythonCandidate(command, argsPrefix = [], minMinor = 10) {
+function probePythonCandidate(command, argsPrefix = [], minMinor = 10, maxMinor) {
   if (isWindowsStorePythonStub(command))
     return { ok: false };
   try {
@@ -9649,6 +9745,8 @@ ${res.error?.message ?? ""}`.trim();
     const major = Number.parseInt(m[1], 10);
     const minor = Number.parseInt(m[2], 10);
     if (major < 3 || major === 3 && minor < minMinor)
+      return { ok: false };
+    if (maxMinor !== void 0 && (major > 3 || major === 3 && minor > maxMinor))
       return { ok: false };
     return { ok: true, executable, version, major, minor };
   } catch (err) {
@@ -9739,10 +9837,11 @@ function collectWindowsNonPathPythonCandidates() {
 }
 function discoverPythonInterpreter(options = {}) {
   const minMinor = options.minMinor ?? 10;
+  const maxMinor = options.maxMinor;
   if (options.homeDir) {
     const managedExe = resolveManagedPythonExe(options.homeDir);
     if (existsSync13(managedExe)) {
-      const probed = probePythonCandidate(managedExe, [], minMinor);
+      const probed = probePythonCandidate(managedExe, [], minMinor, maxMinor);
       if (probed.ok && probed.executable && probed.version && probed.major !== void 0 && probed.minor !== void 0) {
         return {
           command: managedExe,
@@ -9758,23 +9857,25 @@ function discoverPythonInterpreter(options = {}) {
   }
   const pathCandidates = options.candidates ?? ["python", "py", "python3"];
   for (const cand of pathCandidates) {
-    const argsPrefix = cand === "py" ? ["-3"] : [];
-    const probed = probePythonCandidate(cand, argsPrefix, minMinor);
-    if (probed.ok && probed.executable && probed.version && probed.major !== void 0 && probed.minor !== void 0) {
-      return {
-        command: cand,
-        argsPrefix,
-        executable: probed.executable,
-        version: probed.version,
-        major: probed.major,
-        minor: probed.minor,
-        source: "path"
-      };
+    const argsPrefixes = cand === "py" ? maxMinor !== void 0 && minMinor === maxMinor ? [[`-3.${minMinor}`], ["-3"]] : [["-3"]] : [[]];
+    for (const argsPrefix of argsPrefixes) {
+      const probed = probePythonCandidate(cand, argsPrefix, minMinor, maxMinor);
+      if (probed.ok && probed.executable && probed.version && probed.major !== void 0 && probed.minor !== void 0) {
+        return {
+          command: cand,
+          argsPrefix,
+          executable: probed.executable,
+          version: probed.version,
+          major: probed.major,
+          minor: probed.minor,
+          source: "path"
+        };
+      }
     }
   }
   const foundNonPath = [];
   for (const exe of collectWindowsNonPathPythonCandidates()) {
-    const probed = probePythonCandidate(exe, [], minMinor);
+    const probed = probePythonCandidate(exe, [], minMinor, maxMinor);
     if (probed.ok && probed.executable && probed.version && probed.major !== void 0 && probed.minor !== void 0) {
       foundNonPath.push({
         command: exe,
@@ -11306,6 +11407,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (env.AUTOCAD_MCP_OUTPUT_DIR) {
       mkdirSync11(env.AUTOCAD_MCP_OUTPUT_DIR, { recursive: true });
     }
+    if (env.CAXA_MCP_WORKSPACE) {
+      mkdirSync11(env.CAXA_MCP_WORKSPACE, { recursive: true });
+    }
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
@@ -11656,7 +11760,8 @@ ${probe.stderr ?? ""}`;
     let discoveredPy = discoverPythonInterpreter({
       homeDir: this.config.homeDir,
       candidates: this.config.pythonCandidates,
-      minMinor: spec.minPythonMinor ?? 10
+      minMinor: spec.minPythonMinor ?? 10,
+      maxMinor: spec.maxPythonMinor
     });
     if (existsSync14(venvPython)) {
       const venvHealth = probePythonStdlibHealth(venvPython);
@@ -11682,7 +11787,8 @@ ${probe.stderr ?? ""}`;
         discoveredPy = discoverPythonInterpreter({
           homeDir: this.config.homeDir,
           candidates: [autoRes.pythonExecutable],
-          minMinor: spec.minPythonMinor ?? 10
+          minMinor: spec.minPythonMinor ?? 10,
+          maxMinor: spec.maxPythonMinor
         });
       } else {
         autoProvisionError = autoRes.message;
@@ -13903,7 +14009,8 @@ var SOFTWARE_ICON_DATA_URIS = {
   "ads": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2FkcyIgeDE9IjEyIiB5MT0iNiIgeDI9IjY4IiB5Mj0iNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNDUxMjIxIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMUUwODEwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImhpX2FkcyIgeDE9IjQwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iMzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAuMTgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI3OCIgaGVpZ2h0PSI3OCIgcng9IjE4IiBmaWxsPSJ1cmwoI2JnX2FkcykiIHN0cm9rZT0icmdiYSgyNTEsMTEzLDEzMywwLjQ0KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfYWRzKSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMzMiIHI9IjE3IiBzdHJva2U9IiNGQjcxODUiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0yNywyMSBBMTQsMTQgMCAwIDEgNTMsNDUiIHN0cm9rZT0iI0ZEQTRBRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTEzLDM0IEgyMiBMMjgsMTkgTDM1LDQ4IEw0MiwxNSBMNDksNDUgTDU1LDI5IEw2MCwzNCBINjciIHN0cm9rZT0iI0ZCNzE4NSIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjQwIiB5PSI3MC41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDREQzIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSxCbGlua01hY1N5c3RlbUZvbnQsJ1NlZ29lIFVJJyxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMS4xIj5BRFM8L3RleHQ+PC9zdmc+",
   "siemens-tia-plc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzAwNmU3MSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTMgMTR2MzZtMzgtMzZ2MzZNMTMgMzJoMTFtMC04djE2bTctMTZ2MTZtMC04aDZtNy03cS05IDcgMCAxNG0xLTE0cTkgNyAwIDE0bTQtN2gyIi8+PC9nPjwvc3ZnPg==",
   "siemens-tia-hmi": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI0NTVBQiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSI0NCIgaGVpZ2h0PSIzMSIgcng9IjQiLz48cGF0aCBkPSJNMjEgNTJoMjJtLTExLTd2N00xOCAzN3YtN205IDdWMjJtOSAxNVYyNm05IDExdi00Ii8+PC9nPjwvc3ZnPg==",
-  "siemens-upper-computer": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzczNDQ5NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI5IiB5PSIxMiIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjM0IiByeD0iNCIvPjxwYXRoIGQ9Ik0yMSA1M2gyMm0tMTEtN3Y3TTE1IDMwaDhsNS05IDcgMTcgNS04aDkiLz48L2c+PC9zdmc+"
+  "siemens-upper-computer": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzczNDQ5NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI5IiB5PSIxMiIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjM0IiByeD0iNCIvPjxwYXRoIGQ9Ik0yMSA1M2gyMm0tMTEtN3Y3TTE1IDMwaDhsNS05IDcgMTcgNS04aDkiLz48L2c+PC9zdmc+",
+  "caxa-cad-2d": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCBmaWxsPSIjMTIyZDQ4IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0ZDVjYiIgc3Ryb2tlLXdpZHRoPSIzIj48cmVjdCB4PSIxMiIgeT0iMTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjExIi8+PC9nPjxwYXRoIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLWRhc2hhcnJheT0iNiAyIiBzdHJva2Utd2lkdGg9IjEuNiIgZD0iTTYgMzJoNTJNMzIgNnY1MiIvPjwvc3ZnPg=="
 };
 function softwareIconsForEdition(edition) {
   const out = {};
@@ -13914,7 +14021,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.40";
+var CONNECTOR_VERSION = "1.6.41";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -21094,6 +21201,42 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             },
           ];
         }
+        if (id === 'caxa-cad-2d') {
+          return [
+            {
+              titleZh: '\u{1FA7A} \u68C0\u67E5 CAXA 2D \u73AF\u5883\u4E0E\u672C\u673A\u80FD\u529B\uFF08\u53EA\u8BFB\uFF09',
+              descZh: '\u5148\u8C03\u7528 caxa_health\uFF0C\u6838\u5BF9\u7248\u672C\u3001\u5DE5\u4F5C\u533A\u4E0E\u672C\u673A CAXA 2024 \u68C0\u6D4B\u72B6\u6001',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 caxa_health \u68C0\u67E5\u5F53\u524D CAXA 2D MCP \u7248\u672C\u3001\u5DE5\u4F5C\u533A\u76EE\u5F55\u3001\u53EA\u8BFB\u72B6\u6001\u4E0E\u672C\u673A CAXA 2024 \u68C0\u6D4B\u7ED3\u679C\uFF0C\u4E0D\u8981\u542F\u52A8\u5BBF\u4E3B\u7A0B\u5E8F\u6216\u4FEE\u6539\u539F\u6587\u4EF6\u3002',
+              titleEn: 'Check CAXA 2D Health & Capabilities (Read-Only)',
+              descEn: 'Call caxa_health first to verify version, workspace & CAXA 2024 status',
+              promptEn: 'Call caxa_health first to inspect the CAXA 2D MCP version, workspace path, read-only status, and local CAXA 2024 detection without launching the host or modifying files.',
+            },
+            {
+              titleZh: '\u{1F50C} \u9884\u89C8\u4E24\u9875\u7AEF\u5B50\u793A\u4F8B\u5E76\u5217\u51FA\u7AEF\u5B50\u5BF9\u5E94\u5173\u7CFB',
+              descZh: '\u8C03\u7528 caxa_example("electrical") + caxa_plan / caxa_preview \u79BB\u7EBF\u4F53\u9A8C\u63A5\u7EBF\u5BA1\u67E5',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 caxa_health\uFF0C\u518D\u52A0\u8F7D\u4E24\u9875\u7535\u6C14\u7AEF\u5B50\u793A\u4F8B\uFF08caxa_example("electrical")\uFF09\uFF0C\u8FD0\u884C caxa_plan \u4E0E\u63A5\u7EBF\u68C0\u67E5\uFF0C\u5217\u51FA\u8DE8\u9875\u7AEF\u5B50\u5BF9\u5E94\u5173\u7CFB\u5E76\u751F\u6210\u9884\u89C8\u3002',
+              titleEn: 'Preview Two-Page Terminal Example & Wiring',
+              descEn: 'Inspect the electrical fixture, check wiring & list terminal mappings',
+              promptEn: 'Call caxa_health first, load the electrical fixture with caxa_example("electrical"), run caxa_plan and wiring checks, list terminal mappings, and generate a preview.',
+            },
+            {
+              titleZh: '\u{1F4D0} \u5206\u6790\u77E2\u91CF\u88C5\u914D\u56FE PDF \u5E76\u751F\u6210\u5206\u5C42 DXF',
+              descZh: '\u4F7F\u7528 caxa_assembly_plan \u6838\u5BF9\u6BD4\u4F8B\u4E0E\u7F3A\u9879\uFF0C\u518D\u6309\u9700\u91CD\u5EFA\u5206\u5C42 DXF \u4F9B\u590D\u6838',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 caxa_health\uFF0C\u7136\u540E\u5206\u6790\u5DE5\u4F5C\u533A\u4E2D\u7684\u77E2\u91CF\u88C5\u914D\u56FE PDF\uFF08caxa_assembly_plan\uFF09\uFF0C\u6838\u5BF9\u56FE\u7EB8\u6BD4\u4F8B\u3001\u7F3A\u9879\u548C\u9650\u5236\u8BF4\u660E\u540E\u751F\u6210\u5206\u5C42 DXF\uFF08\u4FDD\u6301\u539F\u6587\u4EF6\u4E0D\u53D8\uFF09\u3002',
+              titleEn: 'Analyze Vector Assembly PDF & Rebuild Layered DXF',
+              descEn: 'Inspect scale & omissions via caxa_assembly_plan before exporting DXF',
+              promptEn: 'Call caxa_health first, analyze the vector assembly PDF in the workspace via caxa_assembly_plan, verify scale and limitations, and export a layered DXF for review without modifying source files.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 CAXA \u4E8C\u7EF4\u56FE / EXB \u4EFB\u52A1',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684 DXF/EXB \u526F\u672C\u68C0\u67E5\u3001\u56FE\u5757\u5C5E\u6027\u6216\u5B54\u677F\u5236\u56FE\u9700\u6C42',
+              promptZh: '',
+              titleEn: 'Custom CAXA 2D Task',
+              descEn: 'Start with a blank prompt and describe your CAXA 2D / EXB task',
+              promptEn: '',
+            },
+          ];
+        }
         if (a.id === 'easyeda-pro') {
           return [
             {
@@ -21623,7 +21766,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const features = isZh
           ? [
-              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 28 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
+              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 29 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
               { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA\u8F6F\u4EF6', desc: '\u652F\u6301\u9009\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u5B9E\u6218\u6A21\u677F\uFF1B\u63A5\u5165\u540E\u4E5F\u53EF\u5728\u4EFB\u610F\u5BF9\u8BDD\u6846\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5E76\u70B9\u9009\u5DF2\u8FDE\u63A5\u7684\u8F6F\u4EF6\uFF08\u5982 @Creo\u3001@SolidWorks\u3001@Ansys Workbench\uFF09\u3002' },
               { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
               { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
@@ -25109,7 +25252,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<ul class="sk-comm-highlights">'
             + '<li>' + esc(isZh ? '\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE\uFF1A\u514D\u7BA1\u7406\u5458\u6743\u9650\u3001\u514D\u6539 PATH \u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12 / uv / Node 22 \u5230\u63D2\u4EF6\u4E13\u5C5E\u76EE\u5F55' : 'Zero-Admin Managed Runtime Engine: auto-installs isolated Python 3.12, uv, and Node 22 without touching global PATH') + '</li>'
             + '<li>' + esc(isZh ? '\u5168\u9879\u73AF\u5883\u4E0E\u4EE3\u7406\u8BCA\u65AD\uFF1A\u81EA\u52A8\u6392\u67E5 Python / uv / Node / Git\u3001\u6B8B\u7559\u6B7B\u4EE3\u7406\u7AEF\u53E3\u3001\u9AD8\u901F\u955C\u50CF\u6E90\u8FDE\u901A\u6027\u4E0E DSH \u914D\u7F6E\u51B2\u7A81' : 'Full runtime, stale proxy port, fast mirror reachability, and config collision diagnostics') + '</li>'
-            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 28 \u6B3E CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
+            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 29 \u6B3E CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
             + '</ul>'
             + '<div class="s-card-actions" style="padding-top:4px">'
             + '<button type="button" class="btn primary" data-doc-go-activate="1">' + esc(isZh ? '\u6FC0\u6D3B\u6388\u6743\u89E3\u9501' : 'Activate License') + '</button>'
@@ -27075,7 +27218,8 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   ads: ["ads", "keysight", "\u5C04\u9891", "rf"],
   "siemens-tia-plc": ["siemens", "plc", "tia", "portal", "step7", "lad", "ladder", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u68AF\u5F62\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   "siemens-tia-hmi": ["siemens", "hmi", "tia", "wincc", "panel", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u9762\u677F", "\u753B\u9762", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
-  "siemens-upper-computer": ["siemens", "upper", "modbus", "winforms", "vs", "visualstudio", "\u4E0A\u4F4D\u673A", "\u901A\u4FE1", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"]
+  "siemens-upper-computer": ["siemens", "upper", "modbus", "winforms", "vs", "visualstudio", "\u4E0A\u4F4D\u673A", "\u901A\u4FE1", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
+  "caxa-cad-2d": ["caxa", "exb", "dxf", "2d", "\u7535\u5B50\u56FE\u677F", "\u5DE5\u7A0B\u56FE", "\u88C5\u914D\u56FE", "\u7535\u6C14\u56FE\u7EB8", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"]
 };
 var DSH_SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 function normalizeStringRecord(raw) {

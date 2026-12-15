@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-ia",
-  "version": "1.6.40",
-  "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI 与上位机（Visual Studio / Modbus TCP）等 4 款工业自动化软件。",
-  "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+  "version": "1.6.41",
+  "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）与 CAXA 电子图板（2D 交换）等 5 款工业自动化软件。",
+  "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
   },
@@ -28,8 +28,8 @@
       "display": {
         "name": "EngiAxis 工程连接器 · 工业自动化版",
         "name_en": "EngiAxis Connector — Industrial Automation Edition",
-        "description_zh": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI 与上位机（Visual Studio / Modbus TCP）等 4 款工业自动化软件。",
-        "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, and Windows Upper Computer (Modbus TCP & WinForms) MCP servers to AI desktop clients.",
+        "description_zh": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）与 CAXA 电子图板（2D 交换）等 5 款工业自动化软件。",
+        "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
         "examples_zh": [
           "打开 EngiAxis 软件连接面板，检测本机安装的 CAD/CAE/EDA 软件",
           "在 EngiAxis 案例空间浏览可复现的工程工作流",
