@@ -2198,6 +2198,11 @@ function resolveWindowsRegExe() {
   const candidate = join3(sysRoot, "System32", "reg.exe");
   return existsSync2(candidate) ? candidate : "reg.exe";
 }
+function resolveWindowsPowerShellExe() {
+  const sysRoot = process.env.SystemRoot || process.env.WINDIR || "C:\\Windows";
+  const candidate = join3(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  return existsSync2(candidate) ? candidate : "powershell.exe";
+}
 function readWindowsMachineGuid() {
   const regExe = resolveWindowsRegExe();
   const queries = [
@@ -2854,7 +2859,7 @@ async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
   try {
-    const { stdout } = await execFileAsync("powershell.exe", [
+    const { stdout } = await execFileAsync(resolveWindowsPowerShellExe(), [
       "-NoProfile",
       "-NonInteractive",
       "-Command",
@@ -3410,7 +3415,7 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   ].join("\n");
   inFlightWindowsSnapshot = (async () => {
     try {
-      const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+      const { stdout } = await execFileAsync(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-Command", psScript], {
         encoding: "utf8",
         windowsHide: true,
         timeout: Math.max(timeoutMs, 5e3),
@@ -4702,6 +4707,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
   const headersJson = JSON.stringify(options.headers ?? {});
   const psScript = [
     '$ErrorActionPreference = "Stop"',
+    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
     "[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072",
     "$req = [System.Net.HttpWebRequest]::Create($env:EA_REQ_URL)",
     "$req.Method = $env:EA_REQ_METHOD",
@@ -4741,7 +4747,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
     "Write-Output (ConvertTo-Json -Compress @{ status = $status; text = $text })"
   ].join("\n");
   return new Promise((resolve11, reject) => {
-    execFile2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+    execFile2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       encoding: "utf8",
       timeout: timeoutMs + 5e3,
       maxBuffer: 4 * 1024 * 1024,
@@ -4873,7 +4879,9 @@ function resolvePublicKeyPem(extraSearchDirs = []) {
 }
 
 // packages/core/dist/activation.js
-var DEFAULT_ACTIVATION_API_URL = "";
+var PRIMARY_ACTIVATION_API_URL = "https://activate.engiaxis.com";
+var LEGACY_ACTIVATION_API_URL = "https://engiaxis-activation.cai23.workers.dev";
+var DEFAULT_ACTIVATION_API_URL = PRIMARY_ACTIVATION_API_URL;
 var REDEEM_CODE_PATTERN = /^EA-(CAD|CAE|EDA|IA|TRIO|SUITE)-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})-([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})$/;
 function normalizeRedeemCode(raw) {
   return raw.trim().toUpperCase().replace(/[\s_]+/g, "-");
@@ -4930,26 +4938,34 @@ async function activateLicenseInput(rawInput, options) {
         message: "\u672A\u914D\u7F6E\u5728\u7EBF\u5361\u5BC6\u6FC0\u6D3B\u670D\u52A1\u5730\u5740\uFF08activation-url.txt \u6216 ENGIAXIS_ACTIVATION_URL\uFF09\u3002\u8BF7\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u5DF2\u914D\u7F6E\u6FC0\u6D3B\u670D\u52A1\u7684\u63D2\u4EF6\u5305\uFF0C\u6216\u76F4\u63A5\u8F93\u5165 EA1.xxx \u79BB\u7EBF\u6388\u6743\u7801\u3002"
       };
     }
+    const candidateUrls = apiUrl === LEGACY_ACTIVATION_API_URL ? [PRIMARY_ACTIVATION_API_URL, LEGACY_ACTIVATION_API_URL] : apiUrl === PRIMARY_ACTIVATION_API_URL ? [PRIMARY_ACTIVATION_API_URL, LEGACY_ACTIVATION_API_URL] : [apiUrl];
     let response;
-    try {
-      response = await requestWithSystemProxy(`${apiUrl}/v1/activate`, {
-        method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({
-          code,
-          machineFingerprint,
-          ...options.edition ? { edition: options.edition } : {},
-          deviceName: hostname2()
-        }),
-        timeoutMs: options.timeoutMs ?? 15e3,
-        ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
-      });
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
+    const networkErrors = [];
+    for (const baseUrl of candidateUrls) {
+      try {
+        response = await requestWithSystemProxy(`${baseUrl}/v1/activate`, {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            code,
+            machineFingerprint,
+            ...options.edition ? { edition: options.edition } : {},
+            deviceName: hostname2()
+          }),
+          timeoutMs: options.timeoutMs ?? 15e3,
+          ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
+        });
+        break;
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        networkErrors.push(`${baseUrl}: ${detail}`);
+      }
+    }
+    if (!response) {
       return {
         ok: false,
         code: "network-error",
-        message: `\u65E0\u6CD5\u8FDE\u63A5\u6FC0\u6D3B\u670D\u52A1\u5668\uFF08${detail}\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\uFF0C\u6216\u70B9\u51FB\u300C\u590D\u5236\u673A\u5668\u7801\u300D\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u79BB\u7EBF\u6388\u6743\u7801\u3002`
+        message: `\u65E0\u6CD5\u8FDE\u63A5\u6FC0\u6D3B\u670D\u52A1\u5668\uFF08${networkErrors.join("; ")}\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\uFF0C\u6216\u70B9\u51FB\u300C\u590D\u5236\u673A\u5668\u7801\u300D\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u79BB\u7EBF\u6388\u6743\u7801\u3002`
       };
     }
     let body;
@@ -6032,7 +6048,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
         encoding: "buffer"
       });
     } else {
-      await execFileAsync2("powershell.exe", [
+      await execFileAsync2(resolveWindowsPowerShellExe(), [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
@@ -6141,7 +6157,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
       "}"
     ].join("\n");
     try {
-      await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+      await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         timeout: timeoutMs + 5e3,
         windowsHide: true,
         encoding: "buffer",
@@ -6163,7 +6179,7 @@ async function extractZipWindows(zipPath, destDir) {
     "Expand-Archive -LiteralPath $env:EA_ZIP_SRC -DestinationPath $env:EA_ZIP_DST -Force"
   ].join("\n");
   try {
-    await execFileAsync2("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+    await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       timeout: 12e4,
       windowsHide: true,
       encoding: "buffer",
@@ -7131,7 +7147,7 @@ function copyDllSafely(srcDll, dstDll) {
 }
 async function execPowerShellBuffer(args, options) {
   try {
-    const res = await execFileAsync3("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args], {
+    const res = await execFileAsync3(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args], {
       cwd: options.cwd,
       timeout: options.timeout,
       windowsHide: true,
@@ -12065,7 +12081,7 @@ async function downloadFileBytesFromUrl(url, destPath, timeoutMs, signal) {
       "$wc.DownloadFile($env:EA_DL_URL, $env:EA_DL_DEST)"
     ].join("\n");
     try {
-      await execFileAsync4("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+      await execFileAsync4(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         timeout: timeoutMs + 3e3,
         windowsHide: true,
         encoding: "buffer",
@@ -12233,7 +12249,7 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
         "}"
       ].join("\n");
       try {
-        await execFileAsync4("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+        await execFileAsync4(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
           timeout: timeoutMs + 5e3,
           windowsHide: true,
           encoding: "buffer",
@@ -14074,7 +14090,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.43";
+var CONNECTOR_VERSION = "1.6.44";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -30345,7 +30361,7 @@ async function pickNativeDirectory(title, initialDir) {
         "$owner.Dispose()",
         "if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dlg.SelectedPath) { [Console]::WriteLine($dlg.SelectedPath) }"
       ].join("\n");
-      const { stdout } = await execFileAsync5("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
+      const { stdout } = await execFileAsync5(resolveWindowsPowerShellExe(), ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
         timeout: 18e4,
         windowsHide: true,
         env: {

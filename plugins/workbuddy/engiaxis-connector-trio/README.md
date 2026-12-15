@@ -1,6 +1,6 @@
 # EngiAxis Connector — Trio Edition (CAD + CAE + EDA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.43` · SKU `EA-CONN-TRIO`
+EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.44` · SKU `EA-CONN-TRIO`
 
 ## Features / 核心特性
 
