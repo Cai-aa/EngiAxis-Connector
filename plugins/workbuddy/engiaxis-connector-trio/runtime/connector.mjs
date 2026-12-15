@@ -183,16 +183,16 @@ var SOFTWARE_CATALOG = [
     runtime: "python",
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Solidworks`,
-    prerequisitesEn: "Installed Windows SolidWorks running under the same user and integrity level (COM automation).",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows SolidWorks\uFF0C\u5E76\u4EE5\u76F8\u540C\u7528\u6237\u6743\u9650\u901A\u8FC7 COM \u63A5\u53E3\u9644\u7740\u5230\u8FD0\u884C\u5B9E\u4F8B\u3002",
+    prerequisitesEn: "Installed Windows SolidWorks running under the same user and integrity level (COM automation). SolidWorks MCP v0.7.0 (74 tools) supports parametric modeling, assemblies, motion studies, and native .SLDDRW engineering drawing generation.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows SolidWorks\uFF0C\u5E76\u4EE5\u76F8\u540C\u7528\u6237\u6743\u9650\u901A\u8FC7 COM \u63A5\u53E3\u9644\u7740\u5230\u8FD0\u884C\u5B9E\u4F8B\u3002SolidWorks MCP v0.7.0\uFF0874 \u5DE5\u5177\uFF09\u8986\u76D6\u53C2\u6570\u5316\u5EFA\u6A21\u3001\u88C5\u914D\u914D\u5408\u3001\u8FD0\u52A8\u7B97\u4F8B\u4E0E\u539F\u751F .SLDDRW \u5DE5\u7A0B\u56FE\u81EA\u52A8\u51FA\u56FE\u3002",
     supportedVersionsEn: "2016 \u2013 2026+ (64-bit)",
     supportedVersionsZh: "2016 \u2013 2026+\uFF0864 \u4F4D\uFF09",
     capabilities: [
-      "Parametric parts, shells & global variables",
-      "Assemblies, mates & interference detection",
-      "Motion studies & distance/rotary motors",
-      "COM type-library API lookup & visual colors",
-      "Drawings, STEP / STL / PDF export & mass properties"
+      "SolidWorks MCP v0.7.0 (74 tools: parametric parts, shells & global variables)",
+      "One-click & step-by-step native .SLDDRW drawings (GB/ISO 3-views, iso, section/detail/flat-pattern, dimensions, GD&T, BOM & auto-balloons)",
+      "Assemblies, mates, interference detection & motion studies",
+      "COM type-library API lookup, visual colors & mass properties",
+      "Batch silent export to PDF / DWG / DXF / BMP / STEP / STL"
     ],
     iconFile: "solidworks.png",
     source: {
@@ -200,13 +200,14 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/Solidworks",
       bundledDir: "solidworks",
-      minSourceVersion: "0.6.0",
+      minSourceVersion: "0.7.0",
       requiredSourceFiles: [
         "src/solidworks_mcp/assembly.py",
         "src/solidworks_mcp/motion.py",
         "src/solidworks_mcp/parameters.py",
         "src/solidworks_mcp/api_lookup.py",
-        "src/solidworks_mcp/visual.py"
+        "src/solidworks_mcp/visual.py",
+        "src/solidworks_mcp/drawing.py"
       ]
     },
     launch: {
@@ -14074,7 +14075,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.42";
+var CONNECTOR_VERSION = "1.6.43";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -21033,6 +21034,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use SolidWorks to create an L-bracket part (bracket_demo.SLDPRT): base 100x60x10mm with 2x D10 mounting holes, vertical wall height 70mm x 10mm thick with a D24 center hole, and R5 inner fillet. Verify mass/bounding box, save to the project directory, and export STEP.',
             },
             {
+              titleZh: '\u{1F4C4} \u4E00\u952E\u751F\u6210\u539F\u751F\u5DE5\u7A0B\u56FE\uFF08\u4E09\u89C6\u56FE/\u5256\u89C6/\u6807\u6CE8/BOM/PDF\uFF09',
+              descZh: '\u4ECE\u5F53\u524D\u6216\u6307\u5B9A SLDPRT / SLDASM \u751F\u6210\u56FD\u6807 .SLDDRW\uFF0C\u81EA\u52A8\u6807\u6CE8\u5E76\u5BFC\u51FA PDF / DWG / BMP',
+              promptZh: '\u8BF7\u4F7F\u7528 SolidWorks v0.7.0 \u5DE5\u7A0B\u56FE\u5DE5\u5177\u4E3A\u5F53\u524D\u6216\u6307\u5B9A\u6A21\u578B\u751F\u6210\u539F\u751F\u56FD\u6807\u5DE5\u7A0B\u56FE\uFF08.SLDDRW\uFF09\uFF1A\u5148\u8C03\u7528 solidworks_list_drawing_templates \u68C0\u67E5\u672C\u673A\u6A21\u677F\uFF0C\u518D\u7528 solidworks_generate_engineering_drawing \u81EA\u52A8\u9009\u56FE\u5E45\u4E0E\u6807\u51C6\u6BD4\u4F8B\uFF0C\u653E\u7F6E\u7B2C\u4E00\u89C6\u89D2\u4E09\u89C6\u56FE\u4E0E\u7740\u8272\u7B49\u8F74\u6D4B\u56FE\uFF08\u96F6\u4EF6\u53EF\u52A0\u5256\u89C6\u56FE\u3001\u88C5\u914D\u4F53\u81EA\u52A8\u52A0\u56FD\u6807 BOM \u4E0E\u78C1\u529B\u7EBF\u7403\u6807\uFF09\uFF0C\u5BFC\u5165\u6A21\u578B\u5C3A\u5BF8\u5E76\u8865\u5145\u5916\u5F62\u603B\u5C3A\u5BF8\u3001\u4E2D\u5FC3\u7EBF\u3001\u6280\u672F\u8981\u6C42\u4E0E\u6807\u9898\u680F\uFF0C\u8C03\u7528 solidworks_inspect_drawing \u590D\u6838\u65E0\u91CD\u53E0\u540E\u6279\u91CF\u5BFC\u51FA PDF\u3001DWG \u548C BMP \u9884\u89C8\u56FE\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'One-Click Native Engineering Drawing (.SLDDRW)',
+              descEn: 'Generate GB/ISO 3-views, section/BOM, dimensions & batch PDF/DWG/BMP',
+              promptEn: 'Use SolidWorks v0.7.0 drawing tools to generate a native .SLDDRW engineering drawing for the active or specified model: inspect local templates via solidworks_list_drawing_templates, run solidworks_generate_engineering_drawing with GB/ISO first-angle 3-views + shaded isometric (plus section view for parts or BOM + auto-balloons for assemblies), dimensions, centerlines, notes, and title block, verify layout via solidworks_inspect_drawing, and batch-export PDF, DWG, and BMP into the project directory.',
+            },
+            {
               titleZh: '\u{1F50D} \u6A21\u578B\u4E0E\u88C5\u914D\u4F53\u5E72\u6D89\u68C0\u67E5',
               descZh: '\u68C0\u67E5\u5F53\u524D\u6A21\u578B\u7279\u5F81\u6811\u3001\u8D28\u91CF\u5C5E\u6027\u4E0E\u88C5\u914D\u4F53\u914D\u5408/\u5E72\u6D89\u60C5\u51B5',
               promptZh: '\u8BF7\u68C0\u67E5 SolidWorks \u5F53\u524D\u6253\u5F00\u7684\u6A21\u578B\u6216\u88C5\u914D\u4F53\uFF1A\u5217\u51FA\u7279\u5F81\u6811\u7ED3\u6784\u3001\u8FB9\u754C\u76D2\u4E0E\u8D28\u91CF\u5C5E\u6027\uFF1B\u82E5\u4E3A\u88C5\u914D\u4F53\u8BF7\u540C\u65F6\u6267\u884C\u5E72\u6D89\u68C0\u67E5\uFF0C\u5E76\u5C06\u8BCA\u65AD\u6458\u8981\u6574\u7406\u7ED9\u6211\u3002',
@@ -27248,7 +27257,7 @@ function defaultSkillForCategory(category) {
   return void 0;
 }
 var SOFTWARE_SEARCH_KEYWORDS = {
-  solidworks: ["sw", "solid", "solidworks", "\u4E09\u7EF4", "\u673A\u68B0"],
+  solidworks: ["sw", "solid", "solidworks", "\u4E09\u7EF4", "\u673A\u68B0", "\u5DE5\u7A0B\u56FE", "\u51FA\u56FE", "slddrw", "bom"],
   catia: ["catia", "\u8FBE\u7D22", "dassault"],
   nx: ["nx", "ug", "siemens", "\u897F\u95E8\u5B50"],
   creo: ["creo", "ptc", "proe", "pro/e", "proengineer"],
