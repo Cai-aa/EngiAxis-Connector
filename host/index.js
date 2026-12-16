@@ -3772,44 +3772,60 @@ var PATH_COMMANDS = {
   "siemens-upper-computer": "devenv.exe",
   "caxa-cad-2d": "CDRAFT_M.exe"
 };
-async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
-  if (explicitPath) {
-    const trimmed = explicitPath.trim().replace(/^"+|"+$/g, "");
-    if (isFile(trimmed)) {
-      return { installed: true, detail: trimmed };
-    }
-    if (id === "creo" && trimmed) {
-      const resolved = creoParametricCandidatesFromRoot(trimmed).find(isFile);
-      if (resolved)
-        return { installed: true, detail: resolved };
-      if (existsSync3(win32.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
-        return { installed: true, detail: trimmed };
-      }
-    }
-    if (id === "autocad" && trimmed) {
-      const resolved = autoCadExecutableCandidatesFromRoot(trimmed).find(isFile);
-      if (resolved)
-        return { installed: true, detail: resolved };
-      if (existsSync3(win32.join(trimmed, "accoremgd.dll"))) {
-        return { installed: true, detail: trimmed };
-      }
-    }
-    if ((id === "siemens-tia-plc" || id === "siemens-tia-hmi") && trimmed) {
-      const portalExe = win32.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
-      if (isFile(portalExe))
-        return { installed: true, detail: portalExe };
-      if (existsSync3(win32.join(trimmed, "PublicAPI"))) {
-        return { installed: true, detail: trimmed };
-      }
-    }
-    const rule = WINDOWS_DISCOVERY_RULES[id];
-    if (rule && trimmed) {
-      const expanded = expandInstallRootForAdapter(id, trimmed, rule, { includeDiskPatternScan: true }).find(isFile);
-      if (expanded)
-        return { installed: true, detail: expanded };
-    }
-    return { installed: false, detail: trimmed };
+function dedupeNormalizedPaths(paths) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const item of paths) {
+    const clean = item.trim().replace(/^"+|"+$/g, "");
+    if (!clean)
+      continue;
+    const key = process.platform === "win32" ? clean.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase() : clean;
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    out.push(clean);
   }
+  return out;
+}
+function resolveExplicitExecutable(id, explicitPath) {
+  const trimmed = explicitPath.trim().replace(/^"+|"+$/g, "");
+  if (!trimmed)
+    return void 0;
+  if (isFile(trimmed))
+    return trimmed;
+  if (id === "creo") {
+    const resolved = creoParametricCandidatesFromRoot(trimmed).find(isFile);
+    if (resolved)
+      return resolved;
+    if (existsSync3(win32.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
+      return trimmed;
+    }
+  }
+  if (id === "autocad") {
+    const resolved = autoCadExecutableCandidatesFromRoot(trimmed).find(isFile);
+    if (resolved)
+      return resolved;
+    if (existsSync3(win32.join(trimmed, "accoremgd.dll"))) {
+      return trimmed;
+    }
+  }
+  if (id === "siemens-tia-plc" || id === "siemens-tia-hmi") {
+    const portalExe = win32.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
+    if (isFile(portalExe))
+      return portalExe;
+    if (existsSync3(win32.join(trimmed, "PublicAPI"))) {
+      return trimmed;
+    }
+  }
+  const rule = WINDOWS_DISCOVERY_RULES[id];
+  if (rule) {
+    const expanded = expandInstallRootForAdapter(id, trimmed, rule, { includeDiskPatternScan: true }).find(isFile);
+    if (expanded)
+      return expanded;
+  }
+  return void 0;
+}
+async function collectAutoDetectedExecutables(id, timeoutMs = 5e3) {
   const candidates = environmentCandidates(id, process.env);
   const command = PATH_COMMANDS[id];
   const locator = process.platform === "win32" ? "where.exe" : "which";
@@ -3837,17 +3853,29 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
     }
     candidates.push(...standardWindowsCandidates(id));
   }
-  const deduped = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const item of candidates) {
-    const key = item.toLowerCase();
-    if (seen.has(key))
-      continue;
-    seen.add(key);
-    deduped.push(item);
+  return dedupeNormalizedPaths(candidates).filter(isFile);
+}
+async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
+  if (explicitPath) {
+    const trimmed = explicitPath.trim().replace(/^"+|"+$/g, "");
+    const resolved = resolveExplicitExecutable(id, trimmed);
+    const autoDetected = await collectAutoDetectedExecutables(id, timeoutMs);
+    if (resolved) {
+      return {
+        installed: true,
+        detail: resolved,
+        detectedPaths: dedupeNormalizedPaths([resolved, ...autoDetected])
+      };
+    }
+    return {
+      installed: false,
+      detail: trimmed,
+      detectedPaths: autoDetected
+    };
   }
-  const matched = deduped.find(isFile);
-  return matched ? { installed: true, detail: matched } : { installed: false, detail: "Not auto-detected; specify an executable path or install the vendor software." };
+  const allMatched = await collectAutoDetectedExecutables(id, timeoutMs);
+  const matched = allMatched[0];
+  return matched ? { installed: true, detail: matched, detectedPaths: allMatched } : { installed: false, detail: "Not auto-detected; specify an executable path or install the vendor software.", detectedPaths: [] };
 }
 function probeTcpPort(port, host = "127.0.0.1", timeoutMs = 800) {
   return new Promise((resolve11) => {
@@ -11287,6 +11315,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       platformSupported: !spec.platformWindowsOnly || process.platform === "win32",
       appInstalled: app.installed,
       appDetail: app.detail,
+      ...app.detectedPaths && app.detectedPaths.length > 0 ? { appDetectedPaths: app.detectedPaths } : {},
+      ...this.getExecutablePath(id) ? { customExecutablePath: this.getExecutablePath(id) } : {},
       ...effectiveBridgePort ? { bridgePort: effectiveBridgePort } : {},
       bridgeReady,
       bridgeDetail,
@@ -14091,7 +14121,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.45";
+var CONNECTOR_VERSION = "1.6.46";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -15651,6 +15681,91 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       border-radius: 9px;
       padding: 8px 10px;
       word-break: break-all;
+    }
+    .modal-path-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 9px;
+      padding: 6px 8px 6px 10px;
+    }
+    .modal-path-main {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--ea-muted);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .modal-path-custom-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--ea-accent, #2563eb);
+      vertical-align: middle;
+    }
+    .modal-path-toggle {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-bg);
+      color: var(--ea-text);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .modal-path-toggle:hover:not(:disabled) {
+      background: var(--ea-surface-sub);
+      border-color: var(--ea-muted);
+    }
+    .modal-path-toggle.has-multi {
+      border-color: rgba(37, 99, 235, 0.35);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--ea-accent, #2563eb);
+    }
+    .modal-path-toggle.has-multi:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.55);
+    }
+    .modal-path-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .modal-path-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ea-muted);
+    }
+    .modal-path-select {
+      width: 100%;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .modal-path-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
     .modal-versions {
       display: flex;
@@ -19535,6 +19650,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       let activeView = 'connections';
       let activeFilter = 'all';
       let selectedAdapterId = null;
+      let pathEditorOpenForId = null;
       let purchaseModalOpen = false;
       let caseLayout = 'gallery';
       try {
@@ -22126,7 +22242,56 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
 
         const detailText = a.appDetail || a.bridgeDetail || '';
-        const pathHtml = detailText ? ('<div class="modal-path">' + esc(detailText) + '</div>') : '';
+        const detectedPaths = Array.isArray(a.appDetectedPaths)
+          ? a.appDetectedPaths.filter(function (p) { return typeof p === 'string' && p.trim().length > 0; })
+          : [];
+        const hasCustomPath = Boolean(a.customExecutablePath && String(a.customExecutablePath).trim());
+        const pathEditorOpen = !isPlanned && pathEditorOpenForId === a.id;
+        function formatDetectedVersionOption(filePath) {
+          const fp = String(filePath || '');
+          const patterns = [
+            [/Creo[s_-]*([0-9]+(?:.[0-9]+)*)/i, 'Creo '],
+            [/SOLIDWORKS[s_-]*(20[0-9]{2})/i, 'SOLIDWORKS '],
+            [/AutoCAD[s_-]*(20[0-9]{2})/i, 'AutoCAD '],
+            [/\b(V5-6R20[0-9]{2}|B[0-9]{2})\b/i, 'CATIA '],
+            [/\bNX[s_-]*([0-9]{2,4})\b/i, 'NX '],
+            [/[\\/]v([0-9]{3})(?:[\\/]|$)/i, 'ANSYS v'],
+            [/KiCad[\\/]([0-9]+(?:.[0-9]+)*)/i, 'KiCad '],
+            [/COMSOL[s_-]*([0-9]+(?:.[0-9]+)*)/i, 'COMSOL '],
+            [/Portal[s_-]*(V[0-9]+(?:.[0-9]+)*)/i, 'TIA Portal '],
+            [/CST Studio Suite[s_-]*(20[0-9]{2})/i, 'CST '],
+            [/ADS[s_-]*(20[0-9]{2}(?:.[0-9]+)?)/i, 'ADS '],
+            [/altair[\\/](20[0-9]{2}(?:.[0-9]+)?)/i, 'HyperWorks '],
+            [/Adams[\\/](20[0-9]{2}(?:[_.-][0-9]+)?)/i, 'Adams '],
+            [/EstProducts[\\/](20[0-9]{2})/i, 'Abaqus '],
+            [/Platform[\\/](20[0-9]{2}(?:.[0-9]+)*)/i, 'EPLAN '],
+            [/CAXA[^\\/]*?(20[0-9]{2})/i, 'CAXA '],
+          ];
+          for (let i = 0; i < patterns.length; i += 1) {
+            const m = fp.match(patterns[i][0]);
+            if (m && m[1]) {
+              return '[' + patterns[i][1] + m[1] + '] ' + fp;
+            }
+          }
+          return fp;
+        }
+        const pathToggleLabel = pathEditorOpen
+          ? (isZh ? '\u6536\u8D77' : 'Hide')
+          : (detectedPaths.length > 1
+            ? (isZh ? ('\u5207\u6362\u7248\u672C (' + detectedPaths.length + ')') : ('Switch Version (' + detectedPaths.length + ')'))
+            : (isZh ? '\u5207\u6362\u7248\u672C / \u6539\u8DEF\u5F84' : 'Change Path'));
+        const pathDisplayText = detailText || (isZh ? '\u672A\u81EA\u52A8\u68C0\u6D4B\u5230\u5B89\u88C5\u8DEF\u5F84' : 'Install path not auto-detected');
+        const pathHtml = (!isPlanned || detailText)
+          ? ('<div class="modal-path-row">'
+            + '<div class="modal-path-main">'
+            + (hasCustomPath ? '<span class="modal-path-custom-tag">' + esc(isZh ? '\u624B\u52A8\u6307\u5B9A' : 'Custom') + '</span>' : '')
+            + esc(pathDisplayText)
+            + '</div>'
+            + (!isPlanned
+              ? '<button type="button" class="modal-path-toggle' + (!pathEditorOpen && detectedPaths.length > 1 ? ' has-multi' : '') + '" data-modal-action="toggle-path-editor" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(pathToggleLabel) + '</button>'
+              : '')
+            + '</div>')
+          : '';
         const supportedVersions = isZh
           ? (a.supportedVersionsZh || a.supportedVersionsEn || '')
           : (a.supportedVersionsEn || a.supportedVersionsZh || '');
@@ -22211,26 +22376,66 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             || (brFb && !brFb.ok && /\u672A\u68C0\u6D4B\u5230|accoremgd/i.test(brFb.message))
           ),
         );
-        const showCustomPathBox = isCreoCustomPath || isInAppCustomPath;
+        const autoShowCustomPathBox = isCreoCustomPath || isInAppCustomPath;
+        const showCustomPathBox = !isPlanned && (pathEditorOpen || autoShowCustomPathBox);
         const customPathPlaceholder = a.id === 'creo'
-          ? (creoMissingJlinkOnly
+          ? (creoMissingJlinkOnly && !pathEditorOpen
               ? (isZh ? '\u5DF2\u6709 pfcasync.jar\uFF1F\u76F4\u63A5\u7C98\u8D34\u6587\u4EF6\u8DEF\u5F84\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF08\u6216\u586B\u5199 Creo \u76EE\u5F55\uFF09' : 'Have pfcasync.jar? Paste its file path and click "Save & Start"')
-              : (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u3001Common Files \u6216 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84' : 'Paste Creo folder, Common Files, or pfcasync.jar file path'))
+              : (isZh ? '\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u3001Common Files\u3001parametric.exe \u6216 pfcasync.jar \u8DEF\u5F84' : 'Paste Creo folder, Common Files, parametric.exe, or pfcasync.jar path'))
           : (a.id === 'autocad'
             ? (isZh ? '\u7C98\u8D34 AutoCAD \u5B89\u88C5\u76EE\u5F55\u6216 acad.exe \u8DEF\u5F84\uFF08\u5982 D:\\AutoCAD 2026\\acad.exe\uFF09' : 'Paste AutoCAD folder or acad.exe path (e.g. D:\\AutoCAD 2026\\acad.exe)')
             : (isZh ? '\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Paste software install directory or executable path'));
         const customPathBtnLabel = a.id === 'creo'
-          ? (isZh ? '\u4FDD\u5B58\u5E76\u542F\u52A8' : 'Save & Start')
-          : (isZh ? '\u4FDD\u5B58\u5E76\u5B89\u88C5\u63D2\u4EF6' : 'Save & Install Plugin');
-        const customPathDefaultValue = creoMissingJlinkOnly
+          ? (on || a.provisioned
+              ? (isZh ? '\u4FDD\u5B58\u5E76\u5207\u6362' : 'Save & Switch')
+              : (isZh ? '\u4FDD\u5B58\u5E76\u542F\u52A8' : 'Save & Start'))
+          : (a.inAppPluginSupported
+              ? (a.inAppPluginInstalled
+                  ? (isZh ? '\u4FDD\u5B58\u5E76\u540C\u6B65' : 'Save & Sync')
+                  : (isZh ? '\u4FDD\u5B58\u5E76\u5B89\u88C5\u63D2\u4EF6' : 'Save & Install Plugin'))
+              : (on || a.provisioned
+                  ? (isZh ? '\u4FDD\u5B58\u5E76\u540C\u6B65' : 'Save & Sync')
+                  : (isZh ? '\u4FDD\u5B58\u8DEF\u5F84' : 'Save Path')));
+        const activePathValue = (a.appInstalled && a.appDetail) ? a.appDetail : (hasCustomPath ? String(a.customExecutablePath) : '');
+        const customPathDefaultValue = (creoMissingJlinkOnly && !pathEditorOpen)
           ? ''
-          : (a.appInstalled && a.appDetail ? a.appDetail : '');
+          : activePathValue;
+        const showDetectedSelect = detectedPaths.length > 1 || (detectedPaths.length >= 1 && hasCustomPath);
+        const detectedSelectHtml = showDetectedSelect
+          ? ('<div class="modal-path-editor-head"><span>'
+            + esc(detectedPaths.length > 1
+                ? (isZh
+                    ? ('\u672C\u673A\u5171\u68C0\u6D4B\u5230 ' + detectedPaths.length + ' \u4E2A\u7248\u672C\uFF08\u4E0B\u62C9\u9009\u62E9\u540E\u70B9\u53F3\u4FA7\u6309\u94AE\u5373\u53EF\u5207\u6362\uFF09')
+                    : ('Detected ' + detectedPaths.length + ' local versions (select one and save to switch)'))
+                : (isZh ? '\u5DF2\u68C0\u6D4B\u5230\u7684\u672C\u673A\u7248\u672C' : 'Detected local version'))
+            + '</span></div>'
+            + '<select id="modalDetectedPathSelect" class="input modal-path-select">'
+            + detectedPaths.map(function (dp) {
+                const isSelected = activePathValue && dp.toLowerCase() === activePathValue.toLowerCase();
+                const suffix = isSelected ? (isZh ? ' \uFF08\u5F53\u524D\uFF09' : ' (Active)') : '';
+                return '<option value="' + esc(dp) + '"' + (isSelected ? ' selected' : '') + '>' + esc(formatDetectedVersionOption(dp) + suffix) + '</option>';
+              }).join('')
+            + '</select>')
+          : (pathEditorOpen
+            ? ('<div class="modal-path-editor-head"><span>'
+              + esc(isZh ? '\u624B\u52A8\u6307\u5B9A\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84\uFF08\u672A\u626B\u63CF\u5230\u5176\u4ED6\u7248\u672C\u65F6\u53EF\u76F4\u63A5\u7C98\u8D34\u8DEF\u5F84\uFF09' : 'Specify custom install directory or executable path')
+              + '</span></div>')
+            : '');
+        const resetPathBtnHtml = hasCustomPath
+          ? '<button type="button" class="btn" data-modal-action="reset-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(isZh ? '\u6062\u590D\u81EA\u52A8\u68C0\u6D4B' : 'Reset Auto') + '</button>'
+          : '';
         const customPathHtml = showCustomPathBox
-          ? ('<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">'
-            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:0" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(customPathDefaultValue) + '" />'
+          ? ('<div class="modal-path-editor">'
+            + detectedSelectHtml
+            + '<div class="modal-path-input-row">'
+            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:200px" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(customPathDefaultValue) + '" />'
             + '<button type="button" class="btn primary" data-modal-action="save-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(customPathBtnLabel) + '</button>'
+            + resetPathBtnHtml
+            + '</div>'
             + '</div>')
           : '';
+        const topCustomPathHtml = pathEditorOpen ? customPathHtml : '';
+        const bottomCustomPathHtml = (!pathEditorOpen && showCustomPathBox) ? customPathHtml : '';
         const canStartBridge = Boolean((a.bridgeManaged || a.id === 'creo') && a.bridgeReady === false);
         const canInstallInApp = Boolean(a.inAppPluginSupported && (!a.inAppPluginInstalled || a.bridgeReady === false));
 
@@ -22290,11 +22495,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           '</div>',
           '<div class="modal-badges">' + badgesHtml + '</div>',
           pathHtml,
+          topCustomPathHtml,
           versionsHtml,
           prereqHtml,
           checklistHtml,
           bridgeFeedbackHtml,
-          customPathHtml,
+          bottomCustomPathHtml,
           '<div class="modal-actions">' + actionsHtml + '</div>',
           toolsHtml,
         ].join('');
@@ -23034,7 +23240,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (!id) return;
         if (action === 'detail') {
           chatLaunchState = null;
+          if (selectedAdapterId !== id) pathEditorOpenForId = null;
           selectedAdapterId = id;
+          renderDetailModal();
+          return;
+        }
+        if (action === 'toggle-path-editor') {
+          pathEditorOpenForId = pathEditorOpenForId === id ? null : id;
           renderDetailModal();
           return;
         }
@@ -23114,6 +23326,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             } else {
               delete toolsBySoftware[id];
               selectedAdapterId = null;
+              pathEditorOpenForId = null;
               if (Array.isArray(res.data.adapters)) {
                 setState(res.data);
               } else {
@@ -23122,31 +23335,60 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               toast(t('uninstalledToast'));
               appendLog(id + ' \u5DF2\u4ECE\u5BBF\u4E3B\u4E0E\u672C\u5730\u6CE8\u518C\u8868\u79FB\u9664\u3002');
             }
-          } else if (action === 'save-path') {
+          } else if (action === 'save-path' || action === 'reset-path') {
+            const isReset = action === 'reset-path';
             const pathInput = document.getElementById('modalCustomPathInput');
-            const customPath = pathInput ? String(pathInput.value || '').trim() : '';
-            if (!customPath) {
+            const pathSelect = document.getElementById('modalDetectedPathSelect');
+            const customPath = isReset
+              ? ''
+              : String((pathInput && pathInput.value) || (pathSelect && pathSelect.value) || '').trim();
+            if (!isReset && !customPath) {
               toast(id === 'creo'
                 ? (isZh ? '\u8BF7\u5148\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84' : 'Please enter a Creo install path first')
                 : (isZh ? '\u8BF7\u5148\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Please enter an install path first'));
               return;
             }
-            appendLog('\u4FDD\u5B58\u81EA\u5B9A\u4E49\u8DEF\u5F84 ' + id + ': ' + customPath);
-            const savePayload = id === 'creo'
-              ? { software_id: id, path: customPath, start_bridge: true }
-              : { software_id: id, path: customPath, install_plugin: true };
+            const adaptersList = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+            const prevAdapter = adaptersList.find(function (item) { return item && item.id === id; }) || null;
+            const wasActive = Boolean(prevAdapter && (isConnected(prevAdapter) || prevAdapter.provisioned));
+            const hasInApp = Boolean(prevAdapter && prevAdapter.inAppPluginSupported);
+            appendLog((isReset ? '\u6062\u590D\u81EA\u52A8\u68C0\u6D4B\u8DEF\u5F84 ' : '\u4FDD\u5B58\u81EA\u5B9A\u4E49\u8DEF\u5F84 ') + id + (customPath ? ': ' + customPath : ''));
+            const savePayload = { software_id: id, path: customPath };
+            if (id === 'creo') savePayload.start_bridge = true;
+            if (hasInApp) savePayload.install_plugin = true;
             const res = await callTool('connector_set_executable_path', savePayload);
             const bridge = res.data && res.data.bridge;
             const pluginRes = res.data && res.data.inAppPluginResult;
-            const msg = (bridge && bridge.message) || (pluginRes && pluginRes.message) || (res.data && (res.data.error || res.data.message)) || (isZh ? '\u8DEF\u5F84\u5DF2\u4FDD\u5B58' : 'Path saved');
-            bridgeFeedbackBySoftware[id] = { ok: Boolean(res.data && res.data.ok), message: msg };
-            if (Array.isArray(res.data && res.data.adapters)) {
+            let ok = Boolean(res.data && res.data.ok);
+            let msg = (bridge && bridge.message)
+              || (pluginRes && pluginRes.message)
+              || (res.data && (res.data.error || res.data.message))
+              || (isReset
+                  ? (isZh ? '\u5DF2\u6062\u590D\u81EA\u52A8\u68C0\u6D4B\uFF08\u9ED8\u8BA4\u6700\u65B0\u7248\u672C\uFF09' : 'Reset to auto-detect (latest version)')
+                  : (isZh ? '\u5DF2\u4FDD\u5B58\u8F6F\u4EF6\u8DEF\u5F84' : 'Executable path saved'));
+            const shouldResyncHost = ok && wasActive && !/.jar$/i.test(customPath) && isLicensedActive();
+            if (shouldResyncHost) {
+              appendLog('\u6B63\u5728\u6309\u65B0\u7248\u672C\u8DEF\u5F84\u540C\u6B65\u5BBF\u4E3B MCP \u914D\u7F6E ' + id + ' ...');
+              const syncRes = await callTool('connector_setup', { software_id: id, sync_host: PRIMARY_HOST });
+              if (syncRes.data && syncRes.data.ok) {
+                const syncNames = syncRes.data.probe ? normalizeToolNames(syncRes.data.probe.toolNames || syncRes.data.probe.tools) : [];
+                if (syncNames.length > 0) toolsBySoftware[id] = syncNames;
+                msg = isReset
+                  ? (isZh ? '\u5DF2\u6062\u590D\u81EA\u52A8\u68C0\u6D4B\u5E76\u540C\u6B65\u5BBF\u4E3B\u914D\u7F6E' : 'Reset to auto-detect and synced host MCP config')
+                  : (isZh ? '\u5DF2\u5207\u6362\u8F6F\u4EF6\u8DEF\u5F84\u5E76\u540C\u6B65\u5BBF\u4E3B MCP \u914D\u7F6E' : 'Switched software path and synced host MCP config');
+              } else if (syncRes.data && (syncRes.data.detail || syncRes.data.error || syncRes.data.message)) {
+                msg += ' \xB7 ' + String(syncRes.data.detail || syncRes.data.error || syncRes.data.message);
+              }
+            }
+            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg };
+            if (ok) pathEditorOpenForId = null;
+            if (!shouldResyncHost && Array.isArray(res.data && res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
             }
             toast(msg);
-            appendLog(id + ' \u8DEF\u5F84\u4E0E\u63D2\u4EF6: ' + msg);
+            appendLog(id + ' \u8DEF\u5F84\u5207\u6362: ' + msg);
           } else if (action === 'install-plugin') {
             appendLog('\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6 ' + id + ' ...');
             const res = await callTool('connector_install_in_app_plugin', { software_id: id });
@@ -25739,7 +25981,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         const row = e.target.closest('.conn-row[data-row-id]');
         if (row) {
-          selectedAdapterId = row.getAttribute('data-row-id');
+          const nextId = row.getAttribute('data-row-id');
+          if (selectedAdapterId !== nextId) pathEditorOpenForId = null;
+          selectedAdapterId = nextId;
           renderDetailModal();
         }
       });
@@ -25748,6 +25992,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (e.target === document.getElementById('detailBackdrop') || e.target.closest('[data-close-modal]')) {
           chatLaunchState = null;
           selectedAdapterId = null;
+          pathEditorOpenForId = null;
           renderDetailModal();
           return;
         }
@@ -25759,6 +26004,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const btn = e.target.closest('button[data-modal-action]');
         if (btn) {
           runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'));
+        }
+      });
+
+      document.getElementById('detailBackdrop').addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'modalDetectedPathSelect') {
+          const pathInput = document.getElementById('modalCustomPathInput');
+          if (pathInput) pathInput.value = e.target.value || '';
         }
       });
 
@@ -29492,9 +29744,13 @@ var ConnectorMcpServer = class {
           ...payload2
         }, !ok2);
       }
+      const prevPath = this.provisioner.getExecutablePath(id);
       const saved = this.provisioner.setExecutablePath(id, rawPath);
+      if (rawArgs.start_bridge === true && id === "creo" && (prevPath ?? "") !== (saved.path ?? "")) {
+        this.provisioner.stopBridge(id);
+      }
       const bridge = rawArgs.start_bridge === true && id === "creo" ? await this.provisioner.startBridge(id) : void 0;
-      const inAppPluginResult = rawArgs.install_plugin === true ? await this.provisioner.installAdapterInAppPlugin(id) : void 0;
+      const inAppPluginResult = rawArgs.install_plugin === true && hasManagedInAppPlugin(id) ? await this.provisioner.installAdapterInAppPlugin(id) : void 0;
       const payload = await this.buildStatusPayload();
       const ok = (bridge ? bridge.ok : true) && (inAppPluginResult ? inAppPluginResult.ok : true);
       return jsonText({

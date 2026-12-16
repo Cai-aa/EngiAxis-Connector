@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAD Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · CAD 版 · `v1.6.45` · SKU `EA-CONN-CAD`
+EngiAxis 工程连接器 · CAD 版 · `v1.6.46` · SKU `EA-CONN-CAD`
 
 ## Features / 核心特性
 
