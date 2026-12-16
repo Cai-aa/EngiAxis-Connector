@@ -5835,6 +5835,7 @@ function inspectCreoPrerequisites(options) {
     sourceDir: options.sourceDir,
     hubRoots: options.hubRoots,
     includeDefaultCodeRoots: options.includeDefaultCodeRoots ?? true,
+    expectedProCommMsgExe: nativeLayout?.proCommMsgExe,
     env
   });
   if (toolkitHelper && toolkitHelper.protocol >= 3) {
@@ -5919,6 +5920,8 @@ function inspectCreoToolkitHelper(executablePath) {
 }
 function discoverCreoToolkitHelper(options) {
   const env = options.env ?? process.env;
+  const expectedProComm = options.expectedProCommMsgExe?.trim() || (options.creoExecutable ? resolveCreoCommonNativeLayout(discoverCreoCommonFiles(options.creoExecutable, env) ?? "")?.proCommMsgExe : void 0);
+  const normalizedExpected = expectedProComm ? resolve3(expectedProComm).toLowerCase() : void 0;
   const candidates = [];
   const fromEnv = env.CREO_TOOLKIT_SKELETON_HELPER?.trim();
   if (fromEnv)
@@ -5926,7 +5929,11 @@ function discoverCreoToolkitHelper(options) {
   if (options.sourceDir) {
     candidates.push(join6(options.sourceDir, "build", "native", "creo_skeleton.exe"));
   }
-  candidates.push(join6(resolveCreosonHomeDir(options.homeDir), "native", "creo_skeleton.exe"));
+  const nativeRoot = join6(resolveCreosonHomeDir(options.homeDir), "native");
+  candidates.push(join6(nativeRoot, "creo_skeleton.exe"));
+  for (const child of safeReaddir(nativeRoot)) {
+    candidates.push(join6(nativeRoot, child, "creo_skeleton.exe"));
+  }
   const allRoots = options.includeDefaultCodeRoots === false ? [...options.hubRoots ?? []] : [...options.hubRoots ?? [], "E:\\Code", "D:\\Code", "C:\\Code"];
   for (const root of allRoots) {
     candidates.push(join6(root, "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
@@ -5938,6 +5945,9 @@ function discoverCreoToolkitHelper(options) {
     const info = inspectCreoToolkitHelper(cand);
     if (!info)
       continue;
+    if (normalizedExpected && resolve3(info.proCommMsgExe).toLowerCase() !== normalizedExpected) {
+      continue;
+    }
     if (!best || info.protocol > best.protocol) {
       best = info;
     }
@@ -11522,7 +11532,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       const toolkitHelper = discoverCreoToolkitHelper({
         homeDir: this.config.homeDir,
         sourceDir: resolvedSource.sourceDir,
-        hubRoots: this.config.hubRoots
+        hubRoots: this.config.hubRoots,
+        creoExecutable: creoExe
       });
       const creoArgs = [...extraArgs];
       if (toolkitHelper && !creoArgs.includes("--toolkit-skeleton-helper")) {
@@ -14121,7 +14132,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.46";
+var CONNECTOR_VERSION = "1.6.47";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -19651,6 +19662,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       let activeFilter = 'all';
       let selectedAdapterId = null;
       let pathEditorOpenForId = null;
+      let pathEditorDraftById = {};
       let purchaseModalOpen = false;
       let caseLayout = 'gallery';
       try {
@@ -22250,7 +22262,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         function formatDetectedVersionOption(filePath) {
           const fp = String(filePath || '');
           const patterns = [
-            [/Creo[s_-]*([0-9]+(?:.[0-9]+)*)/i, 'Creo '],
+            [/Creo[s_-]*([0-9]+.[0-9]+(?:.[0-9]+)*)/i, 'Creo '],
+            [/Creo[s_-]*([0-9]+)/i, 'Creo '],
             [/SOLIDWORKS[s_-]*(20[0-9]{2})/i, 'SOLIDWORKS '],
             [/AutoCAD[s_-]*(20[0-9]{2})/i, 'AutoCAD '],
             [/\b(V5-6R20[0-9]{2}|B[0-9]{2})\b/i, 'CATIA '],
@@ -22400,6 +22413,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const customPathDefaultValue = (creoMissingJlinkOnly && !pathEditorOpen)
           ? ''
           : activePathValue;
+        const draftPathValue = Object.prototype.hasOwnProperty.call(pathEditorDraftById, a.id)
+          ? String(pathEditorDraftById[a.id] || '')
+          : null;
+        const currentInputValue = draftPathValue !== null ? draftPathValue : customPathDefaultValue;
         const showDetectedSelect = detectedPaths.length > 1 || (detectedPaths.length >= 1 && hasCustomPath);
         const detectedSelectHtml = showDetectedSelect
           ? ('<div class="modal-path-editor-head"><span>'
@@ -22411,8 +22428,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '</span></div>'
             + '<select id="modalDetectedPathSelect" class="input modal-path-select">'
             + detectedPaths.map(function (dp) {
-                const isSelected = activePathValue && dp.toLowerCase() === activePathValue.toLowerCase();
-                const suffix = isSelected ? (isZh ? ' \uFF08\u5F53\u524D\uFF09' : ' (Active)') : '';
+                const isActive = activePathValue && dp.toLowerCase() === activePathValue.toLowerCase();
+                const isSelected = currentInputValue
+                  ? dp.toLowerCase() === currentInputValue.toLowerCase()
+                  : isActive;
+                const suffix = isActive ? (isZh ? ' \uFF08\u5F53\u524D\uFF09' : ' (Active)') : '';
                 return '<option value="' + esc(dp) + '"' + (isSelected ? ' selected' : '') + '>' + esc(formatDetectedVersionOption(dp) + suffix) + '</option>';
               }).join('')
             + '</select>')
@@ -22428,7 +22448,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           ? ('<div class="modal-path-editor">'
             + detectedSelectHtml
             + '<div class="modal-path-input-row">'
-            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:200px" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(customPathDefaultValue) + '" />'
+            + '<input id="modalCustomPathInput" class="input" type="text" style="flex:1;min-width:200px" placeholder="' + esc(customPathPlaceholder) + '" value="' + esc(currentInputValue) + '" />'
             + '<button type="button" class="btn primary" data-modal-action="save-path" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(customPathBtnLabel) + '</button>'
             + resetPathBtnHtml
             + '</div>'
@@ -23246,7 +23266,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           return;
         }
         if (action === 'toggle-path-editor') {
-          pathEditorOpenForId = pathEditorOpenForId === id ? null : id;
+          if (pathEditorOpenForId === id) {
+            pathEditorOpenForId = null;
+            delete pathEditorDraftById[id];
+          } else {
+            pathEditorOpenForId = id;
+          }
           renderDetailModal();
           return;
         }
@@ -23260,6 +23285,26 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           const bannerInput = document.getElementById('inlineLicenseInput');
           if (activeView === 'connections' && bannerInput) bannerInput.focus();
           return;
+        }
+
+        // Capture modal path editor input BEFORE render() redraws modal DOM!
+        let pendingCustomPath = '';
+        if (action === 'save-path') {
+          const pathInputBefore = document.getElementById('modalCustomPathInput');
+          const pathSelectBefore = document.getElementById('modalDetectedPathSelect');
+          pendingCustomPath = String(
+            (pathInputBefore && pathInputBefore.value)
+            || (Object.prototype.hasOwnProperty.call(pathEditorDraftById, id) ? pathEditorDraftById[id] : '')
+            || (pathSelectBefore && pathSelectBefore.value)
+            || '',
+          ).trim();
+          if (!pendingCustomPath) {
+            toast(id === 'creo'
+              ? (isZh ? '\u8BF7\u5148\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84' : 'Please enter a Creo install path first')
+              : (isZh ? '\u8BF7\u5148\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Please enter an install path first'));
+            return;
+          }
+          pathEditorDraftById[id] = pendingCustomPath;
         }
 
         busyIds.add(id);
@@ -23337,17 +23382,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             }
           } else if (action === 'save-path' || action === 'reset-path') {
             const isReset = action === 'reset-path';
-            const pathInput = document.getElementById('modalCustomPathInput');
-            const pathSelect = document.getElementById('modalDetectedPathSelect');
-            const customPath = isReset
-              ? ''
-              : String((pathInput && pathInput.value) || (pathSelect && pathSelect.value) || '').trim();
-            if (!isReset && !customPath) {
-              toast(id === 'creo'
-                ? (isZh ? '\u8BF7\u5148\u7C98\u8D34 Creo \u5B89\u88C5\u76EE\u5F55\u6216 Common Files \u8DEF\u5F84' : 'Please enter a Creo install path first')
-                : (isZh ? '\u8BF7\u5148\u7C98\u8D34\u8F6F\u4EF6\u5B89\u88C5\u76EE\u5F55\u6216\u4E3B\u7A0B\u5E8F\u8DEF\u5F84' : 'Please enter an install path first'));
-              return;
-            }
+            const customPath = isReset ? '' : pendingCustomPath;
             const adaptersList = (state && Array.isArray(state.adapters)) ? state.adapters : [];
             const prevAdapter = adaptersList.find(function (item) { return item && item.id === id; }) || null;
             const wasActive = Boolean(prevAdapter && (isConnected(prevAdapter) || prevAdapter.provisioned));
@@ -23381,7 +23416,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               }
             }
             bridgeFeedbackBySoftware[id] = { ok: ok, message: msg };
-            if (ok) pathEditorOpenForId = null;
+            if (ok) {
+              pathEditorOpenForId = null;
+              delete pathEditorDraftById[id];
+            }
             if (!shouldResyncHost && Array.isArray(res.data && res.data.adapters)) {
               setState(res.data);
             } else {
@@ -25991,6 +26029,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       document.getElementById('detailBackdrop').addEventListener('click', function (e) {
         if (e.target === document.getElementById('detailBackdrop') || e.target.closest('[data-close-modal]')) {
           chatLaunchState = null;
+          if (selectedAdapterId) delete pathEditorDraftById[selectedAdapterId];
           selectedAdapterId = null;
           pathEditorOpenForId = null;
           renderDetailModal();
@@ -26009,12 +26048,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       document.getElementById('detailBackdrop').addEventListener('change', function (e) {
         if (e.target && e.target.id === 'modalDetectedPathSelect') {
+          const pickedVal = e.target.value || '';
+          if (selectedAdapterId) pathEditorDraftById[selectedAdapterId] = pickedVal;
           const pathInput = document.getElementById('modalCustomPathInput');
-          if (pathInput) pathInput.value = e.target.value || '';
+          if (pathInput) pathInput.value = pickedVal;
         }
       });
 
       document.getElementById('detailBackdrop').addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'modalCustomPathInput') {
+          if (selectedAdapterId) pathEditorDraftById[selectedAdapterId] = e.target.value || '';
+          return;
+        }
         if (!chatLaunchState || !e.target) return;
         const target = e.target;
         if (target.id === 'launchBaseDirInput') {

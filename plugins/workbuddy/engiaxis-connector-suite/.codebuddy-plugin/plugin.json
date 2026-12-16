@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-suite",
-  "version": "1.6.46",
+  "version": "1.6.47",
   "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 29 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
   "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 29 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "author": {
