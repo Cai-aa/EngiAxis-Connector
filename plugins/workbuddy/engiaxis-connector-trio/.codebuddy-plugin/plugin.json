@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-trio",
-  "version": "1.6.47",
+  "version": "1.6.48",
   "description": "研发设计三合一版本，完整覆盖全部 25 款 CAD、CAE 与 EDA 工程软件列表。",
   "description_en": "Three-in-one R&D engineering connector bundle covering all 25 CAD, CAE, and EDA desktop software entries.",
   "author": {

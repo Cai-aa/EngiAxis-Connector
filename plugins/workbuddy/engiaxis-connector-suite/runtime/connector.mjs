@@ -302,13 +302,13 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.8.0 (protocol v3) provides 134 built-in CREOSON/Windchill tools, unlocks 17 local Pro/TOOLKIT native feature-tree modeling & skeleton tools (151 local: extrude, revolve, hole, pattern, round, chamfer, offset datum, assembly cutout) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 199 tools with optional --provider backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.8.0\uFF08\u534F\u8BAE v3\uFF09\u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 17 \u4E2A\u7279\u5F81\u6811\u5EFA\u6A21\u4E0E\u9AA8\u67B6\u5DE5\u5177\uFF08\u672C\u5730\u5171 151 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u504F\u79FB\u57FA\u51C6\u9762/\u88C5\u914D\u5207\u9664\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 199 \u4E2A\u5DE5\u5177\u3002",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.9.0 (protocol v4) provides 134 built-in CREOSON/Windchill tools, unlocks 18 local Pro/TOOLKIT native feature-tree modeling & skeleton tools (152 local: extrude, revolve, helical sweep for editable-pitch solid threads & coil springs, hole, pattern, round, chamfer, offset datum, assembly cutout) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 200 tools with optional --provider backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.9.0\uFF08\u534F\u8BAE v4\uFF09\u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 18 \u4E2A\u7279\u5F81\u6811\u5EFA\u6A21\u4E0E\u9AA8\u67B6\u5DE5\u5177\uFF08\u672C\u5730\u5171 152 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u504F\u79FB\u57FA\u51C6\u9762/\u88C5\u914D\u5207\u9664\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 200 \u4E2A\u5DE5\u5177\u3002",
     supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling)",
     supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\uFF09",
     capabilities: [
-      "Creo MCP v0.8.0 \xB7 Protocol v3 (134 CREOSON / 151 local / up to 199 tools)",
-      "Native feature-tree modeling: extrude, revolve, hole, pattern, round, chamfer & cutout",
+      "Creo MCP v0.9.0 \xB7 Protocol v4 (134 CREOSON / 152 local / up to 200 tools)",
+      "Native feature-tree modeling: extrude, revolve, helical sweep (editable-pitch threads/springs), hole, pattern, round, chamfer & cutout",
       "CREOSON parts, assemblies, drawings & Windchill workflows",
       "Skeletons, body partition, shrinkwrap & multi-model variants"
     ],
@@ -318,7 +318,7 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/Creo",
       bundledDir: "creo",
-      minSourceVersion: "0.8.0",
+      minSourceVersion: "0.9.0",
       requiredSourceFiles: [
         "src/creo_mcp/modeling_toolkit.py",
         "native/modeling.c",
@@ -5840,25 +5840,25 @@ function inspectCreoPrerequisites(options) {
     expectedProCommMsgExe: nativeLayout?.proCommMsgExe,
     env
   });
-  if (toolkitHelper && toolkitHelper.protocol >= 3) {
+  if (toolkitHelper && toolkitHelper.protocol >= 4) {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u534F\u8BAE v3\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Protocol v3)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u534F\u8BAE v4\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Protocol v4)",
       ok: true,
       optional: true,
-      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664\u7B49 17 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09",
-      statusEn: "Ready (17 native feature-tree modeling & skeleton tools unlocked)"
+      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664\u7B49 18 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09",
+      statusEn: "Ready (18 native feature-tree modeling & skeleton tools unlocked, including editable-pitch helical sweep)"
     });
   } else if (toolkitHelper) {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u5F85\u5347\u7EA7 v4\uFF09",
+      labelEn: "Pro/TOOLKIT Native Feature Modeling (Upgrade to v4)",
       ok: false,
       optional: true,
-      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v3 \u89E3\u9501 11 \u4E2A\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u5DE5\u5177\uFF09`,
-      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v3)`
+      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v4 \u89E3\u9501\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9/\u5F39\u7C27\u7B49 18 \u4E2A\u5DE5\u5177\uFF09`,
+      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v4 for native parametric helical sweep)`
     });
   } else if (toolkitSdkDir) {
     checks.push({
@@ -5867,8 +5867,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 17 \u4E2A\u539F\u751F\u5EFA\u6A21\u5DE5\u5177\uFF08\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
-      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 17 native modeling tools (requires VS C++ Build Tools)'
+      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 18 \u4E2A\u539F\u751F\u5EFA\u6A21\u5DE5\u5177\uFF08\u542B\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9/\u5F39\u7C27\uFF0C\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
+      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 18 native modeling tools incl. helical sweep (requires VS C++ Build Tools)'
     });
   } else {
     checks.push({
@@ -5877,8 +5877,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 134 \u4E2A CREOSON \u6838\u5FC3\u5DE5\u5177\uFF1B\u5982\u9700\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u539F\u751F\u5EFA\u6A21\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
-      statusEn: "Pro/TOOLKIT SDK not installed (134 CREOSON tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 17 native modeling tools)"
+      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 134 \u4E2A CREOSON \u6838\u5FC3\u5DE5\u5177\uFF1B\u5982\u9700\u62C9\u4F38/\u65CB\u8F6C/\u87BA\u65CB\u626B\u63CF/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u539F\u751F\u5EFA\u6A21\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
+      statusEn: "Pro/TOOLKIT SDK not installed (134 CREOSON tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 18 native modeling tools)"
     });
   }
   return checks;
@@ -6045,7 +6045,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
     return resolve3(info.proCommMsgExe).toLowerCase() === resolve3(expectedProComm).toLowerCase();
   };
   const existingInSource = inspectCreoToolkitHelper(join6(sourceBuildDir, "creo_skeleton.exe"));
-  if (existingInSource && existingInSource.protocol >= 3 && matchesCurrentCreo(existingInSource)) {
+  if (existingInSource && existingInSource.protocol >= 4 && matchesCurrentCreo(existingInSource)) {
     mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
     return {
       ok: true,
@@ -6055,7 +6055,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
     };
   }
   const existingInCache = inspectCreoToolkitHelper(join6(nativeCacheDir, "creo_skeleton.exe"));
-  if (existingInCache && existingInCache.protocol >= 3 && matchesCurrentCreo(existingInCache)) {
+  if (existingInCache && existingInCache.protocol >= 4 && matchesCurrentCreo(existingInCache)) {
     const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
     const helper = copied ?? existingInCache;
     return {
@@ -14133,7 +14133,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.47";
+var CONNECTOR_VERSION = "1.6.48";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -21185,6 +21185,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use Creo Parametric to create a new flange part (flange_demo.prt): OD 120mm, thickness 20mm, center through-hole D40mm, 6x D10mm bolt holes on PCD 85mm, and R2 outer edge rounds. Regenerate, verify feature status and volume, save into the project folder, and export STEP.',
             },
             {
+              titleZh: '\u{1F529} \u539F\u751F\u87BA\u65CB\u626B\u63CF\u5EFA\u6A21\uFF08\u53EF\u8C03\u87BA\u8DDD\u5B9E\u4F53\u87BA\u7EB9\uFF09',
+              descZh: '\u4F7F\u7528 Creo \u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u76F4\u63A5\u751F\u6210\u5B9E\u4F53\u87BA\u7EB9\uFF0C\u652F\u6301\u6539\u87BA\u8DDD\u53C2\u6570\u81EA\u52A8\u518D\u751F',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u539F\u751F\u7279\u5F81\u6811\u5DE5\u5177\uFF08creo_extrude_feature + creo_helical_sweep_feature\uFF0C\u4E0D\u8981\u5BFC\u5165 STEP\uFF09\u65B0\u5EFA\u4E00\u4E2A M6 \u5916\u87BA\u7EB9\u67F1\u96F6\u4EF6\uFF08m6_thread_demo.prt\uFF09\uFF1A\u5916\u5F84 6mm\u3001\u603B\u957F 16mm\uFF0C\u5728\u5706\u67F1\u9762\u4E0A\u7528\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5207\u9664 8mm \u957F\u7684\u6807\u51C6 60\xB0 \u5B9E\u4F53\u5916\u87BA\u7EB9\uFF08\u87BA\u8DDD 1.0mm\u3001\u7ED1\u5B9A\u53C2\u6570 THREAD_PITCH\uFF09\u3002\u5B8C\u6210\u540E\u6821\u9A8C\u7279\u5F81\u72B6\u6001\u4E0E\u4F53\u79EF\u53D8\u5316\uFF0C\u5E76\u6F14\u793A\u5982\u4F55\u901A\u8FC7\u4FEE\u6539 THREAD_PITCH \u53C2\u6570\u76F4\u63A5\u518D\u751F\u66F4\u65B0\u87BA\u8DDD\uFF0C\u6700\u540E\u4FDD\u5B58\u96F6\u4EF6\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'Native Helical Sweep (Editable-Pitch Thread)',
+              descEn: 'Build a native parametric solid thread in Creo with live editable pitch',
+              promptEn: 'Use Creo Parametric native feature-tree tools (creo_extrude_feature + creo_helical_sweep_feature, no STEP import) to build an M6 threaded stud (m6_thread_demo.prt): OD 6mm, length 16mm, with an 8mm native helical sweep cut 60-degree external thread (pitch 1.0mm bound to parameter THREAD_PITCH). Verify feature status and volume delta, confirm live pitch editing via THREAD_PITCH regeneration, and save into the project folder.',
+            },
+            {
               titleZh: '\u{1F50D} \u68C0\u67E5\u5F53\u524D\u6A21\u578B & \u5BFC\u51FA STEP',
               descZh: '\u8BFB\u53D6 Creo \u5F53\u524D\u6253\u5F00\u96F6\u4EF6/\u88C5\u914D\u7684\u5C3A\u5BF8\u3001\u53C2\u6570\u4E0E\u7279\u5F81\u5E76\u5BFC\u51FA STEP',
               promptZh: '\u8BF7\u5148\u68C0\u67E5 Creo \u5F53\u524D\u4F1A\u8BDD\u4E0E\u6253\u5F00\u7684\u6A21\u578B\u72B6\u6001\uFF0C\u5217\u51FA\u5173\u952E\u5C3A\u5BF8\u3001\u53C2\u6570\u4E0E\u7279\u5F81\u6982\u89C8\uFF0C\u5E76\u5C06\u5F53\u524D\u6A21\u578B\u5BFC\u51FA\u4E3A STEP \u6587\u4EF6\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
@@ -22147,8 +22155,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 a: '\u5982\u679C\u662F\u4ECE\u96F6\u5F00\u59CB\u5EFA\u65B0\u96F6\u4EF6/\u65B0\u56FE\u7EB8/\u65B0\u7B97\u4F8B\uFF0C\u63A8\u8350\u9009\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF08\u9ED8\u8BA4\u5728\u7528\u6237\u76EE\u5F55 EngiAxis-Projects \u4E0B\u6309\u65F6\u95F4\u65B0\u5EFA\u72EC\u7ACB\u6587\u4EF6\u5939\uFF0C\u907F\u514D\u6587\u4EF6\u6DF7\u6742\uFF09\uFF1B\u5982\u679C\u662F\u8981\u4FEE\u6539\u6216\u5206\u6790\u7535\u8111\u91CC\u5DF2\u7ECF\u5B58\u5728\u7684\u9879\u76EE\uFF0C\u8BF7\u5207\u6362\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\u5E76\u70B9\u300C\u9009\u62E9\u6587\u4EF6\u5939\u300D\u5B9A\u4F4D\u5230\u8BE5\u9879\u76EE\u76EE\u5F55\u3002\u5728 DeepSeek Harness \u4E2D\u8FD8\u4F1A\u81EA\u52A8\u4EE5\u8BE5\u76EE\u5F55\u521B\u5EFA\u5E76\u5207\u6362\u81F3\u72EC\u7ACB\u5DE5\u4F5C\u533A\u5BF9\u8BDD\u3002',
               },
               {
-                q: '\u4E3A\u4EC0\u4E48 Creo \u63D0\u793A\u7F3A\u5C11 J-Link\uFF08pfcasync.jar\uFF09\uFF1F\u539F\u751F\u5EFA\u6A21 151 \u5DE5\u5177\u600E\u4E48\u5F00\u542F\uFF1F',
-                a: 'Creo \u5F39\u7A97\u5185\u7F6E\u300C\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5\u300D\uFF1A\u82E5\u7F3A\u5C11 pfcasync.jar\uFF0C\u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF0C\u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\u88C5\u5B8C\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u542F\u7528 134 \u4E2A\u6838\u5FC3\u5DE5\u5177\uFF1B\u82E5\u8FD8\u5E0C\u671B\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u7B49 17 \u4E2A\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u5DE5\u5177\uFF0C\u518D\u52FE\u9009\u300CCreo Parametric TOOLKIT\u300D\u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u4E00\u6B21\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u3002',
+                q: '\u4E3A\u4EC0\u4E48 Creo \u63D0\u793A\u7F3A\u5C11 J-Link\uFF08pfcasync.jar\uFF09\uFF1F\u539F\u751F\u5EFA\u6A21 152 \u5DE5\u5177\u600E\u4E48\u5F00\u542F\uFF1F',
+                a: 'Creo \u5F39\u7A97\u5185\u7F6E\u300C\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5\u300D\uFF1A\u82E5\u7F3A\u5C11 pfcasync.jar\uFF0C\u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF0C\u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\u88C5\u5B8C\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u542F\u7528 134 \u4E2A\u6838\u5FC3\u5DE5\u5177\uFF1B\u82E5\u8FD8\u5E0C\u671B\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\uFF08\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27\uFF09/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u7B49 18 \u4E2A\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u5DE5\u5177\uFF0C\u518D\u52FE\u9009\u300CCreo Parametric TOOLKIT\u300D\u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u4E00\u6B21\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u3002',
               },
               {
                 q: 'NX / AutoCAD / Abaqus / Ansys Workbench \u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u4E3A\u4EC0\u4E48\u8FDE\u4E0D\u4E0A\uFF1F',
@@ -27980,7 +27988,7 @@ var ConnectorMcpServer = class {
             },
             refresh_source: {
               type: "boolean",
-              description: "When true, re-fetch the latest upstream MCP adapter source (e.g. Creo MCP v0.8.0) instead of reusing an older cached checkout."
+              description: "When true, re-fetch the latest upstream MCP adapter source (e.g. Creo MCP v0.9.0) instead of reusing an older cached checkout."
             }
           },
           additionalProperties: false

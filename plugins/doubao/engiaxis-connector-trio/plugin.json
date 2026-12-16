@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-trio",
-  "version": "1.6.47",
+  "version": "1.6.48",
   "sku": "EA-CONN-TRIO",
   "edition": "trio",
   "host": "doubao",
