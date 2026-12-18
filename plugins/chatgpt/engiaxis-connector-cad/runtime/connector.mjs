@@ -9968,6 +9968,8 @@ import { dirname as dirname14, join as join13, resolve as resolve6 } from "node:
 var MANAGED_PYTHON_MINOR_LINE = "3.12";
 var MANAGED_NODE_MAJOR_LINE = 22;
 var CHINA_PYPI_SIMPLE_URL = "https://pypi.tuna.tsinghua.edu.cn/simple";
+var ALIYUN_PYPI_SIMPLE_URL = "https://mirrors.aliyun.com/pypi/simple";
+var OFFICIAL_PYPI_SIMPLE_URL = "https://pypi.org/simple";
 var CHINA_NPM_REGISTRY_URL = "https://registry.npmmirror.com/";
 var UV_SIMPLE_MIRRORS = [
   "https://mirrors.aliyun.com/pypi/simple/uv/",
@@ -11350,6 +11352,73 @@ function parseLoopbackHttpPort(rawUrl) {
     return void 0;
   }
 }
+function isTransientPyPiNetworkError(diagnostic) {
+  return /timed out|timeout|failed to fetch|error sending request|client error \(connect\)|connection (?:refused|reset|aborted|closed)|name or service not known|dns|proxy|tls|ssl|eof|http status (?:403|429|500|502|503|504)|could not find a version|no matching distribution/i.test(diagnostic);
+}
+function buildPyPiInstallAttempts(options) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const push = (label, indexUrl, bypassProxy) => {
+    const normalized = indexUrl.trim().replace(/\/+$/u, "");
+    if (!normalized)
+      return;
+    const key = `${normalized}|${bypassProxy ? "direct" : "proxy"}`;
+    if (seen.has(key))
+      return;
+    seen.add(key);
+    out.push({ label, indexUrl: normalized, bypassProxy });
+  };
+  if (options.customIndexUrl?.trim()) {
+    push("custom", options.customIndexUrl, options.stripStaleProxy);
+  }
+  const hasLiveProxy = Boolean(options.activeProxyUrl && !options.stripStaleProxy);
+  if (options.chinaMirrorOk) {
+    push("aliyun-direct", ALIYUN_PYPI_SIMPLE_URL, true);
+    push("pypi", OFFICIAL_PYPI_SIMPLE_URL, options.stripStaleProxy);
+    push("tsinghua-direct", CHINA_PYPI_SIMPLE_URL, true);
+    if (hasLiveProxy) {
+      push("aliyun-proxy", ALIYUN_PYPI_SIMPLE_URL, false);
+    }
+  } else {
+    push("pypi", OFFICIAL_PYPI_SIMPLE_URL, options.stripStaleProxy);
+    push("aliyun-direct", ALIYUN_PYPI_SIMPLE_URL, true);
+    push("tsinghua-direct", CHINA_PYPI_SIMPLE_URL, true);
+    if (hasLiveProxy) {
+      push("aliyun-proxy", ALIYUN_PYPI_SIMPLE_URL, false);
+    }
+  }
+  return out;
+}
+function buildMirrorEnv(baseEnv, attempt, activeProxyUrl) {
+  const env = {
+    ...baseEnv,
+    UV_DEFAULT_INDEX: attempt.indexUrl,
+    PIP_INDEX_URL: attempt.indexUrl,
+    UV_HTTP_TIMEOUT: "15",
+    UV_HTTP_RETRIES: "1"
+  };
+  try {
+    env.PIP_TRUSTED_HOST = new URL(attempt.indexUrl).hostname;
+  } catch {
+  }
+  if (attempt.bypassProxy) {
+    for (const k of ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"]) {
+      delete env[k];
+    }
+    env.NO_PROXY = "*";
+    env.no_proxy = "*";
+  } else if (activeProxyUrl) {
+    if (!env.HTTPS_PROXY && !env.https_proxy)
+      env.HTTPS_PROXY = activeProxyUrl;
+    if (!env.HTTP_PROXY && !env.http_proxy)
+      env.HTTP_PROXY = activeProxyUrl;
+    if (env.NO_PROXY === "*")
+      delete env.NO_PROXY;
+    if (env.no_proxy === "*")
+      delete env.no_proxy;
+  }
+  return env;
+}
 var ConnectorProvisioner = class _ConnectorProvisioner {
   config;
   registryPath;
@@ -12097,6 +12166,16 @@ ${probe.stderr ?? ""}`;
       detectStaleLocalProxy(),
       isChinaPyPiReachable(1800)
     ]);
+    const detectedSystemProxy = detectSystemProxyUrl(OFFICIAL_PYPI_SIMPLE_URL);
+    const envProxy = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy || void 0;
+    const activeProxyUrl = staleProxy.stale ? void 0 : envProxy || detectedSystemProxy;
+    const userCustomIndex = process.env.UV_DEFAULT_INDEX?.trim() || process.env.PIP_INDEX_URL?.trim() || void 0;
+    const pypiAttempts = buildPyPiInstallAttempts({
+      chinaMirrorOk,
+      customIndexUrl: userCustomIndex,
+      activeProxyUrl,
+      stripStaleProxy: staleProxy.stale
+    });
     const makeSubEnv = () => ({
       ...buildRuntimeSubprocessEnv({
         homeDir: this.config.homeDir,
@@ -12153,6 +12232,64 @@ ${probe.stderr ?? ""}`;
       }
     }
     let subEnv = makeSubEnv();
+    const installDepsWithMirrorFallback = async (activeUv, targetPython) => {
+      let lastDiagnostic = "";
+      const attemptErrors = [];
+      const perAttemptTimeout = Math.min(this.config.installTimeoutMs, 45e3);
+      if (activeUv) {
+        for (const attempt of pypiAttempts) {
+          const mirrorEnv = buildMirrorEnv(subEnv, attempt, activeProxyUrl);
+          let uvPip = await runSubprocess([activeUv, "pip", "install", "--python", targetPython, "--default-index", attempt.indexUrl, ...deps], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+          if (!uvPip.ok && /unexpected argument ['"]--default-index['"]/i.test(uvPip.diagnostic)) {
+            uvPip = await runSubprocess([activeUv, "pip", "install", "--python", targetPython, "--index-url", attempt.indexUrl, ...deps], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+          }
+          if (uvPip.ok)
+            return { ok: true };
+          lastDiagnostic = uvPip.diagnostic;
+          attemptErrors.push(`[${attempt.label}] ${uvPip.diagnostic}`);
+          if (!isTransientPyPiNetworkError(uvPip.diagnostic)) {
+            return { ok: false, detail: uvPip.diagnostic };
+          }
+        }
+      }
+      const pipAttempts = pypiAttempts.slice(0, 3);
+      for (const attempt of pipAttempts) {
+        const mirrorEnv = buildMirrorEnv(subEnv, attempt, activeProxyUrl);
+        const trustedArgs = [];
+        try {
+          trustedArgs.push("--trusted-host", new URL(attempt.indexUrl).hostname);
+        } catch {
+        }
+        const pipRes = await runSubprocess([
+          targetPython,
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "--no-input",
+          "--timeout",
+          "15",
+          "--retries",
+          "1",
+          "--index-url",
+          attempt.indexUrl,
+          ...trustedArgs,
+          ...deps
+        ], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+        if (pipRes.ok)
+          return { ok: true };
+        if (/no module named pip/i.test(pipRes.diagnostic)) {
+          break;
+        }
+        lastDiagnostic = pipRes.diagnostic;
+        attemptErrors.push(`[pip:${attempt.label}] ${pipRes.diagnostic}`);
+        if (!isTransientPyPiNetworkError(pipRes.diagnostic)) {
+          return { ok: false, detail: pipRes.diagnostic };
+        }
+      }
+      const summary = attemptErrors.length > 1 ? `\u591A\u955C\u50CF\u81EA\u52A8\u5207\u6362\u5747\u8FDE\u63A5\u5931\u8D25\uFF08\u5DF2\u4F9D\u6B21\u5C1D\u8BD5 ${pypiAttempts.map((a) => a.label).join(" -> ")}\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\u3002\u6700\u540E\u9519\u8BEF\uFF1A${lastDiagnostic}` : lastDiagnostic || "Python \u4F9D\u8D56\u5B89\u88C5\u5931\u8D25\u3002";
+      return { ok: false, detail: summary };
+    };
     const provisionViaUv = async (activeUv, pythonExe) => {
       if (!existsSync14(venvPython)) {
         const venvArgs = pythonExe ? [activeUv, "venv", "--python", pythonExe, runtimeDir] : [activeUv, "venv", runtimeDir];
@@ -12162,9 +12299,9 @@ ${probe.stderr ?? ""}`;
         }
       }
       if (deps.length > 0) {
-        const uvPip = await runSubprocess([activeUv, "pip", "install", "--python", venvPython, ...deps], sourceDir, this.config.installTimeoutMs, signal, subEnv);
-        if (!uvPip.ok)
-          return { ok: false, code: "dependency-failed", detail: uvPip.diagnostic };
+        const depRes = await installDepsWithMirrorFallback(activeUv, venvPython);
+        if (!depRes.ok)
+          return { ok: false, code: "dependency-failed", detail: depRes.detail };
       }
       return { ok: true };
     };
@@ -12235,14 +12372,9 @@ ${probe.stderr ?? ""}`;
       }
     }
     if (deps.length > 0) {
-      if (uvCmd) {
-        const uvPip = await runSubprocess([uvCmd, "pip", "install", "--python", venvPython, ...deps], sourceDir, this.config.installTimeoutMs, signal, subEnv);
-        if (uvPip.ok)
-          return { ok: true, command: venvPython, runtimeDir };
-      }
-      const pipRes = await runSubprocess([venvPython, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", ...deps], sourceDir, this.config.installTimeoutMs, signal, subEnv);
-      if (!pipRes.ok)
-        return { ok: false, code: "dependency-failed", detail: pipRes.diagnostic };
+      const depRes = await installDepsWithMirrorFallback(uvCmd, venvPython);
+      if (!depRes.ok)
+        return { ok: false, code: "dependency-failed", detail: depRes.detail ?? "Python \u4F9D\u8D56\u5B89\u88C5\u5931\u8D25\u3002" };
     }
     return { ok: true, command: venvPython, runtimeDir };
   }
@@ -14414,7 +14546,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.51";
+var CONNECTOR_VERSION = "1.6.52";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
