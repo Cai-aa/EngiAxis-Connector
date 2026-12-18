@@ -2193,8 +2193,14 @@ function isVirtualNetworkInterface(interfaceName, mac) {
   return false;
 }
 var cachedOsMachineId;
+var cachedAllWindowsGuids;
 function resolveWindowsRegExe() {
   const sysRoot = process.env.SystemRoot || process.env.WINDIR || "C:\\Windows";
+  if (process.arch === "ia32") {
+    const sysnative = join3(sysRoot, "Sysnative", "reg.exe");
+    if (existsSync2(sysnative))
+      return sysnative;
+  }
   const candidate = join3(sysRoot, "System32", "reg.exe");
   return existsSync2(candidate) ? candidate : "reg.exe";
 }
@@ -2203,7 +2209,20 @@ function resolveWindowsPowerShellExe() {
   const candidate = join3(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
   return existsSync2(candidate) ? candidate : "powershell.exe";
 }
-function readWindowsMachineGuid() {
+function readWindowsMachineGuids(collectAll = false) {
+  if (collectAll && cachedAllWindowsGuids && cachedAllWindowsGuids.length > 0) {
+    return [...cachedAllWindowsGuids];
+  }
+  const found = [];
+  const addUnique = (val) => {
+    const clean = val?.trim().replace(/^\{|\}$/g, "").toLowerCase();
+    if (!clean || clean.length < 8)
+      return false;
+    const id = `win-guid:${clean}`;
+    if (!found.includes(id))
+      found.push(id);
+    return true;
+  };
   const regExe = resolveWindowsRegExe();
   const queries = [
     ["HKLM\\SOFTWARE\\Microsoft\\Cryptography", "MachineGuid"],
@@ -2214,19 +2233,39 @@ function readWindowsMachineGuid() {
       try {
         const out = execFileSync(regExe, ["query", keyPath, "/v", valueName, ...extraArgs], {
           encoding: "utf8",
-          timeout: 3e3,
+          timeout: 4e3,
           windowsHide: true,
           stdio: ["ignore", "pipe", "ignore"]
         });
         const match = new RegExp(`${valueName}\\s+REG_\\w+\\s+([^\\r\\n]+)`, "i").exec(out);
-        const val = match?.[1]?.trim().replace(/^\{|\}$/g, "").toLowerCase();
-        if (val && val.length >= 8)
-          return `win-guid:${val}`;
+        if (addUnique(match?.[1]) && !collectAll)
+          return found;
       } catch {
       }
     }
   }
-  return null;
+  if (found.length === 0) {
+    try {
+      const psExe = resolveWindowsPowerShellExe();
+      const psCmd = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; try { [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64).OpenSubKey('SOFTWARE\\Microsoft\\Cryptography').GetValue('MachineGuid') } catch { '' }";
+      const out = execFileSync(psExe, ["-NoProfile", "-NonInteractive", "-Command", psCmd], {
+        encoding: "utf8",
+        timeout: 4500,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "ignore"]
+      });
+      const firstLine3 = out.split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
+      addUnique(firstLine3);
+    } catch {
+    }
+  }
+  if (collectAll && found.length > 0) {
+    cachedAllWindowsGuids = [...found];
+  }
+  return found;
+}
+function readWindowsMachineGuid() {
+  return readWindowsMachineGuids(false)[0] ?? null;
 }
 function readMacOsPlatformUuid() {
   try {
@@ -2257,7 +2296,7 @@ function readLinuxMachineId() {
   return null;
 }
 function readOsMachineId(targetPlatform = platform()) {
-  if (targetPlatform === platform() && cachedOsMachineId !== void 0) {
+  if (targetPlatform === platform() && typeof cachedOsMachineId === "string" && cachedOsMachineId.length > 0) {
     return cachedOsMachineId;
   }
   let result = null;
@@ -2267,7 +2306,7 @@ function readOsMachineId(targetPlatform = platform()) {
     result = readMacOsPlatformUuid();
   else if (targetPlatform === "linux")
     result = readLinuxMachineId();
-  if (targetPlatform === platform()) {
+  if (targetPlatform === platform() && result) {
     cachedOsMachineId = result;
   }
   return result;
@@ -2312,6 +2351,18 @@ function computeLegacyMachineFingerprint() {
   const raw = [hostname().toLowerCase(), platform(), arch(), cpuModel, macs[0] ?? "no-mac"].join("|");
   return createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase();
 }
+function collectLocalInterfaces() {
+  const interfaces = [];
+  const nets = networkInterfaces();
+  for (const [ifaceName, entries] of Object.entries(nets)) {
+    for (const entry of entries ?? []) {
+      if (entry.mac) {
+        interfaces.push({ name: ifaceName, mac: entry.mac, internal: entry.internal });
+      }
+    }
+  }
+  return interfaces;
+}
 function computeMachineFingerprint() {
   const osMachineId = readOsMachineId();
   const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
@@ -2323,23 +2374,49 @@ function computeMachineFingerprint() {
       cpuModel
     });
   }
-  const interfaces = [];
-  const nets = networkInterfaces();
-  for (const [ifaceName, entries] of Object.entries(nets)) {
-    for (const entry of entries ?? []) {
-      if (entry.mac) {
-        interfaces.push({ name: ifaceName, mac: entry.mac, internal: entry.internal });
-      }
-    }
-  }
   return computeMachineFingerprintFromInputs({
     osMachineId: null,
     platform: platform(),
     arch: arch(),
     cpuModel,
     hostname: hostname(),
-    interfaces
+    interfaces: collectLocalInterfaces()
   });
+}
+function computeLocalMachineFingerprintCandidates() {
+  const plat = platform();
+  const curArch = arch();
+  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
+  const hostName = hostname();
+  const interfaces = collectLocalInterfaces();
+  const archCandidates = plat === "win32" ? [.../* @__PURE__ */ new Set([curArch, "x64", "ia32", "arm64"])] : plat === "darwin" ? [.../* @__PURE__ */ new Set([curArch, "arm64", "x64"])] : [curArch];
+  const candidates = /* @__PURE__ */ new Set();
+  const osIds = plat === "win32" ? readWindowsMachineGuids(true) : (() => {
+    const id = readOsMachineId(plat);
+    return id ? [id] : [];
+  })();
+  for (const osId of osIds) {
+    for (const a of archCandidates) {
+      candidates.add(computeMachineFingerprintFromInputs({
+        osMachineId: osId,
+        platform: plat,
+        arch: a,
+        cpuModel
+      }));
+    }
+  }
+  for (const a of archCandidates) {
+    candidates.add(computeMachineFingerprintFromInputs({
+      osMachineId: null,
+      platform: plat,
+      arch: a,
+      cpuModel,
+      hostname: hostName,
+      interfaces
+    }));
+  }
+  candidates.add(computeLegacyMachineFingerprint().toUpperCase());
+  return [...candidates];
 }
 function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
   const trimmed = rawLicenseKey?.trim() ?? "";
@@ -2411,8 +2488,8 @@ function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
       }
     } else {
       const currentMachine = computeMachineFingerprint().toUpperCase();
-      const legacyMachine = computeLegacyMachineFingerprint().toUpperCase();
-      if (bound !== currentMachine && bound !== legacyMachine) {
+      const validCandidates = computeLocalMachineFingerprintCandidates();
+      if (!validCandidates.includes(bound)) {
         return {
           valid: false,
           code: "machine-mismatch",
@@ -5181,7 +5258,7 @@ async function activateLicenseInput(rawInput, options) {
       ...typeof body.maxDevices === "number" ? { maxDevices: body.maxDevices } : {}
     };
   }
-  const verified = verifyLicense(trimmed, pubKey, { machineFingerprint });
+  const verified = verifyLicense(trimmed, pubKey, options.machineFingerprint !== void 0 ? { machineFingerprint } : {});
   if (!verified.valid) {
     return {
       ok: false,
@@ -14336,7 +14413,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.50";
+var CONNECTOR_VERSION = "1.6.51";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
