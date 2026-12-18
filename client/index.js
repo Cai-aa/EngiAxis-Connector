@@ -581,7 +581,19 @@ function normalizeDirForCompare(p) {
   return p.trim().replace(/[\\/]+$/u, "").replaceAll("\\", "/").toLowerCase();
 }
 function apply(ctx) {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), "ui-engiaxis-connector: dictionaries");
+  ctx.effect(() => {
+    try {
+      return ctx.locale.register(NS, { zh, en });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/already has locale|already registered/i.test(msg)) {
+        throw new Error(
+          "\u68C0\u6D4B\u5230 DeepSeek Harness \u540C\u65F6\u542F\u7528\u4E86\u591A\u4E2A EngiAxis \u8FDE\u63A5\u5668\u7248\u672C\uFF08\u540C\u4E00\u53F0\u7535\u8111\u4EC5\u9700\u4FDD\u7559 1 \u4E2A\u7248\u672C\uFF0C\u4F8B\u5982\u5168\u80FD\u7248 Suite \u5DF2\u5305\u542B\u5168\u90E8\u5355\u79D1\u529F\u80FD\uFF09\u3002\u8BF7\u524D\u5F80\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u5217\u8868\u7981\u7528\u6216\u5378\u8F7D\u591A\u4F59\u7684 EngiAxis \u7248\u672C\u5E76\u91CD\u542F\u5373\u53EF\u6062\u590D\u3002 / Multiple EngiAxis Connector editions are enabled simultaneously. Keep only ONE edition enabled in DeepSeek Harness Plugins and restart."
+        );
+      }
+      throw err;
+    }
+  }, "ui-engiaxis-connector: dictionaries");
   const t = ctx.locale.bind(NS);
   const sendPromptToSession = async (promptText, options) => {
     const sessions = ctx.get?.("sessions");

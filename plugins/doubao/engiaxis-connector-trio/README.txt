@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Trio Edition (CAD + CAE + EDA)
 EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）
-SKU: EA-CONN-TRIO | Version: v1.6.48 | Target: doubao
+SKU: EA-CONN-TRIO | Version: v1.6.49 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:

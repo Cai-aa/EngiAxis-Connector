@@ -12631,14 +12631,12 @@ async function runEnvironmentDoctor(options = {}) {
       titleZh: "DeepSeek Harness MCP \u914D\u7F6E\u51B2\u7A81\u68C0\u6D4B",
       titleEn: "DSH MCP Config Collision Check",
       status: conflictingNames.size > 0 ? "error" : "ok",
-      value: conflictingNames.size > 0 ? `\u53D1\u73B0\u51B2\u7A81\u9759\u6001\u6761\u76EE (${[...conflictingNames].join(", ")})` : "\u65E0\u51B2\u7A81\uFF08\u7EAF mcp-manager \u6258\u7BA1\uFF09",
-      detailZh: conflictingNames.size > 0 ? "\u68C0\u6D4B\u5230\u65E7\u7248\u9759\u6001 dsh-mcp-client \u914D\u7F6E\u5757\uFF0C\u4F1A\u89E6\u53D1 serverName is already in use \u62A5\u9519\uFF1B\u70B9\u51FB\u53F3\u4FA7\u4E00\u952E\u6E05\u7406\u540E\u91CD\u542F DeepSeek Harness \u5373\u53EF\u6062\u590D\u3002" : "\u6240\u6709 DSH Profile \u5747\u672A\u53D1\u73B0\u51B2\u7A81\u7684\u65E7\u7248\u9759\u6001 dsh-mcp-client \u6761\u76EE",
-      detailEn: conflictingNames.size > 0 ? "Legacy static dsh-mcp-client block detected; click to clean and restart DeepSeek Harness." : "No colliding legacy static dsh-mcp-client entries found",
-      ...conflictingNames.size > 0 ? {
-        fixAction: "clean_dsh_static_conflicts",
-        fixLabelZh: "\u4E00\u952E\u6E05\u7406 DSH \u51B2\u7A81\u914D\u7F6E",
-        fixLabelEn: "Clean DSH Conflicts"
-      } : {}
+      value: conflictingNames.size > 0 ? `\u53D1\u73B0\u51B2\u7A81\u9759\u6001\u6761\u76EE (${[...conflictingNames].join(", ")})` : "\u65E0\u9759\u6001\u51B2\u7A81\uFF08\u7EAF mcp-manager \u6258\u7BA1\uFF09",
+      detailZh: conflictingNames.size > 0 ? "\u68C0\u6D4B\u5230\u65E7\u7248\u9759\u6001 dsh-mcp-client \u914D\u7F6E\u5757\uFF0C\u4F1A\u89E6\u53D1 serverName is already in use \u62A5\u9519\uFF1B\u70B9\u51FB\u53F3\u4FA7\u4E00\u952E\u6E05\u7406\u5E76\u5F7B\u5E95\u9000\u51FA\u6258\u76D8\u91CD\u542F DeepSeek Harness \u5373\u53EF\u6062\u590D\u3002" : '\u6240\u6709 DSH Profile \u5747\u672A\u53D1\u73B0\u51B2\u7A81\u7684\u65E7\u7248\u9759\u6001\u6761\u76EE\u3002\u82E5\u70ED\u5347\u7EA7/\u91CD\u88C5\u540E\u4ECD\u51FA\u73B0 "serverName is already in use" \u6216\u7EA2\u8272\u62A5\u9519\uFF0C\u8BF7\u70B9\u5DE6\u4E0A\u89D2\u300C\u5E94\u7528 \u2192 \u9000\u51FA\u300D\uFF08\u786E\u8BA4\u53F3\u4E0B\u89D2\u7CFB\u7EDF\u6258\u76D8\u5DF2\u5B8C\u5168\u5173\u95ED\uFF09\u540E\u91CD\u542F DeepSeek Harness\uFF0C\u5FC5\u8981\u65F6\u5728\u300CMCP \u7BA1\u7406\u300D\u5220\u6389\u65E7\u6761\u76EE\u540E\u91CD\u8FDE\u3002',
+      detailEn: conflictingNames.size > 0 ? "Legacy static dsh-mcp-client block detected; click to clean and fully restart DeepSeek Harness." : 'No colliding legacy static entries found. If "serverName is already in use" persists after hot-upgrading or reinstalling, fully quit DeepSeek Harness (including system tray) and reopen it, or remove the stale entry in MCP Manager first.',
+      fixAction: "clean_dsh_static_conflicts",
+      fixLabelZh: conflictingNames.size > 0 ? "\u4E00\u952E\u6E05\u7406 DSH \u51B2\u7A81\u914D\u7F6E" : "\u91CD\u65B0\u68C0\u67E5\u5E76\u6E05\u7406 DSH \u51B2\u7A81",
+      fixLabelEn: conflictingNames.size > 0 ? "Clean DSH Conflicts" : "Scan & Clean DSH Conflicts"
     });
   }
   const [npmmirrorProbe, pypiProbe, npmjsProbe, githubProbe] = await Promise.all([
@@ -13371,12 +13369,43 @@ function isAutoUpdateSupported(primaryHost, pluginRoot) {
     return false;
   return existsSync17(join17(pluginRoot, "runtime", "connector.mjs"));
 }
-function manualGuidanceForHost(edition, primaryHost) {
+function detectDshLocalLinkInstall(slug, dshHome) {
+  const root = dshHome?.trim() || resolveDshHomeDir();
+  const profilesDir = join17(root, "profiles");
+  const candidateProfiles = ["desktop", "web"];
+  for (const profile of candidateProfiles) {
+    const pkgJsonPath = join17(profilesDir, profile, "package.json");
+    if (!existsSync17(pkgJsonPath))
+      continue;
+    try {
+      const parsed = JSON.parse(readFileSync15(pkgJsonPath, "utf8"));
+      const rawSpec = parsed.dependencies?.[slug] ?? parsed.optionalDependencies?.[slug];
+      if (typeof rawSpec === "string") {
+        const trimmed = rawSpec.trim();
+        if (/^(?:link|file|portal):/i.test(trimmed)) {
+          return { isLocalLink: true, spec: trimmed };
+        }
+      }
+    } catch {
+    }
+  }
+  return { isLocalLink: false };
+}
+function manualGuidanceForHost(edition, primaryHost, options) {
   const slug = EDITION_SPECS[edition].slug;
+  const targetVer = options?.latestVersion;
+  const pinnedRef = targetVer ? `${slug}@${targetVer}` : slug;
   if (primaryHost === "dsh") {
+    if (options?.localLinkInstall) {
+      const srcNote = options.installSourceSpec ? `\uFF08${options.installSourceSpec}\uFF09` : "";
+      return {
+        zh: `\u68C0\u6D4B\u5230\u5F53\u524D\u901A\u8FC7\u672C\u5730\u76EE\u5F55\u79BB\u7EBF\u5B89\u88C5${srcNote}\uFF0CDeepSeek Harness \u4E0D\u4F1A\u81EA\u52A8\u4ECE\u63D2\u4EF6\u5E02\u573A\u8986\u76D6\u672C\u5730\u76EE\u5F55\u3002\u5982\u9700\u5347\u7EA7${targetVer ? `\u81F3 v${targetVer}` : ""}\uFF0C\u8BF7\u4E0B\u8F7D\u65B0\u7248 *-dsh-bundle.zip \u8986\u76D6\u8BE5\u76EE\u5F55\uFF0C\u6216\u5148\u5378\u8F7D\u672C\u5730\u7248\u540E\u5728\u300C\u63D2\u4EF6 \u2192 + \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165 ${pinnedRef} \u6539\u4E3A\u5728\u7EBF\u5B89\u88C5\u3002`,
+        en: `Local folder install${options.installSourceSpec ? ` (${options.installSourceSpec})` : ""} detected. DeepSeek Harness does not auto-update link: plugins from the marketplace\u2014replace the folder with the new *-dsh-bundle.zip, or uninstall it and install ${pinnedRef} from Plugins.`
+      };
+    }
     return {
-      zh: `\u5728 DeepSeek Harness \u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u5217\u8868\u70B9\u51FB\u4E00\u952E\u66F4\u65B0\uFF0C\u6216\u8FD0\u884C dsh plugin update ${slug}\u3002`,
-      en: `Click Update in DeepSeek Harness Plugins list, or run: dsh plugin update ${slug}.`
+      zh: `\u5728 DeepSeek Harness \u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u5217\u8868\u70B9\u51FB\u4E00\u952E\u66F4\u65B0\uFF0C\u6216\u8FD0\u884C dsh plugin update ${slug}\u3002\u82E5\u65B0\u7248\u521A\u53D1\u5E03 24 \u5C0F\u65F6\u5185\u5E02\u573A\u6682\u672A\u5237\u65B0\u5230\u6700\u65B0\uFF0C\u53EF\u5728\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7 ${pinnedRef} \u7ACB\u5373\u5B89\u88C5\u3002`,
+      en: `Click Update in DeepSeek Harness Plugins list, or run: dsh plugin update ${slug}. Within 24 hours of a release, install ${pinnedRef} directly in "+ Add Plugin" to bypass pnpm cooldown.`
     };
   }
   if (primaryHost === "chatgpt") {
@@ -13468,7 +13497,11 @@ async function checkPluginUpdate(options) {
   const ghRepo = options.githubRepo ?? DEFAULT_GITHUB_REPO;
   const timeoutMs = options.timeoutMs ?? 8e3;
   const autoSupported = isAutoUpdateSupported(options.primaryHost, options.pluginRoot);
-  const guidance = manualGuidanceForHost(options.edition, options.primaryHost);
+  const localLink = options.primaryHost === "dsh" ? detectDshLocalLinkInstall(slug, options.dshHome) : { isLocalLink: false };
+  const fallbackGuidance = manualGuidanceForHost(options.edition, options.primaryHost, {
+    localLinkInstall: localLink.isLocalLink,
+    installSourceSpec: localLink.spec
+  });
   const fallbackReleaseUrl = `${ghWebBase.replace(/\/+$/u, "")}/${ghRepo}/releases/latest`;
   const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
   const errors = [];
@@ -13499,15 +13532,21 @@ async function checkPluginUpdate(options) {
       currentVersion: options.currentVersion,
       updateAvailable: false,
       autoUpdateSupported: autoSupported,
+      ...localLink.isLocalLink ? { localLinkInstall: true, installSourceSpec: localLink.spec } : {},
       releaseUrl: fallbackReleaseUrl,
       checkedAt,
-      manualGuidanceZh: guidance.zh,
-      manualGuidanceEn: guidance.en,
+      manualGuidanceZh: fallbackGuidance.zh,
+      manualGuidanceEn: fallbackGuidance.en,
       error: errors.join("; ") || "\u65E0\u6CD5\u8FDE\u63A5\u66F4\u65B0\u6E90\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\u3002"
     };
   }
   const ghUrls = buildGithubAssetUrls(ghWebBase, ghRepo, options.edition, latestVersion, options.primaryHost);
   const updateAvailable = compareSemver(latestVersion, options.currentVersion) > 0;
+  const guidance = manualGuidanceForHost(options.edition, options.primaryHost, {
+    latestVersion,
+    localLinkInstall: localLink.isLocalLink,
+    installSourceSpec: localLink.spec
+  });
   const result = {
     ok: true,
     edition: options.edition,
@@ -13516,6 +13555,7 @@ async function checkPluginUpdate(options) {
     latestVersion,
     updateAvailable,
     autoUpdateSupported: autoSupported,
+    ...localLink.isLocalLink ? { localLinkInstall: true, installSourceSpec: localLink.spec } : {},
     source,
     releaseUrl: ghUrls.releaseUrl,
     ...npmMeta?.tarballUrl ? { tarballUrl: npmMeta.tarballUrl } : {},
@@ -14133,7 +14173,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.6.48";
+var CONNECTOR_VERSION = "1.6.49";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -20514,6 +20554,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         return result;
       }
 
+      function formatClientFetchError(err) {
+        const raw = (err && err.message) ? String(err.message) : String(err || '');
+        if (/failed to fetch|load failed|networkerror|fetch failed|err_connection_refused/i.test(raw)) {
+          if (TRANSPORT === 'workbuddy' || PRIMARY_HOST === 'workbuddy') {
+            return isZh
+              ? '\u672C\u5730\u5DE5\u4F5C\u533A\u670D\u52A1\u5DF2\u91CD\u542F\u6216\u6682\u65F6\u65AD\u5F00\uFF08Failed to fetch\uFF09\u3002\u8BF7\u5728 WorkBuddy \u4E2D\u5173\u95ED\u5F53\u524D\u6807\u7B7E\u9875\u5E76\u91CD\u53D1 /connector\uFF08\u6216\u91CD\u65B0\u6253\u5F00\u8FDE\u63A5\u5668\u9762\u677F\uFF09\u540E\u91CD\u8BD5\u3002'
+              : 'Local workspace backend restarted or disconnected (Failed to fetch). Close this tab and re-run /connector in WorkBuddy, then retry.';
+          }
+          return isZh
+            ? '\u672C\u5730\u8FDE\u63A5\u5668\u670D\u52A1\u5DF2\u91CD\u542F\u6216\u6682\u65F6\u65AD\u5F00\uFF08Failed to fetch\uFF09\uFF0C\u8BF7\u5237\u65B0\u6216\u91CD\u65B0\u6253\u5F00\u8FDE\u63A5\u5668\u9762\u677F\u540E\u91CD\u8BD5\u3002'
+            : 'Local connector backend restarted or disconnected (Failed to fetch). Refresh or reopen the connector panel and retry.';
+        }
+        return raw || (isZh ? '\u8BF7\u6C42\u5931\u8D25' : 'Request failed');
+      }
+
       async function callTool(name, args) {
         if (TRANSPORT === 'sidecar') {
           const url = SIDECAR_TOKEN ? ('/api/tool?token=' + encodeURIComponent(SIDECAR_TOKEN)) : '/api/tool';
@@ -20522,11 +20577,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           const fetcher = (window.sidecar && typeof window.sidecar.fetch === 'function')
             ? window.sidecar.fetch
             : fetch;
-          const resp = await fetcher(url, {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify({ name: name, arguments: args || {} }),
-          });
+          let resp;
+          try {
+            resp = await fetcher(url, {
+              method: 'POST',
+              headers: headers,
+              body: JSON.stringify({ name: name, arguments: args || {} }),
+            });
+          } catch (err) {
+            throw new Error(formatClientFetchError(err));
+          }
           if (!resp.ok) {
             const errJson = await resp.json().catch(function () { return {}; });
             throw new Error(errJson.error || ('HTTP ' + resp.status));
@@ -20535,12 +20595,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           return { raw: res, data: extractToolPayload(res), isError: Boolean(res && res.isError) };
         }
         if (TRANSPORT === 'dsh') {
-          const resp = await fetch('api/tool', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: name, arguments: args || {} }),
-          });
+          let resp;
+          try {
+            resp = await fetch('api/tool', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: name, arguments: args || {} }),
+            });
+          } catch (err) {
+            throw new Error(formatClientFetchError(err));
+          }
           if (!resp.ok) {
             const errJson = await resp.json().catch(function () { return {}; });
             throw new Error(errJson.error || errJson.message || ('HTTP ' + resp.status));
@@ -20552,11 +20617,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           const url = SIDECAR_TOKEN ? ('/api/tool?token=' + encodeURIComponent(SIDECAR_TOKEN)) : '/api/tool';
           const headers = { 'Content-Type': 'application/json' };
           if (SIDECAR_TOKEN) headers['X-Connector-Token'] = SIDECAR_TOKEN;
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify({ name: name, arguments: args || {} }),
-          });
+          let resp;
+          try {
+            resp = await fetch(url, {
+              method: 'POST',
+              headers: headers,
+              body: JSON.stringify({ name: name, arguments: args || {} }),
+            });
+          } catch (err) {
+            throw new Error(formatClientFetchError(err));
+          }
           if (!resp.ok) {
             const errJson = await resp.json().catch(function () { return {}; });
             throw new Error(errJson.error || errJson.message || ('HTTP ' + resp.status));
@@ -22167,6 +22237,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 a: 'Windows COM \u8981\u6C42\u8C03\u7528\u65B9\u4E0E SolidWorks \u5904\u4E8E\u76F8\u540C\u7684\u6743\u9650\u7EA7\u522B\u3002\u5982\u679C SolidWorks \u662F\u201C\u4EE5\u7BA1\u7406\u5458\u8EAB\u4EFD\u8FD0\u884C\u201D\uFF0C\u8BF7\u6539\u7528\u666E\u901A\u6743\u9650\u6253\u5F00 SolidWorks\uFF08\u6216\u540C\u6743\u9650\u6253\u5F00\u5BBF\u4E3B\u5BA2\u6237\u7AEF\uFF09\uFF0C\u5373\u53EF\u6B63\u5E38\u8FDE\u63A5\u3002',
               },
               {
+                q: 'WorkBuddy \u7AEF\u521A\u914D\u7F6E\u5B8C\u5DE5\u7A0B\u8F6F\u4EF6\u4E3A\u4EC0\u4E48\u6CA1\u542F\u7528\uFF1F\u9047\u5230 Failed to fetch \u600E\u4E48\u5904\u7406\uFF1F',
+                a: 'WorkBuddy \u5BF9\u65B0\u5199\u5165 ~/.workbuddy/mcp.json \u7684 MCP \u670D\u52A1\u6709\u9996\u6B21\u5B89\u5168\u786E\u8BA4\uFF1A\u8BF7\u6253\u5F00 WorkBuddy \u7684\u300CMCP \u670D\u52A1\u7BA1\u7406\u300D\uFF0C\u627E\u5230\u521A\u63A5\u5165\u7684\u8F6F\u4EF6\u70B9\u4E00\u6B21\u84DD\u8272\u300C\u4FE1\u4EFB\u300D\u6309\u94AE\u5373\u53EF\u6B63\u5F0F\u542F\u7528\u3002\u5982\u679C\u70B9\u51FB\u6309\u94AE\u63D0\u793A\u672C\u5730\u670D\u52A1\u65AD\u5F00\uFF08Failed to fetch\uFF09\uFF0C\u5173\u95ED\u5F53\u524D\u5DE5\u4F5C\u533A\u6807\u7B7E\u9875\u5E76\u5728\u5BF9\u8BDD\u91CD\u53D1 /connector \u91CD\u65B0\u6253\u5F00\u5373\u53EF\u6062\u590D\u3002',
+              },
+              {
+                q: 'ChatGPT / Codex \u6DFB\u52A0\u63D2\u4EF6\u5E02\u573A\u62A5 github.com:443 \u8D85\u65F6\u6216\u300Calready added from a different source\u300D\u600E\u4E48\u529E\uFF1F',
+                a: '\u2460 \u62A5 github.com:443 \u8D85\u65F6\u662F\u56E0\u4E3A\u672C\u673A Git \u672A\u8D70\u4EE3\u7406\uFF1A\u76F4\u63A5\u5728\u300C\u6765\u6E90\u300D\u586B\u5165\u52A0\u901F\u955C\u50CF https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git\uFF08\u6216 ghfast.top \u955C\u50CF\uFF09\uFF0C\u6216\u5F00\u542F\u4EE3\u7406 TUN \u6A21\u5F0F / \u914D\u7F6E git http.proxy\uFF1B\u2461 \u62A5 already added from a different source \u65F6\uFF0C\u5728\u63D2\u4EF6\u9875\u300C\u7BA1\u7406\u300D\u79FB\u9664\u65E7\u5E02\u573A\uFF0C\u6216\u5B8C\u5168\u9000\u51FA Codex \u540E\u5220\u9664 %USERPROFILE%\\.codex\\config.toml \u4E2D\u7684 [marketplaces.engiaxis-connector] \u4E00\u6BB5\u518D\u91CD\u65B0\u6DFB\u52A0\u3002',
+              },
+              {
+                q: 'DeepSeek Harness \u540C\u65F6\u88C5\u591A\u4E2A\u7248\u672C\u62A5\u9519\uFF0C\u6216\u521A\u53D1\u65B0\u7248 24 \u5C0F\u65F6\u5185\u9ED8\u8BA4\u88C5\u6210\u4E0A\u4E00\u7248\u600E\u4E48\u529E\uFF1F',
+                a: '\u2460 \u540C\u4E00\u53F0\u7535\u8111\u7684 DeepSeek Harness \u4EC5\u9700\u5B89\u88C5\u5E76\u542F\u7528 1 \u4E2A EngiAxis \u7248\u672C\uFF08\u5168\u80FD\u7248\u5DF2\u542B\u6240\u6709\u5355\u79D1\u529F\u80FD\uFF09\uFF0C\u4E0D\u8981\u540C\u65F6\u542F\u7528\u591A\u4E2A\u7248\u672C\uFF0C\u5426\u5219\u4F1A\u62A5 locale namespace \u51B2\u7A81\uFF1B\u2461 \u65B0\u7248\u53D1\u5E03 24 \u5C0F\u65F6\u5185\u56E0\u5185\u7F6E pnpm \u51B7\u9759\u671F\uFF0C\u5982\u9700\u7ACB\u523B\u5B89\u88C5\u6700\u65B0\u7248\uFF0C\u53EF\u5728\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7\uFF08\u5982 engiaxis-connector-suite@' + CURRENT_VERSION + '\uFF09\u6216\u4F7F\u7528\u79BB\u7EBF\u5305\uFF1B\u2462 \u82E5\u70ED\u5347\u7EA7\u540E\u51FA\u73B0 serverName already in use\uFF0C\u8BF7\u70B9\u5DE6\u4E0A\u89D2\u300C\u5E94\u7528 \u2192 \u9000\u51FA\u300D\u786E\u4FDD\u6258\u76D8\u5F7B\u5E95\u5173\u95ED\u540E\u91CD\u542F\u3002',
+              },
+              {
                 q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
                 a: '\u4E0D\u4F1A\u3002\u8F6F\u4EF6\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
               },
@@ -22183,6 +22265,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               {
                 q: 'Why must I restart NX / AutoCAD / Abaqus / Ansys after installing the in-app plugin?',
                 a: 'Those engineering apps load user-level extensions at startup. Close and reopen the app once after installing the in-app plugin, then click "Test Connection".',
+              },
+              {
+                q: 'WorkBuddy newly added MCP server stays inactive or shows "Failed to fetch"?',
+                a: 'WorkBuddy requires a one-time Trust confirmation for new MCP entries: open WorkBuddy "MCP Service Management" and click the blue "Trust" button on the newly added software. If a button shows "Failed to fetch", close the stale workspace tab and run /connector again to reconnect.',
+              },
+              {
+                q: 'ChatGPT / Codex marketplace fails with github.com:443 timeout or "already added from a different source"?',
+                a: 'For github.com:443 timeout, enable your proxy TUN mode, configure git http.proxy, or use a mirror URL (https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git). For "already added from a different source", remove the old engiaxis-connector entry in Plugins \u2192 Manage or delete [marketplaces.engiaxis-connector] in %USERPROFILE%\\.codex\\config.toml after closing Codex.',
+              },
+              {
+                q: 'DeepSeek Harness shows a locale namespace collision or installs a 24h-older version?',
+                a: 'Enable only ONE EngiAxis Connector edition per DeepSeek Harness profile. Within 24h of a new release, specify the exact version (e.g. engiaxis-connector-suite@' + CURRENT_VERSION + ') to bypass pnpm cooldown. If a hot-upgrade triggers "serverName already in use", fully quit DeepSeek Harness (including the system tray) and reopen it.',
               },
               {
                 q: 'Will upgrading the plugin erase my license or configured software?',
@@ -22379,9 +22473,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         const brFb = bridgeFeedbackBySoftware[a.id]
           || (!on && a.mcpError ? { ok: false, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + a.mcpError } : null);
-        const bridgeFeedbackHtml = brFb
-          ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">' + esc(brFb.message) + '</div>')
+        const workbuddyTrustHintHtml = (PRIMARY_HOST === 'workbuddy' && (on || a.provisioned) && !isPlanned)
+          ? ('<div class="lic-feedback show ok" style="margin-bottom:12px">'
+            + esc(isZh
+              ? 'WorkBuddy \u63D0\u793A\uFF1A\u521D\u6B21\u63A5\u5165\u6B64\u8F6F\u4EF6\u540E\uFF0C\u8BF7\u524D\u5F80 WorkBuddy\u300CMCP \u670D\u52A1\u7BA1\u7406\u300D\u70B9\u51FB\u4E00\u6B21\u84DD\u8272\u300C\u4FE1\u4EFB\u300D\u6309\u94AE\u624D\u80FD\u5728\u5BF9\u8BDD\u4E2D\u542F\u7528\u3002'
+              : 'WorkBuddy Tip: For newly added servers, open WorkBuddy "MCP Service Management" and click the blue "Trust" button once to enable it.')
+            + '</div>')
           : '';
+        const bridgeFeedbackHtml = (brFb
+          ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">' + esc(brFb.message) + '</div>')
+          : '') + workbuddyTrustHintHtml;
         const creoMissingJlinkOnly = a.id === 'creo'
           && a.appInstalled
           && missingRequiredChecks.some(function (item) { return item.id === 'creo-jlink'; })
@@ -23050,7 +23151,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const sbUpdBadge = document.getElementById('sbUpdateBadge');
         if (sbUpdBadge) {
           sbUpdBadge.classList.toggle('hidden', !hasUpdate);
-          sbUpdBadge.textContent = hasUpdate ? (isZh ? ('v' + info.latestVersion) : ('v' + info.latestVersion)) : '';
+          sbUpdBadge.textContent = hasUpdate ? (isZh ? ('\u53EF\u5347 v' + info.latestVersion) : ('\u2191 v' + info.latestVersion)) : '';
+          sbUpdBadge.title = hasUpdate
+            ? (isZh ? ('\u5F53\u524D\u8FD0\u884C v' + curVer + '\uFF0C\u53D1\u73B0\u65B0\u7248\u672C v' + info.latestVersion + ' \u53EF\u5347\u7EA7') : ('Running v' + curVer + '; v' + info.latestVersion + ' available'))
+            : '';
         }
 
         if (updateApplying) {
@@ -23061,7 +23165,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           badge.textContent = isZh ? '\u6B63\u5728\u68C0\u67E5...' : 'Checking...';
         } else if (hasUpdate) {
           badge.className = 'badge warn';
-          badge.textContent = isZh ? ('\u53D1\u73B0\u65B0\u7248\u672C v' + info.latestVersion) : ('Update v' + info.latestVersion);
+          badge.textContent = isZh ? ('\u6709\u65B0\u7248 v' + info.latestVersion + ' \u53EF\u5347\u7EA7') : ('Update \u2192 v' + info.latestVersion);
         } else if (info && info.ok) {
           badge.className = 'badge ok';
           badge.textContent = isZh ? ('\u5DF2\u662F\u6700\u65B0 v' + curVer) : ('Up to date v' + curVer);
@@ -23073,12 +23177,15 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const latestLabel = (info && info.latestVersion)
           ? ('v' + info.latestVersion + (info.source ? (' (' + info.source + ')') : ''))
           : (updateChecking ? (isZh ? '\u67E5\u8BE2\u4E2D...' : 'Checking...') : (isZh ? '\u5C1A\u672A\u68C0\u67E5' : 'Not checked'));
-        const channelLabel = autoSupported
-          ? (isZh ? '\u5185\u7F6E\u5B89\u5168\u539F\u5730\u66F4\u65B0 (ZIP / npmmirror)' : 'Built-in verified updater')
-          : (isZh ? '\u5BBF\u4E3B\u539F\u751F\u66F4\u65B0\u901A\u9053' : 'Host native update');
+        const isLocalLink = Boolean(info && info.localLinkInstall);
+        const channelLabel = isLocalLink
+          ? (isZh ? ('\u672C\u5730\u76EE\u5F55\u79BB\u7EBF\u5B89\u88C5\uFF08\u4E0D\u81EA\u52A8\u66F4\u65B0\uFF09') : 'Local folder link: (manual update)')
+          : (autoSupported
+              ? (isZh ? '\u5185\u7F6E\u5B89\u5168\u539F\u5730\u66F4\u65B0 (ZIP / npmmirror)' : 'Built-in verified updater')
+              : (isZh ? '\u5BBF\u4E3B\u539F\u751F\u66F4\u65B0\u901A\u9053' : 'Host native update'));
 
         meta.innerHTML = ''
-          + '<div class="meta-item"><span class="meta-label">' + esc(isZh ? '\u5F53\u524D\u5BA2\u6237\u7AEF / \u7248\u672C' : 'Host / Current') + '</span><span class="meta-val">' + esc(primaryHostDisplayName() + ' \xB7 v' + curVer) + '</span></div>'
+          + '<div class="meta-item"><span class="meta-label">' + esc(isZh ? '\u5F53\u524D\u8FD0\u884C\u7248\u672C' : 'Running Version') + '</span><span class="meta-val">' + esc(primaryHostDisplayName() + ' \xB7 v' + curVer) + '</span></div>'
           + '<div class="meta-item"><span class="meta-label">' + esc(isZh ? '\u8FDC\u7AEF\u6700\u65B0\u7248\u672C' : 'Latest Release') + '</span><span class="meta-val mono">' + esc(latestLabel) + '</span></div>'
           + '<div class="meta-item"><span class="meta-label">' + esc(isZh ? '\u66F4\u65B0\u65B9\u5F0F' : 'Update Channel') + '</span><span class="meta-val">' + esc(channelLabel) + '</span></div>';
 
@@ -23351,8 +23458,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 bridgeFeedbackBySoftware[id] = { ok: Boolean(bridgeRes.ok), message: bridgeRes.message };
                 appendLog(id + ' \u6865\u63A5: ' + bridgeRes.message);
               }
-              toast(hostDshErr ? (id + ' \u5DF2\u914D\u7F6E\uFF0C\u4F46\u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr) : (id + ' \u5DF2\u8FDE\u63A5 (' + names.length + ' ' + t('toolsUnit') + ')' + (pluginRes && pluginRes.ok ? ' \xB7 \u5DF2\u81EA\u52A8\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6' : '')));
-              appendLog(id + ' \u914D\u7F6E\u6210\u529F\uFF0C\u63A2\u6D4B\u5230 ' + names.length + ' \u4E2A MCP \u5DE5\u5177\u3002');
+              toast(hostDshErr
+                ? (id + ' \u5DF2\u914D\u7F6E\uFF0C\u4F46\u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr)
+                : (id + ' \u5DF2\u8FDE\u63A5 (' + names.length + ' ' + t('toolsUnit') + ')'
+                  + (pluginRes && pluginRes.ok ? ' \xB7 \u5DF2\u81EA\u52A8\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6' : '')
+                  + (PRIMARY_HOST === 'workbuddy' ? (isZh ? ' \xB7 \u8BF7\u5230 WorkBuddy MCP \u7BA1\u7406\u70B9\u300C\u4FE1\u4EFB\u300D' : ' \xB7 Click Trust in WorkBuddy MCP Manager') : '')));
+              appendLog(id + ' \u914D\u7F6E\u6210\u529F\uFF0C\u63A2\u6D4B\u5230 ' + names.length + ' \u4E2A MCP \u5DE5\u5177\u3002'
+                + (PRIMARY_HOST === 'workbuddy' ? '\uFF08WorkBuddy \u9996\u6B21\u4F7F\u7528\u8BF7\u524D\u5F80\u300CMCP \u670D\u52A1\u7BA1\u7406\u300D\u5BF9\u8BE5\u670D\u52A1\u70B9\u4E00\u6B21\u84DD\u8272\u300C\u4FE1\u4EFB\u300D\u6309\u94AE\u542F\u7528\uFF09' : ''));
               await refreshStatus(true);
             }
           } else if (action === 'enable' || action === 'disable') {
@@ -30466,6 +30578,7 @@ var ConnectorMcpServer = class {
         currentVersion: CONNECTOR_VERSION,
         primaryHost: this.resolvePrimaryHost(),
         pluginRoot: this.resolvePluginRoot(),
+        ...this.skillPathOptions.dshHome ? { dshHome: this.skillPathOptions.dshHome } : {},
         force: rawArgs.force === true,
         ...this.updaterOverrides
       });
