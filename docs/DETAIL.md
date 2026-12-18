@@ -1,9 +1,9 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.6.49` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.6.50` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 > ⚠️ **Single-Edition Notice**: Install and enable **only ONE** `engiaxis-connector-*` edition per DeepSeek Harness profile (e.g. `suite` already includes all CAD / CAE / EDA / IA adapters). Enabling multiple editions simultaneously causes a `locale namespace "engiaxis.connector"` collision.
-> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.6.49` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
+> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.6.50` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 

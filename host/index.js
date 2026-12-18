@@ -4919,6 +4919,13 @@ function isShortRedeemCode(raw) {
     return false;
   return REDEEM_CODE_PATTERN.test(normalizeRedeemCode(raw));
 }
+function parseRedeemCodeEdition(raw) {
+  const match = REDEEM_CODE_PATTERN.exec(normalizeRedeemCode(raw));
+  if (!match)
+    return null;
+  const ed = match[1].toLowerCase();
+  return isEditionId(ed) ? ed : null;
+}
 function resolveActivationApiUrl(extraSearchDirs = []) {
   const fromEnv = process.env.ENGIAXIS_ACTIVATION_URL?.trim();
   if (fromEnv)
@@ -4944,6 +4951,129 @@ function resolveActivationApiUrl(extraSearchDirs = []) {
     return DEFAULT_ACTIVATION_API_URL.replace(/\/+$/, "");
   }
   return void 0;
+}
+var EDITION_LABEL_ZH = {
+  cad: "CAD",
+  cae: "CAE",
+  eda: "EDA",
+  ia: "\u5DE5\u4E1A\u81EA\u52A8\u5316\uFF08IA\uFF09",
+  trio: "\u7814\u53D1\u4E09\u5408\u4E00\uFF08TRIO\uFF09",
+  suite: "\u5168\u80FD\u7248\uFF08SUITE\uFF09"
+};
+var EDITION_LABEL_EN = {
+  cad: "CAD",
+  cae: "CAE",
+  eda: "EDA",
+  ia: "Industrial Automation (IA)",
+  trio: "R&D Trio (TRIO)",
+  suite: "All-in-One Suite (SUITE)"
+};
+function buildEditionInstallGuide(targetEdition, primaryHost, installedEdition) {
+  const targetSpec = EDITION_SPECS[targetEdition];
+  const slug = targetSpec.slug;
+  const targetZh = EDITION_LABEL_ZH[targetEdition];
+  const targetEn = EDITION_LABEL_EN[targetEdition];
+  const oldSlug = installedEdition ? EDITION_SPECS[installedEdition].slug : "\u65E7\u7248\u672C\u63D2\u4EF6";
+  const oldSlugEn = installedEdition ? EDITION_SPECS[installedEdition].slug : "the other edition plugin";
+  const host = primaryHost ?? "generic";
+  let hostNameZh = "\u5F53\u524D\u5BA2\u6237\u7AEF";
+  let hostNameEn = "Current Host";
+  let copyCommand;
+  let stepsZh;
+  let stepsEn;
+  if (host === "workbuddy") {
+    hostNameZh = "WorkBuddy \u684C\u9762\u7AEF";
+    hostNameEn = "WorkBuddy Desktop";
+    copyCommand = `/plugin install ${slug}`;
+    stepsZh = [
+      `1. \u5728 WorkBuddy \u5BF9\u8BDD\u6846\u76F4\u63A5\u53D1\u9001\uFF1A/plugin install ${slug}\uFF08\u82E5\u5C1A\u672A\u6DFB\u52A0\u5E02\u573A\uFF0C\u8BF7\u5148\u53D1\u9001 /plugin marketplace add Cai-aa/EngiAxis-Connector\uFF09\u3002`,
+      `2. \u5728 WorkBuddy \u63D2\u4EF6\u5217\u8868\u4E2D\u7981\u7528\u6216\u5378\u8F7D\u5F53\u524D\u7684 ${oldSlug}\uFF0C\u5E76\u5173\u95ED\u5F53\u524D\u65E7\u5DE5\u4F5C\u533A\u6807\u7B7E\u9875\u3002`,
+      `3. \u53D1\u9001 /connector \u6253\u5F00\u65B0\u7684 ${targetZh} \u7248\u5DE5\u4F5C\u533A\uFF0C\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. In WorkBuddy chat, send: /plugin install ${slug} (if the marketplace is not added yet, run /plugin marketplace add Cai-aa/EngiAxis-Connector first).`,
+      `2. Disable or uninstall ${oldSlugEn} in WorkBuddy Plugins and close the old workspace tab.`,
+      `3. Run /connector to open the ${targetEn} edition workspace and activate your license key there.`
+    ];
+  } else if (host === "dsh") {
+    hostNameZh = "DeepSeek Harness";
+    hostNameEn = "DeepSeek Harness";
+    copyCommand = slug;
+    stepsZh = [
+      `1. \u70B9\u51FB\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\uFF0C\u5148\u5378\u8F7D\u6216\u7981\u7528\u5F53\u524D\u7684 ${oldSlug}\uFF08\u540C\u4E00\u53F0\u7535\u8111\u4EC5\u4FDD\u7559 1 \u4E2A EngiAxis \u7248\u672C\uFF0C\u907F\u514D\u547D\u540D\u7A7A\u95F4\u51B2\u7A81\uFF09\u3002`,
+      `2. \u70B9\u51FB\u53F3\u4E0A\u89D2\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\uFF0C\u8F93\u5165\u5305\u540D ${slug} \u5B8C\u6210\u5B89\u88C5\uFF08\u5982\u521A\u53D1\u7248 24 \u5C0F\u65F6\u5185\u53EF\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7\u6216\u4F7F\u7528 Releases \u79BB\u7EBF\u5305\uFF09\u3002`,
+      `3. \u91CD\u542F DeepSeek Harness \u540E\u6253\u5F00\u5DE6\u4FA7\u300CEngiAxis \u8FDE\u63A5\u5668\u300D\uFF0C\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. Open Plugins in the left sidebar and disable or uninstall ${oldSlugEn} first (keep only ONE EngiAxis edition enabled).`,
+      `2. Click "+ Add Plugin" and install ${slug} (or install from the offline *-dsh-bundle.zip).`,
+      `3. Restart DeepSeek Harness, open EngiAxis Connector, and activate your license key.`
+    ];
+  } else if (host === "chatgpt") {
+    hostNameZh = "ChatGPT \u684C\u9762\u7AEF / Codex";
+    hostNameEn = "ChatGPT Desktop / Codex";
+    copyCommand = "Cai-aa/EngiAxis-Connector";
+    stepsZh = [
+      `1. \u6253\u5F00\u300C\u63D2\u4EF6 (Plugins)\u300D\uFF0C\u5728\u5DF2\u6DFB\u52A0\u7684 engiaxis-connector \u5E02\u573A\u4E2D\u627E\u5230 ${slug}\uFF08${targetZh} \u7248\uFF09\u5E76\u70B9\u51FB + \u5B89\u88C5\u3002`,
+      `2. \u82E5\u5C1A\u672A\u6DFB\u52A0\u5E02\u573A\uFF0C\u70B9\u300C\u6DFB\u52A0 \u2192 \u6DFB\u52A0\u63D2\u4EF6\u5E02\u573A\u300D\u586B\u5165 Cai-aa/EngiAxis-Connector\uFF08\u8FDE\u4E0D\u901A\u65F6\u6539\u7528\u52A0\u901F\u955C\u50CF https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git\uFF09\u3002`,
+      `3. \u505C\u7528\u65E7\u7248 ${oldSlug}\uFF0C\u5C06\u65B0\u7684 ${targetZh} \u7248\u56FA\u5B9A\u5230\u5DE6\u4FA7\u680F\u5E76\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. Open Plugins, locate ${slug} (${targetEn} Edition) in the engiaxis-connector marketplace, and click + to install.`,
+      `2. If the marketplace is not added yet, click Add \u2192 Add Plugin Marketplace and enter Cai-aa/EngiAxis-Connector.`,
+      `3. Disable ${oldSlugEn}, pin the new ${targetEn} edition to the sidebar, and activate your license key.`
+    ];
+  } else if (host === "antigravity") {
+    hostNameZh = "Antigravity 2.0";
+    hostNameEn = "Antigravity 2.0";
+    copyCommand = "https://github.com/Cai-aa/EngiAxis-Connector/releases";
+    stepsZh = [
+      `1. \u524D\u5F80 GitHub Releases\uFF08https://github.com/Cai-aa/EngiAxis-Connector/releases\uFF09\u4E0B\u8F7D ${slug} \u5BF9\u5E94\u7684 *-antigravity.zip \u79BB\u7EBF\u5305\u5E76\u89E3\u538B\u3002`,
+      `2. \u5728\u89E3\u538B\u76EE\u5F55\u53F3\u952E\u8FD0\u884C install.ps1\uFF08macOS / Linux \u8FD0\u884C bash ./install.sh\uFF09\uFF0C\u6216\u628A\u538B\u7F29\u5305\u8DEF\u5F84\u53D1\u7ED9 Agent \u81EA\u52A8\u5B89\u88C5\u3002`,
+      `3. \u91CD\u542F Antigravity \u540E\u6253\u5F00\u53F3\u4FA7\u8F85\u52A9\u9762\u677F\u7684 ${targetZh} \u7248\u5DE5\u4F5C\u533A\uFF0C\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. Download ${slug}-v*-antigravity.zip from GitHub Releases (https://github.com/Cai-aa/EngiAxis-Connector/releases) and unzip it.`,
+      `2. Run install.ps1 (or bash ./install.sh on macOS/Linux) from the extracted folder.`,
+      `3. Restart Antigravity, open the ${targetEn} edition panel, and activate your license key.`
+    ];
+  } else if (host === "doubao") {
+    hostNameZh = "\u8C46\u5305\u684C\u9762\u7AEF";
+    hostNameEn = "Doubao Desktop";
+    copyCommand = `--registry=https://registry.npmmirror.com -y ${slug}`;
+    stepsZh = [
+      `1. \u6253\u5F00\u8C46\u5305\u300C\u8FDE\u63A5\u5668 \u2192 \u6DFB\u52A0/\u7BA1\u7406\u8FDE\u63A5\u5668 \u2192 \u65B0\u5EFA\u81EA\u5B9A\u4E49\u8FDE\u63A5\u5668\u300D\uFF0C\u5C06\u4F20\u8F93\u7C7B\u578B\u5207\u6362\u4E3A STDIO\u3002`,
+      `2. \u670D\u52A1\u5668\u540D\u79F0\u586B ${slug}\uFF0C\u547D\u4EE4\u586B npx.cmd\uFF08macOS / Linux \u586B npx\uFF09\uFF0C\u53C2\u6570\u586B --registry=https://registry.npmmirror.com -y ${slug}\uFF0C\u73AF\u5883\u53D8\u91CF\u7559\u7A7A\u4FDD\u5B58\uFF08\u6216\u4E0B\u8F7D *-doubao.zip \u8FD0\u884C Install-Doubao.ps1\uFF09\u3002`,
+      `3. \u5173\u95ED\u65E7\u7248\u8FDE\u63A5\u5668\u5F00\u5173\u5E76\u5F00\u542F ${slug}\uFF0C\u6253\u5F00\u9762\u677F\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. Open Doubao Connectors \u2192 New Custom Connector and switch Transport to STDIO.`,
+      `2. Set name to ${slug}, command to npx.cmd (or npx on macOS/Linux), args to --registry=https://registry.npmmirror.com -y ${slug}, leave env empty, and save.`,
+      `3. Turn off ${oldSlugEn}, enable ${slug}, open the panel, and activate your license key.`
+    ];
+  } else {
+    copyCommand = slug;
+    stepsZh = [
+      `1. \u8BF7\u524D\u5F80\u5BF9\u5E94\u5BA2\u6237\u7AEF\u7684\u63D2\u4EF6\u5E02\u573A\u6216 GitHub Releases\uFF08https://github.com/Cai-aa/EngiAxis-Connector/releases\uFF09\u5B89\u88C5 ${targetZh} \u7248\u672C\u63D2\u4EF6\uFF08${slug}\uFF09\u3002`,
+      `2. \u505C\u7528\u6216\u5378\u8F7D\u65E7\u7248\u63D2\u4EF6\u540E\uFF0C\u6253\u5F00 ${targetZh} \u7248\u5DE5\u4F5C\u533A\u91CD\u65B0\u8F93\u5165\u8BE5\u5361\u5BC6\u6FC0\u6D3B\u3002`
+    ];
+    stepsEn = [
+      `1. Install the ${targetEn} edition plugin (${slug}) from your client marketplace or GitHub Releases.`,
+      `2. Disable or remove ${oldSlugEn}, open the ${targetEn} edition panel, and activate your license key.`
+    ];
+  }
+  return {
+    targetEdition,
+    targetSlug: slug,
+    host,
+    ...copyCommand ? { copyCommand } : {},
+    stepsZh,
+    stepsEn,
+    fullZh: `\u8BF7\u5B89\u88C5 ${targetZh} \u7248\u672C\u7684\u63D2\u4EF6\uFF08${slug}\uFF09\uFF0C${hostNameZh}\u5B89\u88C5\u6B65\u9AA4\uFF1A
+${stepsZh.join("\n")}`,
+    fullEn: `Please install the ${targetEn} edition plugin (${slug}). ${hostNameEn} steps:
+${stepsEn.join("\n")}`
+  };
 }
 async function activateLicenseInput(rawInput, options) {
   const trimmed = rawInput.trim();
@@ -5009,6 +5139,24 @@ async function activateLicenseInput(rawInput, options) {
     if (!response.ok || body.ok !== true || typeof body.licenseKey !== "string") {
       const serverCode = typeof body.code === "string" ? body.code : "server-error";
       const serverMsg = typeof body.message === "string" ? body.message : `\u5361\u5BC6\u6FC0\u6D3B\u5931\u8D25\uFF08HTTP ${response.status}\uFF09\u3002`;
+      if (serverCode === "edition-not-covered" || /无法激活.+版本插件/u.test(serverMsg)) {
+        const msgEditionMatch = /属于\s*(CAD|CAE|EDA|IA|TRIO|SUITE)\s*版本/i.exec(serverMsg);
+        const parsedFromMsg = msgEditionMatch?.[1] && isEditionId(msgEditionMatch[1].toLowerCase()) ? msgEditionMatch[1].toLowerCase() : null;
+        const targetEdition = parsedFromMsg ?? parseRedeemCodeEdition(code);
+        if (targetEdition) {
+          const guide = buildEditionInstallGuide(targetEdition, options.primaryHost, options.edition);
+          return {
+            ok: false,
+            code: serverCode,
+            message: `${serverMsg}${guide.fullZh}`,
+            licenseEdition: targetEdition,
+            ...options.edition ? { installedEdition: options.edition } : {},
+            installGuideZh: `${serverMsg}${guide.fullZh}`,
+            installGuideEn: `This redeem code is for the ${EDITION_LABEL_EN[targetEdition]} edition and cannot activate the ${(options.edition ?? "current").toUpperCase()} plugin. ${guide.fullEn}`,
+            ...guide.copyCommand ? { copyCommand: guide.copyCommand } : {}
+          };
+        }
+      }
       return {
         ok: false,
         code: serverCode,
@@ -5039,6 +5187,22 @@ async function activateLicenseInput(rawInput, options) {
       ok: false,
       code: verified.code,
       message: verified.message
+    };
+  }
+  if (options.edition && !editionCoversEdition(verified.payload.edition, options.edition)) {
+    const targetEdition = verified.payload.edition;
+    const guide = buildEditionInstallGuide(targetEdition, options.primaryHost, options.edition);
+    const baseZh = `\u8BE5\u79BB\u7EBF\u6388\u6743\u7801\u5C5E\u4E8E ${targetEdition.toUpperCase()} \u7248\u672C\uFF0C\u65E0\u6CD5\u6FC0\u6D3B ${options.edition.toUpperCase()} \u7248\u672C\u63D2\u4EF6\u3002`;
+    const baseEn = `This offline license belongs to the ${EDITION_LABEL_EN[targetEdition]} edition and cannot activate the ${options.edition.toUpperCase()} plugin.`;
+    return {
+      ok: false,
+      code: "edition-not-covered",
+      message: `${baseZh}${guide.fullZh}`,
+      licenseEdition: targetEdition,
+      installedEdition: options.edition,
+      installGuideZh: `${baseZh}${guide.fullZh}`,
+      installGuideEn: `${baseEn} ${guide.fullEn}`,
+      ...guide.copyCommand ? { copyCommand: guide.copyCommand } : {}
     };
   }
   const savedPath = saveStoredLicenseKey(options.homeDir, trimmed);
@@ -14172,7 +14336,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.49";
+var CONNECTOR_VERSION = "1.6.50";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -16880,8 +17044,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       padding: 8px 11px;
       border-radius: 9px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.55;
+      white-space: pre-line;
       word-break: break-word;
+    }
+    .lic-feedback-actions {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .lic-feedback.hidden { display: none; }
     .lic-feedback.busy {
@@ -23324,7 +23496,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
-      function setLicenseFeedback(el, kind, message) {
+      function setLicenseFeedback(el, kind, message, extra) {
         if (!el) return;
         if (!message) {
           el.className = 'lic-feedback hidden';
@@ -23332,7 +23504,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           return;
         }
         el.className = 'lic-feedback ' + kind;
-        el.textContent = message;
+        const copyCmd = extra && typeof extra.copyCommand === 'string' ? extra.copyCommand.trim() : '';
+        if (copyCmd) {
+          el.innerHTML = '<div>' + esc(message) + '</div>'
+            + '<div class="lic-feedback-actions">'
+            + '<button type="button" class="btn sm" data-lic-copy-cmd="' + esc(copyCmd) + '">'
+            + esc(isZh ? ('\u590D\u5236\u5B89\u88C5\u547D\u4EE4\uFF1A' + copyCmd) : ('Copy install command: ' + copyCmd))
+            + '</button>'
+            + '</div>';
+          const copyBtn = el.querySelector('[data-lic-copy-cmd]');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+              copyTextWithToast(copyCmd, isZh ? '\u5DF2\u590D\u5236\u5B89\u88C5\u547D\u4EE4' : 'Install command copied');
+            });
+          }
+        } else {
+          el.textContent = message;
+        }
       }
 
       async function handleActivate(inputEl, btnEl, feedbackEl) {
@@ -23349,9 +23537,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         try {
           const res = await callTool('connector_activate_license', { license_key: key });
           if (res.isError || !res.data || !res.data.ok) {
-            const msg = (res.data && res.data.message) || 'License activation failed';
-            setLicenseFeedback(feedbackEl, 'err', msg);
-            toast(msg);
+            const msg = (res.data && (isZh ? (res.data.installGuideZh || res.data.message) : (res.data.installGuideEn || res.data.message)))
+              || 'License activation failed';
+            const copyCommand = res.data && typeof res.data.copyCommand === 'string' ? res.data.copyCommand : '';
+            setLicenseFeedback(feedbackEl, 'err', msg, copyCommand ? { copyCommand: copyCommand } : null);
+            const firstLine = String(msg).split(/\\r?\\n/)[0] || msg;
+            toast(firstLine);
             appendLog('\u6388\u6743\u6FC0\u6D3B\u5931\u8D25: ' + msg);
           } else {
             inputEl.value = '';
@@ -29613,6 +29804,7 @@ var ConnectorMcpServer = class {
       const outcome = await activateLicenseInput(key, {
         homeDir: this.config.homeDir,
         edition: this.config.edition,
+        primaryHost: this.resolvePrimaryHost(),
         publicKeyPem: this.config.publicKeyPem,
         activationApiUrl: this.config.activationApiUrl
       });
