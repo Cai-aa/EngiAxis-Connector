@@ -17658,7 +17658,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.7.1";
+var CONNECTOR_VERSION = "1.7.2";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -24148,7 +24148,6 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       function enrichErrorForDisplay(rawMsg, softwareId) {
         const raw = String(rawMsg || '').trim();
-        const isZh = lang === 'zh';
         if (softwareId === 'creo' || /XToolkitBusy|PRO_TK_BUSY|pfcasync.jar|CREOSON|pro_comm_msg/i.test(raw)) {
           if (/XToolkitBusy|PRO_TK_BUSY|ToolkitBusy/i.test(raw) && raw.indexOf('XToolkitBusy\uFF09\uFF1A') === -1 && raw.indexOf('Creo is currently busy (XToolkitBusy):') === -1) {
             const hint = isZh
@@ -24175,13 +24174,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       }
 
       function showErrorBanner(rawMsg, ctx) {
+        try {
         const el = document.getElementById('errorBanner');
         if (!el) {
           toast(String(rawMsg || ''));
           return;
         }
         const opts = ctx || {};
-        const isZh = lang === 'zh';
         const swId = opts.softwareId ? String(opts.softwareId) : '';
         const action = opts.action ? String(opts.action) : '';
         const enriched = enrichErrorForDisplay(rawMsg, swId);
@@ -24248,6 +24247,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (toastEl) toastEl.classList.remove('show');
         el.classList.remove('expanded');
         el.classList.add('show');
+        } catch {
+          try { toast(String(rawMsg || '')); } catch {}
+        }
       }
 
       function appendLog(msg) {
@@ -30690,7 +30692,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             rawText,
           ].filter(function (line, idx) { return idx === 3 || Boolean(line); }).join('\\n');
           copyTextWithFallback(diag, function () {
-            toast(lang === 'zh' ? '\u5DF2\u590D\u5236\u5B8C\u6574\u9519\u8BEF\u4FE1\u606F' : 'Full error copied');
+            toast(isZh ? '\u5DF2\u590D\u5236\u5B8C\u6574\u9519\u8BEF\u4FE1\u606F' : 'Full error copied');
           });
           return;
         }
@@ -30712,15 +30714,15 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             activeErrorBannerState.expanded = !activeErrorBannerState.expanded;
             el.classList.toggle('expanded', activeErrorBannerState.expanded);
             expandBtn.textContent = activeErrorBannerState.expanded
-              ? (lang === 'zh' ? '\u6536\u8D77\u8BE6\u60C5' : 'Hide Details')
-              : (lang === 'zh' ? '\u5C55\u5F00\u8BE6\u60C5' : 'Expand Details');
+              ? (isZh ? '\u6536\u8D77\u8BE6\u60C5' : 'Hide Details')
+              : (isZh ? '\u5C55\u5F00\u8BE6\u60C5' : 'Expand Details');
           });
         }
         if (copyBtn) {
           copyBtn.addEventListener('click', function () {
             if (!activeErrorBannerState) return;
             copyTextWithFallback(activeErrorBannerState.fullDiagnostics, function () {
-              toast(lang === 'zh' ? '\u5DF2\u590D\u5236\u5B8C\u6574\u8BCA\u65AD\u4FE1\u606F' : 'Full diagnostics copied');
+              toast(isZh ? '\u5DF2\u590D\u5236\u5B8C\u6574\u8BCA\u65AD\u4FE1\u606F' : 'Full diagnostics copied');
             });
           });
         }
