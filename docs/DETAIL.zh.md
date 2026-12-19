@@ -1,9 +1,9 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
 
-> 版本 `v1.6.53` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.7.0` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 > ⚠️ **单版本安装提醒**：同一台电脑的 DeepSeek Harness **仅需安装并启用 1 个版本**（全能版 `suite` 已覆盖全部单科功能，三合一 `trio` 已覆盖 CAD/CAE/EDA）。请勿同时启用多个 `engiaxis-connector-*` 版本，否则会报 `locale namespace "engiaxis.connector"` 命名空间冲突。
-> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.6.53` 即可立即安装最新版（或使用 Releases 离线包）。
+> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.7.0` 即可立即安装最新版（或使用 Releases 离线包）。
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与软件授权管理。
 
@@ -15,7 +15,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 - **内置 Agent 工具与工程 Skill**：进程内直接提供 `connector_status`、`connector_setup`、`connector_probe`、`connector_toggle`、`connector_uninstall`、`connector_list_cases`、`connector_get_case_prompt`、`connector_sync_host` 及配套领域规范 Skill。
 - **软件授权支持**：支持在线兑换卡密（`EA-...`，激活后自动签发本机永久离线授权）与离线 Ed25519 授权码（`EA1.xxx`）。
 
-## 支持软件清单（已接入 23 款 / 共 29 款）
+## 支持软件清单（已接入 24 款 / 共 30 款）
 
 | 工程软件 | 适配器 ID | 领域 | 状态 | 说明 |
 | :--- | :--- | :---: | :---: | :--- |
@@ -30,6 +30,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 | **Abaqus** (Abaqus) | `abaqus` | CAE | 已接入 | 非线性结构有限元 |
 | **Ansys Workbench** (Ansys Workbench) | `ansys-workbench` | CAE | 已接入 | 结构热力协同仿真 |
 | **Ansys Fluent** (Ansys Fluent) | `ansys-fluent` | CAE | 已接入 | 通用计算流体力学 |
+| **Ansys ICEM CFD** (Ansys ICEM CFD) | `ansys-icem` | CAE | 已接入 | 六面体与流体网格划分 |
 | **Ansys Electronics Desktop (AEDT)** (Ansys Electronics Desktop) | `ansys-aedt` | CAE | 已接入 | 高频电磁与电机仿真 |
 | **COMSOL Multiphysics** (COMSOL Multiphysics) | `comsol` | CAE | 已接入 | 多物理场耦合仿真 |
 | **CST Studio Suite** (CST Studio Suite) | `cst` | CAE | 已接入 | 全波电磁与天线仿真 |

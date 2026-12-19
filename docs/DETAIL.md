@@ -1,9 +1,9 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.6.53` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.7.0` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 > ⚠️ **Single-Edition Notice**: Install and enable **only ONE** `engiaxis-connector-*` edition per DeepSeek Harness profile (e.g. `suite` already includes all CAD / CAE / EDA / IA adapters). Enabling multiple editions simultaneously causes a `locale namespace "engiaxis.connector"` collision.
-> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.6.53` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
+> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.7.0` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -15,7 +15,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (23 Ready / 29 Total)
+## Supported Engineering Software (24 Ready / 30 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -30,6 +30,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **Abaqus** | `abaqus` | CAE | Ready | Nonlinear structural FEA |
 | **Ansys Workbench** | `ansys-workbench` | CAE | Ready | Structural, modal, and thermal FEA |
 | **Ansys Fluent** | `ansys-fluent` | CAE | Ready | General-purpose fluid dynamics (CFD) |
+| **Ansys ICEM CFD** | `ansys-icem` | CAE | Ready | Hexahedral and CFD mesh generation |
 | **Ansys Electronics Desktop** | `ansys-aedt` | CAE | Ready | 3D electromagnetics and motor CAE |
 | **COMSOL Multiphysics** | `comsol` | CAE | Ready | Coupled multiphysics simulation |
 | **CST Studio Suite** | `cst` | CAE | Ready | Full-wave EM and antenna analysis |

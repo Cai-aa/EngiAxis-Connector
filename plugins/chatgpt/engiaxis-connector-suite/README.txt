@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
-SKU: EA-CONN-SUITE | Version: v1.6.53 | Target: chatgpt-desktop
+SKU: EA-CONN-SUITE | Version: v1.7.0 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -16,6 +16,7 @@ Included Engineering Software Adapters:
   - Abaqus (Abaqus) [abaqus]
   - Ansys Workbench (Ansys Workbench) [ansys-workbench]
   - Ansys Fluent (Ansys Fluent) [ansys-fluent]
+  - Ansys ICEM CFD (Ansys ICEM CFD) [ansys-icem]
   - Ansys Electronics Desktop (Ansys Electronics Desktop (AEDT)) [ansys-aedt]
   - COMSOL Multiphysics (COMSOL Multiphysics) [comsol]
   - CST Studio Suite (CST Studio Suite) [cst]

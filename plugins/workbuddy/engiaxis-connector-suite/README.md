@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.6.53` · SKU `EA-CONN-SUITE`
+EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.7.0` · SKU `EA-CONN-SUITE`
 
 ## Features / 核心特性
 
@@ -39,7 +39,7 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · 
 .\Install-WorkBuddy.ps1 -OpenWizard
 ```
 
-## Supported Engineering Software (29)
+## Supported Engineering Software (30)
 
 - **SolidWorks** (SolidWorks) — `solidworks`
 - **CATIA V5** (CATIA V5) — `catia`
@@ -52,6 +52,7 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · 
 - **Abaqus** (Abaqus) — `abaqus`
 - **Ansys Workbench** (Ansys Workbench) — `ansys-workbench`
 - **Ansys Fluent** (Ansys Fluent) — `ansys-fluent`
+- **Ansys ICEM CFD** (Ansys ICEM CFD) — `ansys-icem`
 - **Ansys Electronics Desktop** (Ansys Electronics Desktop (AEDT)) — `ansys-aedt`
 - **COMSOL Multiphysics** (COMSOL Multiphysics) — `comsol`
 - **CST Studio Suite** (CST Studio Suite) — `cst`

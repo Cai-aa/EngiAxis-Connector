@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAE Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · CAE 版 · `v1.6.53` · SKU `EA-CONN-CAE`
+EngiAxis 工程连接器 · CAE 版 · `v1.7.0` · SKU `EA-CONN-CAE`
 
 ## 核心特性 / Features
 
@@ -74,11 +74,12 @@ bash ./install.sh
 - **方式 A（零门槛固定标签页）**：在豆包本地任务会话中让 AI 调用 `connector_open_ui`，直接点击返回的固定链接（或粘贴脚本输出的 `Fixed UI URL` 到豆包标签页），右键标签页选择 **「固定标签页」**。
 - **方式 B（右上角图标 · 原生右侧边栏）**：在豆包地址栏输入 `chrome://extensions`（或 `doubao://extensions`）→ 打开右上角 **开发者模式** → 点击 **加载已解压的扩展程序** → 选择本目录下的 `doubao-extension` 文件夹 → 点击工具栏 **EngiAxis 图标** 即可从右侧滑出工作区。
 
-## 支持的工程软件 (13)
+## 支持的工程软件 (14)
 
 - **Abaqus** (Abaqus) — `abaqus`
 - **Ansys Workbench** (Ansys Workbench) — `ansys-workbench`
 - **Ansys Fluent** (Ansys Fluent) — `ansys-fluent`
+- **Ansys ICEM CFD** (Ansys ICEM CFD) — `ansys-icem`
 - **Ansys Electronics Desktop** (Ansys Electronics Desktop (AEDT)) — `ansys-aedt`
 - **COMSOL Multiphysics** (COMSOL Multiphysics) — `comsol`
 - **CST Studio Suite** (CST Studio Suite) — `cst`

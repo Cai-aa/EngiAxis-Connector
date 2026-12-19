@@ -1,13 +1,14 @@
 ====================================================================
 EngiAxis Connector — CAE Edition
 EngiAxis 工程连接器 · CAE 版
-SKU: EA-CONN-CAE | Version: v1.6.53 | Target: workbuddy
+SKU: EA-CONN-CAE | Version: v1.7.0 | Target: workbuddy
 ====================================================================
 
 Included Engineering Software Adapters:
   - Abaqus (Abaqus) [abaqus]
   - Ansys Workbench (Ansys Workbench) [ansys-workbench]
   - Ansys Fluent (Ansys Fluent) [ansys-fluent]
+  - Ansys ICEM CFD (Ansys ICEM CFD) [ansys-icem]
   - Ansys Electronics Desktop (Ansys Electronics Desktop (AEDT)) [ansys-aedt]
   - COMSOL Multiphysics (COMSOL Multiphysics) [comsol]
   - CST Studio Suite (CST Studio Suite) [cst]

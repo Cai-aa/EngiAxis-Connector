@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAE Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · CAE 版 · `v1.6.53` · SKU `EA-CONN-CAE`
+EngiAxis 工程连接器 · CAE 版 · `v1.7.0` · SKU `EA-CONN-CAE`
 
 ## Features / 核心特性
 
@@ -39,11 +39,12 @@ EngiAxis 工程连接器 · CAE 版 · `v1.6.53` · SKU `EA-CONN-CAE`
 .\Install-WorkBuddy.ps1 -OpenWizard
 ```
 
-## Supported Engineering Software (13)
+## Supported Engineering Software (14)
 
 - **Abaqus** (Abaqus) — `abaqus`
 - **Ansys Workbench** (Ansys Workbench) — `ansys-workbench`
 - **Ansys Fluent** (Ansys Fluent) — `ansys-fluent`
+- **Ansys ICEM CFD** (Ansys ICEM CFD) — `ansys-icem`
 - **Ansys Electronics Desktop** (Ansys Electronics Desktop (AEDT)) — `ansys-aedt`
 - **COMSOL Multiphysics** (COMSOL Multiphysics) — `comsol`
 - **CST Studio Suite** (CST Studio Suite) — `cst`

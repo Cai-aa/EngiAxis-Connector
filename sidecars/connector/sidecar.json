@@ -6,12 +6,12 @@
   "env": {
     "ENGIAXIS_EDITION": "suite",
     "ENGIAXIS_PRIMARY_HOST": "antigravity",
-    "ENGIAXIS_CONNECTOR_VERSION": "1.6.53",
+    "ENGIAXIS_CONNECTOR_VERSION": "1.7.0",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",
   "display_name": "EngiAxis Connector",
-  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 29 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false
