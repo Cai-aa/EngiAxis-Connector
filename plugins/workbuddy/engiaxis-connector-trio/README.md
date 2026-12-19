@@ -1,6 +1,6 @@
 # EngiAxis Connector — Trio Edition (CAD + CAE + EDA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.52` · SKU `EA-CONN-TRIO`
+EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.53` · SKU `EA-CONN-TRIO`
 
 ## Features / 核心特性
 
@@ -12,14 +12,24 @@ EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.6.52`
 
 ## Quick Install / 快速安装
 
-### Method 1: WorkBuddy Plugin Marketplace (Recommended)
+> **Desktop Client Required / 必须使用桌面端**：Install inside **WorkBuddy Desktop** (not a web browser tab).
 
-In WorkBuddy Desktop / CodeBuddy, add the marketplace or import this plugin folder containing `.codebuddy-plugin/plugin.json`:
+### Method 1: WorkBuddy Plugin Marketplace (Recommended / 推荐)
 
+**重要：以下两条命令必须分两次依次发送，切勿合并在同一条消息中；安装完成后重启 WorkBuddy：**
+**Important: Send these two commands as two separate messages in order (do NOT paste both in one message), then restart WorkBuddy:**
+
+1. First message / 第 1 条消息：
 ```text
 /plugin marketplace add Cai-aa/EngiAxis-Connector
+```
+2. Second message (after step 1 completes) / 第 2 条消息（等第 1 步完成后再发）：
+```text
 /plugin install engiaxis-connector-trio
 ```
+3. **Restart WorkBuddy Desktop / 重启 WorkBuddy 桌面端**，then send `/engiaxis-connector-trio:connector` to open the panel.
+
+> Exact edition package names / 精确版本包名：`engiaxis-connector-cad` / `engiaxis-connector-cae` / `engiaxis-connector-eda` / `engiaxis-connector-ia` / `engiaxis-connector-trio` / `engiaxis-connector-suite`.
 
 ### Method 2: One-Click PowerShell / Shell Script
 

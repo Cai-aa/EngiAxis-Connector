@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAE Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · CAE 版 · `v1.6.52` · SKU `EA-CONN-CAE`
+EngiAxis 工程连接器 · CAE 版 · `v1.6.53` · SKU `EA-CONN-CAE`
 
 ## 核心特性 / Features
 
@@ -14,6 +14,8 @@ EngiAxis 工程连接器 · CAE 版 · `v1.6.52` · SKU `EA-CONN-CAE`
 
 ## 快速安装 / Quick Install
 
+> **重要前提（桌面端客户端）**：本机工程软件桥接仅支持 **豆包桌面端客户端（本地电脑模式）**，不支持在浏览器网页版豆包中安装使用。
+
 ### 方式 A：`npx` 免下载接入（最简单，无需解压 ZIP，需本机已装 Node.js）
 
 > 请确认处于 **豆包电脑版 · 本地电脑模式**（豆包限制自定义 STDIO 连接器仅在本地电脑生效）。
@@ -23,11 +25,16 @@ EngiAxis 工程连接器 · CAE 版 · `v1.6.52` · SKU `EA-CONN-CAE`
 3. **传输类型**：从默认的 `HTTP` 切换为 **`STDIO`**。
 4. **命令**：Windows 填 `npx.cmd`（或 `npx`），macOS / Linux 填 `npx`。
 5. **参数**：
-   - 国际网络：`-y engiaxis-connector-cae`
-   - 中国大陆镜像加速（推荐）：`--registry=https://registry.npmmirror.com -y engiaxis-connector-cae`
+   - 正常网络环境：`-y engiaxis-connector-cae`
+   - 国内直连镜像加速（推荐）：`--registry=https://registry.npmmirror.com -y engiaxis-connector-cae`
    - 每次自动拉最新版可写为：`engiaxis-connector-cae@latest`
 6. **环境变量**：**全部留空**，点 **「保存」** 并在对话框下方的连接器菜单开启开关即可。
 7. 在豆包对话里说 **「打开 EngiAxis 软件连接面板」**，点击返回的固定链接（`http://127.0.0.1:48766/?token=...`），右键「固定标签页」常驻。
+
+### 日常使用说明 / Daily Usage（配置一次，长期可用）
+
+- **无需为每个新任务重新连接**：在豆包桌面端配置并启用一次后，连接器即保持可用状态。
+- **标准操作流**：先打开电脑上的目标工程软件（如 SolidWorks、Creo、Ansys、KiCad 等），再直接在豆包对话框描述工程需求即可；切换软件或开启新对话无需重新配置连接器。
 
 ### 方式 B：离线压缩包一键安装（含原生右侧边栏扩展，离线环境推荐）
 

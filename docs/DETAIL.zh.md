@@ -1,15 +1,15 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
 
-> 版本 `v1.6.52` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.6.53` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 > ⚠️ **单版本安装提醒**：同一台电脑的 DeepSeek Harness **仅需安装并启用 1 个版本**（全能版 `suite` 已覆盖全部单科功能，三合一 `trio` 已覆盖 CAD/CAE/EDA）。请勿同时启用多个 `engiaxis-connector-*` 版本，否则会报 `locale namespace "engiaxis.connector"` 命名空间冲突。
-> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.6.52` 即可立即安装最新版（或使用 Releases 离线包）。
+> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.6.53` 即可立即安装最新版（或使用 Releases 离线包）。
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与软件授权管理。
 
 ## 核心功能
 
-- **原生侧边栏工作区**：在 DeepSeek Harness 左侧导航栏新增 **EngiAxis 连接器** 入口，完整呈现「软件连接」「案例空间（16 个精选工程案例）」「授权激活与多宿主同步」。
+- **原生侧边栏工作区**：在 DeepSeek Harness 左侧导航栏新增 **EngiAxis 连接器** 入口，完整呈现「软件连接」「案例空间（19 个精选工程案例）」「授权激活与多宿主同步」。
 - **实时联动 `mcp-manager`**：一键配置自动隔离创建 Python/Node 运行环境、执行 stdio 工具握手探测，并通过带版本校验的 `mcp-manager` Settings 实时挂载，无需重启即可在对话中调用工程工具。
 - **一键发送到当前对话**：在案例空间解锁完整工程提示词后，可一键直发当前 DeepSeek Harness 会话执行并自动切换回对话界面。
 - **内置 Agent 工具与工程 Skill**：进程内直接提供 `connector_status`、`connector_setup`、`connector_probe`、`connector_toggle`、`connector_uninstall`、`connector_list_cases`、`connector_get_case_prompt`、`connector_sync_host` 及配套领域规范 Skill。
@@ -50,6 +50,8 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 | **CAXA 电子图板 (2D)** (CAXA 2D Exchange) | `caxa-cad-2d` | IA | 已接入 | 电气与装配二维图交换 |
 
 ## 快速开始
+
+> **在 DeepSeek Harness 桌面端添加插件**：点击左侧 **「插件」→「添加插件」→ 选择镜像**，输入精确版本包名 `engiaxis-connector-suite` 安装（本机工程软件桥接需在桌面端使用，无法安装在浏览器网页版中）。
 
 1. 点击 DeepSeek Harness 左侧边栏的 **EngiAxis 连接器** 图标打开工作区。
 2. 进入 **授权与设置**，粘贴激活兑换码（`EA-...`）或离线授权码（`EA1.xxx`）完成激活。

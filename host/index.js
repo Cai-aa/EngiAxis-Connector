@@ -4,6 +4,7 @@ import { dirname as dirname22, join as join22, resolve as resolve10 } from "node
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // packages/core/dist/editions.js
+var ALL_EDITIONS = ["cad", "cae", "eda", "ia", "trio", "suite"];
 var EDITION_SPECS = {
   cad: {
     id: "cad",
@@ -99,7 +100,7 @@ function editionCoversEdition(licenseEdition, requiredEdition) {
 }
 
 // packages/core/dist/catalog.js
-import { dirname, join } from "node:path";
+import { dirname, join, win32 } from "node:path";
 var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
@@ -109,17 +110,22 @@ var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industr
 var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
 var IA_CAXA_REPO = `https://github.com/${CAXA_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${CAXA_IA_PINNED_REVISION}/MCP`;
+function pathApiFor(filePath) {
+  return /^[a-zA-Z]:[\\/]|\\/.test(filePath) ? win32 : { dirname, join };
+}
 function tiaPortalRootFromExecutable(executable) {
   if (/Siemens\.Automation\.Portal\.exe$/iu.test(executable)) {
-    const binDir = dirname(executable);
-    return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
+    const p = pathApiFor(executable);
+    const binDir = p.dirname(executable);
+    return /[\\/]bin$/iu.test(binDir) ? p.dirname(binDir) : binDir;
   }
   return executable;
 }
 function caxaRootFromExecutable(executable) {
   if (/CDRAFT_M\.exe$/iu.test(executable)) {
-    const binDir = dirname(executable);
-    return /[\\/]Bin64$/iu.test(binDir) ? dirname(binDir) : binDir;
+    const p = pathApiFor(executable);
+    const binDir = p.dirname(executable);
+    return /[\\/]Bin64$/iu.test(binDir) ? p.dirname(binDir) : binDir;
   }
   return executable;
 }
@@ -129,38 +135,44 @@ function executableEnv(key, discoveredExecutable, transform) {
   return { [key]: transform ? transform(discoveredExecutable) : discoveredExecutable };
 }
 function comsolRootFromExecutable(executable) {
-  const binDir = dirname(executable);
-  return /[\\/]bin[\\/]win64$/iu.test(binDir) ? dirname(dirname(binDir)) : binDir;
+  const p = pathApiFor(executable);
+  const binDir = p.dirname(executable);
+  return /[\\/]bin[\\/]win64$/iu.test(binDir) ? p.dirname(p.dirname(binDir)) : binDir;
 }
 function adsRootFromExecutable(executable) {
-  const binDir = dirname(executable);
-  return /[\\/]bin$/iu.test(binDir) ? dirname(binDir) : binDir;
+  const p = pathApiFor(executable);
+  const binDir = p.dirname(executable);
+  return /[\\/]bin$/iu.test(binDir) ? p.dirname(binDir) : binDir;
 }
 function kicadCliFromExecutable(executable) {
   if (/kicad-cli(?:\.exe)?$/iu.test(executable))
     return executable;
+  const p = pathApiFor(executable);
   const cliName = executable.toLowerCase().endsWith(".exe") ? "kicad-cli.exe" : "kicad-cli";
-  return join(dirname(executable), cliName);
+  return p.join(p.dirname(executable), cliName);
 }
 function hyperworksRootFromExecutable(executable) {
   const match = executable.match(/^(.+?)[\\/](?:hwdesktop|hw|hm)[\\/]/iu);
-  return match?.[1] ?? dirname(executable);
+  return match?.[1] ?? pathApiFor(executable).dirname(executable);
 }
 function ansysRootFromExecutable(executable) {
   const match = executable.match(/^(.+?)[\\/](?:Framework|fluent)[\\/]/iu);
-  return match?.[1] ?? dirname(executable);
+  return match?.[1] ?? pathApiFor(executable).dirname(executable);
 }
 function aedtRootFromExecutable(executable) {
-  const dir = dirname(executable);
-  return /[\\/]Win64$/iu.test(dir) ? dirname(dir) : dir;
+  const p = pathApiFor(executable);
+  const dir = p.dirname(executable);
+  return /[\\/]Win64$/iu.test(dir) ? p.dirname(dir) : dir;
 }
 function cstRootFromExecutable(executable) {
-  const dir = dirname(executable);
-  return /[\\/]AMD64$/iu.test(dir) ? dirname(dir) : dir;
+  const p = pathApiFor(executable);
+  const dir = p.dirname(executable);
+  return /[\\/]AMD64$/iu.test(dir) ? p.dirname(dir) : dir;
 }
 function adamsRootFromExecutable(executable) {
-  const dir = dirname(executable);
-  return /[\\/]common$/iu.test(dir) ? dirname(dir) : dir;
+  const p = pathApiFor(executable);
+  const dir = p.dirname(executable);
+  return /[\\/]common$/iu.test(dir) ? p.dirname(dir) : dir;
 }
 function creoMajorVersionFromExecutable(executable) {
   if (!executable)
@@ -1398,6 +1410,115 @@ var CASE_CATALOG = [
     "fullPromptEn": "\u8BF7\u4F7F\u7528 solidworks_create_involute_spur_gear \u5728\u771F\u5B9E SolidWorks \u4E2D\u521B\u5EFA\u4E00\u4E2A\u539F\u751F\u3001\u53EF\u7F16\u8F91\u7684\u76F4\u9F7F\u8F6E\uFF1A\n\n- module_mm = 2\n- tooth_count = 24\n- pressure_angle_deg = 20\n- thickness_mm = 10\n- bore_diameter_mm = 10\n- output_path = <OUTPUT_DIR>/spur_gear_m2_z24.SLDPRT\n\n\u8981\u6C42\uFF1A\n1. \u4E0D\u5F97\u8C03\u7528\u65E7\u7248 solidworks_create_spur_gear \u6982\u5FF5\u76F4\u8FB9\u9F7F\u5DE5\u5177\u3002\n2. \u5B8C\u6210\u540E full rebuild\uFF0C\u5E76\u8BFB\u53D6\u6587\u6863\u8DEF\u5F84\u3001\u7279\u5F81\u6811\u3001\u5305\u56F4\u76D2\u548C\u4F53\u79EF\u3002\n3. \u5305\u56F4\u76D2 X/Y \u5E94\u63A5\u8FD1\u9F7F\u9876\u5706 52 mm\uFF0CZ \u5E94\u4E3A 10 mm\u3002\n4. \u68C0\u67E5 GearBlank\u3001GearAxis\u3001InvoluteToothSketch\u3001ToothBoss\u3001ToothCircularPattern\u3001BoreSketch\u3001BoreCut \u662F\u5426\u5B9E\u9645\u5B58\u5728\u3002\n5. RootFillet \u548C TipChamfer \u53EA\u6709\u5728\u7279\u5F81\u6811\u4E2D\u786E\u5B9E\u5B58\u5728\u4E14\u91CD\u5EFA\u6B63\u5E38\u65F6\u624D\u80FD\u6807\u8BB0\u6210\u529F\uFF1B\u5982\u679C\u665A\u7ED1\u5B9A COM \u5BBF\u4E3B\u4E0D\u652F\u6301\uFF0C\u5C31\u660E\u786E\u5199\u201C\u5B89\u5168\u8DF3\u8FC7\u201D\u3002\n6. \u62A5\u544A\u9F7F\u5F62\u7684\u5B9E\u9645\u8868\u8FBE\u65B9\u5F0F\u3002\u82E5\u4F7F\u7528 sampled polyline\uFF0C\u53EA\u80FD\u79F0\u4E3A\u6E10\u5F00\u7EBF\u91C7\u6837\u8FD1\u4F3C\uFF0C\u4E0D\u5F97\u79F0\u4E3A\u5236\u9020\u7EA7\u89E3\u6790\u9F7F\u5F62\u3002\n7. \u4FDD\u5B58\u539F\u751F SLDPRT\uFF0C\u5E76\u7528 PASS/FAIL/NOT VERIFIED \u8868\u683C\u4EA4\u4ED8\u3002"
   },
   {
+    "id": "sw-engineering-drawing",
+    "category": "cad",
+    "adapterIds": [
+      "solidworks"
+    ],
+    "softwares": [
+      "SolidWorks"
+    ],
+    "titleZh": "\u53C2\u6570\u5316\u8F74\u627F\u5EA7\u4E0E\u56FD\u6807\u4E8C\u7EF4\u5DE5\u7A0B\u56FE",
+    "titleEn": "Parametric Bearing Bracket & GB Engineering Drawing",
+    "subtitleZh": "\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21 \u2192 \u7B2C\u4E00\u89C6\u89D2\u4E09\u89C6\u56FE/\u5256\u89C6 \u2192 GD&T \u4E0E\u5C3A\u5BF8\u6807\u6CE8 \u2192 PDF/DWG \u4EA4\u4ED8",
+    "subtitleEn": "Native feature-tree model, first-angle views, section, GD&T, dimensions, and PDF/DWG delivery",
+    "difficultyZh": "\u5EFA\u6A21 + \u51FA\u56FE",
+    "difficultyEn": "Model + Drawing",
+    "stepsZh": "8 \u6B65 \xB7 \u7EA6 6 \u5206\u949F",
+    "stepsEn": "8 steps \xB7 ~6 min",
+    "deliverablesZh": [
+      ".SLDPRT + .SLDDRW",
+      "PDF / DWG",
+      "\u56FE\u7EB8\u68C0\u67E5\u62A5\u544A"
+    ],
+    "deliverablesEn": [
+      ".SLDPRT + .SLDDRW",
+      "PDF / DWG",
+      "Drawing audit report"
+    ],
+    "metricsZh": [
+      "A3 \u7B2C\u4E00\u89C6\u89D2",
+      "\u5256\u89C6 A-A + \u5C40\u90E8\u8BE6\u56FE",
+      "\u5C3A\u5BF8/GD&T/\u6807\u9898\u680F\u9A8C\u6536"
+    ],
+    "metricsEn": [
+      "A3 first-angle projection",
+      "Section A-A + detail view",
+      "Dimensions/GD&T/title-block audit"
+    ],
+    "workflow": [
+      {
+        "titleZh": "01 \xB7 \u4F1A\u8BDD\u4E0E\u6A21\u677F\u68C0\u67E5",
+        "titleEn": "01 \xB7 Session & template audit",
+        "detailZh": "\u68C0\u67E5\u6D3B\u52A8\u6587\u6863\u3001\u5355\u4F4D\u4E0E\u672C\u673A .drwdot/.sldbomtbt \u6A21\u677F\uFF0C\u5EFA\u7ACB\u72EC\u7ACB\u8F93\u51FA\u76EE\u5F55\u3002",
+        "detailEn": "Inspect the active document, units, local .drwdot/.sldbomtbt templates, and create an isolated output folder.",
+        "outputZh": "\u6A21\u677F\u6E05\u5355 + \u8F93\u51FA\u76EE\u5F55",
+        "outputEn": "Template inventory + output folder"
+      },
+      {
+        "titleZh": "02 \xB7 \u53C2\u6570\u5316\u96F6\u4EF6\u5EFA\u6A21",
+        "titleEn": "02 \xB7 Parametric part modeling",
+        "detailZh": "\u7528\u5168\u5C40\u53D8\u91CF\u9A71\u52A8\u5E95\u5EA7\u3001\u8F74\u627F\u51F8\u53F0\u3001H7 \u8F74\u5B54\u3001\u5B89\u88C5\u8170\u69FD\u548C\u52A0\u5F3A\u7B4B\uFF0C\u4FDD\u7559\u53EF\u7F16\u8F91\u539F\u751F\u7279\u5F81\u3002",
+        "detailEn": "Drive the base, bearing boss, H7 bore, mounting slots, and ribs from global variables with editable native features.",
+        "outputZh": "Bearing_Bracket.SLDPRT",
+        "outputEn": "Bearing_Bracket.SLDPRT"
+      },
+      {
+        "titleZh": "03 \xB7 \u91CD\u5EFA\u4E0E\u6A21\u578B\u9A8C\u6536",
+        "titleEn": "03 \xB7 Rebuild & model audit",
+        "detailZh": "\u6267\u884C full rebuild\uFF0C\u56DE\u8BFB\u7279\u5F81\u6811\u3001\u5305\u56F4\u76D2\u3001\u5B9E\u4F53\u6570\u91CF\u548C\u5173\u952E\u5C3A\u5BF8\uFF0C\u7981\u6B62\u7528\u5BFC\u5165\u4F53\u66FF\u4EE3\u3002",
+        "detailEn": "Run a full rebuild and read back the feature tree, bounding box, body count, and critical dimensions; no imported-body substitute.",
+        "outputZh": "\u6A21\u578B PASS/FAIL \u8868",
+        "outputEn": "Model PASS/FAIL table"
+      },
+      {
+        "titleZh": "04 \xB7 \u521B\u5EFA A3 \u5DE5\u7A0B\u56FE",
+        "titleEn": "04 \xB7 Create A3 drawing",
+        "detailZh": "\u521B\u5EFA\u539F\u751F .SLDDRW\uFF0C\u91C7\u7528 GB/ISO \u7B2C\u4E00\u89C6\u89D2\uFF0C\u653E\u7F6E\u4E3B\u89C6\u3001\u4FEF\u89C6\u3001\u5DE6\u89C6\u548C\u7740\u8272\u7B49\u8F74\u6D4B\u56FE\u3002",
+        "detailEn": "Create a native .SLDDRW using GB/ISO first-angle projection with front, top, left, and shaded isometric views.",
+        "outputZh": "A3 \u56DB\u89C6\u56FE\u5E03\u5C40",
+        "outputEn": "A3 four-view layout"
+      },
+      {
+        "titleZh": "05 \xB7 \u5256\u89C6\u4E0E\u5C40\u90E8\u8BE6\u56FE",
+        "titleEn": "05 \xB7 Section & detail views",
+        "detailZh": "\u6CBF\u8F74\u5B54\u4E2D\u5FC3\u751F\u6210\u5256\u89C6 A-A\uFF0C\u5E76\u5BF9\u5B89\u88C5\u8170\u69FD\u751F\u6210\u5C40\u90E8\u8BE6\u56FE B\uFF0C\u68C0\u67E5\u89C6\u56FE\u6BD4\u4F8B\u548C\u8F6E\u5ED3\u91CD\u53E0\u3002",
+        "detailEn": "Create section A-A through the bore and detail B for a mounting slot, then verify scales and outline overlap.",
+        "outputZh": "\u5256\u89C6 A-A + \u8BE6\u56FE B",
+        "outputEn": "Section A-A + detail B"
+      },
+      {
+        "titleZh": "06 \xB7 \u5C3A\u5BF8\u4E0E GD&T",
+        "titleEn": "06 \xB7 Dimensions & GD&T",
+        "detailZh": "\u5BFC\u5165\u6A21\u578B\u5C3A\u5BF8\uFF0C\u8865\u5145\u603B\u5C3A\u5BF8\u3001\u5B54/\u69FD\u5C3A\u5BF8\u3001\u4E2D\u5FC3\u7EBF\u3001\u57FA\u51C6 A/B/C\u3001\u4F4D\u7F6E\u5EA6\u548C\u5782\u76F4\u5EA6\u6846\u683C\u3002",
+        "detailEn": "Import model items and add overall/hole/slot dimensions, centerlines, datums A/B/C, position, and perpendicularity frames.",
+        "outputZh": "\u53EF\u5236\u9020\u6807\u6CE8\u96C6",
+        "outputEn": "Manufacturing-ready annotations"
+      },
+      {
+        "titleZh": "07 \xB7 \u56FE\u7EB8\u5BA1\u67E5",
+        "titleEn": "07 \xB7 Drawing inspection",
+        "detailZh": "\u68C0\u67E5\u89C6\u56FE\u8FB9\u754C\u3001\u5C3A\u5BF8\u91CD\u53E0\u3001\u6807\u9898\u680F\u5B57\u6BB5\u3001\u6BD4\u4F8B\u3001\u5355\u4F4D\u548C\u7F3A\u5931\u5F15\u7528\uFF0C\u9010\u9879\u8F93\u51FA\u9A8C\u6536\u7ED3\u679C\u3002",
+        "detailEn": "Inspect view bounds, annotation collisions, title-block fields, scale, units, and dangling references with itemized results.",
+        "outputZh": "\u56FE\u7EB8\u5BA1\u67E5\u6E05\u5355",
+        "outputEn": "Drawing inspection checklist"
+      },
+      {
+        "titleZh": "08 \xB7 \u6279\u91CF\u5BFC\u51FA",
+        "titleEn": "08 \xB7 Batch export",
+        "detailZh": "\u4FDD\u5B58\u539F\u751F\u96F6\u4EF6\u4E0E\u5DE5\u7A0B\u56FE\uFF0C\u5BFC\u51FA PDF\u3001DWG \u548C BMP \u9884\u89C8\u5E76\u9A8C\u8BC1\u6587\u4EF6\u5B58\u5728\u4E14\u975E\u7A7A\u3002",
+        "detailEn": "Save native part/drawing files, export PDF, DWG, and BMP preview, and verify each artifact exists and is non-empty.",
+        "outputZh": "SLDPRT/SLDDRW/PDF/DWG/BMP",
+        "outputEn": "SLDPRT/SLDDRW/PDF/DWG/BMP"
+      }
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 SolidWorks \u53C2\u6570\u5316\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE",
+    "previewPromptZh": "\u8BF7\u7528 SolidWorks MCP \u521B\u5EFA\u4E00\u4E2A\u5168\u53C2\u6570\u8F74\u627F\u5EA7\uFF0C\u5E76\u81EA\u52A8\u751F\u6210 A3 \u7B2C\u4E00\u89C6\u89D2\u539F\u751F\u5DE5\u7A0B\u56FE\uFF1A\u4E09\u89C6\u56FE\u3001\u5256\u89C6 A-A\u3001\u5C40\u90E8\u8BE6\u56FE\u3001\u5C3A\u5BF8\u3001GD&T\u3001\u6807\u9898\u680F\uFF0C\u6700\u540E\u5BFC\u51FA PDF/DWG \u5E76\u7ED9\u51FA\u56FE\u7EB8\u68C0\u67E5\u8868\u3002",
+    "previewPromptEn": "Use SolidWorks MCP to build a fully parametric bearing bracket and generate a native A3 first-angle drawing with orthographic views, section A-A, detail view, dimensions, GD&T, title block, PDF/DWG exports, and an inspection checklist.",
+    "fullPromptZh": "\u8BF7\u901A\u8FC7 SolidWorks MCP \u5728\u771F\u5B9E SolidWorks \u4F1A\u8BDD\u4E2D\u5B8C\u6210\u201C\u53C2\u6570\u5316\u8F74\u627F\u5EA7 + \u56FD\u6807\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\u201D\u5168\u6D41\u7A0B\uFF0C\u4E0D\u8981\u53EA\u7ED9\u64CD\u4F5C\u8BF4\u660E\u3002\u8F93\u51FA\u76EE\u5F55\u4E3A <OUTPUT_DIR>\uFF0C\u4E0D\u5F97\u8986\u76D6\u5DF2\u6709\u6587\u4EF6\uFF1B\u82E5\u540C\u540D\u6587\u4EF6\u5B58\u5728\uFF0C\u521B\u5EFA\u5E26\u65F6\u95F4\u6233\u7684\u5B89\u5168\u526F\u672C\u3002\n\n\u4E00\u3001\u53C2\u6570\u5316\u96F6\u4EF6\n1. \u65B0\u5EFA Bearing_Bracket.SLDPRT\uFF0C\u5355\u4F4D mm\u3002\u5EFA\u7ACB\u5168\u5C40\u53D8\u91CF\uFF1ABASE_L=120\u3001BASE_W=70\u3001BASE_T=12\u3001BOSS_OD=52\u3001BOSS_LEN=24\u3001BORE_D=25\u3001RIB_T=8\u3001SLOT_L=24\u3001SLOT_W=11\u3002\n2. \u4EE5\u4E2D\u5FC3\u5BF9\u79F0\u65B9\u5F0F\u521B\u5EFA 120\xD770\xD712 \u5E95\u5EA7\uFF1B\u5728\u5E95\u5EA7\u4E2D\u592E\u5EFA\u7ACB\u8F74\u627F\u51F8\u53F0\uFF0C\u8F74\u7EBF\u5E73\u884C\u4E8E BASE_W \u65B9\u5411\uFF0C\u5916\u5F84 52\u3001\u957F\u5EA6 24\uFF1B\u521B\u5EFA \xD825 \u8D2F\u7A7F\u8F74\u5B54\u3002\n3. \u5728\u5E95\u5EA7\u4E24\u7AEF\u521B\u5EFA 4 \u4E2A 24\xD711 \u8D2F\u7A7F\u8170\u69FD\uFF0C\u5B54\u69FD\u4E2D\u5FC3\u8DDD\u957F\u8FB9\u7AEF\u9762 18\u3001\u8DDD\u4FA7\u8FB9 15\uFF1B\u521B\u5EFA\u5DE6\u53F3\u5BF9\u79F0\u7684 8 mm \u52A0\u5F3A\u7B4B\u5E76\u786E\u4FDD\u5355\u4E00\u5B9E\u4F53\u3002\n4. \u7279\u5F81\u547D\u540D\u81F3\u5C11\u5305\u542B Base_Pad\u3001Bearing_Boss\u3001Bearing_Bore_H7\u3001Mounting_Slots\u3001Left_Rib\u3001Right_Rib\u3001Edge_Fillets\u3002\u5706\u89D2\u6700\u540E\u521B\u5EFA\u3002\u7981\u6B62\u7528\u5BFC\u5165\u5B9E\u4F53\u6216\u65E0\u5386\u53F2 B-Rep \u66FF\u4EE3\u539F\u751F\u7279\u5F81\u3002\n5. \u5148\u7F16\u8BD1/\u9884\u68C0\u5B8C\u6574\u7279\u5F81\u56FE\uFF0C\u518D\u6267\u884C\u5EFA\u6A21\uFF1Bfull rebuild \u540E\u56DE\u8BFB\u7279\u5F81\u6811\u3001\u5B9E\u4F53\u6570\u3001\u5305\u56F4\u76D2\u3001\u5173\u952E\u5C3A\u5BF8\u548C needs_rebuild \u72B6\u6001\uFF0C\u4FDD\u5B58 SLDPRT\u3002\n\n\u4E8C\u3001\u539F\u751F\u5DE5\u7A0B\u56FE\n6. \u5148\u8C03\u7528 solidworks_list_drawing_templates \u68C0\u67E5\u672C\u673A\u6A21\u677F\uFF0C\u4E0D\u5F97\u731C\u6D4B\u6A21\u677F\u8DEF\u5F84\u3002\u521B\u5EFA Bearing_Bracket_A3.SLDDRW\uFF0C\u4F18\u5148 GB/ISO A3 \u6A2A\u5411\u3001\u7B2C\u4E00\u89C6\u89D2\u3001\u5355\u4F4D mm\uFF1B\u82E5\u65E0\u56FD\u6807\u6A21\u677F\uFF0C\u9009\u6700\u63A5\u8FD1\u7684 ISO A3 \u6A21\u677F\u5E76\u5728\u62A5\u544A\u8BF4\u660E\u3002\n7. \u4F7F\u7528 solidworks_generate_engineering_drawing \u6216\u7B49\u4EF7\u7684\u5206\u6B65\u5DE5\u5177\u653E\u7F6E\u4E3B\u89C6\u3001\u4FEF\u89C6\u3001\u5DE6\u89C6\u548C\u7740\u8272\u7B49\u8F74\u6D4B\u56FE\uFF1B\u6CBF\u8F74\u5B54\u4E2D\u5FC3\u521B\u5EFA\u5256\u89C6 A-A\uFF0C\u5BF9\u5B89\u88C5\u8170\u69FD\u521B\u5EFA\u5C40\u90E8\u8BE6\u56FE B\u3002\u6BCF\u6B21\u540E\u7EED\u7F16\u8F91\u590D\u7528\u8FD4\u56DE\u7684 document_token\uFF0C\u5E76\u4F7F\u7528\u552F\u4E00 request_id\u3002\n8. \u5BFC\u5165\u6A21\u578B\u5C3A\u5BF8\uFF0C\u5E76\u8865\u5145\u603B\u957F 120\u3001\u603B\u5BBD 70\u3001\u5E95\u677F\u539A 12\u3001\u51F8\u53F0 \xD852\u3001\u8F74\u5B54 \xD825 H7\u3001\u8170\u69FD 24\xD711\u3001\u69FD\u4F4D\u7F6E\u5C3A\u5BF8\u3001\u4E2D\u5FC3\u7EBF\u4E0E\u4E2D\u5FC3\u6807\u8BB0\u3002\n9. \u5EFA\u7ACB\u57FA\u51C6 A=\u5E95\u677F\u4E0B\u8868\u9762\u3001B=\u8F74\u5B54\u8F74\u7EBF\u3001C=\u5E95\u5EA7\u7EB5\u5411\u4E2D\u5FC3\u9762\uFF1B\u6DFB\u52A0\u8F74\u5B54\u8F74\u7EBF\u5BF9 A \u7684\u5782\u76F4\u5EA6 0.05\uFF0C\u4EE5\u53CA 4 \u4E2A\u5B89\u88C5\u8170\u69FD\u76F8\u5BF9 A|B|C \u7684\u4F4D\u7F6E\u5EA6 \xD80.20\u3002\u82E5\u5DE5\u5177\u4E0D\u652F\u6301\u67D0\u7C7B\u539F\u751F\u6846\u683C\uFF0C\u660E\u786E\u6807\u4E3A NOT VERIFIED\uFF0C\u4E0D\u5F97\u7528\u666E\u901A\u6587\u672C\u5192\u5145 GD&T \u5BF9\u8C61\u3002\n10. \u586B\u5199\u6807\u9898\u680F\uFF1A\u540D\u79F0\u201C\u53C2\u6570\u5316\u8F74\u627F\u5EA7\u201D\u3001\u6750\u6599\u201C45 Steel\uFF08\u793A\u4F8B\uFF09\u201D\u3001\u6BD4\u4F8B\u6309\u56FE\u5E45\u81EA\u52A8\u9009\u62E9\u3001\u5355\u4F4D mm\u3001\u6295\u5F71\u6CD5\u7B2C\u4E00\u89D2\u6CD5\u3002\u6DFB\u52A0\u6280\u672F\u8981\u6C42\uFF1A\u672A\u6CE8\u5012\u89D2 C0.5\uFF1B\u672A\u6CE8\u7EBF\u6027\u516C\u5DEE\u6309 ISO 2768-m\uFF1B\u53BB\u6BDB\u523A\u9510\u8FB9\u3002\n\n\u4E09\u3001\u68C0\u67E5\u4E0E\u4EA4\u4ED8\n11. \u8C03\u7528 solidworks_inspect_drawing \u68C0\u67E5\u6240\u6709\u89C6\u56FE\u8F6E\u5ED3\u3001\u6BD4\u4F8B\u3001\u5C3A\u5BF8/\u6CE8\u91CA\u91CD\u53E0\u3001\u60AC\u7A7A\u5F15\u7528\u3001\u6807\u9898\u680F\u5B57\u6BB5\u548C\u56FE\u5E45\u8FB9\u754C\uFF1B\u53D1\u73B0\u91CD\u53E0\u65F6\u79FB\u52A8\u6700\u5C0F\u5FC5\u8981\u5BF9\u8C61\u540E\u518D\u6B21\u68C0\u67E5\u3002\n12. \u4FDD\u5B58 SLDPRT \u4E0E SLDDRW\uFF1B\u7528 solidworks_export_drawing \u6279\u91CF\u5BFC\u51FA Bearing_Bracket_A3.pdf\u3001Bearing_Bracket_A3.dwg \u548C Bearing_Bracket_A3.bmp\u3002\u9010\u4E2A\u9A8C\u8BC1\u6587\u4EF6\u5B58\u5728\u4E14\u5927\u5C0F\u5927\u4E8E 0\u3002\n13. \u6700\u7EC8\u8F93\u51FA\u4E24\u5F20 PASS/FAIL/NOT VERIFIED \u8868\uFF1A\u6A21\u578B\u9A8C\u6536\u4E0E\u56FE\u7EB8\u9A8C\u6536\uFF0C\u5E76\u5217\u51FA\u5168\u90E8\u5B9E\u9645\u8DEF\u5F84\u3001\u6A21\u677F\u3001\u89C6\u56FE\u3001\u6807\u6CE8/GD&T \u5BF9\u8C61\u3001\u5BFC\u51FA\u7ED3\u679C\u548C\u4ECD\u9700\u4EBA\u5DE5\u590D\u6838\u9879\u3002",
+    "fullPromptEn": "Use SolidWorks MCP in a live SolidWorks session to complete a parametric bearing bracket and a native manufacturing drawing; do not merely describe the clicks. Work under <OUTPUT_DIR> and never overwrite existing files\u2014use timestamped safe copies on conflicts.\n\n1. Create Bearing_Bracket.SLDPRT in millimeters with global variables BASE_L=120, BASE_W=70, BASE_T=12, BOSS_OD=52, BOSS_LEN=24, BORE_D=25, RIB_T=8, SLOT_L=24, SLOT_W=11. Build a centered 120x70x12 base, a centered D52x24 bearing boss, a D25 through bore, four 24x11 through slots positioned 18 mm from each end and 15 mm from each side, symmetric 8 mm ribs, and fillets last.\n2. Name native features Base_Pad, Bearing_Boss, Bearing_Bore_H7, Mounting_Slots, Left_Rib, Right_Rib, and Edge_Fillets. Compile/validate the feature graph before execution, then full-rebuild and read back the tree, body count, bounding box, critical dimensions, and rebuild status. Imported or history-free geometry is not acceptable.\n3. Call solidworks_list_drawing_templates before selecting a template. Create Bearing_Bracket_A3.SLDDRW using a GB/ISO A3 landscape first-angle template in millimeters, or the closest ISO A3 fallback with disclosure.\n4. Use solidworks_generate_engineering_drawing or the equivalent step-by-step tools to place front, top, left, and shaded-isometric views; create section A-A through the bore and detail B around a mounting slot. Reuse the returned document_token and unique request_ids.\n5. Import model dimensions and add 120 overall length, 70 width, 12 base thickness, D52 boss, D25 H7 bore, 24x11 slots, location dimensions, centerlines, and center marks. Define datum A as the base bottom face, B as the bore axis, and C as the longitudinal center plane; add bore perpendicularity 0.05 to A and slot position D0.20 to A|B|C. Mark unsupported native GD&T objects NOT VERIFIED rather than faking them with plain text.\n6. Complete the title block and notes, run solidworks_inspect_drawing for view bounds, scales, overlaps, dangling references, title-block fields, and sheet limits, fixing only the minimum necessary layout issues.\n7. Save the SLDPRT and SLDDRW, export PDF, DWG, and BMP via solidworks_export_drawing, verify every file exists and is non-empty, and finish with separate model and drawing PASS/FAIL/NOT VERIFIED tables plus all actual paths and manual-review items."
+  },
+  {
     "id": "nx-two-stage-gearbox",
     "category": "cad",
     "adapterIds": [
@@ -1439,6 +1560,99 @@ var CASE_CATALOG = [
     "previewPromptEn": 'Run the "Two-Stage Spur Gearbox Assembly" workflow via UG / Siemens NX MCP with full geometry, mesh/solve, and verification evidence...',
     "fullPromptZh": "\u8BF7\u901A\u8FC7 siemens-nx MCP \u5728\u5F53\u524D\u771F\u5B9E Siemens NX \u4F1A\u8BDD\u4E2D\uFF0C\u5168\u81EA\u52A8\u5EFA\u7ACB\u4E00\u53F0\u5C55\u5F00\u5F0F\u4E8C\u7EA7\u76F4\u9F7F\u5706\u67F1\u9F7F\u8F6E\u51CF\u901F\u5668\u3002\u4E0D\u8981\u53EA\u7ED9\u4EE3\u7801\u6216\u64CD\u4F5C\u8BF4\u660E\uFF0C\u8981\u5B9E\u9645\u521B\u5EFA\u3001\u91CD\u5EFA\u3001\u4FDD\u5B58\u5E76\u8BFB\u56DE NX \u539F\u751F .prt \u6587\u4EF6\u3002\n\n\u5DE5\u4F5C\u76EE\u5F55\uFF1A\n<OUTPUT_DIR>\n\n\u5982\u679C\u8BE5\u76EE\u5F55\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u5728\u5F53\u524D\u5DE5\u4F5C\u533A\u4E0B\u521B\u5EFA\u3002\n\n\u8BBE\u8BA1\u53C2\u6570\uFF1A\n- \u8F93\u5165\u529F\u7387 5.5 kW\uFF0C\u8F93\u5165\u8F6C\u901F 1440 r/min\uFF0C\u8BBE\u8BA1\u5BFF\u547D 10000 h\uFF1B\n- \u603B\u4F20\u52A8\u6BD4 16\uFF0C\u4E24\u7EA7\u5747\u6309 4 \u5206\u914D\uFF1B\n- \u538B\u529B\u89D2 20\xB0\uFF1B\n- \u4E00\u7EA7\uFF1Am=2.5\uFF0Cz1=20\uFF0Cz2=80\uFF0C\u4E2D\u5FC3\u8DDD 125 mm\uFF1B\n- \u4E8C\u7EA7\uFF1Am=3.0\uFF0Cz3=22\uFF0Cz4=88\uFF0C\u4E2D\u5FC3\u8DDD 165 mm\uFF1B\n- \u4E09\u6839\u8F74\u4E2D\u5FC3\u6CBF X \u65B9\u5411\u4F4D\u4E8E 0\u3001125\u3001290 mm\uFF0C\u8F74\u7EBF\u6CBF Z\uFF0C\u5206\u7BB1\u9762 Y=0\uFF1B\n- \u9F7F\u8F6E\u91C7\u7528\u6807\u51C6\u76F4\u9F7F\u6E10\u5F00\u7EBF\uFF0C\u7559\u7EA6 0.2 mm \u5706\u5468\u4FA7\u9699\u3002\n\n\u5FC5\u987B\u5EFA\u7ACB\uFF1A\n1. 4 \u4E2A\u771F\u5B9E\u6E10\u5F00\u7EBF\u9F7F\u8F6E\uFF1B\n2. \u8F93\u5165\u8F74\u3001\u4E2D\u95F4\u8F74\u3001\u8F93\u51FA\u8F74\uFF1B\n3. \u5BF9\u5E94\u5E73\u952E\uFF1B\n4. 6206\u30016207\u30016209 \u6DF1\u6C9F\u7403\u8F74\u627F\uFF1B\n5. \u4E0B\u7BB1\u4F53\u4E0E\u4E0A\u7BB1\u76D6\uFF1B\n6. \u8F93\u5165\u5F00\u5F0F\u7AEF\u76D6\u3001\u8F93\u51FA\u5F00\u5F0F\u7AEF\u76D6\u3001\u8F93\u5165\u76F2\u76D6\u3001\u4E2D\u95F4\u8F74\u4E24\u4FA7\u76F2\u76D6\u3001\u8F93\u51FA\u76F2\u76D6\uFF1B\n7. \u6CB9\u585E\u3001\u68C0\u67E5\u5B54\u76D6\u3001\u901A\u6C14\u585E\u3002\n\n\u6267\u884C\u89C4\u5219\uFF1A\n- \u5148\u68C0\u67E5\u5F53\u524D NX \u96F6\u4EF6\u548C\u5355\u4F4D\uFF0C\u6240\u6709\u5C3A\u5BF8\u7EDF\u4E00\u7528 mm\uFF1B\n- \u6309\u201C\u9F7F\u8F6E \u2192 \u9F7F\u8F6E\u9A8C\u8BC1 \u2192 \u8F74\u4E0E\u952E \u2192 \u8F74\u627F\u548C\u9644\u4EF6 \u2192 \u4E0B\u7BB1\u4F53 \u2192 \u4E0A\u7BB1\u76D6\u201D\u7684\u9636\u6BB5\u6267\u884C\uFF1B\n- \u9F7F\u8F6E\u4F18\u5148\u8C03\u7528 create_involute_gear\uFF0C\u4E0D\u80FD\u7528\u7B80\u5355\u5706\u76D8\u4EE3\u66FF\uFF1B\n- \u6BCF\u4E2A\u96F6\u4EF6\u4F7F\u7528\u72EC\u7ACB\u3001\u53EF\u8BC6\u522B\u7684\u6587\u4EF6\u540D\uFF1B\n- \u6BCF\u5B8C\u6210\u4E00\u4E2A\u9636\u6BB5\uFF0C\u5C31\u91CD\u5EFA\u3001\u4FDD\u5B58\uFF0C\u5E76\u8BFB\u56DE\u5B9E\u4F53\u6570\u3001\u5305\u56F4\u76D2\u3001\u4F53\u79EF\u6216\u8D28\u91CF\u3001\u5173\u952E\u5C3A\u5BF8\u548C\u9519\u8BEF\u4FE1\u606F\uFF1B\n- \u5982\u679C\u67D0\u4E00\u6B65\u5931\u8D25\uFF0C\u53EA\u4FEE\u590D\u5F53\u524D\u96F6\u4EF6\u6216\u5F53\u524D\u9636\u6BB5\uFF0C\u4E0D\u8981\u5220\u9664\u5DF2\u7ECF\u9A8C\u8BC1\u901A\u8FC7\u7684\u96F6\u4EF6\u91CD\u65B0\u5F00\u59CB\uFF1B\n- \u4E0D\u5F97\u901A\u8FC7\u9690\u85CF\u5B9E\u4F53\u3001\u538B\u7F29\u96F6\u4EF6\u3001\u8DF3\u8FC7\u4FDD\u5B58\u6765\u63A9\u76D6\u9519\u8BEF\uFF1B\n- \u6240\u6709\u5F02\u5E38\u3001\u59A5\u534F\u548C\u672A\u5B89\u88C5\u5019\u9009\u4EF6\u90FD\u8981\u5728\u6700\u7EC8\u62A5\u544A\u4E2D\u660E\u786E\u5217\u51FA\u3002\n\n\u9F7F\u8F6E\u547D\u540D\uFF1A\n- RB_20_Gear_1_Input_Pinion.prt\n- RB_21_Gear_2_Intermediate_Large.prt\n- RB_22_Gear_3_Intermediate_Pinion.prt\n- RB_23_Gear_4_Output_Large.prt\n\n\u8F74\u547D\u540D\uFF1A\n- RB_10_Input_Shaft.prt\n- RB_11_Intermediate_Shaft_R2.prt\n- RB_12_Output_Shaft.prt\n\n\u5B8C\u6210\u540E\u8F93\u51FA\u96F6\u4EF6\u6E05\u5355\uFF0C\u5E76\u5BF9\u4E24\u5BF9\u9F7F\u8F6E\u5206\u522B\u68C0\u67E5\u4E2D\u5FC3\u8DDD\u3001\u9F7F\u6570\u3001\u6A21\u6570\u3001\u9F7F\u5BBD\u3001\u8F74\u5B54\u548C\u556E\u5408\u95F4\u9699\u3002\u6CA1\u6709\u8BFB\u56DE\u8BC1\u636E\u7684\u96F6\u4EF6\u4E0D\u5F97\u6807\u8BB0\u4E3A\u5B8C\u6210\u3002",
     "fullPromptEn": "\u8BF7\u901A\u8FC7 siemens-nx MCP \u5728\u5F53\u524D\u771F\u5B9E Siemens NX \u4F1A\u8BDD\u4E2D\uFF0C\u5168\u81EA\u52A8\u5EFA\u7ACB\u4E00\u53F0\u5C55\u5F00\u5F0F\u4E8C\u7EA7\u76F4\u9F7F\u5706\u67F1\u9F7F\u8F6E\u51CF\u901F\u5668\u3002\u4E0D\u8981\u53EA\u7ED9\u4EE3\u7801\u6216\u64CD\u4F5C\u8BF4\u660E\uFF0C\u8981\u5B9E\u9645\u521B\u5EFA\u3001\u91CD\u5EFA\u3001\u4FDD\u5B58\u5E76\u8BFB\u56DE NX \u539F\u751F .prt \u6587\u4EF6\u3002\n\n\u5DE5\u4F5C\u76EE\u5F55\uFF1A\n<OUTPUT_DIR>\n\n\u5982\u679C\u8BE5\u76EE\u5F55\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u5728\u5F53\u524D\u5DE5\u4F5C\u533A\u4E0B\u521B\u5EFA\u3002\n\n\u8BBE\u8BA1\u53C2\u6570\uFF1A\n- \u8F93\u5165\u529F\u7387 5.5 kW\uFF0C\u8F93\u5165\u8F6C\u901F 1440 r/min\uFF0C\u8BBE\u8BA1\u5BFF\u547D 10000 h\uFF1B\n- \u603B\u4F20\u52A8\u6BD4 16\uFF0C\u4E24\u7EA7\u5747\u6309 4 \u5206\u914D\uFF1B\n- \u538B\u529B\u89D2 20\xB0\uFF1B\n- \u4E00\u7EA7\uFF1Am=2.5\uFF0Cz1=20\uFF0Cz2=80\uFF0C\u4E2D\u5FC3\u8DDD 125 mm\uFF1B\n- \u4E8C\u7EA7\uFF1Am=3.0\uFF0Cz3=22\uFF0Cz4=88\uFF0C\u4E2D\u5FC3\u8DDD 165 mm\uFF1B\n- \u4E09\u6839\u8F74\u4E2D\u5FC3\u6CBF X \u65B9\u5411\u4F4D\u4E8E 0\u3001125\u3001290 mm\uFF0C\u8F74\u7EBF\u6CBF Z\uFF0C\u5206\u7BB1\u9762 Y=0\uFF1B\n- \u9F7F\u8F6E\u91C7\u7528\u6807\u51C6\u76F4\u9F7F\u6E10\u5F00\u7EBF\uFF0C\u7559\u7EA6 0.2 mm \u5706\u5468\u4FA7\u9699\u3002\n\n\u5FC5\u987B\u5EFA\u7ACB\uFF1A\n1. 4 \u4E2A\u771F\u5B9E\u6E10\u5F00\u7EBF\u9F7F\u8F6E\uFF1B\n2. \u8F93\u5165\u8F74\u3001\u4E2D\u95F4\u8F74\u3001\u8F93\u51FA\u8F74\uFF1B\n3. \u5BF9\u5E94\u5E73\u952E\uFF1B\n4. 6206\u30016207\u30016209 \u6DF1\u6C9F\u7403\u8F74\u627F\uFF1B\n5. \u4E0B\u7BB1\u4F53\u4E0E\u4E0A\u7BB1\u76D6\uFF1B\n6. \u8F93\u5165\u5F00\u5F0F\u7AEF\u76D6\u3001\u8F93\u51FA\u5F00\u5F0F\u7AEF\u76D6\u3001\u8F93\u5165\u76F2\u76D6\u3001\u4E2D\u95F4\u8F74\u4E24\u4FA7\u76F2\u76D6\u3001\u8F93\u51FA\u76F2\u76D6\uFF1B\n7. \u6CB9\u585E\u3001\u68C0\u67E5\u5B54\u76D6\u3001\u901A\u6C14\u585E\u3002\n\n\u6267\u884C\u89C4\u5219\uFF1A\n- \u5148\u68C0\u67E5\u5F53\u524D NX \u96F6\u4EF6\u548C\u5355\u4F4D\uFF0C\u6240\u6709\u5C3A\u5BF8\u7EDF\u4E00\u7528 mm\uFF1B\n- \u6309\u201C\u9F7F\u8F6E \u2192 \u9F7F\u8F6E\u9A8C\u8BC1 \u2192 \u8F74\u4E0E\u952E \u2192 \u8F74\u627F\u548C\u9644\u4EF6 \u2192 \u4E0B\u7BB1\u4F53 \u2192 \u4E0A\u7BB1\u76D6\u201D\u7684\u9636\u6BB5\u6267\u884C\uFF1B\n- \u9F7F\u8F6E\u4F18\u5148\u8C03\u7528 create_involute_gear\uFF0C\u4E0D\u80FD\u7528\u7B80\u5355\u5706\u76D8\u4EE3\u66FF\uFF1B\n- \u6BCF\u4E2A\u96F6\u4EF6\u4F7F\u7528\u72EC\u7ACB\u3001\u53EF\u8BC6\u522B\u7684\u6587\u4EF6\u540D\uFF1B\n- \u6BCF\u5B8C\u6210\u4E00\u4E2A\u9636\u6BB5\uFF0C\u5C31\u91CD\u5EFA\u3001\u4FDD\u5B58\uFF0C\u5E76\u8BFB\u56DE\u5B9E\u4F53\u6570\u3001\u5305\u56F4\u76D2\u3001\u4F53\u79EF\u6216\u8D28\u91CF\u3001\u5173\u952E\u5C3A\u5BF8\u548C\u9519\u8BEF\u4FE1\u606F\uFF1B\n- \u5982\u679C\u67D0\u4E00\u6B65\u5931\u8D25\uFF0C\u53EA\u4FEE\u590D\u5F53\u524D\u96F6\u4EF6\u6216\u5F53\u524D\u9636\u6BB5\uFF0C\u4E0D\u8981\u5220\u9664\u5DF2\u7ECF\u9A8C\u8BC1\u901A\u8FC7\u7684\u96F6\u4EF6\u91CD\u65B0\u5F00\u59CB\uFF1B\n- \u4E0D\u5F97\u901A\u8FC7\u9690\u85CF\u5B9E\u4F53\u3001\u538B\u7F29\u96F6\u4EF6\u3001\u8DF3\u8FC7\u4FDD\u5B58\u6765\u63A9\u76D6\u9519\u8BEF\uFF1B\n- \u6240\u6709\u5F02\u5E38\u3001\u59A5\u534F\u548C\u672A\u5B89\u88C5\u5019\u9009\u4EF6\u90FD\u8981\u5728\u6700\u7EC8\u62A5\u544A\u4E2D\u660E\u786E\u5217\u51FA\u3002\n\n\u9F7F\u8F6E\u547D\u540D\uFF1A\n- RB_20_Gear_1_Input_Pinion.prt\n- RB_21_Gear_2_Intermediate_Large.prt\n- RB_22_Gear_3_Intermediate_Pinion.prt\n- RB_23_Gear_4_Output_Large.prt\n\n\u8F74\u547D\u540D\uFF1A\n- RB_10_Input_Shaft.prt\n- RB_11_Intermediate_Shaft_R2.prt\n- RB_12_Output_Shaft.prt\n\n\u5B8C\u6210\u540E\u8F93\u51FA\u96F6\u4EF6\u6E05\u5355\uFF0C\u5E76\u5BF9\u4E24\u5BF9\u9F7F\u8F6E\u5206\u522B\u68C0\u67E5\u4E2D\u5FC3\u8DDD\u3001\u9F7F\u6570\u3001\u6A21\u6570\u3001\u9F7F\u5BBD\u3001\u8F74\u5B54\u548C\u556E\u5408\u95F4\u9699\u3002\u6CA1\u6709\u8BFB\u56DE\u8BC1\u636E\u7684\u96F6\u4EF6\u4E0D\u5F97\u6807\u8BB0\u4E3A\u5B8C\u6210\u3002"
+  },
+  {
+    "id": "nx-parametric-bracket",
+    "category": "cad",
+    "adapterIds": [
+      "nx"
+    ],
+    "softwares": [
+      "UG / Siemens NX"
+    ],
+    "titleZh": "\u53C2\u6570\u5316 L \u578B\u5B89\u88C5\u652F\u67B6\u4E0E\u53EF\u7F16\u8F91\u7279\u5F81\u6811",
+    "titleEn": "Parametric L-Bracket & Editable Feature Tree",
+    "subtitleZh": "\u8868\u8FBE\u5F0F\u9A71\u52A8 \u2192 \u57FA\u51C6/\u8349\u56FE \u2192 \u62C9\u4F38/\u5F00\u5B54/\u9635\u5217 \u2192 \u6539\u53C2\u89E6\u53D1\u5168\u7279\u5F81\u6811\u5173\u8054\u91CD\u5EFA",
+    "subtitleEn": "Expressions-driven datum, sketch, extrude, pocket, pattern, and associative parameter rebuild",
+    "difficultyZh": "\u53C2\u6570\u5316\u5EFA\u6A21",
+    "difficultyEn": "Parametric",
+    "stepsZh": "6 \u6B65 \xB7 \u7EA6 4 \u5206\u949F",
+    "stepsEn": "6 steps \xB7 ~4 min",
+    "deliverablesZh": [
+      "\u539F\u751F .prt\uFF08\u542B\u5B8C\u6574\u7279\u5F81\u6811\uFF09",
+      "\u8868\u8FBE\u5F0F\u53C2\u6570\u8868",
+      ".STEP + \u6539\u53C2\u5BF9\u6BD4"
+    ],
+    "deliverablesEn": [
+      "Native .prt (full feature tree)",
+      "Expressions table",
+      ".STEP + rebuild diff"
+    ],
+    "metricsZh": [
+      "10+ \u7528\u6237\u8868\u8FBE\u5F0F",
+      "\u5168\u7EA6\u675F\u8349\u56FE + \u539F\u751F\u7279\u5F81",
+      "\u6539\u53C2\u5173\u8054\u91CD\u5EFA\u9A8C\u8BC1"
+    ],
+    "metricsEn": [
+      "10+ user expressions",
+      "Constrained sketches",
+      "Associative rebuild check"
+    ],
+    "workflow": [
+      {
+        "titleZh": "01 \xB7 \u4F1A\u8BDD\u4E0E\u5355\u4F4D\u68C0\u67E5",
+        "titleEn": "01 \xB7 Session & unit check",
+        "detailZh": "\u786E\u8BA4 NX \u63D2\u4EF6\uFF08:48161\uFF09\u5DF2\u8FDE\u63A5\uFF0C\u65B0\u5EFA mm \u5355\u4F4D\u96F6\u4EF6 Parametric_L_Bracket.prt\u3002",
+        "detailEn": "Verify NX plugin (:48161) connection and create millimeter part Parametric_L_Bracket.prt.",
+        "outputZh": "\u7A7A\u767D mm \u539F\u751F .prt",
+        "outputEn": "Clean mm native .prt"
+      },
+      {
+        "titleZh": "02 \xB7 \u521B\u5EFA\u7528\u6237\u8868\u8FBE\u5F0F",
+        "titleEn": "02 \xB7 Define user expressions",
+        "detailZh": "\u5EFA\u7ACB BASE_L\u3001BASE_W\u3001WALL_H\u3001WALL_T\u3001BORE_D\u3001SLOT_D\u3001FILLET_R \u7B49\u8868\u8FBE\u5F0F\uFF0C\u7981\u6B62\u5199\u6B7B\u51E0\u4F55\u5C3A\u5BF8\u3002",
+        "detailEn": "Create BASE_L, BASE_W, WALL_H, WALL_T, BORE_D, SLOT_D, and FILLET_R expressions instead of hardcoded dimensions.",
+        "outputZh": "Expressions \u53C2\u6570\u96C6",
+        "outputEn": "Expressions table"
+      },
+      {
+        "titleZh": "03 \xB7 \u5E95\u677F\u4E0E\u7ACB\u677F\u7279\u5F81",
+        "titleEn": "03 \xB7 Base & upright extrudes",
+        "detailZh": "\u57FA\u4E8E\u5168\u7EA6\u675F\u8349\u56FE\u62C9\u4F38\u5E95\u677F Base_Pad \u4E0E\u7ACB\u677F Upright_Wall\uFF0C\u5E76\u4E0E\u5E95\u677F\u5E03\u5C14\u6C42\u548C\u5F62\u6210\u5355\u4E00\u5B9E\u4F53\u3002",
+        "detailEn": "Sketch and extrude Base_Pad and Upright_Wall from fully constrained sketches and unite into one solid body.",
+        "outputZh": "Base_Pad + Upright_Wall",
+        "outputEn": "Base_Pad + Upright_Wall"
+      },
+      {
+        "titleZh": "04 \xB7 \u8F74\u5B54\u3001\u52A0\u5F3A\u7B4B\u4E0E\u9635\u5217",
+        "titleEn": "04 \xB7 Bore, rib & hole pattern",
+        "detailZh": "\u5728\u7ACB\u677F\u521B\u5EFA \xD824 \u8D2F\u7A7F\u8F74\u5B54\u3001\u4E24\u4FA7\u4E09\u89D2\u52A0\u5F3A\u7B4B\uFF0C\u5E76\u5728\u5E95\u677F\u5EFA\u7ACB 4 \u4E2A \xD89 \u5B89\u88C5\u5B54\u955C\u50CF/\u77E9\u5F62\u9635\u5217\u3002",
+        "detailEn": "Add the \xD824 through bore, symmetric stiffener ribs, and 4x \xD89 mounting hole pattern on the base.",
+        "outputZh": "Bore_Cut + Stiffener_Rib + Hole_Pattern",
+        "outputEn": "Bore_Cut + Stiffener_Rib + Hole_Pattern"
+      },
+      {
+        "titleZh": "05 \xB7 \u5012\u5706\u4E0E\u7279\u5F81\u6811\u5BA1\u8BA1",
+        "titleEn": "05 \xB7 Edge blends & tree audit",
+        "detailZh": "\u6700\u540E\u6DFB\u52A0\u5185\u5916\u5706\u89D2 Edge_Blend_Inner / Edge_Blend_Outer\uFF0C\u56DE\u8BFB\u7279\u5F81\u6811\u5217\u8868\u3001\u7236\u5B50\u5F15\u7528\u3001\u5305\u56F4\u76D2\u4E0E\u4F53\u79EF\u3002",
+        "detailEn": "Apply Edge_Blend_Inner/Outer last, then read back the feature tree, parent-child links, bounding box, and volume.",
+        "outputZh": "\u5B8C\u6574\u7279\u5F81\u6811\u6E05\u5355",
+        "outputEn": "Complete feature tree list"
+      },
+      {
+        "titleZh": "06 \xB7 \u6539\u53C2\u5173\u8054\u91CD\u5EFA\u4E0E\u5BFC\u51FA",
+        "titleEn": "06 \xB7 Parameter edit & STEP export",
+        "detailZh": "\u5C06 WALL_T \u4ECE 10 mm \u6539\u4E3A 12 mm\u3001BORE_D \u4ECE 24 mm \u6539\u4E3A 28 mm\uFF0C\u89E6\u53D1\u5173\u8054\u91CD\u5EFA\u5E76\u5BF9\u6BD4\u4F53\u79EF\u53D8\u5316\uFF0C\u5BFC\u51FA STEP\u3002",
+        "detailEn": "Update WALL_T from 10 to 12 mm and BORE_D from 24 to 28 mm, verify associative rebuild volume delta, and export STEP.",
+        "outputZh": ".prt + .step + \u6539\u53C2\u9A8C\u6536\u8868",
+        "outputEn": ".prt + .step + rebuild audit"
+      }
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 Siemens NX \u53C2\u6570\u5316\u7279\u5F81\u6811\u5EFA\u6A21",
+    "previewPromptZh": "\u8BF7\u901A\u8FC7 Siemens NX MCP \u521B\u5EFA\u4E00\u4E2A\u5168\u53C2\u6570\u3001\u7279\u5F81\u6811\u5B8C\u6574\u53EF\u7F16\u8F91\u7684 L \u578B\u5B89\u88C5\u652F\u67B6\uFF08Parametric_L_Bracket.prt\uFF09\uFF0C\u7528 Expressions \u9A71\u52A8\u5E95\u677F/\u7ACB\u677F/\u8F74\u5B54/\u52A0\u5F3A\u7B4B/\u5B54\u9635\u5217\uFF0C\u5E76\u505A\u4E00\u6B21\u6539\u53C2\u5173\u8054\u91CD\u5EFA\u9A8C\u8BC1\u540E\u5BFC\u51FA STEP\u3002",
+    "previewPromptEn": "Use Siemens NX MCP to build a fully parametric L-bracket (Parametric_L_Bracket.prt) with named Expressions, constrained sketches, editable native feature tree, associative rebuild verification, and STEP export.",
+    "fullPromptZh": "\u8BF7\u901A\u8FC7 siemens-nx MCP \u5728\u5F53\u524D\u771F\u5B9E Siemens NX \u4F1A\u8BDD\u4E2D\u5B8C\u6210\u201C\u53C2\u6570\u5316 L \u578B\u5B89\u88C5\u652F\u67B6 + \u53EF\u7F16\u8F91\u7279\u5F81\u6811\u201D\u5EFA\u6A21\u4E0E\u6539\u53C2\u9A8C\u8BC1\uFF0C\u4E0D\u8981\u53EA\u8F93\u51FA NXOpen \u4EE3\u7801\u3002\u8F93\u51FA\u76EE\u5F55\uFF1A<OUTPUT_DIR>\u3002\n\n\u4E00\u3001\u5EFA\u6A21\u4E0E\u7279\u5F81\u6811\u8981\u6C42\n1. \u5148\u68C0\u67E5 NX \u4F1A\u8BDD\u72B6\u6001\u4E0E\u5355\u4F4D\uFF08\u7EDF\u4E00\u4F7F\u7528 mm\uFF09\uFF0C\u65B0\u5EFA Parametric_L_Bracket.prt\u3002\n2. \u5EFA\u7ACB\u7528\u6237\u8868\u8FBE\u5F0F\uFF08Expressions\uFF09\uFF0C\u540E\u7EED\u6240\u6709\u8349\u56FE\u5C3A\u5BF8\u3001\u62C9\u4F38\u6DF1\u5EA6\u3001\u5B54\u5F84\u4E0E\u5706\u89D2\u5FC5\u987B\u5F15\u7528\u8868\u8FBE\u5F0F\uFF0C\u7981\u6B62\u5199\u6B7B\u6570\u503C\uFF1A\n   - BASE_L = 110\n   - BASE_W = 70\n   - WALL_T = 10\n   - WALL_H = 75\n   - BORE_D = 24\n   - BORE_Z = 48\n   - MOUNT_D = 9\n   - MOUNT_PITCH_X = 80\n   - MOUNT_PITCH_Y = 44\n   - FILLET_R = 6\n3. \u6309\u7A33\u5B9A\u62D3\u6251\u987A\u5E8F\u521B\u5EFA\u539F\u751F\u53EF\u7F16\u8F91\u7279\u5F81\u5E76\u6E05\u6670\u547D\u540D\uFF1A\n   - Sketch_Base + Extrude_Base_Pad\uFF08\u5E95\u677F 110\xD770\xD7WALL_T\uFF09\n   - Sketch_Upright + Extrude_Upright_Wall\uFF08\u7ACB\u677F\u5BBD 70\u3001\u9AD8 WALL_H\u3001\u539A WALL_T\uFF0C\u4E0E\u5E95\u677F Boolean Unite\uFF09\n   - Sketch_Bore + Extrude_Bore_Cut\uFF08\u7ACB\u677F\u4E2D\u5FC3 Z=BORE_Z \u5904 \xD8BORE_D \u8D2F\u7A7F\u8F74\u5B54\uFF09\n   - Sketch_Rib + Extrude_Stiffener_Rib\uFF08\u539A\u5EA6 8 mm \u5BF9\u79F0\u52A0\u5F3A\u7B4B\uFF09\n   - Sketch_Mount_Hole + Hole_Mount_Base + Pattern_Mount_Holes\uFF084 \u4E2A \xD8MOUNT_D \u8D2F\u7A7F\u5B89\u88C5\u5B54\uFF0C\u95F4\u8DDD MOUNT_PITCH_X \xD7 MOUNT_PITCH_Y\uFF09\n   - Edge_Blend_Inner\uFF08\u5185\u6298\u89D2 R=FILLET_R\uFF09\u4E0E Edge_Blend_Outer\uFF08\u5916\u7F18 R3 \u5012\u5706\uFF09\n4. \u7981\u6B62\u4F7F\u7528\u65E0\u5386\u53F2\u5B9E\u4F53\uFF08Unparameterized Feature / B-Rep \u5BFC\u5165\uFF09\u6216\u7528\u591A\u5757\u72EC\u7ACB\u65B9\u5757\u62FC\u51D1\u3002\n\n\u4E8C\u3001\u6539\u53C2\u5173\u8054\u91CD\u5EFA\u9A8C\u8BC1\n5. \u521D\u59CB\u5EFA\u6A21\u5B8C\u6210\u540E\uFF0C\u4FDD\u5B58 Parametric_L_Bracket.prt\uFF0C\u56DE\u8BFB\u5E76\u8BB0\u5F55\uFF1A\n   - \u5B8C\u6574\u7279\u5F81\u6811\u540D\u79F0\u5217\u8868\uFF08\u786E\u8BA4\u65E0 suppressed/error \u7279\u5F81\uFF09\n   - \u5B9E\u4F53\u6570\u91CF\uFF08\u5FC5\u987B\u4E3A 1\uFF09\n   - \u521D\u59CB\u5305\u56F4\u76D2\u4E0E\u4F53\u79EF V0\n6. \u4FEE\u6539\u8868\u8FBE\u5F0F\uFF1AWALL_T = 12\uFF0CBORE_D = 28\uFF0C\u6267\u884C\u6A21\u578B\u66F4\u65B0\uFF08Update\uFF09\uFF0C\u786E\u8BA4\u5168\u90E8\u4E0B\u6E38\u7279\u5F81\u65E0\u62A5\u9519\u81EA\u52A8\u8DDF\u968F\u66F4\u65B0\uFF0C\u8BB0\u5F55\u66F4\u65B0\u540E\u7684\u5305\u56F4\u76D2\u4E0E\u4F53\u79EF V1\uFF08\u5E76\u786E\u8BA4 V1 != V0\uFF09\u3002\n7. \u53E6\u5B58 Parametric_L_Bracket_v2.prt\uFF08\u6216\u6062\u590D\u539F\u53C2\u6570\u4FDD\u5B58\u4E3B\u4EF6\uFF09\uFF0C\u5BFC\u51FA Parametric_L_Bracket.step \u5E76\u9A8C\u8BC1\u6587\u4EF6\u975E\u7A7A\u3002\n8. \u7528 PASS/FAIL \u8868\u683C\u8F93\u51FA\uFF1A\u8868\u8FBE\u5F0F\u6E05\u5355\u3001\u7279\u5F81\u6811\u6E05\u5355\u3001V0/V1 \u4F53\u79EF\u5BF9\u6BD4\u53CA\u6240\u6709\u6587\u4EF6\u5B9E\u9645\u8DEF\u5F84\u3002",
+    "fullPromptEn": "Use siemens-nx MCP in a live Siemens NX session to build a fully parametric L-bracket with an editable native feature tree and verify associative rebuild. Output directory: <OUTPUT_DIR>.\n\n1. Verify NX session status and set units to millimeters. Create Parametric_L_Bracket.prt.\n2. Define user Expressions before creating geometry so all sketch, extrude, hole, and blend parameters remain associative:\n   BASE_L=110, BASE_W=70, WALL_T=10, WALL_H=75, BORE_D=24, BORE_Z=48, MOUNT_D=9, MOUNT_PITCH_X=80, MOUNT_PITCH_Y=44, FILLET_R=6.\n3. Build native editable features in stable topological order:\n   - Sketch_Base + Extrude_Base_Pad (110 x 70 x WALL_T)\n   - Sketch_Upright + Extrude_Upright_Wall (70 wide x WALL_H tall x WALL_T thick, boolean united)\n   - Sketch_Bore + Extrude_Bore_Cut (through bore of diameter BORE_D at Z=BORE_Z)\n   - Sketch_Rib + Extrude_Stiffener_Rib (8 mm symmetric stiffener)\n   - Hole_Mount_Base + Pattern_Mount_Holes (4x \xD8MOUNT_D through holes spaced by MOUNT_PITCH_X x MOUNT_PITCH_Y)\n   - Edge_Blend_Inner (R=FILLET_R) and Edge_Blend_Outer (R3) last.\n   Do not use unparameterized bodies or disconnected solids.\n4. Save Parametric_L_Bracket.prt and read back the full feature tree, body count (=1), bounding box, and initial volume V0.\n5. Mutate Expressions to WALL_T=12 and BORE_D=28, run model update, verify zero failed/suppressed features, and record updated volume V1 (confirming V1 != V0).\n6. Export Parametric_L_Bracket.step, verify non-empty output, and deliver a PASS/FAIL table with the expression list, feature tree, V0/V1 comparison, and actual file paths."
   },
   {
     "id": "catia-turbine-blade",
@@ -1737,6 +1951,48 @@ var CASE_CATALOG = [
       "SST k-omega",
       "Mandatory axis audit"
     ],
+    "workflow": [
+      {
+        "titleZh": "01 \xB7 \u51E0\u4F55\u4E0E\u5750\u6807\u8F74\u5BA1\u8BA1",
+        "titleEn": "01 \xB7 Geometry & axis audit",
+        "detailZh": "\u6821\u9A8C UAV.step \u5305\u56F4\u76D2\u4E0E\u673A\u5934\u671D\u5411\uFF08+X \u6765\u6D41 / +Z \u5347\u529B\uFF09\uFF0C\u7981\u6B62\u76F2\u76EE\u65CB\u8F6C\u51E0\u4F55\u3002",
+        "detailEn": "Verify UAV.step bounding box and nose orientation (+X flow / +Z lift) before meshing.",
+        "outputZh": "axis_audit.md + \u5750\u6807\u9884\u89C8\u56FE",
+        "outputEn": "axis_audit.md + axis preview"
+      },
+      {
+        "titleZh": "02 \xB7 \u8FDC\u573A\u4E0E Watertight \u7F51\u683C",
+        "titleEn": "02 \xB7 Farfield & watertight mesh",
+        "detailZh": "\u751F\u6210 10 \u500D\u7279\u5F81\u957F\u5EA6\u8FDC\u573A\u57DF\u3001poly-hexcore \u4F53\u7F51\u683C\u4E0E 5~10 \u5C42\u8FB9\u754C\u5C42\uFF0C\u6838\u9A8C\u504F\u659C\u5EA6\u4E0E\u6B63\u4EA4\u8D28\u91CF\u3002",
+        "detailEn": "Build 10x farfield poly-hexcore mesh with 5-10 prism layers and check skewness/orthogonality.",
+        "outputZh": ".msh.h5 + mesh.log",
+        "outputEn": ".msh.h5 + mesh.log"
+      },
+      {
+        "titleZh": "03 \xB7 \u6C14\u52A8\u6C42\u89E3\u5668\u4E0E\u8FB9\u754C\u6761\u4EF6",
+        "titleEn": "03 \xB7 Solver & farfield BCs",
+        "detailZh": "\u914D\u7F6E ideal-gas\u3001Sutherland \u9ECF\u5EA6\u3001SST k-omega\u3001pressure-far-field\uFF08Mach 0.85 / AoA 3\xB0\uFF09\u4E0E\u53C2\u8003\u503C\u3002",
+        "detailEn": "Configure ideal-gas, Sutherland viscosity, SST k-omega, pressure-far-field (Mach 0.85 / AoA 3 deg).",
+        "outputZh": "\u6B8B\u5DEE + Cl/Cd \u76D1\u6D4B\u5668",
+        "outputEn": "Residual + Cl/Cd monitors"
+      },
+      {
+        "titleZh": "04 \xB7 \u8FED\u4EE3\u6C42\u89E3\u4E0E\u6536\u655B\u8FFD\u8E2A",
+        "titleEn": "04 \xB7 Solve & convergence",
+        "detailZh": "\u8FD0\u884C 300~1000 \u6B65\u7A33\u6001\u8FED\u4EE3\uFF0C\u76D1\u6D4B\u6B8B\u5DEE\u4E0B\u964D\u4E0E Cl/Cd \u7A33\u5B9A\u6027\uFF0C\u9632\u6B62\u53D1\u6563\u4F2A\u9020\u6536\u655B\u3002",
+        "detailEn": "Run 300-1000 steady iterations and monitor residual drop and Cl/Cd stability.",
+        "outputZh": ".cas.h5 / .dat.h5 + cl_cd_history.csv",
+        "outputEn": ".cas.h5 / .dat.h5 + cl_cd_history.csv"
+      },
+      {
+        "titleZh": "05 \xB7 \u4E91\u56FE/\u6D41\u7EBF\u540E\u5904\u7406",
+        "titleEn": "05 \xB7 Contours & report",
+        "detailZh": "\u5BFC\u51FA Mach/\u538B\u529B/Cp \u4E91\u56FE\u3001\u901F\u5EA6\u6D41\u7EBF\u56FE\u3001forces.csv\u3001results.json \u4E0E\u53EF\u4FE1\u5EA6\u8BC4\u4F30\u62A5\u544A\u3002",
+        "detailEn": "Export Mach/pressure/Cp contours, streamlines, forces.csv, results.json, and report.md.",
+        "outputZh": "\u4E91\u56FE PNG + report.md",
+        "outputEn": "Contour PNGs + report.md"
+      }
+    ],
     "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 Ansys Fluent \u6C14\u52A8",
     "bundledAssets": [
       {
@@ -1752,6 +2008,91 @@ var CASE_CATALOG = [
     "previewPromptEn": 'Run the "Transonic Aircraft External Aero CFD" workflow via Ansys Fluent MCP with bundled UAV.step model and fluent-aircraft-cfd skill...',
     "fullPromptZh": "# \u89D2\u8272\n\u4F60\u662F\u7CBE\u901A\u672C\u5730 Python\u3001PyFluent\u3001Fluent MCP \u548C Ansys Fluent \u7684 CAE \u81EA\u52A8\u5316\u5DE5\u7A0B\u5E08\u3002\n\u8BF7\u6309\u63D2\u4EF6\u5185\u7F6E\u7684 fluent-aircraft-cfd skill \u5DE5\u4F5C\u6D41\u6267\u884C\u98DE\u884C\u5668\u5916\u6D41\u573A\u6C14\u52A8\u4EFF\u771F\uFF0C\u4E0D\u8981\u53EA\u7ED9\u7406\u8BBA\u65B9\u6848\u3002\n\n# \u672C\u6B21\u91CD\u70B9\u95EE\u9898\n\u5F53\u524D Fluent \u53EF\u89C6\u5316\u770B\u8D77\u6765\u50CF\u201C\u6C14\u6D41\u4ECE\u98DE\u884C\u5668\u53F3\u4FA7\u5439\u8FC7\u6765\u201D\u3002\u4F46\u6B64\u524D\u51E0\u4F55\u5BA1\u8BA1\u53D1\u73B0\uFF1A\n- \u539F\u59CB STEP \u5305\u56F4\u76D2\u6700\u957F\u65B9\u5411\u53EF\u80FD\u5DF2\u7ECF\u662F X\uFF1B\n- \u76F4\u63A5\u628A old +Z \u65CB\u8F6C\u5230 new +X \u540E\uFF0C\u673A\u8EAB\u957F\u8F74\u53CD\u800C\u5230\u4E86 Z\uFF1B\n- \u56E0\u6B64\u4E0D\u80FD\u76F2\u76EE\u6267\u884C\u201C\u673A\u5934 +Z -> \u65CB\u5230 +X\u201D\u3002\n\n\u672C\u6B21\u5FC5\u987B\u5148\u505A\u5750\u6807\u8F74/\u59FF\u6001\u5BA1\u8BA1\uFF0C\u518D\u51B3\u5B9A\u662F\u5426\u65CB\u8F6C\u51E0\u4F55\u6216\u53EA\u4FEE\u6B63\u6765\u6D41\u65B9\u5411\u3002\n\n# \u76EE\u6807\n\u5728\u672C\u673A\u5B8C\u6210\u4E00\u4E2A\u98DE\u884C\u5668 STEP \u6A21\u578B\u7684 Ansys Fluent \u7A33\u6001\u5916\u6D41\u573A\u6C14\u52A8\u4EFF\u771F\uFF0C\u5F97\u5230\uFF1A\n- \u5347\u529B\u3001\u963B\u529B\u3001Cl\u3001Cd\n- \u6B8B\u5DEE\u66F2\u7EBF\n- Cl/Cd \u5386\u53F2\u66F2\u7EBF\n- \u538B\u529B\u4E91\u56FE\u3001Cp \u4E91\u56FE\u3001Mach \u4E91\u56FE\n- \u901F\u5EA6\u6D41\u7EBF\u56FE\n- Fluent \u6C42\u89E3\u65E5\u5FD7\n- \u62A5\u544A report.md\n\n# \u672C\u673A\u8DEF\u5F84\n\u9879\u76EE\u76EE\u5F55\uFF1A\n<PROJECT_DIR>\n\nFluent \u4E3B\u7A0B\u5E8F\uFF1A\n<ANSYS_FLUENT_EXE>\n\nPyFluent Python\uFF1A\n<FLUENT_MCP_PYTHON_EXE>\n\n\u8F93\u5165 STEP\uFF1A\n<INPUT_UAV_STEP>\n\n\u8F93\u51FA\u76EE\u5F55\uFF1A\n<OUTPUT_RUN_DIR>\n\n\u4E0D\u8981\u8986\u76D6\u539F\u59CB STEP\u3002\n\u4E0D\u8981\u8986\u76D6\u5DF2\u6709 runs\\f22_external_flow_m085_aoa3 \u76EE\u5F55\u3002\n\n# \u5DE5\u51B5\n- \u7A7A\u6C14\n- Mach = 0.85\n- AoA = 3 deg\n- \u9AD8\u5EA6 = 10000 m\n- \u9759\u538B = 26436 Pa\n- \u9759\u6E29 = 223.15 K\n- density = ideal-gas\n- viscosity = Sutherland\n- energy = on\n- turbulence = SST k-omega\uFF0C\u82E5\u6536\u655B\u56F0\u96BE\u518D\u9000\u56DE Spalart-Allmaras\n- operating pressure = 0 Pa\n- farfield = pressure-far-field\n- wall = aircraft no-slip wall\n- \u521D\u6B65\u5DE5\u7A0B\u7F51\u683C\uFF0C\u4F18\u5148\u7A33\u5B9A\u5B8C\u6574\u6D41\u7A0B\uFF0C\u4E0D\u8FFD\u6C42\u6700\u7EC8\u9AD8\u7CBE\u5EA6\n\n\u53C2\u8003\u503C\uFF1A\n- area = 78.04 m^2\n- length = 5.7 m\n- span = 13.56 m\n- full length = 18.92 m\n\n# \u5F3A\u5236\u9636\u6BB5 1\uFF1A\u73AF\u5883\u548C\u8F93\u5165\u68C0\u67E5\n1. \u68C0\u67E5 STEP \u6587\u4EF6\u662F\u5426\u5B58\u5728\u3001\u5927\u5C0F\u3001\u4FEE\u6539\u65F6\u95F4\u3002\n2. \u68C0\u67E5 Fluent exe \u662F\u5426\u5B58\u5728\u3002\n3. \u68C0\u67E5 PyFluent Python \u662F\u5426\u53EF\u8FD0\u884C\u3002\n4. \u68C0\u67E5 ansys.fluent.core \u662F\u5426\u53EF import\u3002\n5. \u6240\u6709\u68C0\u67E5\u7ED3\u679C\u5199\u5165\uFF1A\n   axis_audit.log\n   run.log\n\n# \u5F3A\u5236\u9636\u6BB5 2\uFF1A\u51E0\u4F55\u5750\u6807\u8F74\u5BA1\u8BA1\n\u5728\u542F\u52A8\u6B63\u5F0F\u7F51\u683C\u548C\u6C42\u89E3\u524D\uFF0C\u5FC5\u987B\u5BA1\u8BA1 STEP \u51E0\u4F55\u59FF\u6001\u3002\n\n\u5FC5\u987B\u8F93\u51FA\uFF1A\n1. \u539F\u59CB STEP \u7684\u5305\u56F4\u76D2\u5C3A\u5BF8\uFF1A\n   X range, Y range, Z range\n2. \u7F29\u653E\u5230\u771F\u5B9E\u98DE\u673A\u5C3A\u5BF8\u540E\u7684\u4F30\u7B97\u5C3A\u5BF8\u3002\n3. \u5224\u65AD\u6700\u957F\u8F74\u662F\u54EA\u4E00\u4E2A\u3002\n4. \u751F\u6210\u4E00\u4E2A\u51E0\u4F55\u9884\u89C8\u56FE\uFF0C\u663E\u793A\u5168\u5C40 X/Y/Z \u5750\u6807\u65B9\u5411\u3002\n5. \u660E\u786E\u5224\u65AD\uFF1A\n   - \u673A\u5934\u662F\u5426\u771F\u7684\u6307\u5411 +Z\uFF1F\n   - \u51E0\u4F55\u957F\u8F74\u662F\u5426\u5DF2\u7ECF\u6CBF +X\uFF1F\n   - \u5F53\u524D\u201C\u4FA7\u5439\u201D\u662F\u5426\u53EF\u80FD\u53EA\u662F\u89C6\u89D2\u3001pathlines \u91CA\u653E\u9762\u6216 scene \u7EC4\u5408\u5BFC\u81F4\uFF1F\n\n\u5982\u679C\u8BC1\u636E\u663E\u793A\u539F\u59CB\u51E0\u4F55\u957F\u8F74\u5DF2\u7ECF\u662F X\uFF1A\n- \u4E0D\u5141\u8BB8\u6267\u884C old +Z -> new +X \u65CB\u8F6C\u3002\n- \u4F7F\u7528\u539F\u59CB\u51E0\u4F55\u7EE7\u7EED\u4EFF\u771F\u3002\n- \u628A\u7ED3\u8BBA\u5199\u5165 axis_audit.md\u3002\n\n\u5982\u679C\u8BC1\u636E\u663E\u793A\u673A\u5934\u786E\u5B9E\u4E0D\u662F +X\uFF1A\n- \u624D\u5141\u8BB8\u65CB\u8F6C\u51E0\u4F55/\u7F51\u683C\u3002\n- \u65CB\u8F6C\u540E\u5FC5\u987B\u518D\u6B21\u62A5\u544A\u5305\u56F4\u76D2\u3002\n- \u65CB\u8F6C\u540E\u5FC5\u987B\u6EE1\u8DB3\uFF1A\u673A\u8EAB\u6700\u957F\u65B9\u5411\u6CBF +X\u3002\n- \u5982\u679C\u65CB\u8F6C\u540E\u6700\u957F\u65B9\u5411\u4E0D\u5728 X\uFF0C\u7ACB\u5373\u505C\u6B62\uFF0C\u4E0D\u6C42\u89E3\uFF0C\u5E76\u8BF4\u660E\u539F\u56E0\u3002\n\n# \u5750\u6807\u548C\u529B\u65B9\u5411\u89C4\u5219\n\u6700\u7EC8\u5FC5\u987B\u5EFA\u7ACB\u6E05\u6670\u7684\u5750\u6807\u7EA6\u5B9A\u3002\n\n\u4F18\u5148\u76EE\u6807\u5750\u6807\uFF1A\n- \u98DE\u673A\u673A\u5934 / \u4E3B\u6765\u6D41\u65B9\u5411\uFF1A+X\n- \u7AD6\u76F4\u5347\u529B\u65B9\u5411\uFF1A+Z\n- \u6A2A\u5411\uFF1AY\n\nAoA = 3 deg \u65F6\uFF1A\n- drag direction = [cos(AoA), 0, sin(AoA)]\n- lift direction = [-sin(AoA), 0, cos(AoA)]\n\n\u5982\u679C\u5B9E\u9645\u6A21\u578B\u7AD6\u76F4\u65B9\u5411\u4E0D\u662F Z\uFF0C\u5FC5\u987B\u5148\u62A5\u544A\u5E76\u4FEE\u6B63 force vector\uFF0C\u4E0D\u80FD\u76F4\u63A5\u5957\u7528\u4E0A\u8FF0\u65B9\u5411\u3002\n\nfar-field flow direction \u5FC5\u987B\u548C\u6700\u7EC8\u5750\u6807\u4E00\u81F4\u3002\n\u4E0D\u80FD\u51FA\u73B0\u201C\u673A\u5934 +Z\u3001\u6C14\u6D41 +X\uFF0C\u5374\u4ECD\u5F53\u4F5C\u6B63\u5411\u98DE\u884C\u201D\u7684\u60C5\u51B5\u3002\n\n# \u5F3A\u5236\u9636\u6BB5 3\uFF1A\u7F51\u683C\n\u4F18\u5148\u4F7F\u7528\uFF1A\nPyFluent + Fluent Meshing Watertight Workflow\n\n\u5982\u679C Fluent Meshing STEP \u5BFC\u5165\u5931\u8D25\uFF1A\n- \u62A5\u544A\u5931\u8D25\u4F4D\u7F6E\u3002\n- \u7ED9\u51FA SpaceClaim/\u51E0\u4F55\u4FEE\u590D\u5EFA\u8BAE\u3002\n- \u53EF\u4EE5 fallback \u5230 journal/TUI \u6216 Gmsh/CGNS\uFF0C\u4F46\u5FC5\u987B\u660E\u786E\u8BF4\u660E\u8FD9\u662F fallback\uFF0C\u4E0D\u5F97\u4F2A\u88C5\u6210 Fluent Meshing \u6210\u529F\u3002\n\n\u7F51\u683C\u8981\u6C42\uFF1A\n- \u5916\u6D41\u573A\u8FDC\u573A\u81F3\u5C11 10 \u500D\u98DE\u673A\u7279\u5F81\u957F\u5EA6\n- poly-hexcore \u6216\u53EF\u63A5\u53D7\u7684\u5DE5\u7A0B\u7EA7\u4F53\u7F51\u683C\n- \u8FB9\u754C\u5C42 5-10 \u5C42\n- growth 1.15-1.2\n- \u521D\u59CB y+ \u76EE\u6807\u7EA6 30\n- \u5C40\u90E8\u5C3E\u8FF9\u548C\u673A\u7FFC/\u673A\u8EAB\u9644\u8FD1\u9002\u5F53\u52A0\u5BC6\n- \u4E0D\u8981\u751F\u6210\u8FC7\u5927\u7684\u4E0D\u53EF\u6C42\u89E3\u7F51\u683C\uFF1B\u521D\u6B65\u7B97\u4F8B\u5EFA\u8BAE\u63A7\u5236\u5728\u51E0\u767E\u4E07\u91CF\u7EA7\u4EE5\u5185\n\n\u7F51\u683C\u8D28\u91CF\u95E8\u69DB\uFF1A\n\u5FC5\u987B\u62A5\u544A\uFF1A\n- cell count\n- face count / node count \u5982\u53EF\u83B7\u5F97\n- max skewness\n- min orthogonal quality\n\n\u5982\u679C max skewness \u660E\u663E\u8FC7\u9AD8\u6216 min orthogonal quality \u592A\u4F4E\uFF0C\u4E0D\u5141\u8BB8\u7EE7\u7EED\u5047\u88C5\u7ED3\u679C\u53EF\u4FE1\u3002\n\n\u4FDD\u5B58\uFF1A\nf22_m085_aoa3_axis_checked.msh.h5\nmesh.log\n\n# \u5F3A\u5236\u9636\u6BB5 4\uFF1ASolver \u8BBE\u7F6E\n\u8BBE\u7F6E\uFF1A\n- ideal gas\n- Sutherland viscosity\n- energy on\n- SST k-omega\n- pressure-based coupled \u6216 density-based\uFF0C\u6309\u7A33\u5B9A\u6027\u9009\u62E9\n- pressure-far-field\n- aircraft wall no-slip\n- operating pressure = 0 Pa\n- reference values \u4F7F\u7528\u7ED9\u5B9A\u9762\u79EF\u3001\u957F\u5EA6\u3001\u7FFC\u5C55\n\n\u5FC5\u987B\u5F00\u542F\uFF1A\n- residual monitor\n- lift monitor\n- drag monitor\n- Cl monitor\n- Cd monitor\n\n\u5FC5\u987B\u542F\u7528 Data File Quantities\uFF1A\n- Mach number\n- pressure coefficient\n- static pressure\n- velocity magnitude\n\n# \u5F3A\u5236\u9636\u6BB5 5\uFF1A\u53EF\u89C1 GUI \u548C\u5B9E\u65F6\u76D1\u63A7\n\u4F18\u5148\u7528\u53EF\u89C1 Fluent GUI\uFF0C\u4E0D\u8981\u9ED8\u8BA4 headless\u3002\n\n\u6C42\u89E3\u8FC7\u7A0B\u4E2D\u9700\u8981\u5B9E\u65F6\u770B\u5230\uFF1A\n- Fluent console\n- residual \u66F2\u7EBF\n- lift/drag/Cl/Cd monitor\n- \u5F53\u524D\u8FED\u4EE3\u6B65\n\n\u6BCF 50 \u6216 100 iterations \u5BFC\u51FA\u4E00\u6B21\uFF1A\n<OUTPUT_RUN_DIR>\n\n\u5BFC\u51FA\u5185\u5BB9\uFF1A\n- mach_contour_iterXXXX.png\n- pressure_contour_iterXXXX.png\n- cp_contour_iterXXXX.png\n- streamlines_iterXXXX.png\n- cl_cd_history_iterXXXX.csv\n\n\u6CE8\u610F\uFF1A\n\u7A33\u6001\u8FED\u4EE3\u8FC7\u7A0B\u4E0D\u662F\u7269\u7406\u65F6\u95F4\u52A8\u753B\u3002\n\u4E0D\u8981\u628A steady iteration playback \u63CF\u8FF0\u6210\u771F\u5B9E\u77AC\u6001\u52A8\u753B\u3002\n\u5982\u679C\u8981\u771F\u5B9E\u6C14\u6D41\u968F\u65F6\u95F4\u53D8\u5316\u52A8\u753B\uFF0C\u9700\u8981\u53E6\u505A transient \u975E\u5B9A\u5E38\u4EFF\u771F\u3002\n\n# \u5F3A\u5236\u9636\u6BB5 6\uFF1A\u6C42\u89E3\n\u5148\u8DD1 300-500 iterations\u3002\n\u5982\u679C residual \u4E0B\u964D\u4F46 Cl/Cd \u660E\u663E\u6F02\u79FB\uFF0C\u7EE7\u7EED\u5230 1000 iterations\u3002\n\u5982\u679C\u53D1\u6563\u6216\u5361\u4F4F\uFF1A\n- \u4FDD\u5B58\u5F53\u524D case/data\n- \u62A5\u544A\u95EE\u9898\n- \u53EF\u4EE5\u964D\u4F4E CFL\u3001\u6539\u4E00\u9636\u3001\u6362 S-A\u3001\u653E\u677E\u79BB\u6563\u683C\u5F0F\u6216\u521D\u59CB\u5316\u65B9\u5F0F\n- \u4E0D\u80FD\u4F2A\u9020\u6536\u655B\n\n# \u5F3A\u5236\u9636\u6BB5 7\uFF1A\u540E\u5904\u7406\n\u5BFC\u51FA\uFF1A\n- mach_contour.png\n- pressure_contour.png\n- cp_contour.png\n- streamlines.png\n- wall_pressure.png\n- residuals.csv\n- forces.csv\n- cl_cd_history.csv\n- results.json\n- report.md\n\nresults.json \u5FC5\u987B\u5305\u542B\uFF1A\n- Fluent \u662F\u5426\u771F\u5B9E\u542F\u52A8\n- \u4F7F\u7528 Fluent Meshing / Solver / fallback \u8DEF\u5F84\n- STEP \u662F\u5426\u6210\u529F\u5BFC\u5165\n- \u662F\u5426\u65CB\u8F6C\u51E0\u4F55\n- \u6700\u7EC8\u5750\u6807\u8F74\u7EA6\u5B9A\n- farfield flow direction\n- drag direction\n- lift direction\n- mesh quality\n- iterations completed\n- final residual status\n- lift\n- drag\n- Cl\n- Cd\n- result credibility\n\n# \u62A5\u544A\u8981\u6C42\n\u6700\u540E\u7528\u4E2D\u6587\u6C47\u62A5\uFF1A\n1. \u672C\u6B21\u505A\u4E86\u4EC0\u4E48\n2. \u4F7F\u7528\u4E86\u54EA\u4E9B\u672C\u673A\u8DEF\u5F84\n3. Fluent \u662F\u5426\u771F\u5B9E\u542F\u52A8\n4. \u4F7F\u7528\u7684\u662F Fluent Meshing\u3001Solver\uFF0C\u8FD8\u662F fallback\n5. STEP \u662F\u5426\u6210\u529F\u5BFC\u5165\n6. \u5750\u6807\u8F74\u5BA1\u8BA1\u7ED3\u8BBA\uFF1A\u673A\u5934\u5230\u5E95\u662F\u5426\u6CBF +X\n7. \u662F\u5426\u6267\u884C\u4E86\u65CB\u8F6C\uFF1B\u5982\u679C\u6CA1\u65CB\u8F6C\uFF0C\u4E3A\u4EC0\u4E48\n8. \u7F51\u683C\u662F\u5426\u6210\u529F\u751F\u6210\uFF0C\u8D28\u91CF\u5982\u4F55\n9. \u8FED\u4EE3\u662F\u5426\u5B8C\u6210\uFF0C\u6B8B\u5DEE\u662F\u5426\u4E0B\u964D\n10. Cl/Cd \u662F\u5426\u7A33\u5B9A\n11. \u8F93\u51FA\u6587\u4EF6\u8DEF\u5F84\n12. \u54EA\u4E9B\u662F\u771F\u5B9E Fluent \u8F93\u51FA\uFF0C\u54EA\u4E9B\u53EA\u662F\u8F85\u52A9\u53EF\u89C6\u5316\n13. \u5F53\u524D\u7ED3\u679C\u53EF\u4FE1\u5EA6\uFF1A\u9884\u89C8\u7EA7\u3001\u5DE5\u7A0B\u521D\u6B65\u7EA7\u3001\u62A5\u544A\u7EA7\n14. \u4E0B\u4E00\u6B65\u5982\u4F55\u4F18\u5316\uFF1A\u52A0\u5BC6\u7F51\u683C\u3001y+\u3001\u8FB9\u754C\u5C42\u3001\u5C3E\u8FF9\u533A\u3001AoA sweep\u3001transient\n\n# \u7981\u6B62\u4E8B\u9879\n- \u4E0D\u8981\u4F2A\u9020 Fluent \u6C42\u89E3\u7ED3\u679C\u3002\n- \u4E0D\u8981\u628A\u51E0\u4F55\u9884\u89C8\u56FE\u8BF4\u6210 CFD \u7ED3\u679C\u3002\n- \u4E0D\u8981\u8986\u76D6\u539F\u59CB STEP\u3002\n- \u4E0D\u8981\u8986\u76D6\u5DF2\u6709\u5DE5\u7A0B\u6587\u4EF6\u3002\n- \u5982\u679C Fluent \u6CA1\u771F\u5B9E\u542F\u52A8\uFF0C\u5FC5\u987B\u8BF4\u201C\u672A\u5B8C\u6210\u771F\u5B9E Fluent \u6C42\u89E3\u201D\u3002\n- \u5982\u679C\u7F51\u683C\u6CA1\u6210\u529F\uFF0C\u4E0D\u80FD\u7EE7\u7EED\u5047\u88C5\u6C42\u89E3\u3002\n- \u5982\u679C Cl/Cd \u672A\u7A33\u5B9A\uFF0C\u4E0D\u80FD\u5BA3\u79F0\u5B8C\u5168\u6536\u655B\u3002\n- \u5982\u679C\u5750\u6807\u8F74\u8BC1\u636E\u548C\u7528\u6237\u89C6\u89C9\u5224\u65AD\u51B2\u7A81\uFF0C\u5FC5\u987B\u4F18\u5148\u62A5\u544A\u8BC1\u636E\uFF0C\u800C\u4E0D\u662F\u5F3A\u884C\u65CB\u8F6C\u3002",
     "fullPromptEn": "# \u89D2\u8272\n\u4F60\u662F\u7CBE\u901A\u672C\u5730 Python\u3001PyFluent\u3001Fluent MCP \u548C Ansys Fluent \u7684 CAE \u81EA\u52A8\u5316\u5DE5\u7A0B\u5E08\u3002\n\u8BF7\u6309\u63D2\u4EF6\u5185\u7F6E\u7684 fluent-aircraft-cfd skill \u5DE5\u4F5C\u6D41\u6267\u884C\u98DE\u884C\u5668\u5916\u6D41\u573A\u6C14\u52A8\u4EFF\u771F\uFF0C\u4E0D\u8981\u53EA\u7ED9\u7406\u8BBA\u65B9\u6848\u3002\n\n# \u672C\u6B21\u91CD\u70B9\u95EE\u9898\n\u5F53\u524D Fluent \u53EF\u89C6\u5316\u770B\u8D77\u6765\u50CF\u201C\u6C14\u6D41\u4ECE\u98DE\u884C\u5668\u53F3\u4FA7\u5439\u8FC7\u6765\u201D\u3002\u4F46\u6B64\u524D\u51E0\u4F55\u5BA1\u8BA1\u53D1\u73B0\uFF1A\n- \u539F\u59CB STEP \u5305\u56F4\u76D2\u6700\u957F\u65B9\u5411\u53EF\u80FD\u5DF2\u7ECF\u662F X\uFF1B\n- \u76F4\u63A5\u628A old +Z \u65CB\u8F6C\u5230 new +X \u540E\uFF0C\u673A\u8EAB\u957F\u8F74\u53CD\u800C\u5230\u4E86 Z\uFF1B\n- \u56E0\u6B64\u4E0D\u80FD\u76F2\u76EE\u6267\u884C\u201C\u673A\u5934 +Z -> \u65CB\u5230 +X\u201D\u3002\n\n\u672C\u6B21\u5FC5\u987B\u5148\u505A\u5750\u6807\u8F74/\u59FF\u6001\u5BA1\u8BA1\uFF0C\u518D\u51B3\u5B9A\u662F\u5426\u65CB\u8F6C\u51E0\u4F55\u6216\u53EA\u4FEE\u6B63\u6765\u6D41\u65B9\u5411\u3002\n\n# \u76EE\u6807\n\u5728\u672C\u673A\u5B8C\u6210\u4E00\u4E2A\u98DE\u884C\u5668 STEP \u6A21\u578B\u7684 Ansys Fluent \u7A33\u6001\u5916\u6D41\u573A\u6C14\u52A8\u4EFF\u771F\uFF0C\u5F97\u5230\uFF1A\n- \u5347\u529B\u3001\u963B\u529B\u3001Cl\u3001Cd\n- \u6B8B\u5DEE\u66F2\u7EBF\n- Cl/Cd \u5386\u53F2\u66F2\u7EBF\n- \u538B\u529B\u4E91\u56FE\u3001Cp \u4E91\u56FE\u3001Mach \u4E91\u56FE\n- \u901F\u5EA6\u6D41\u7EBF\u56FE\n- Fluent \u6C42\u89E3\u65E5\u5FD7\n- \u62A5\u544A report.md\n\n# \u672C\u673A\u8DEF\u5F84\n\u9879\u76EE\u76EE\u5F55\uFF1A\n<PROJECT_DIR>\n\nFluent \u4E3B\u7A0B\u5E8F\uFF1A\n<ANSYS_FLUENT_EXE>\n\nPyFluent Python\uFF1A\n<FLUENT_MCP_PYTHON_EXE>\n\n\u8F93\u5165 STEP\uFF1A\n<INPUT_UAV_STEP>\n\n\u8F93\u51FA\u76EE\u5F55\uFF1A\n<OUTPUT_RUN_DIR>\n\n\u4E0D\u8981\u8986\u76D6\u539F\u59CB STEP\u3002\n\u4E0D\u8981\u8986\u76D6\u5DF2\u6709 runs\\f22_external_flow_m085_aoa3 \u76EE\u5F55\u3002\n\n# \u5DE5\u51B5\n- \u7A7A\u6C14\n- Mach = 0.85\n- AoA = 3 deg\n- \u9AD8\u5EA6 = 10000 m\n- \u9759\u538B = 26436 Pa\n- \u9759\u6E29 = 223.15 K\n- density = ideal-gas\n- viscosity = Sutherland\n- energy = on\n- turbulence = SST k-omega\uFF0C\u82E5\u6536\u655B\u56F0\u96BE\u518D\u9000\u56DE Spalart-Allmaras\n- operating pressure = 0 Pa\n- farfield = pressure-far-field\n- wall = aircraft no-slip wall\n- \u521D\u6B65\u5DE5\u7A0B\u7F51\u683C\uFF0C\u4F18\u5148\u7A33\u5B9A\u5B8C\u6574\u6D41\u7A0B\uFF0C\u4E0D\u8FFD\u6C42\u6700\u7EC8\u9AD8\u7CBE\u5EA6\n\n\u53C2\u8003\u503C\uFF1A\n- area = 78.04 m^2\n- length = 5.7 m\n- span = 13.56 m\n- full length = 18.92 m\n\n# \u5F3A\u5236\u9636\u6BB5 1\uFF1A\u73AF\u5883\u548C\u8F93\u5165\u68C0\u67E5\n1. \u68C0\u67E5 STEP \u6587\u4EF6\u662F\u5426\u5B58\u5728\u3001\u5927\u5C0F\u3001\u4FEE\u6539\u65F6\u95F4\u3002\n2. \u68C0\u67E5 Fluent exe \u662F\u5426\u5B58\u5728\u3002\n3. \u68C0\u67E5 PyFluent Python \u662F\u5426\u53EF\u8FD0\u884C\u3002\n4. \u68C0\u67E5 ansys.fluent.core \u662F\u5426\u53EF import\u3002\n5. \u6240\u6709\u68C0\u67E5\u7ED3\u679C\u5199\u5165\uFF1A\n   axis_audit.log\n   run.log\n\n# \u5F3A\u5236\u9636\u6BB5 2\uFF1A\u51E0\u4F55\u5750\u6807\u8F74\u5BA1\u8BA1\n\u5728\u542F\u52A8\u6B63\u5F0F\u7F51\u683C\u548C\u6C42\u89E3\u524D\uFF0C\u5FC5\u987B\u5BA1\u8BA1 STEP \u51E0\u4F55\u59FF\u6001\u3002\n\n\u5FC5\u987B\u8F93\u51FA\uFF1A\n1. \u539F\u59CB STEP \u7684\u5305\u56F4\u76D2\u5C3A\u5BF8\uFF1A\n   X range, Y range, Z range\n2. \u7F29\u653E\u5230\u771F\u5B9E\u98DE\u673A\u5C3A\u5BF8\u540E\u7684\u4F30\u7B97\u5C3A\u5BF8\u3002\n3. \u5224\u65AD\u6700\u957F\u8F74\u662F\u54EA\u4E00\u4E2A\u3002\n4. \u751F\u6210\u4E00\u4E2A\u51E0\u4F55\u9884\u89C8\u56FE\uFF0C\u663E\u793A\u5168\u5C40 X/Y/Z \u5750\u6807\u65B9\u5411\u3002\n5. \u660E\u786E\u5224\u65AD\uFF1A\n   - \u673A\u5934\u662F\u5426\u771F\u7684\u6307\u5411 +Z\uFF1F\n   - \u51E0\u4F55\u957F\u8F74\u662F\u5426\u5DF2\u7ECF\u6CBF +X\uFF1F\n   - \u5F53\u524D\u201C\u4FA7\u5439\u201D\u662F\u5426\u53EF\u80FD\u53EA\u662F\u89C6\u89D2\u3001pathlines \u91CA\u653E\u9762\u6216 scene \u7EC4\u5408\u5BFC\u81F4\uFF1F\n\n\u5982\u679C\u8BC1\u636E\u663E\u793A\u539F\u59CB\u51E0\u4F55\u957F\u8F74\u5DF2\u7ECF\u662F X\uFF1A\n- \u4E0D\u5141\u8BB8\u6267\u884C old +Z -> new +X \u65CB\u8F6C\u3002\n- \u4F7F\u7528\u539F\u59CB\u51E0\u4F55\u7EE7\u7EED\u4EFF\u771F\u3002\n- \u628A\u7ED3\u8BBA\u5199\u5165 axis_audit.md\u3002\n\n\u5982\u679C\u8BC1\u636E\u663E\u793A\u673A\u5934\u786E\u5B9E\u4E0D\u662F +X\uFF1A\n- \u624D\u5141\u8BB8\u65CB\u8F6C\u51E0\u4F55/\u7F51\u683C\u3002\n- \u65CB\u8F6C\u540E\u5FC5\u987B\u518D\u6B21\u62A5\u544A\u5305\u56F4\u76D2\u3002\n- \u65CB\u8F6C\u540E\u5FC5\u987B\u6EE1\u8DB3\uFF1A\u673A\u8EAB\u6700\u957F\u65B9\u5411\u6CBF +X\u3002\n- \u5982\u679C\u65CB\u8F6C\u540E\u6700\u957F\u65B9\u5411\u4E0D\u5728 X\uFF0C\u7ACB\u5373\u505C\u6B62\uFF0C\u4E0D\u6C42\u89E3\uFF0C\u5E76\u8BF4\u660E\u539F\u56E0\u3002\n\n# \u5750\u6807\u548C\u529B\u65B9\u5411\u89C4\u5219\n\u6700\u7EC8\u5FC5\u987B\u5EFA\u7ACB\u6E05\u6670\u7684\u5750\u6807\u7EA6\u5B9A\u3002\n\n\u4F18\u5148\u76EE\u6807\u5750\u6807\uFF1A\n- \u98DE\u673A\u673A\u5934 / \u4E3B\u6765\u6D41\u65B9\u5411\uFF1A+X\n- \u7AD6\u76F4\u5347\u529B\u65B9\u5411\uFF1A+Z\n- \u6A2A\u5411\uFF1AY\n\nAoA = 3 deg \u65F6\uFF1A\n- drag direction = [cos(AoA), 0, sin(AoA)]\n- lift direction = [-sin(AoA), 0, cos(AoA)]\n\n\u5982\u679C\u5B9E\u9645\u6A21\u578B\u7AD6\u76F4\u65B9\u5411\u4E0D\u662F Z\uFF0C\u5FC5\u987B\u5148\u62A5\u544A\u5E76\u4FEE\u6B63 force vector\uFF0C\u4E0D\u80FD\u76F4\u63A5\u5957\u7528\u4E0A\u8FF0\u65B9\u5411\u3002\n\nfar-field flow direction \u5FC5\u987B\u548C\u6700\u7EC8\u5750\u6807\u4E00\u81F4\u3002\n\u4E0D\u80FD\u51FA\u73B0\u201C\u673A\u5934 +Z\u3001\u6C14\u6D41 +X\uFF0C\u5374\u4ECD\u5F53\u4F5C\u6B63\u5411\u98DE\u884C\u201D\u7684\u60C5\u51B5\u3002\n\n# \u5F3A\u5236\u9636\u6BB5 3\uFF1A\u7F51\u683C\n\u4F18\u5148\u4F7F\u7528\uFF1A\nPyFluent + Fluent Meshing Watertight Workflow\n\n\u5982\u679C Fluent Meshing STEP \u5BFC\u5165\u5931\u8D25\uFF1A\n- \u62A5\u544A\u5931\u8D25\u4F4D\u7F6E\u3002\n- \u7ED9\u51FA SpaceClaim/\u51E0\u4F55\u4FEE\u590D\u5EFA\u8BAE\u3002\n- \u53EF\u4EE5 fallback \u5230 journal/TUI \u6216 Gmsh/CGNS\uFF0C\u4F46\u5FC5\u987B\u660E\u786E\u8BF4\u660E\u8FD9\u662F fallback\uFF0C\u4E0D\u5F97\u4F2A\u88C5\u6210 Fluent Meshing \u6210\u529F\u3002\n\n\u7F51\u683C\u8981\u6C42\uFF1A\n- \u5916\u6D41\u573A\u8FDC\u573A\u81F3\u5C11 10 \u500D\u98DE\u673A\u7279\u5F81\u957F\u5EA6\n- poly-hexcore \u6216\u53EF\u63A5\u53D7\u7684\u5DE5\u7A0B\u7EA7\u4F53\u7F51\u683C\n- \u8FB9\u754C\u5C42 5-10 \u5C42\n- growth 1.15-1.2\n- \u521D\u59CB y+ \u76EE\u6807\u7EA6 30\n- \u5C40\u90E8\u5C3E\u8FF9\u548C\u673A\u7FFC/\u673A\u8EAB\u9644\u8FD1\u9002\u5F53\u52A0\u5BC6\n- \u4E0D\u8981\u751F\u6210\u8FC7\u5927\u7684\u4E0D\u53EF\u6C42\u89E3\u7F51\u683C\uFF1B\u521D\u6B65\u7B97\u4F8B\u5EFA\u8BAE\u63A7\u5236\u5728\u51E0\u767E\u4E07\u91CF\u7EA7\u4EE5\u5185\n\n\u7F51\u683C\u8D28\u91CF\u95E8\u69DB\uFF1A\n\u5FC5\u987B\u62A5\u544A\uFF1A\n- cell count\n- face count / node count \u5982\u53EF\u83B7\u5F97\n- max skewness\n- min orthogonal quality\n\n\u5982\u679C max skewness \u660E\u663E\u8FC7\u9AD8\u6216 min orthogonal quality \u592A\u4F4E\uFF0C\u4E0D\u5141\u8BB8\u7EE7\u7EED\u5047\u88C5\u7ED3\u679C\u53EF\u4FE1\u3002\n\n\u4FDD\u5B58\uFF1A\nf22_m085_aoa3_axis_checked.msh.h5\nmesh.log\n\n# \u5F3A\u5236\u9636\u6BB5 4\uFF1ASolver \u8BBE\u7F6E\n\u8BBE\u7F6E\uFF1A\n- ideal gas\n- Sutherland viscosity\n- energy on\n- SST k-omega\n- pressure-based coupled \u6216 density-based\uFF0C\u6309\u7A33\u5B9A\u6027\u9009\u62E9\n- pressure-far-field\n- aircraft wall no-slip\n- operating pressure = 0 Pa\n- reference values \u4F7F\u7528\u7ED9\u5B9A\u9762\u79EF\u3001\u957F\u5EA6\u3001\u7FFC\u5C55\n\n\u5FC5\u987B\u5F00\u542F\uFF1A\n- residual monitor\n- lift monitor\n- drag monitor\n- Cl monitor\n- Cd monitor\n\n\u5FC5\u987B\u542F\u7528 Data File Quantities\uFF1A\n- Mach number\n- pressure coefficient\n- static pressure\n- velocity magnitude\n\n# \u5F3A\u5236\u9636\u6BB5 5\uFF1A\u53EF\u89C1 GUI \u548C\u5B9E\u65F6\u76D1\u63A7\n\u4F18\u5148\u7528\u53EF\u89C1 Fluent GUI\uFF0C\u4E0D\u8981\u9ED8\u8BA4 headless\u3002\n\n\u6C42\u89E3\u8FC7\u7A0B\u4E2D\u9700\u8981\u5B9E\u65F6\u770B\u5230\uFF1A\n- Fluent console\n- residual \u66F2\u7EBF\n- lift/drag/Cl/Cd monitor\n- \u5F53\u524D\u8FED\u4EE3\u6B65\n\n\u6BCF 50 \u6216 100 iterations \u5BFC\u51FA\u4E00\u6B21\uFF1A\n<OUTPUT_RUN_DIR>\n\n\u5BFC\u51FA\u5185\u5BB9\uFF1A\n- mach_contour_iterXXXX.png\n- pressure_contour_iterXXXX.png\n- cp_contour_iterXXXX.png\n- streamlines_iterXXXX.png\n- cl_cd_history_iterXXXX.csv\n\n\u6CE8\u610F\uFF1A\n\u7A33\u6001\u8FED\u4EE3\u8FC7\u7A0B\u4E0D\u662F\u7269\u7406\u65F6\u95F4\u52A8\u753B\u3002\n\u4E0D\u8981\u628A steady iteration playback \u63CF\u8FF0\u6210\u771F\u5B9E\u77AC\u6001\u52A8\u753B\u3002\n\u5982\u679C\u8981\u771F\u5B9E\u6C14\u6D41\u968F\u65F6\u95F4\u53D8\u5316\u52A8\u753B\uFF0C\u9700\u8981\u53E6\u505A transient \u975E\u5B9A\u5E38\u4EFF\u771F\u3002\n\n# \u5F3A\u5236\u9636\u6BB5 6\uFF1A\u6C42\u89E3\n\u5148\u8DD1 300-500 iterations\u3002\n\u5982\u679C residual \u4E0B\u964D\u4F46 Cl/Cd \u660E\u663E\u6F02\u79FB\uFF0C\u7EE7\u7EED\u5230 1000 iterations\u3002\n\u5982\u679C\u53D1\u6563\u6216\u5361\u4F4F\uFF1A\n- \u4FDD\u5B58\u5F53\u524D case/data\n- \u62A5\u544A\u95EE\u9898\n- \u53EF\u4EE5\u964D\u4F4E CFL\u3001\u6539\u4E00\u9636\u3001\u6362 S-A\u3001\u653E\u677E\u79BB\u6563\u683C\u5F0F\u6216\u521D\u59CB\u5316\u65B9\u5F0F\n- \u4E0D\u80FD\u4F2A\u9020\u6536\u655B\n\n# \u5F3A\u5236\u9636\u6BB5 7\uFF1A\u540E\u5904\u7406\n\u5BFC\u51FA\uFF1A\n- mach_contour.png\n- pressure_contour.png\n- cp_contour.png\n- streamlines.png\n- wall_pressure.png\n- residuals.csv\n- forces.csv\n- cl_cd_history.csv\n- results.json\n- report.md\n\nresults.json \u5FC5\u987B\u5305\u542B\uFF1A\n- Fluent \u662F\u5426\u771F\u5B9E\u542F\u52A8\n- \u4F7F\u7528 Fluent Meshing / Solver / fallback \u8DEF\u5F84\n- STEP \u662F\u5426\u6210\u529F\u5BFC\u5165\n- \u662F\u5426\u65CB\u8F6C\u51E0\u4F55\n- \u6700\u7EC8\u5750\u6807\u8F74\u7EA6\u5B9A\n- farfield flow direction\n- drag direction\n- lift direction\n- mesh quality\n- iterations completed\n- final residual status\n- lift\n- drag\n- Cl\n- Cd\n- result credibility\n\n# \u62A5\u544A\u8981\u6C42\n\u6700\u540E\u7528\u4E2D\u6587\u6C47\u62A5\uFF1A\n1. \u672C\u6B21\u505A\u4E86\u4EC0\u4E48\n2. \u4F7F\u7528\u4E86\u54EA\u4E9B\u672C\u673A\u8DEF\u5F84\n3. Fluent \u662F\u5426\u771F\u5B9E\u542F\u52A8\n4. \u4F7F\u7528\u7684\u662F Fluent Meshing\u3001Solver\uFF0C\u8FD8\u662F fallback\n5. STEP \u662F\u5426\u6210\u529F\u5BFC\u5165\n6. \u5750\u6807\u8F74\u5BA1\u8BA1\u7ED3\u8BBA\uFF1A\u673A\u5934\u5230\u5E95\u662F\u5426\u6CBF +X\n7. \u662F\u5426\u6267\u884C\u4E86\u65CB\u8F6C\uFF1B\u5982\u679C\u6CA1\u65CB\u8F6C\uFF0C\u4E3A\u4EC0\u4E48\n8. \u7F51\u683C\u662F\u5426\u6210\u529F\u751F\u6210\uFF0C\u8D28\u91CF\u5982\u4F55\n9. \u8FED\u4EE3\u662F\u5426\u5B8C\u6210\uFF0C\u6B8B\u5DEE\u662F\u5426\u4E0B\u964D\n10. Cl/Cd \u662F\u5426\u7A33\u5B9A\n11. \u8F93\u51FA\u6587\u4EF6\u8DEF\u5F84\n12. \u54EA\u4E9B\u662F\u771F\u5B9E Fluent \u8F93\u51FA\uFF0C\u54EA\u4E9B\u53EA\u662F\u8F85\u52A9\u53EF\u89C6\u5316\n13. \u5F53\u524D\u7ED3\u679C\u53EF\u4FE1\u5EA6\uFF1A\u9884\u89C8\u7EA7\u3001\u5DE5\u7A0B\u521D\u6B65\u7EA7\u3001\u62A5\u544A\u7EA7\n14. \u4E0B\u4E00\u6B65\u5982\u4F55\u4F18\u5316\uFF1A\u52A0\u5BC6\u7F51\u683C\u3001y+\u3001\u8FB9\u754C\u5C42\u3001\u5C3E\u8FF9\u533A\u3001AoA sweep\u3001transient\n\n# \u7981\u6B62\u4E8B\u9879\n- \u4E0D\u8981\u4F2A\u9020 Fluent \u6C42\u89E3\u7ED3\u679C\u3002\n- \u4E0D\u8981\u628A\u51E0\u4F55\u9884\u89C8\u56FE\u8BF4\u6210 CFD \u7ED3\u679C\u3002\n- \u4E0D\u8981\u8986\u76D6\u539F\u59CB STEP\u3002\n- \u4E0D\u8981\u8986\u76D6\u5DF2\u6709\u5DE5\u7A0B\u6587\u4EF6\u3002\n- \u5982\u679C Fluent \u6CA1\u771F\u5B9E\u542F\u52A8\uFF0C\u5FC5\u987B\u8BF4\u201C\u672A\u5B8C\u6210\u771F\u5B9E Fluent \u6C42\u89E3\u201D\u3002\n- \u5982\u679C\u7F51\u683C\u6CA1\u6210\u529F\uFF0C\u4E0D\u80FD\u7EE7\u7EED\u5047\u88C5\u6C42\u89E3\u3002\n- \u5982\u679C Cl/Cd \u672A\u7A33\u5B9A\uFF0C\u4E0D\u80FD\u5BA3\u79F0\u5B8C\u5168\u6536\u655B\u3002\n- \u5982\u679C\u5750\u6807\u8F74\u8BC1\u636E\u548C\u7528\u6237\u89C6\u89C9\u5224\u65AD\u51B2\u7A81\uFF0C\u5FC5\u987B\u4F18\u5148\u62A5\u544A\u8BC1\u636E\uFF0C\u800C\u4E0D\u662F\u5F3A\u884C\u65CB\u8F6C\u3002"
+  },
+  {
+    "id": "fluent-elbow-mixing",
+    "category": "cae",
+    "adapterIds": [
+      "ansys-fluent"
+    ],
+    "softwares": [
+      "Ansys Fluent"
+    ],
+    "titleZh": "90\xB0 \u6DF7\u5408\u5F2F\u7BA1\u6D41\u70ED\u8026\u5408 CFD \u4EFF\u771F\u5168\u6D41\u7A0B",
+    "titleEn": "90\xB0 Mixing Elbow Thermal CFD Workflow",
+    "subtitleZh": "\u51E0\u4F55\u547D\u540D\u9009\u62E9 \u2192 Watertight \u8FB9\u754C\u5C42\u7F51\u683C \u2192 \u51B7\u70ED\u53CC\u5165\u53E3\u8FB9\u754C \u2192 \u6C42\u89E3\u6536\u655B\u4E0E\u6E29\u5EA6\u4E91\u56FE",
+    "subtitleEn": "Geometry & named selections, watertight prism mesh, dual-inlet BCs, coupled solve, and thermal contours",
+    "difficultyZh": "CFD \u5168\u6D41\u7A0B",
+    "difficultyEn": "CFD Workflow",
+    "stepsZh": "5 \u6B65 \xB7 \u7EA6 6 \u5206\u949F",
+    "stepsEn": "5 steps \xB7 ~6 min",
+    "deliverablesZh": [
+      ".msh.h5 + .cas.h5 / .dat.h5",
+      "\u6E29\u5EA6/\u901F\u5EA6/\u6D41\u7EBF\u56FE",
+      "\u8D28\u91CF\u4E0E\u80FD\u91CF\u5B88\u6052\u62A5\u544A"
+    ],
+    "deliverablesEn": [
+      ".msh.h5 + .cas.h5 / .dat.h5",
+      "Temp/velocity/pathline plots",
+      "Mass & energy balance report"
+    ],
+    "metricsZh": [
+      "\u51B7 293K / \u70ED 333K \u6DF7\u5408",
+      "5 \u5C42\u8FB9\u754C\u5C42\u7F51\u683C",
+      "\u8D28\u91CF/\u80FD\u91CF\u5B88\u6052 < 1%"
+    ],
+    "metricsEn": [
+      "Cold 293K / Hot 333K mix",
+      "5 prism boundary layers",
+      "Mass/energy balance < 1%"
+    ],
+    "workflow": [
+      {
+        "titleZh": "01 \xB7 \u51E0\u4F55\u4E0E\u547D\u540D\u9762\u51C6\u5907",
+        "titleEn": "01 \xB7 Geometry & named selections",
+        "detailZh": "\u6784\u5EFA \xD8100 mm 90\xB0 \u5F2F\u7BA1 + \xD835 mm \u4FA7\u652F\u7BA1\u6D41\u4F53\u57DF\uFF0C\u547D\u540D cold_inlet\u3001hot_inlet\u3001outlet\u3001wall\u3002",
+        "detailEn": "Build \xD8100 mm 90\xB0 elbow + \xD835 mm side branch fluid domain with cold_inlet, hot_inlet, outlet, and wall.",
+        "outputZh": "mixing_elbow.step",
+        "outputEn": "mixing_elbow.step"
+      },
+      {
+        "titleZh": "02 \xB7 Watertight \u7F51\u683C\u4E0E\u8FB9\u754C\u5C42",
+        "titleEn": "02 \xB7 Watertight mesh & inflation",
+        "detailZh": "\u5BFC\u5165 Fluent Meshing \u751F\u6210 poly-hexcore \u7F51\u683C\uFF0C\u58C1\u9762\u6DFB\u52A0 5 \u5C42\u8FB9\u754C\u5C42\uFF0C\u6821\u9A8C max skewness < 0.85\u3002",
+        "detailEn": "Generate poly-hexcore mesh in Fluent Meshing with 5 prism layers and verify max skewness < 0.85.",
+        "outputZh": "mixing_elbow.msh.h5 + \u8D28\u91CF\u8868",
+        "outputEn": "mixing_elbow.msh.h5 + quality"
+      },
+      {
+        "titleZh": "03 \xB7 \u7269\u7406\u6A21\u578B\u4E0E\u8FB9\u754C\u6761\u4EF6",
+        "titleEn": "03 \xB7 Physics & boundary conditions",
+        "detailZh": "\u542F\u7528 Energy \u4E0E SST k-omega\uFF1B\u6C34\u4ECB\u8D28\uFF08water-liquid\uFF09\uFF1B\u4E3B\u5165\u53E3 0.5 m/s @ 293.15 K\uFF0C\u652F\u7BA1 1.2 m/s @ 333.15 K\uFF0C\u51FA\u53E3 0 Pa\u3002",
+        "detailEn": "Enable Energy + SST k-omega with water-liquid; cold inlet 0.5 m/s @ 293.15 K, hot inlet 1.2 m/s @ 333.15 K, outlet 0 Pa.",
+        "outputZh": "\u5B8C\u6574\u8FB9\u754C\u6761\u4EF6\u6E05\u5355",
+        "outputEn": "Verified BC setup"
+      },
+      {
+        "titleZh": "04 \xB7 \u6C42\u89E3\u5668\u8BBE\u7F6E\u4E0E\u76D1\u63A7",
+        "titleEn": "04 \xB7 Solver & convergence monitors",
+        "detailZh": "\u91C7\u7528 Coupled \u6C42\u89E3\u5668\u4E0E Hybrid \u521D\u59CB\u5316\uFF0C\u5F00\u542F\u6B8B\u5DEE\u3001\u51FA\u53E3\u8D28\u91CF\u5E73\u5747\u6E29\u5EA6\u4E0E\u8FDB\u51FA\u53E3\u538B\u964D\u76D1\u6D4B\uFF0C\u8FED\u4EE3\u81F3\u6536\u655B\u3002",
+        "detailEn": "Run Coupled solver with Hybrid init, monitor residuals, outlet mass-weighted T, and dP until converged.",
+        "outputZh": ".cas.h5 / .dat.h5 + \u6536\u655B\u66F2\u7EBF",
+        "outputEn": ".cas.h5 / .dat.h5 + residual log"
+      },
+      {
+        "titleZh": "05 \xB7 \u4E91\u56FE\u540E\u5904\u7406\u4E0E\u5B88\u6052\u5BA1\u8BA1",
+        "titleEn": "05 \xB7 Post-processing & balance audit",
+        "detailZh": "\u5BFC\u51FA\u4E2D\u622A\u9762\u6E29\u5EA6/\u901F\u5EA6\u4E91\u56FE\u4E0E\u4E09\u7EF4\u6D41\u7EBF\u56FE\uFF0C\u6838\u5BF9\u8FDB\u51FA\u53E3\u8D28\u91CF\u6D41\u91CF\u5DEE\u4E0E\u80FD\u91CF\u5B88\u6052\u8BEF\u5DEE\uFF08< 1%\uFF09\u3002",
+        "detailEn": "Export mid-plane temperature/velocity contours and 3D pathlines, and audit mass/energy balance (< 1%).",
+        "outputZh": "\u4E91\u56FE PNG + \u5BA1\u8BA1\u62A5\u544A",
+        "outputEn": "Contour PNGs + audit report"
+      }
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 Ansys Fluent \u6D41\u4F53\u4EFF\u771F\u4E94\u6B65\u6807\u51C6\u6D41",
+    "previewPromptZh": "\u8BF7\u7528 Ansys Fluent MCP \u6309\u201C\u51E0\u4F55\u4E0E\u6D41\u4F53\u57DF \u2192 Watertight \u8FB9\u754C\u5C42\u7F51\u683C \u2192 \u51B7\u70ED\u53CC\u5165\u53E3\u8FB9\u754C\u6761\u4EF6 \u2192 Coupled \u6C42\u89E3\u4E0E\u76D1\u63A7 \u2192 \u6E29\u5EA6/\u901F\u5EA6\u4E91\u56FE\u4E0E\u5B88\u6052\u6821\u6838\u201D5 \u6B65\u5B8C\u6210 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u4EFF\u771F\u3002",
+    "previewPromptEn": "Run a 5-stage Ansys Fluent CFD workflow (geometry, watertight prism mesh, dual-inlet BCs, coupled solve with monitors, and thermal contour + mass/energy balance post-processing) for a 90-degree mixing elbow.",
+    "fullPromptZh": "\u8BF7\u901A\u8FC7 ansys-fluent MCP \u5728\u771F\u5B9E Ansys Fluent \u4F1A\u8BDD\u4E2D\u5B8C\u6210\u201C90\xB0 \u6DF7\u5408\u5F2F\u7BA1\u51B7\u70ED\u6D41\u573A\u8026\u5408 CFD \u4EFF\u771F\u201D\u5168\u6D41\u7A0B\uFF0C\u4E0D\u8981\u53EA\u7ED9\u7406\u8BBA\u6B65\u9AA4\u3002\u8F93\u51FA\u76EE\u5F55\uFF1A<OUTPUT_DIR>\u3002\n\n\u9636\u6BB5 1 \xB7 \u51E0\u4F55\u4E0E\u547D\u540D\u9009\u62E9\n1. \u5728 <OUTPUT_DIR> \u4E0B\u751F\u6210\u6216\u5BFC\u5165 90\xB0 \u6DF7\u5408\u5F2F\u7BA1\u6D41\u4F53\u57DF STEP \u6A21\u578B\uFF08mixing_elbow.step\uFF09\uFF1A\n   - \u4E3B\u7BA1\u76F4\u5F84 D1 = 100 mm\uFF0C\u6C34\u5E73\u5165\u53E3\u6BB5\u957F 200 mm\uFF0C90\xB0 \u5F2F\u5934\u4E2D\u5FC3\u7EBF\u534A\u5F84 R = 150 mm\uFF0C\u51FA\u53E3\u6BB5\u957F 250 mm\uFF1B\n   - \u4FA7\u652F\u7BA1\u76F4\u5F84 D2 = 35 mm\uFF0C\u5782\u76F4\u5207\u5165\u5F2F\u5934\u4E0B\u6E38\u76F4\u6BB5\u8D77\u59CB\u5904\uFF0C\u652F\u7BA1\u957F 100 mm\uFF1B\n   - \u660E\u786E\u547D\u540D\u8FB9\u754C\u9762\uFF1Acold_inlet\uFF08\u4E3B\u7BA1\u5165\u53E3\uFF09\u3001hot_inlet\uFF08\u652F\u7BA1\u5165\u53E3\uFF09\u3001outlet\uFF08\u6DF7\u5408\u51FA\u53E3\uFF09\u3001wall\uFF08\u7BA1\u58C1\uFF09\u3002\n\n\u9636\u6BB5 2 \xB7 Watertight \u7F51\u683C\u4E0E\u8FB9\u754C\u5C42\n2. \u4F7F\u7528 Fluent Meshing Watertight Workflow \u5BFC\u5165\u51E0\u4F55\uFF0C\u751F\u6210 poly-hexcore \u4F53\u7F51\u683C\uFF1A\n   - \u5168\u5C40\u5C3A\u5BF8 4~6 mm\uFF0C\u4E09\u901A\u4EA4\u6C47\u533A\u5C40\u90E8\u52A0\u5BC6\u81F3 2.5 mm\uFF1B\n   - \u5728 wall \u4E0A\u751F\u6210 5 \u5C42\u8FB9\u754C\u5C42\uFF08growth rate = 1.2\uFF09\uFF1B\n   - \u4FDD\u5B58 mixing_elbow.msh.h5\uFF0C\u5E76\u62A5\u544A\u5355\u5143\u603B\u6570\u3001max skewness\uFF08\u9700 < 0.85\uFF09\u4E0E min orthogonal quality\uFF08\u9700 > 0.15\uFF09\u3002\n\n\u9636\u6BB5 3 \xB7 \u7269\u7406\u6A21\u578B\u4E0E\u8FB9\u754C\u6761\u4EF6\n3. \u5207\u6362\u81F3 Fluent Solver\uFF1A\n   - \u5F00\u542F Energy \u65B9\u7A0B\uFF1B\n   - \u6E4D\u6D41\u6A21\u578B\u9009\u7528 SST k-omega\uFF1B\n   - \u6D41\u4F53\u6750\u6599\u9009\u7528 water-liquid\uFF08\u5BC6\u5EA6 998.2 kg/m^3\uFF0C\u6BD4\u70ED 4182 J/(kg\xB7K)\uFF0C\u5BFC\u70ED\u7CFB\u6570 0.6 W/(m\xB7K)\uFF09\uFF1B\n   - \u8FB9\u754C\u6761\u4EF6\uFF1A\n     * cold_inlet\uFF1Avelocity-inlet\uFF0C\u901F\u5EA6 0.5 m/s\uFF0C\u6E29\u5EA6 293.15 K\uFF0820\xB0C\uFF09\uFF0C\u6E4D\u6D41\u5F3A\u5EA6 5%\uFF1B\n     * hot_inlet\uFF1Avelocity-inlet\uFF0C\u901F\u5EA6 1.2 m/s\uFF0C\u6E29\u5EA6 333.15 K\uFF0860\xB0C\uFF09\uFF0C\u6E4D\u6D41\u5F3A\u5EA6 5%\uFF1B\n     * outlet\uFF1Apressure-outlet\uFF0C\u8868\u538B 0 Pa\uFF0C\u56DE\u6D41\u6E29\u5EA6 300 K\uFF1B\n     * wall\uFF1A\u9759\u6B62\u65E0\u6ED1\u79FB\u7EDD\u70ED\u58C1\u9762\u3002\n\n\u9636\u6BB5 4 \xB7 \u6C42\u89E3\u5668\u8BBE\u7F6E\u4E0E\u6536\u655B\u76D1\u63A7\n4. \u9009\u62E9 Pressure-Based Coupled \u6C42\u89E3\u5668\u4E0E\u4E8C\u9636\u8FCE\u98CE\u683C\u5F0F\uFF0C\u5F00\u542F\uFF1A\n   - \u6B8B\u5DEE\u76D1\u6D4B\uFF08\u8FDE\u7EED\u6027/\u52A8\u91CF/\u80FD\u91CF/\u6E4D\u6D41\uFF09\uFF1B\n   - outlet \u8D28\u91CF\u52A0\u6743\u5E73\u5747\u6E29\u5EA6 T_out_avg \u76D1\u6D4B\uFF1B\n   - cold_inlet \u4E0E outlet \u603B\u538B\u5DEE dP \u76D1\u6D4B\u3002\n5. \u6267\u884C Hybrid Initialization \u540E\u8FD0\u884C 300~500 \u6B65\u8FED\u4EE3\uFF0C\u76F4\u81F3\u80FD\u91CF\u6B8B\u5DEE < 1e-6\u3001\u8FDE\u7EED\u6027/\u52A8\u91CF\u6B8B\u5DEE < 1e-4 \u4E14 T_out_avg \u6CE2\u52A8 < 0.05 K\uFF1B\u4FDD\u5B58 mixing_elbow.cas.h5 \u4E0E mixing_elbow.dat.h5\u3002\n\n\u9636\u6BB5 5 \xB7 \u540E\u5904\u7406\u4E0E\u5B88\u6052\u5BA1\u8BA1\n6. \u5BFC\u51FA\u5BF9\u79F0\u4E2D\u622A\u9762\u6E29\u5EA6\u4E91\u56FE\uFF08temp_contour.png\uFF09\u3001\u901F\u5EA6\u4E91\u56FE\uFF08vel_contour.png\uFF09\u4E0E 3D \u901F\u5EA6\u6D41\u7EBF\u56FE\uFF08pathlines.png\uFF09\u3002\n7. \u8F93\u51FA\u901A\u91CF\u6838\u5BF9\u8868\uFF1Acold_inlet / hot_inlet / outlet \u8D28\u91CF\u6D41\u91CF\uFF08kg/s\uFF09\u4E0E\u603B\u8D28\u91CF\u5B88\u6052\u8BEF\u5DEE\u3001\u70ED\u6D41\u91CF\uFF08W\uFF09\u4E0E\u80FD\u91CF\u5B88\u6052\u8BEF\u5DEE\uFF08\u5747\u5E94 < 1%\uFF09\uFF0C\u4EE5\u53CA\u7406\u8BBA\u6DF7\u5408\u6E29\u5EA6\u5BF9\u6BD4\u4E0E PASS/FAIL \u9A8C\u6536\u8868\u3002",
+    "fullPromptEn": "Use ansys-fluent MCP in a live Ansys Fluent session to complete a 5-stage 90-degree mixing elbow thermal CFD workflow under <OUTPUT_DIR>.\n\nStage 1 \xB7 Geometry & Named Selections\n1. Create or import mixing_elbow.step: main pipe diameter D1=100 mm (200 mm inlet, R=150 mm 90-deg bend, 250 mm outlet) and side branch D2=35 mm (100 mm long) joining downstream of the bend. Assign named selections: cold_inlet, hot_inlet, outlet, wall.\n\nStage 2 \xB7 Watertight Mesh & Boundary Layers\n2. Run Fluent Meshing Watertight Workflow with poly-hexcore volume mesh (4-6 mm global, 2.5 mm junction refinement, 5 prism layers on wall at 1.2 growth). Save mixing_elbow.msh.h5 and report cell count, max skewness (< 0.85), and min orthogonal quality (> 0.15).\n\nStage 3 \xB7 Physics & Boundary Conditions\n3. Switch to Fluent Solver: enable Energy and SST k-omega; select water-liquid; set cold_inlet (velocity-inlet 0.5 m/s, 293.15 K), hot_inlet (velocity-inlet 1.2 m/s, 333.15 K), outlet (pressure-outlet 0 Pa), and adiabatic no-slip wall.\n\nStage 4 \xB7 Solver & Convergence Monitors\n4. Configure Pressure-Based Coupled solver with second-order upwind, residual monitors, outlet mass-weighted average temperature (T_out_avg), and pressure drop (dP). Run Hybrid Initialization and 300-500 iterations until energy residual < 1e-6, continuity/momentum < 1e-4, and T_out_avg stabilizes (< 0.05 K drift). Save mixing_elbow.cas.h5 and mixing_elbow.dat.h5.\n\nStage 5 \xB7 Post-Processing & Balance Audit\n5. Export mid-plane temperature contour (temp_contour.png), velocity contour (vel_contour.png), and 3D pathlines (pathlines.png). Report mass flow rates and heat transfer rates on all inlets/outlet, verify mass and energy balance errors (< 1%), compare T_out_avg against analytical mixing temperature, and finish with a PASS/FAIL audit table."
   },
   {
     "id": "comsol-heatsink-cht",
@@ -2129,6 +2470,7 @@ function resolvePublicCase(item, licensed, runtimeCtx) {
     deliverablesEn: item.deliverablesEn,
     metricsZh: item.metricsZh,
     metricsEn: item.metricsEn,
+    ...item.workflow ? { workflow: item.workflow } : {},
     sourceDoc: item.sourceDoc,
     ...bundledAssets ? { bundledAssets } : {},
     ...bundledSkill ? { bundledSkill } : {},
@@ -2146,7 +2488,7 @@ function projectCasesForLicense(edition, licensed, runtimeCtx) {
 import { execFile } from "node:child_process";
 import { existsSync as existsSync3, readdirSync, statSync as statSync2 } from "node:fs";
 import { createConnection } from "node:net";
-import { win32 } from "node:path";
+import { join as nativeJoin, win32 as nativeWin32 } from "node:path";
 import { promisify } from "node:util";
 
 // packages/core/dist/license.js
@@ -2154,9 +2496,9 @@ import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, sign, verify } from "node:crypto";
 import { existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync, writeFileSync } from "node:fs";
 import { cpus, hostname, networkInterfaces, platform, arch } from "node:os";
-import { dirname as dirname3, join as join3 } from "node:path";
+import { dirname as dirname3, join as join3, win32 as win32Path } from "node:path";
 var LICENSE_PREFIX = "EA1";
-var VIRTUAL_NIC_NAME_PATTERN = /(?:vethernet|wsl|hyper-v|vmware|vmnet|virtualbox|vbox|docker|tailscale|wireguard|zerotier|hamachi|radmin|clash|mihomo|sing-box|v2ray|tun\d*|tap\d*|utun|bluetooth|npcap|loopback|virtual|^br-|^veth|^wg\d*)/i;
+var VIRTUAL_NIC_NAME_PATTERN = /(?:vethernet|wsl|hyper-v|vmware|vmnet|virtualbox|vbox|docker|tailscale|wireguard|zerotier|hamachi|radmin|clash|flclash|mihomo|nekobox|nekoray|sing-box|v2ray|shadowsocks|proxifier|surge|wintun|openvpn|softether|sangfor|easyconnect|todesk|sunlogin|oray|easytier|parsec|rustdesk|teamviewer|anydesk|nordlynx|mullvad|proton|cloudflare\s*warp|\bwarp\b|globalprotect|pangp|fortinet|forticlient|anyconnect|pulse\s*secure|juniper|\buu\b|uu[-_\s]?(?:remote|game|booster|accel|vpn|tun)|netease\s*uu|uu远程|向日葵|深信服|蓝牙|虚拟|环回|本地连接\*|local area connection\*|wi-?fi direct|wan miniport|ndiswan|teredo|isatap|6to4|ip-https|tun\d*|tap\d*|utun|bluetooth|npcap|loopback|virtual|^meta$|^br-|^veth|^wg\d*)/i;
 var VIRTUAL_MAC_PREFIXES = [
   "00:15:5d:",
   // Microsoft Hyper-V / WSL2 (regenerated randomly on reboot!)
@@ -2176,8 +2518,12 @@ var VIRTUAL_MAC_PREFIXES = [
   // QEMU / KVM
   "00:1c:42:",
   // Parallels
-  "00:03:ff:"
+  "00:03:ff:",
   // Microsoft Virtual PC
+  "00:ff:",
+  // TAP-Windows / OpenVPN virtual adapter
+  "00:16:3e:"
+  // Xen virtual NIC
 ];
 function isVirtualNetworkInterface(interfaceName, mac) {
   const normalizedMac = mac.trim().toLowerCase();
@@ -2188,88 +2534,200 @@ function isVirtualNetworkInterface(interfaceName, mac) {
   if (VIRTUAL_MAC_PREFIXES.some((prefix) => normalizedMac.startsWith(prefix)))
     return true;
   const firstOctet = Number.parseInt(normalizedMac.slice(0, 2), 16);
-  if (Number.isFinite(firstOctet) && (firstOctet & 2) !== 0)
+  if (Number.isFinite(firstOctet) && (firstOctet & 3) !== 0)
     return true;
   return false;
 }
+var FALLBACK_OS_ID_CACHE_TTL_MS = 6e4;
+var GUID_PATTERN = /\{?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\}?/i;
+var UNEXPANDED_ENV_TEMPLATE_PATTERN = /^\$\{[^}]+\}$/;
 var cachedOsMachineId;
 var cachedAllWindowsGuids;
-function resolveWindowsRegExe() {
-  const sysRoot = process.env.SystemRoot || process.env.WINDIR || "C:\\Windows";
-  if (process.arch === "ia32") {
-    const sysnative = join3(sysRoot, "Sysnative", "reg.exe");
-    if (existsSync2(sysnative))
-      return sysnative;
+function resolveWindowsSystemRoots(env = process.env) {
+  const rawRoots = [
+    env.SystemRoot,
+    env.SYSTEMROOT,
+    env.WINDIR,
+    env.windir,
+    "C:\\Windows"
+  ];
+  const unique = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const raw of rawRoots) {
+    const trimmed = raw?.trim().replace(/[\\/]+$/, "");
+    if (!trimmed)
+      continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    unique.push(trimmed);
   }
-  const candidate = join3(sysRoot, "System32", "reg.exe");
-  return existsSync2(candidate) ? candidate : "reg.exe";
+  return unique;
 }
-function resolveWindowsPowerShellExe() {
-  const sysRoot = process.env.SystemRoot || process.env.WINDIR || "C:\\Windows";
-  const candidate = join3(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-  return existsSync2(candidate) ? candidate : "powershell.exe";
+function buildWindowsSystemChildEnv(env, resolvedExePath) {
+  const roots = resolveWindowsSystemRoots(env);
+  const exeMatch = /^([a-z]:[\\/][^\\/]+)/i.exec(resolvedExePath);
+  const effectiveRoot = exeMatch?.[1] ?? roots[0] ?? "C:\\Windows";
+  return {
+    ...env,
+    SystemRoot: env.SystemRoot?.trim() || env.SYSTEMROOT?.trim() || effectiveRoot,
+    WINDIR: env.WINDIR?.trim() || env.windir?.trim() || effectiveRoot
+  };
 }
-function readWindowsMachineGuids(collectAll = false) {
-  if (collectAll && cachedAllWindowsGuids && cachedAllWindowsGuids.length > 0) {
-    return [...cachedAllWindowsGuids];
+function resolveWindowsRegExe(deps = {}) {
+  const env = deps.env ?? process.env;
+  const archName = deps.processArch ?? process.arch;
+  const checkExists = deps.existsSync ?? existsSync2;
+  const roots = resolveWindowsSystemRoots(env);
+  if (archName === "ia32") {
+    for (const root of roots) {
+      const sysnative = win32Path.join(root, "Sysnative", "reg.exe");
+      if (checkExists(sysnative))
+        return sysnative;
+    }
   }
+  for (const root of roots) {
+    const candidate = win32Path.join(root, "System32", "reg.exe");
+    if (checkExists(candidate))
+      return candidate;
+  }
+  return "reg.exe";
+}
+function resolveWindowsPowerShellExe(deps = {}) {
+  const env = deps.env ?? process.env;
+  const archName = deps.processArch ?? process.arch;
+  const checkExists = deps.existsSync ?? existsSync2;
+  const roots = resolveWindowsSystemRoots(env);
+  if (archName === "ia32") {
+    for (const root of roots) {
+      const sysnative = win32Path.join(root, "Sysnative", "WindowsPowerShell", "v1.0", "powershell.exe");
+      if (checkExists(sysnative))
+        return sysnative;
+    }
+  }
+  for (const root of roots) {
+    const candidate = win32Path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    if (checkExists(candidate))
+      return candidate;
+  }
+  return "powershell.exe";
+}
+function extractValidatedWindowsGuid(raw, allowLooseRegHex = false) {
+  if (!raw)
+    return null;
+  const trimmed = raw.trim();
+  if (!trimmed)
+    return null;
+  const uuidMatch = GUID_PATTERN.exec(trimmed);
+  if (uuidMatch?.[1]) {
+    return uuidMatch[1].toLowerCase();
+  }
+  if (allowLooseRegHex) {
+    const clean = trimmed.replace(/^\{|\}$/g, "").toLowerCase();
+    if (/^[0-9a-f-]{16,64}$/.test(clean)) {
+      return clean;
+    }
+  }
+  return null;
+}
+function runExecFileUtf8(deps, file, args, timeout, childEnv) {
+  if (deps.execFileSync) {
+    return deps.execFileSync(file, args, {
+      encoding: "utf8",
+      timeout,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "ignore"],
+      env: childEnv
+    });
+  }
+  return execFileSync(file, [...args], {
+    encoding: "utf8",
+    timeout,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "ignore"],
+    env: childEnv
+  });
+}
+function readWindowsMachineGuidsInternal(collectAll = false, deps = {}) {
+  const useCache = !deps.env && !deps.processArch && !deps.existsSync && !deps.execFileSync;
+  if (useCache && collectAll && cachedAllWindowsGuids && cachedAllWindowsGuids.length > 0) {
+    return { ids: [...cachedAllWindowsGuids], hasPrimaryMachineGuid: true };
+  }
+  const env = deps.env ?? process.env;
   const found = [];
-  const addUnique = (val) => {
-    const clean = val?.trim().replace(/^\{|\}$/g, "").toLowerCase();
-    if (!clean || clean.length < 8)
+  const addUnique = (val, allowLooseRegHex = false) => {
+    const clean = extractValidatedWindowsGuid(val, allowLooseRegHex);
+    if (!clean)
       return false;
     const id = `win-guid:${clean}`;
     if (!found.includes(id))
       found.push(id);
     return true;
   };
-  const regExe = resolveWindowsRegExe();
-  const queries = [
-    ["HKLM\\SOFTWARE\\Microsoft\\Cryptography", "MachineGuid"],
-    ["HKLM\\SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001", "HwProfileGuid"]
-  ];
-  for (const [keyPath, valueName] of queries) {
-    for (const extraArgs of [["/reg:64"], []]) {
-      try {
-        const out = execFileSync(regExe, ["query", keyPath, "/v", valueName, ...extraArgs], {
-          encoding: "utf8",
-          timeout: 4e3,
-          windowsHide: true,
-          stdio: ["ignore", "pipe", "ignore"]
-        });
-        const match = new RegExp(`${valueName}\\s+REG_\\w+\\s+([^\\r\\n]+)`, "i").exec(out);
-        if (addUnique(match?.[1]) && !collectAll)
-          return found;
-      } catch {
-      }
-    }
-  }
-  if (found.length === 0) {
+  const regExe = resolveWindowsRegExe(deps);
+  const regEnv = buildWindowsSystemChildEnv(env, regExe);
+  const queryRegValue = (keyPath, valueName, extraArgs) => {
     try {
-      const psExe = resolveWindowsPowerShellExe();
+      const out = runExecFileUtf8(deps, regExe, ["query", keyPath, "/v", valueName, ...extraArgs], 5e3, regEnv);
+      const match = new RegExp(`${valueName}\\s+REG_\\w+\\s+([^\\r\\n]+)`, "i").exec(out);
+      return addUnique(match?.[1], true);
+    } catch {
+      return false;
+    }
+  };
+  const machineGuidKey = "HKLM\\SOFTWARE\\Microsoft\\Cryptography";
+  let gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", ["/reg:64"]);
+  if (!gotPrimaryMachineGuid) {
+    gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", []);
+  }
+  if (gotPrimaryMachineGuid && !collectAll) {
+    return { ids: found, hasPrimaryMachineGuid: true };
+  }
+  if (!gotPrimaryMachineGuid) {
+    try {
+      const psExe = resolveWindowsPowerShellExe(deps);
+      const psEnv = buildWindowsSystemChildEnv(env, psExe);
       const psCmd = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; try { [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64).OpenSubKey('SOFTWARE\\Microsoft\\Cryptography').GetValue('MachineGuid') } catch { '' }";
-      const out = execFileSync(psExe, ["-NoProfile", "-NonInteractive", "-Command", psCmd], {
-        encoding: "utf8",
-        timeout: 4500,
-        windowsHide: true,
-        stdio: ["ignore", "pipe", "ignore"]
-      });
-      const firstLine3 = out.split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
-      addUnique(firstLine3);
+      const out = runExecFileUtf8(deps, psExe, ["-NoProfile", "-NonInteractive", "-Command", psCmd], 8e3, psEnv);
+      if (addUnique(out, false)) {
+        gotPrimaryMachineGuid = true;
+        if (!collectAll)
+          return { ids: found, hasPrimaryMachineGuid: true };
+      }
     } catch {
     }
   }
-  if (collectAll && found.length > 0) {
+  if (collectAll) {
+    queryRegValue(machineGuidKey, "MachineGuid", ["/reg:32"]);
+  }
+  const hwProfileKey = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001";
+  if (collectAll || !gotPrimaryMachineGuid) {
+    const gotHw64 = queryRegValue(hwProfileKey, "HwProfileGuid", ["/reg:64"]);
+    if (gotHw64 && !collectAll)
+      return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
+    if (!gotHw64 || collectAll) {
+      const gotHwDefault = queryRegValue(hwProfileKey, "HwProfileGuid", []);
+      if (gotHwDefault && !collectAll)
+        return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
+    }
+  }
+  if (useCache && collectAll && found.length > 0 && gotPrimaryMachineGuid) {
     cachedAllWindowsGuids = [...found];
   }
-  return found;
+  return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
 }
-function readWindowsMachineGuid() {
-  return readWindowsMachineGuids(false)[0] ?? null;
+function readWindowsMachineGuids(collectAll = false, deps = {}) {
+  return readWindowsMachineGuidsInternal(collectAll, deps).ids;
+}
+function readWindowsMachineGuid(deps = {}) {
+  const res = readWindowsMachineGuidsInternal(false, deps);
+  return { id: res.ids[0] ?? null, primary: res.hasPrimaryMachineGuid };
 }
 function readMacOsPlatformUuid() {
   try {
-    const out = execFileSync("ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"], {
+    const ioregExe = existsSync2("/usr/sbin/ioreg") ? "/usr/sbin/ioreg" : "ioreg";
+    const out = execFileSync(ioregExe, ["-rd1", "-c", "IOPlatformExpertDevice"], {
       encoding: "utf8",
       timeout: 3e3,
       stdio: ["ignore", "pipe", "ignore"]
@@ -2295,37 +2753,48 @@ function readLinuxMachineId() {
   }
   return null;
 }
-function readOsMachineId(targetPlatform = platform()) {
-  if (targetPlatform === platform() && typeof cachedOsMachineId === "string" && cachedOsMachineId.length > 0) {
-    return cachedOsMachineId;
+function readOsMachineId(targetPlatform = platform(), winDeps) {
+  const useCache = targetPlatform === platform() && !winDeps;
+  if (useCache && cachedOsMachineId) {
+    if (cachedOsMachineId.primary || Date.now() - cachedOsMachineId.cachedAt < FALLBACK_OS_ID_CACHE_TTL_MS) {
+      return cachedOsMachineId.value;
+    }
   }
   let result = null;
-  if (targetPlatform === "win32")
-    result = readWindowsMachineGuid();
-  else if (targetPlatform === "darwin")
+  let isPrimary = true;
+  if (targetPlatform === "win32") {
+    const winRes = readWindowsMachineGuid(winDeps);
+    result = winRes.id;
+    isPrimary = winRes.primary;
+  } else if (targetPlatform === "darwin") {
     result = readMacOsPlatformUuid();
-  else if (targetPlatform === "linux")
+  } else if (targetPlatform === "linux") {
     result = readLinuxMachineId();
-  if (targetPlatform === platform() && result) {
-    cachedOsMachineId = result;
+  }
+  if (useCache && result) {
+    cachedOsMachineId = { value: result, primary: isPrimary, cachedAt: Date.now() };
   }
   return result;
 }
 function computeMachineFingerprintFromInputs(inputs) {
   const osId = inputs.osMachineId?.trim().toLowerCase();
   if (osId) {
-    const raw2 = ["v2", inputs.platform, inputs.arch, inputs.cpuModel, osId].join("|");
+    if (inputs.version === "v2") {
+      const raw3 = ["v2", inputs.platform, inputs.arch, inputs.cpuModel, osId].join("|");
+      return createHash("sha256").update(raw3).digest("hex").slice(0, 16).toUpperCase();
+    }
+    const raw2 = ["v3", inputs.platform, osId].join("|");
     return createHash("sha256").update(raw2).digest("hex").slice(0, 16).toUpperCase();
   }
-  const physicalMacs = [];
+  const physicalMacSet = /* @__PURE__ */ new Set();
   for (const item of inputs.interfaces ?? []) {
     if (item.internal)
       continue;
     if (!isVirtualNetworkInterface(item.name, item.mac)) {
-      physicalMacs.push(item.mac.trim().toLowerCase());
+      physicalMacSet.add(item.mac.trim().toLowerCase());
     }
   }
-  physicalMacs.sort();
+  const physicalMacs = [...physicalMacSet].sort();
   const raw = [
     "v2-mac",
     (inputs.hostname ?? "").toLowerCase(),
@@ -2334,21 +2803,6 @@ function computeMachineFingerprintFromInputs(inputs) {
     inputs.cpuModel,
     physicalMacs[0] ?? "no-mac"
   ].join("|");
-  return createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase();
-}
-function computeLegacyMachineFingerprint() {
-  const macs = [];
-  const nets = networkInterfaces();
-  for (const entries of Object.values(nets)) {
-    for (const entry of entries ?? []) {
-      if (!entry.internal && entry.mac && entry.mac !== "00:00:00:00:00:00") {
-        macs.push(entry.mac.toLowerCase());
-      }
-    }
-  }
-  macs.sort();
-  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
-  const raw = [hostname().toLowerCase(), platform(), arch(), cpuModel, macs[0] ?? "no-mac"].join("|");
   return createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase();
 }
 function collectLocalInterfaces() {
@@ -2383,40 +2837,117 @@ function computeMachineFingerprint() {
     interfaces: collectLocalInterfaces()
   });
 }
+function computeMachineFingerprintCandidatesFromInputs(inputs) {
+  const plat = inputs.platform;
+  const curArch = inputs.arch;
+  const rawCpu = inputs.cpuModel || "unknown-cpu";
+  const trimmedCpu = rawCpu.trim() || "unknown-cpu";
+  const cpuModelCandidates = [.../* @__PURE__ */ new Set([rawCpu, trimmedCpu, "unknown-cpu"])];
+  const archCandidates = plat === "win32" ? [.../* @__PURE__ */ new Set([curArch, "x64", "ia32", "arm64"])] : plat === "darwin" ? [.../* @__PURE__ */ new Set([curArch, "arm64", "x64"])] : [curArch];
+  const osIds = [...new Set(inputs.osMachineIds.map((id) => id.trim().toLowerCase()).filter(Boolean))];
+  const candidates = /* @__PURE__ */ new Set();
+  const hostLower = inputs.hostname.toLowerCase();
+  const physicalMacSet = /* @__PURE__ */ new Set();
+  for (const item of inputs.interfaces) {
+    if (item.internal)
+      continue;
+    if (!isVirtualNetworkInterface(item.name, item.mac)) {
+      physicalMacSet.add(item.mac.trim().toLowerCase());
+    }
+  }
+  const physicalMacs = [...physicalMacSet].sort();
+  const v2MacValues = physicalMacs.length > 0 ? physicalMacs : ["no-mac"];
+  const allNonInternalMacs = [];
+  for (const item of inputs.interfaces) {
+    const normalized = item.mac.trim().toLowerCase();
+    if (!item.internal && normalized && normalized !== "00:00:00:00:00:00") {
+      allNonInternalMacs.push(normalized);
+    }
+  }
+  allNonInternalMacs.sort();
+  const v1Mac = allNonInternalMacs[0] ?? "no-mac";
+  const addV3 = (osId) => {
+    candidates.add(computeMachineFingerprintFromInputs({
+      version: "v3",
+      osMachineId: osId,
+      platform: plat,
+      arch: curArch,
+      cpuModel: rawCpu
+    }));
+  };
+  const addV2 = (osId, a, cpu) => {
+    candidates.add(computeMachineFingerprintFromInputs({
+      version: "v2",
+      osMachineId: osId,
+      platform: plat,
+      arch: a,
+      cpuModel: cpu
+    }));
+  };
+  const addV2Mac = (a, cpu, mac) => {
+    const raw = ["v2-mac", hostLower, plat, a, cpu, mac].join("|");
+    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
+  };
+  const addV1 = (a, cpu) => {
+    const raw = [hostLower, plat, a, cpu, v1Mac].join("|");
+    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
+  };
+  const primaryOsId = osIds[0];
+  if (primaryOsId) {
+    addV3(primaryOsId);
+    addV2(primaryOsId, curArch, rawCpu);
+    if (trimmedCpu !== rawCpu)
+      addV2(primaryOsId, curArch, trimmedCpu);
+    for (const a of archCandidates) {
+      if (a !== curArch)
+        addV2(primaryOsId, a, rawCpu);
+    }
+    addV2(primaryOsId, curArch, "unknown-cpu");
+  }
+  addV2Mac(curArch, rawCpu, v2MacValues[0]);
+  addV1(curArch, rawCpu);
+  for (const osId of osIds) {
+    addV3(osId);
+  }
+  for (const osId of osIds) {
+    for (const a of archCandidates) {
+      for (const cpu of cpuModelCandidates) {
+        addV2(osId, a, cpu);
+      }
+    }
+  }
+  for (const a of archCandidates) {
+    for (const cpu of cpuModelCandidates) {
+      for (const mac of v2MacValues) {
+        addV2Mac(a, cpu, mac);
+      }
+    }
+  }
+  for (const a of archCandidates) {
+    for (const cpu of cpuModelCandidates) {
+      addV1(a, cpu);
+    }
+  }
+  return [...candidates];
+}
 function computeLocalMachineFingerprintCandidates() {
   const plat = platform();
   const curArch = arch();
   const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
   const hostName = hostname();
   const interfaces = collectLocalInterfaces();
-  const archCandidates = plat === "win32" ? [.../* @__PURE__ */ new Set([curArch, "x64", "ia32", "arm64"])] : plat === "darwin" ? [.../* @__PURE__ */ new Set([curArch, "arm64", "x64"])] : [curArch];
-  const candidates = /* @__PURE__ */ new Set();
   const osIds = plat === "win32" ? readWindowsMachineGuids(true) : (() => {
     const id = readOsMachineId(plat);
     return id ? [id] : [];
   })();
-  for (const osId of osIds) {
-    for (const a of archCandidates) {
-      candidates.add(computeMachineFingerprintFromInputs({
-        osMachineId: osId,
-        platform: plat,
-        arch: a,
-        cpuModel
-      }));
-    }
-  }
-  for (const a of archCandidates) {
-    candidates.add(computeMachineFingerprintFromInputs({
-      osMachineId: null,
-      platform: plat,
-      arch: a,
-      cpuModel,
-      hostname: hostName,
-      interfaces
-    }));
-  }
-  candidates.add(computeLegacyMachineFingerprint().toUpperCase());
-  return [...candidates];
+  return computeMachineFingerprintCandidatesFromInputs({
+    platform: plat,
+    arch: curArch,
+    cpuModel,
+    hostname: hostName,
+    osMachineIds: osIds,
+    interfaces
+  });
 }
 function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
   const trimmed = rawLicenseKey?.trim() ?? "";
@@ -2477,7 +3008,20 @@ function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
   }
   if (payload.machine !== null) {
     const bound = payload.machine.toUpperCase();
-    if (options.machineFingerprint !== void 0) {
+    if (options.machineFingerprintCandidates !== void 0) {
+      const explicitCandidates = new Set(options.machineFingerprintCandidates.map((fp) => fp.trim().toUpperCase()).filter(Boolean));
+      if (options.machineFingerprint !== void 0 && options.machineFingerprint.trim()) {
+        explicitCandidates.add(options.machineFingerprint.trim().toUpperCase());
+      }
+      if (!explicitCandidates.has(bound)) {
+        const displayMachine = (options.machineFingerprint ?? options.machineFingerprintCandidates[0] ?? "unknown").toUpperCase();
+        return {
+          valid: false,
+          code: "machine-mismatch",
+          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${displayMachine}.`
+        };
+      }
+    } else if (options.machineFingerprint !== void 0) {
       const explicitMachine = options.machineFingerprint.toUpperCase();
       if (bound !== explicitMachine) {
         return {
@@ -2541,14 +3085,17 @@ function licenseFilePath(homeDir) {
 }
 function resolveActiveLicenseKey(homeDir) {
   const fromEnv = process.env.ENGIAXIS_LICENSE_KEY?.trim();
-  if (fromEnv)
-    return fromEnv;
+  const usableEnv = fromEnv && !UNEXPANDED_ENV_TEMPLATE_PATTERN.test(fromEnv) ? fromEnv : void 0;
+  if (usableEnv && usableEnv.startsWith(`${LICENSE_PREFIX}.`))
+    return usableEnv;
   const filePath = licenseFilePath(homeDir);
   if (existsSync2(filePath)) {
     const content = readFileSync(filePath, "utf8").trim();
     if (content)
       return content;
   }
+  if (usableEnv)
+    return usableEnv;
   return void 0;
 }
 function saveStoredLicenseKey(homeDir, licenseKey) {
@@ -2561,35 +3108,39 @@ function saveStoredLicenseKey(homeDir, licenseKey) {
 
 // packages/core/dist/detect.js
 var execFileAsync = promisify(execFile);
+var win322 = {
+  ...nativeWin32,
+  join: (...paths) => process.platform !== "win32" && paths[0]?.startsWith("/") ? nativeJoin(...paths.map((segment) => segment.replace(/\\/g, "/"))) : nativeWin32.join(...paths)
+};
 var ENV_DISCOVERY_RULES = {
   solidworks: {
     directKeys: ["SOLIDWORKS_EXE"],
     rootKeys: ["SOLIDWORKS_ROOT"],
     rootPatterns: [],
-    relativePaths: ["SLDWORKS.exe", win32.join("SOLIDWORKS", "SLDWORKS.exe")]
+    relativePaths: ["SLDWORKS.exe", win322.join("SOLIDWORKS", "SLDWORKS.exe")]
   },
   catia: {
     directKeys: ["CATIA_EXE"],
     rootKeys: ["CATIA_ROOT"],
     rootPatterns: [],
     relativePaths: [
-      win32.join("win_b64", "code", "bin", "CNEXT.exe"),
-      win32.join("intel_a", "code", "bin", "CNEXT.exe")
+      win322.join("win_b64", "code", "bin", "CNEXT.exe"),
+      win322.join("intel_a", "code", "bin", "CNEXT.exe")
     ]
   },
   nx: {
     directKeys: ["NX_EXE"],
     rootKeys: ["UGII_BASE_DIR"],
     rootPatterns: [],
-    relativePaths: [win32.join("NXBIN", "ugraf.exe"), win32.join("UGII", "ugraf.exe")]
+    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe")]
   },
   creo: {
     directKeys: ["CREO_EXE", "CREO_PARAMETRIC_EXE"],
     rootKeys: ["CREO_ROOT", "PTC_CREO_ROOT", "PRO_DIRECTORY"],
     rootPatterns: [],
     relativePaths: [
-      win32.join("Parametric", "bin", "parametric.exe"),
-      win32.join("bin", "parametric.exe"),
+      win322.join("Parametric", "bin", "parametric.exe"),
+      win322.join("bin", "parametric.exe"),
       "parametric.exe"
     ]
   },
@@ -2603,19 +3154,19 @@ var ENV_DISCOVERY_RULES = {
     directKeys: ["ABAQUS_CMD", "ABAQUS_BAT"],
     rootKeys: ["SIMULIA_ROOT", "ABAQUS_ROOT"],
     rootPatterns: [],
-    relativePaths: [win32.join("Commands", "abaqus.bat"), "abaqus.bat"]
+    relativePaths: [win322.join("Commands", "abaqus.bat"), "abaqus.bat"]
   },
   "ansys-workbench": {
     directKeys: [],
     rootKeys: ["ANSYS_ROOT"],
     rootPatterns: [/^AWP_ROOT\d+$/i],
-    relativePaths: [win32.join("Framework", "bin", "Win64", "RunWB2.exe")]
+    relativePaths: [win322.join("Framework", "bin", "Win64", "RunWB2.exe")]
   },
   "ansys-fluent": {
     directKeys: [],
     rootKeys: ["FLUENT_ROOT", "ANSYS_ROOT"],
     rootPatterns: [/^AWP_ROOT\d+$/i],
-    relativePaths: [win32.join("fluent", "ntbin", "win64", "fluent.exe"), win32.join("ntbin", "win64", "fluent.exe")]
+    relativePaths: [win322.join("fluent", "ntbin", "win64", "fluent.exe"), win322.join("ntbin", "win64", "fluent.exe")]
   },
   "ansys-aedt": {
     directKeys: [],
@@ -2623,23 +3174,23 @@ var ENV_DISCOVERY_RULES = {
     rootPatterns: [/^ANSYSEM_ROOT\d+$/i, /^AWP_ROOT\d+$/i],
     relativePaths: [
       "ansysedt.exe",
-      win32.join("Win64", "ansysedt.exe"),
-      win32.join("AnsysEM", "ansysedt.exe")
+      win322.join("Win64", "ansysedt.exe"),
+      win322.join("AnsysEM", "ansysedt.exe")
     ]
   },
   comsol: {
     directKeys: [],
     rootKeys: ["COMSOL_ROOT", "COMSOL_HOME", "COMSOL_INSTALL_DIR"],
     rootPatterns: [],
-    relativePaths: [win32.join("bin", "win64", "comsol.exe"), win32.join("bin", "win64", "comsolmphserver.exe"), "comsol.exe"]
+    relativePaths: [win322.join("bin", "win64", "comsol.exe"), win322.join("bin", "win64", "comsolmphserver.exe"), "comsol.exe"]
   },
   cst: {
     directKeys: ["CST_DESIGN_ENVIRONMENT_EXE"],
     rootKeys: ["CST_INSTALL_ROOT", "CST_ROOT", "CST_STUDIO_ROOT"],
     rootPatterns: [],
     relativePaths: [
-      win32.join("AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
-      win32.join("AMD64", "CST DESIGN ENVIRONMENT.exe"),
+      win322.join("AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
+      win322.join("AMD64", "CST DESIGN ENVIRONMENT.exe"),
       "CST DESIGN ENVIRONMENT_AMD64.exe",
       "CST DESIGN ENVIRONMENT.exe"
     ]
@@ -2655,29 +3206,29 @@ var ENV_DISCOVERY_RULES = {
     rootKeys: ["HYPERWORKS_HOME", "ALTAIR_HOME"],
     rootPatterns: [],
     relativePaths: [
-      win32.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
-      win32.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
-      win32.join("hw", "bin", "win64", "hw.exe"),
-      win32.join("hm", "bin", "win64", "hmopengl.exe")
+      win322.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
+      win322.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+      win322.join("hw", "bin", "win64", "hw.exe"),
+      win322.join("hm", "bin", "win64", "hmopengl.exe")
     ]
   },
   adams: {
     directKeys: ["ADAMS_LAUNCHER"],
     rootKeys: ["ADAMS_ROOT"],
     rootPatterns: [],
-    relativePaths: [win32.join("common", "mdi.bat"), "mdi.bat"]
+    relativePaths: [win322.join("common", "mdi.bat"), "mdi.bat"]
   },
   calculix: {
     directKeys: ["CCX_EXE"],
     rootKeys: ["CALCULIX_ROOT"],
     rootPatterns: [],
-    relativePaths: ["ccx.exe", win32.join("bin", "ccx.exe")]
+    relativePaths: ["ccx.exe", win322.join("bin", "ccx.exe")]
   },
   kicad: {
     directKeys: ["KICAD_EXE"],
     rootKeys: ["KICAD_PATH", "KICAD_ROOT"],
     rootPatterns: [],
-    relativePaths: [win32.join("bin", "kicad.exe"), "kicad.exe"]
+    relativePaths: [win322.join("bin", "kicad.exe"), "kicad.exe"]
   },
   "easyeda-pro": {
     directKeys: ["EASYEDA_MCP_CLI", "EASYEDA_PRO_EXE", "EASYEDA_BIN"],
@@ -2689,26 +3240,26 @@ var ENV_DISCOVERY_RULES = {
     directKeys: ["ADS_EXE"],
     rootKeys: ["ADS_INSTALL_ROOT", "HPEESOF_DIR"],
     rootPatterns: [],
-    relativePaths: [win32.join("bin", "ads.exe"), win32.join("bin", "hpeesofde.exe"), "ads.exe"]
+    relativePaths: [win322.join("bin", "ads.exe"), win322.join("bin", "hpeesofde.exe"), "ads.exe"]
   },
   "siemens-tia-plc": {
     directKeys: ["SIEMENS_TIA_PORTAL_EXE"],
     rootKeys: ["SIEMENS_TIA_V21_ROOT", "TiaPortalLocation", "TIA_PORTAL_ROOT"],
     rootPatterns: [/^SIEMENS_TIA_V\d+_ROOT$/i],
-    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
+    relativePaths: [win322.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
   },
   "siemens-tia-hmi": {
     directKeys: ["SIEMENS_TIA_PORTAL_EXE"],
     rootKeys: ["SIEMENS_TIA_V21_ROOT", "TiaPortalLocation", "TIA_PORTAL_ROOT"],
     rootPatterns: [/^SIEMENS_TIA_V\d+_ROOT$/i],
-    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
+    relativePaths: [win322.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"]
   },
   "siemens-upper-computer": {
     directKeys: ["VISUAL_STUDIO_EXE", "DEVENV_EXE", "DOTNET_EXE"],
     rootKeys: ["VSINSTALLDIR", "DOTNET_ROOT"],
     rootPatterns: [],
     relativePaths: [
-      win32.join("Common7", "IDE", "devenv.exe"),
+      win322.join("Common7", "IDE", "devenv.exe"),
       "devenv.exe",
       "dotnet.exe"
     ]
@@ -2717,7 +3268,7 @@ var ENV_DISCOVERY_RULES = {
     directKeys: ["CAXA_EXE", "CAXA_DRAFT_EXE"],
     rootKeys: ["CAXA_INSTALL_ROOT", "CAXA_ROOT"],
     rootPatterns: [/^CAXA.*_ROOT$/i],
-    relativePaths: [win32.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"]
+    relativePaths: [win322.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"]
   }
 };
 function isFile(filePath) {
@@ -2734,7 +3285,7 @@ function subdirectories(root) {
   if (!existsSync3(root))
     return [];
   try {
-    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win32.join(root, entry.name)));
+    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win322.join(root, entry.name)));
   } catch {
     return [];
   }
@@ -2743,7 +3294,7 @@ function filesMatching(root, pattern) {
   if (!existsSync3(root))
     return [];
   try {
-    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => win32.join(root, entry.name)));
+    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => win322.join(root, entry.name)));
   } catch {
     return [];
   }
@@ -2754,12 +3305,12 @@ function defaultWindowsDrives() {
 function ansysVersionRoots(drive) {
   const customParents = existingCustomParentDirs(drive);
   const parents = [
-    win32.join(drive, "Program Files", "ANSYS Inc"),
-    win32.join(drive, "ANSYS Inc"),
-    ...subdirectories(drive).filter((dir) => /[\\/]ansys[^\\/]*$/i.test(dir)).map((dir) => win32.join(dir, "ANSYS Inc")),
+    win322.join(drive, "Program Files", "ANSYS Inc"),
+    win322.join(drive, "ANSYS Inc"),
+    ...subdirectories(drive).filter((dir) => /[\\/]ansys[^\\/]*$/i.test(dir)).map((dir) => win322.join(dir, "ANSYS Inc")),
     ...customParents.flatMap((parent) => [
-      win32.join(parent, "ANSYS Inc"),
-      ...subdirectories(parent).filter((dir) => /ansys/i.test(win32.basename(dir)))
+      win322.join(parent, "ANSYS Inc"),
+      ...subdirectories(parent).filter((dir) => /ansys/i.test(win322.basename(dir)))
     ])
   ];
   return sortNewestFirst(parents.flatMap(subdirectories));
@@ -2767,9 +3318,9 @@ function ansysVersionRoots(drive) {
 function ansysEmStandaloneRoots(drive) {
   const customParents = existingCustomParentDirs(drive);
   const parents = [
-    win32.join(drive, "Program Files", "AnsysEM"),
-    win32.join(drive, "AnsysEM"),
-    ...customParents.map((parent) => win32.join(parent, "AnsysEM"))
+    win322.join(drive, "Program Files", "AnsysEM"),
+    win322.join(drive, "AnsysEM"),
+    ...customParents.map((parent) => win322.join(parent, "AnsysEM"))
   ];
   const direct = parents.flatMap(subdirectories);
   return sortNewestFirst([...direct, ...parents]);
@@ -2781,39 +3332,39 @@ function environmentCandidates(id, env) {
   const direct = rule.directKeys.flatMap((key) => env[key] ? [env[key]] : []);
   const patternRoots = Object.entries(env).filter(([key]) => rule.rootPatterns.some((pattern) => pattern.test(key))).map(([, val]) => val);
   const roots = [...rule.rootKeys.map((key) => env[key]), ...patternRoots];
-  const expanded = roots.flatMap((root) => root ? rule.relativePaths.map((rel) => win32.join(root, rel)) : []);
+  const expanded = roots.flatMap((root) => root ? rule.relativePaths.map((rel) => win322.join(root, rel)) : []);
   return [...direct, ...expanded];
 }
 function creoParametricCandidatesFromRoot(root) {
   const clean = root.replace(/[\\/]+$/u, "");
   if (!clean)
     return [];
-  const base = win32.basename(clean).toLowerCase();
+  const base = win322.basename(clean).toLowerCase();
   const out = [];
   if (base === "parametric.exe") {
     out.push(clean);
     return out;
   }
   if (base === "xtop.exe") {
-    const creoRoot = win32.dirname(win32.dirname(win32.dirname(win32.dirname(clean))));
-    out.push(win32.join(creoRoot, "Parametric", "bin", "parametric.exe"));
-    const creoRootDatecode = win32.dirname(creoRoot);
-    out.push(win32.join(creoRootDatecode, "Parametric", "bin", "parametric.exe"));
+    const creoRoot = win322.dirname(win322.dirname(win322.dirname(win322.dirname(clean))));
+    out.push(win322.join(creoRoot, "Parametric", "bin", "parametric.exe"));
+    const creoRootDatecode = win322.dirname(creoRoot);
+    out.push(win322.join(creoRootDatecode, "Parametric", "bin", "parametric.exe"));
     return out;
   }
   if (base === "common files") {
-    out.push(win32.join(win32.dirname(clean), "Parametric", "bin", "parametric.exe"));
+    out.push(win322.join(win322.dirname(clean), "Parametric", "bin", "parametric.exe"));
     return out;
   }
   if (base === "parametric") {
-    out.push(win32.join(clean, "bin", "parametric.exe"));
+    out.push(win322.join(clean, "bin", "parametric.exe"));
     return out;
   }
   if (base === "bin") {
-    out.push(win32.join(clean, "parametric.exe"));
+    out.push(win322.join(clean, "parametric.exe"));
     return out;
   }
-  out.push(win32.join(clean, "Parametric", "bin", "parametric.exe"), win32.join(clean, "bin", "parametric.exe"), win32.join(clean, "parametric.exe"));
+  out.push(win322.join(clean, "Parametric", "bin", "parametric.exe"), win322.join(clean, "bin", "parametric.exe"), win322.join(clean, "parametric.exe"));
   return out;
 }
 function parsePtcRegistryOutput(raw) {
@@ -2844,9 +3395,9 @@ function parsePtcRegistryOutput(raw) {
     } else {
       for (const p of creoParametricCandidatesFromRoot(val))
         parametricSet.add(p);
-      commonSet.add(win32.join(val, "Common Files"));
+      commonSet.add(win322.join(val, "Common Files"));
       if (/\\parametric$/i.test(val)) {
-        commonSet.add(win32.join(win32.dirname(val), "Common Files"));
+        commonSet.add(win322.join(win322.dirname(val), "Common Files"));
       }
     }
   }
@@ -2877,7 +3428,7 @@ function autoCadExecutableCandidatesFromRoot(rawPath) {
     return [];
   if (/acad\.exe$/iu.test(clean))
     return [clean];
-  return [win32.join(clean, "acad.exe")];
+  return [win322.join(clean, "acad.exe")];
 }
 function parseAutoCadRegistryOutput(raw) {
   const roots = /* @__PURE__ */ new Set();
@@ -2967,15 +3518,15 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["sldworks.exe"],
     uninstallNamePattern: /\bsolidworks\b/i,
     uninstallExcludePattern: /\b(?:edrawings|composer|inspection|visualize|pdmw?|electrical|flow\s+simulation|marketplace|login\s+manager|cef|file\s+utilities|installation\s+manager)\b/i,
-    relativePaths: ["SLDWORKS.exe", win32.join("SOLIDWORKS", "SLDWORKS.exe")],
+    relativePaths: ["SLDWORKS.exe", win322.join("SOLIDWORKS", "SLDWORKS.exe")],
     checkParentDir: true
   },
   catia: {
     exeNames: ["cnext.exe"],
     uninstallNamePattern: /\bcatia\b|\bdassault\s+systemes\b.*\bb\d+/i,
     relativePaths: [
-      win32.join("win_b64", "code", "bin", "CNEXT.exe"),
-      win32.join("intel_a", "code", "bin", "CNEXT.exe"),
+      win322.join("win_b64", "code", "bin", "CNEXT.exe"),
+      win322.join("intel_a", "code", "bin", "CNEXT.exe"),
       "CNEXT.exe"
     ],
     checkParentDir: true
@@ -2984,7 +3535,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["ugraf.exe"],
     uninstallNamePattern: /\bsiemens\s+nx\b|\bunigraphics\b|\bnx\s*(?:1[0-2]|18\d\d|19\d\d|2\d{3})\b/i,
     uninstallExcludePattern: /\b(?:license|licensing|viewer|jt2go|translator)\b/i,
-    relativePaths: [win32.join("NXBIN", "ugraf.exe"), win32.join("UGII", "ugraf.exe"), "ugraf.exe"],
+    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe"), "ugraf.exe"],
     checkParentDir: true
   },
   creo: {
@@ -2993,8 +3544,8 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bptc\s+creo\b|\bcreo\s+parametric\b/i,
     uninstallExcludePattern: /\b(?:distributed\s+services|platform\s+agent|platform\s+services|thumbnail|view)\b/i,
     relativePaths: [
-      win32.join("Parametric", "bin", "parametric.exe"),
-      win32.join("bin", "parametric.exe"),
+      win322.join("Parametric", "bin", "parametric.exe"),
+      win322.join("bin", "parametric.exe"),
       "parametric.exe"
     ],
     checkParentDir: true
@@ -3003,7 +3554,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["inventor.exe"],
     uninstallNamePattern: /\bautodesk\s+inventor\b/i,
     uninstallExcludePattern: /\b(?:view|read-only|content\s+center|language\s+pack|vault|interoperability)\b/i,
-    relativePaths: [win32.join("Bin", "Inventor.exe"), "Inventor.exe"]
+    relativePaths: [win322.join("Bin", "Inventor.exe"), "Inventor.exe"]
   },
   autocad: {
     exeNames: ["acad.exe"],
@@ -3020,7 +3571,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["w3u.exe", "eplan.exe"],
     uninstallNamePattern: /\beplan\b/i,
     uninstallExcludePattern: /\b(?:license|elm|data\s+portal|viewer)\b/i,
-    relativePaths: [win32.join("Bin", "W3u.exe"), win32.join("Bin", "EPLAN.exe"), "W3u.exe", "EPLAN.exe"]
+    relativePaths: [win322.join("Bin", "W3u.exe"), win322.join("Bin", "EPLAN.exe"), "W3u.exe", "EPLAN.exe"]
   },
   abaqus: {
     exeNames: ["abaqus.bat", "abqlauncher.exe"],
@@ -3029,9 +3580,9 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\babaqus\b|\bsimulia\s+est\b|\bdassault\s+systemes\s+simulation\b/i,
     uninstallExcludePattern: /\b(?:licensing|license|documentation|flexnet)\b/i,
     relativePaths: [
-      win32.join("Commands", "abaqus.bat"),
+      win322.join("Commands", "abaqus.bat"),
       "abaqus.bat",
-      win32.join("win_b64", "code", "bin", "ABQLauncher.exe")
+      win322.join("win_b64", "code", "bin", "ABQLauncher.exe")
     ],
     exePatternSubdirs: ["", "Commands"],
     checkParentDir: true
@@ -3040,7 +3591,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["runwb2.exe", "ansyswbu.exe"],
     uninstallNamePattern: /\bansys\b/i,
     uninstallExcludePattern: /\b(?:licensing|license|electronics\s+desktop|electromagnetics|ansysem|spaceclaim\s+viewer|discovery\s+viewer)\b/i,
-    relativePaths: [win32.join("Framework", "bin", "Win64", "RunWB2.exe"), "RunWB2.exe"],
+    relativePaths: [win322.join("Framework", "bin", "Win64", "RunWB2.exe"), "RunWB2.exe"],
     checkParentDir: true
   },
   "ansys-fluent": {
@@ -3049,8 +3600,8 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bansys\b/i,
     uninstallExcludePattern: /\b(?:licensing|license|electronics\s+desktop|electromagnetics|ansysem)\b/i,
     relativePaths: [
-      win32.join("fluent", "ntbin", "win64", "fluent.exe"),
-      win32.join("ntbin", "win64", "fluent.exe"),
+      win322.join("fluent", "ntbin", "win64", "fluent.exe"),
+      win322.join("ntbin", "win64", "fluent.exe"),
       "fluent.exe"
     ],
     checkParentDir: true
@@ -3061,8 +3612,8 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallExcludePattern: /\b(?:licensing|license)\b/i,
     relativePaths: [
       "ansysedt.exe",
-      win32.join("Win64", "ansysedt.exe"),
-      win32.join("AnsysEM", "ansysedt.exe")
+      win322.join("Win64", "ansysedt.exe"),
+      win322.join("AnsysEM", "ansysedt.exe")
     ],
     checkParentDir: true
   },
@@ -3071,9 +3622,9 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bcomsol\b/i,
     uninstallExcludePattern: /\b(?:license\s+manager)\b/i,
     relativePaths: [
-      win32.join("Multiphysics", "bin", "win64", "comsol.exe"),
-      win32.join("bin", "win64", "comsol.exe"),
-      win32.join("bin", "win64", "comsolmphserver.exe"),
+      win322.join("Multiphysics", "bin", "win64", "comsol.exe"),
+      win322.join("bin", "win64", "comsol.exe"),
+      win322.join("bin", "win64", "comsolmphserver.exe"),
       "comsol.exe"
     ],
     checkParentDir: true
@@ -3083,8 +3634,8 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bcst\s+studio\b|\bsimulia\s+cst\b/i,
     uninstallExcludePattern: /\b(?:license|licensing)\b/i,
     relativePaths: [
-      win32.join("AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
-      win32.join("AMD64", "CST DESIGN ENVIRONMENT.exe"),
+      win322.join("AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
+      win322.join("AMD64", "CST DESIGN ENVIRONMENT.exe"),
       "CST DESIGN ENVIRONMENT_AMD64.exe",
       "CST DESIGN ENVIRONMENT.exe"
     ]
@@ -3100,10 +3651,10 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bhyperworks\b|\bhypermesh\b|\baltair\s+(?:20\d\d|hyper)/i,
     uninstallExcludePattern: /\b(?:license|licensing)\b/i,
     relativePaths: [
-      win32.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
-      win32.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
-      win32.join("hw", "bin", "win64", "hw.exe"),
-      win32.join("hm", "bin", "win64", "hmopengl.exe")
+      win322.join("hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
+      win322.join("hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+      win322.join("hw", "bin", "win64", "hw.exe"),
+      win322.join("hm", "bin", "win64", "hmopengl.exe")
     ],
     checkParentDir: true
   },
@@ -3111,9 +3662,9 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["starccm+.exe", "star-ccm+.exe"],
     uninstallNamePattern: /\bstar-?ccm\b/i,
     relativePaths: [
-      win32.join("star", "bin", "starccm+.exe"),
-      win32.join("STAR-CCM+", "star", "bin", "starccm+.exe"),
-      win32.join("bin", "starccm+.exe"),
+      win322.join("star", "bin", "starccm+.exe"),
+      win322.join("STAR-CCM+", "star", "bin", "starccm+.exe"),
+      win322.join("bin", "starccm+.exe"),
       "starccm+.exe"
     ],
     checkParentDir: true
@@ -3122,8 +3673,8 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["flotherm.exe"],
     uninstallNamePattern: /\bflotherm\b/i,
     relativePaths: [
-      win32.join("flosuite", "bin", "flotherm.exe"),
-      win32.join("bin", "flotherm.exe"),
+      win322.join("flosuite", "bin", "flotherm.exe"),
+      win322.join("bin", "flotherm.exe"),
       "flotherm.exe"
     ],
     checkParentDir: true
@@ -3132,7 +3683,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["mdi.bat"],
     auxProcessNames: ["aview.exe", "acar.exe", "mdi.exe"],
     uninstallNamePattern: /\bmsc\.?adams\b|\bhexagon\s+adams\b|\badams\s+20\d\d\b/i,
-    relativePaths: [win32.join("common", "mdi.bat"), "mdi.bat"],
+    relativePaths: [win322.join("common", "mdi.bat"), "mdi.bat"],
     checkParentDir: true
   },
   flac3d: {
@@ -3140,9 +3691,9 @@ var WINDOWS_DISCOVERY_RULES = {
     exePattern: /^flac3d\d*_gui\.exe$/i,
     uninstallNamePattern: /\bflac3d\b|\bitasca\s+flac3d\b/i,
     relativePaths: [
-      win32.join("exe64", "flac3d900_gui.exe"),
-      win32.join("exe64", "flac3d800_gui.exe"),
-      win32.join("exe64", "flac3d700_gui.exe"),
+      win322.join("exe64", "flac3d900_gui.exe"),
+      win322.join("exe64", "flac3d800_gui.exe"),
+      win322.join("exe64", "flac3d700_gui.exe"),
       "flac3d900_gui.exe"
     ],
     exePatternSubdirs: ["", "exe64"]
@@ -3151,7 +3702,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["ccx.exe"],
     exePattern: /^ccx[_.-]?\d[\d._-]*\.exe$/i,
     uninstallNamePattern: /\bcalculix\b|\bprepomax\b|\bbconverged\b/i,
-    relativePaths: ["ccx.exe", win32.join("bin", "ccx.exe"), win32.join("Solver", "ccx.exe")],
+    relativePaths: ["ccx.exe", win322.join("bin", "ccx.exe"), win322.join("Solver", "ccx.exe")],
     exePatternSubdirs: ["", "bin", "Solver"]
   },
   "easyeda-pro": {
@@ -3163,7 +3714,7 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["kicad.exe"],
     auxProcessNames: ["pcbnew.exe", "eeschema.exe"],
     uninstallNamePattern: /\bkicad\b/i,
-    relativePaths: [win32.join("bin", "kicad.exe"), "kicad.exe"]
+    relativePaths: [win322.join("bin", "kicad.exe"), "kicad.exe"]
   },
   "altium-designer": {
     exeNames: ["x2.exe"],
@@ -3174,30 +3725,30 @@ var WINDOWS_DISCOVERY_RULES = {
     exeNames: ["ads.exe", "hpeesofde.exe"],
     uninstallNamePattern: /\bkeysight\s+ads\b|\bpathwave\s+ads\b|\badvanced\s+design\s+system\b|\bagilent\s+ads\b/i,
     uninstallExcludePattern: /\b(?:licensing|license)\b/i,
-    relativePaths: [win32.join("bin", "ads.exe"), win32.join("bin", "hpeesofde.exe"), "ads.exe"]
+    relativePaths: [win322.join("bin", "ads.exe"), win322.join("bin", "hpeesofde.exe"), "ads.exe"]
   },
   "siemens-tia-plc": {
     exeNames: ["siemens.automation.portal.exe"],
     uninstallNamePattern: /\btia\s+portal\b|totally\s+integrated\s+automation\s+portal/i,
-    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
+    relativePaths: [win322.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
     checkParentDir: true
   },
   "siemens-tia-hmi": {
     exeNames: ["siemens.automation.portal.exe"],
     uninstallNamePattern: /\btia\s+portal\b|totally\s+integrated\s+automation\s+portal|\bwincc\b/i,
-    relativePaths: [win32.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
+    relativePaths: [win322.join("Bin", "Siemens.Automation.Portal.exe"), "Siemens.Automation.Portal.exe"],
     checkParentDir: true
   },
   "siemens-upper-computer": {
     exeNames: ["devenv.exe"],
     uninstallNamePattern: /\bvisual\s+studio\b/i,
     uninstallExcludePattern: /\b(?:tools\s+for\s+office|installer|redistributable|runtime|cuda|sdk|build\s+tools|code)\b/i,
-    relativePaths: [win32.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
+    relativePaths: [win322.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
   },
   "caxa-cad-2d": {
     exeNames: ["cdraft_m.exe"],
     uninstallNamePattern: /caxa.*(?:电子图板|draft|cad)|电子图板/i,
-    relativePaths: [win32.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"],
+    relativePaths: [win322.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"],
     checkParentDir: true
   }
 };
@@ -3245,7 +3796,7 @@ function extractPathFromWindowsRegValue(raw) {
   return null;
 }
 function matchesRuleExeName(filePath, rule) {
-  const base = win32.basename(filePath).toLowerCase();
+  const base = win322.basename(filePath).toLowerCase();
   if (rule.exeNames.includes(base))
     return true;
   if (rule.exePattern && rule.exePattern.test(base))
@@ -3269,11 +3820,11 @@ function expandInstallRootForAdapter(id, rawRoot, rule, options = {}) {
         out.add(p);
     }
     for (const rel of rule.relativePaths) {
-      out.add(win32.join(dir, rel));
+      out.add(win322.join(dir, rel));
     }
     if (options.includeDiskPatternScan && rule.exePattern && rule.exePatternSubdirs) {
       for (const sub of rule.exePatternSubdirs) {
-        const target = sub ? win32.join(dir, sub) : dir;
+        const target = sub ? win322.join(dir, sub) : dir;
         for (const f of filesMatching(target, rule.exePattern))
           out.add(f);
       }
@@ -3283,13 +3834,13 @@ function expandInstallRootForAdapter(id, rawRoot, rule, options = {}) {
     if (matchesRuleExeName(clean, rule)) {
       out.add(clean);
     }
-    const parent = win32.dirname(clean);
+    const parent = win322.dirname(clean);
     addRoot(parent);
     if (rule.checkParentDir) {
-      const grand = win32.dirname(parent);
+      const grand = win322.dirname(parent);
       addRoot(grand);
       if (id === "solidworks") {
-        out.add(win32.join(grand, "SOLIDWORKS", "SLDWORKS.exe"));
+        out.add(win322.join(grand, "SOLIDWORKS", "SLDWORKS.exe"));
       }
     }
     if (id === "creo") {
@@ -3299,10 +3850,10 @@ function expandInstallRootForAdapter(id, rawRoot, rule, options = {}) {
   } else {
     addRoot(clean);
     if (rule.checkParentDir) {
-      const parent = win32.dirname(clean);
+      const parent = win322.dirname(clean);
       addRoot(parent);
       if (id === "solidworks") {
-        out.add(win32.join(parent, "SOLIDWORKS", "SLDWORKS.exe"));
+        out.add(win322.join(parent, "SOLIDWORKS", "SLDWORKS.exe"));
       }
     }
   }
@@ -3333,10 +3884,10 @@ function resolveWindowsSnapshotCandidates(id, snapshot, options = {}) {
       if (id === "creo") {
         processHits.push(...creoParametricCandidatesFromRoot(cleanPath));
       } else if (id === "kicad") {
-        processHits.push(win32.join(win32.dirname(cleanPath), "kicad.exe"));
+        processHits.push(win322.join(win322.dirname(cleanPath), "kicad.exe"));
       } else if (id === "abaqus") {
-        const simuliaRoot = win32.dirname(win32.dirname(win32.dirname(win32.dirname(win32.dirname(win32.dirname(cleanPath))))));
-        processHits.push(win32.join(simuliaRoot, "Commands", "abaqus.bat"));
+        const simuliaRoot = win322.dirname(win322.dirname(win322.dirname(win322.dirname(win322.dirname(win322.dirname(cleanPath))))));
+        processHits.push(win322.join(simuliaRoot, "Commands", "abaqus.bat"));
         processHits.push(...expandInstallRootForAdapter(id, cleanPath, rule, options));
       } else {
         processHits.push(...expandInstallRootForAdapter(id, cleanPath, rule, options));
@@ -3519,300 +4070,300 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   return inFlightWindowsSnapshot;
 }
 function existingCustomParentDirs(drive) {
-  return COMMON_CUSTOM_PARENT_FOLDERS.map((folder) => win32.join(drive, folder)).filter(existsSync3);
+  return COMMON_CUSTOM_PARENT_FOLDERS.map((folder) => win322.join(drive, folder)).filter(existsSync3);
 }
 function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
   return drives.flatMap((drive) => {
-    const programs = win32.join(drive, "Program Files");
+    const programs = win322.join(drive, "Program Files");
     const customParents = existingCustomParentDirs(drive);
     switch (id) {
       case "solidworks": {
         const corpDirs = sortNewestFirst([
-          ...subdirectories(programs).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir))),
-          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win32.basename(dir)))),
-          win32.join(programs, "SOLIDWORKS Corp"),
-          win32.join(programs, "SolidWorks Corp")
+          ...subdirectories(programs).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir)))),
+          win322.join(programs, "SOLIDWORKS Corp"),
+          win322.join(programs, "SolidWorks Corp")
         ]);
         const swDirs = corpDirs.flatMap((corp) => [
-          ...subdirectories(corp).filter((sub) => /solidworks/i.test(win32.basename(sub))),
-          win32.join(corp, "SOLIDWORKS"),
+          ...subdirectories(corp).filter((sub) => /solidworks/i.test(win322.basename(sub))),
+          win322.join(corp, "SOLIDWORKS"),
           corp
         ]);
         return sortNewestFirst(swDirs).flatMap((root) => [
-          win32.join(root, "SLDWORKS.exe"),
-          win32.join(root, "SOLIDWORKS", "SLDWORKS.exe")
+          win322.join(root, "SLDWORKS.exe"),
+          win322.join(root, "SOLIDWORKS", "SLDWORKS.exe")
         ]);
       }
       case "catia": {
         const dsRoots = sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Dassault Systemes")),
-          ...subdirectories(win32.join(drive, "Dassault Systemes")),
+          ...subdirectories(win322.join(programs, "Dassault Systemes")),
+          ...subdirectories(win322.join(drive, "Dassault Systemes")),
           ...customParents.flatMap((parent) => [
-            ...subdirectories(win32.join(parent, "Dassault Systemes")),
-            ...subdirectories(parent).filter((dir) => /catia|dassault/i.test(win32.basename(dir)))
+            ...subdirectories(win322.join(parent, "Dassault Systemes")),
+            ...subdirectories(parent).filter((dir) => /catia|dassault/i.test(win322.basename(dir)))
           ])
         ]);
         return dsRoots.flatMap((root) => [
-          win32.join(root, "win_b64", "code", "bin", "CNEXT.exe"),
-          win32.join(root, "intel_a", "code", "bin", "CNEXT.exe")
+          win322.join(root, "win_b64", "code", "bin", "CNEXT.exe"),
+          win322.join(root, "intel_a", "code", "bin", "CNEXT.exe")
         ]);
       }
       case "nx": {
         const nxRoots = sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Siemens")),
-          ...subdirectories(win32.join(drive, "Siemens")),
-          ...subdirectories(win32.join(programs, "UGS")),
-          ...subdirectories(drive).filter((dir) => /^nx\s*\d|siemens.*nx/i.test(win32.basename(dir))),
+          ...subdirectories(win322.join(programs, "Siemens")),
+          ...subdirectories(win322.join(drive, "Siemens")),
+          ...subdirectories(win322.join(programs, "UGS")),
+          ...subdirectories(drive).filter((dir) => /^nx\s*\d|siemens.*nx/i.test(win322.basename(dir))),
           ...customParents.flatMap((parent) => [
-            ...subdirectories(win32.join(parent, "Siemens")),
-            ...subdirectories(parent).filter((dir) => /^nx\s*\d|siemens.*nx|ug/i.test(win32.basename(dir)))
+            ...subdirectories(win322.join(parent, "Siemens")),
+            ...subdirectories(parent).filter((dir) => /^nx\s*\d|siemens.*nx|ug/i.test(win322.basename(dir)))
           ])
         ]);
         return nxRoots.flatMap((root) => [
-          win32.join(root, "NXBIN", "ugraf.exe"),
-          win32.join(root, "UGII", "ugraf.exe")
+          win322.join(root, "NXBIN", "ugraf.exe"),
+          win322.join(root, "UGII", "ugraf.exe")
         ]);
       }
       case "creo": {
         const ptcParents = [
-          win32.join(programs, "PTC"),
-          win32.join(drive, "PTC"),
-          ...["Software", "Soft", "CAD", "Tools", "App", "Apps"].map((folder) => win32.join(drive, folder, "PTC"))
+          win322.join(programs, "PTC"),
+          win322.join(drive, "PTC"),
+          ...["Software", "Soft", "CAD", "Tools", "App", "Apps"].map((folder) => win322.join(drive, folder, "PTC"))
         ];
         const directCreoRoots = [
-          ...subdirectories(drive).filter((dir) => /creo|ptc/i.test(win32.basename(dir))),
-          ...subdirectories(programs).filter((dir) => /creo/i.test(win32.basename(dir))),
-          ...["Software", "Soft", "CAD", "Tools", "App", "Apps"].flatMap((folder) => subdirectories(win32.join(drive, folder))).filter((dir) => /creo|ptc/i.test(win32.basename(dir)))
+          ...subdirectories(drive).filter((dir) => /creo|ptc/i.test(win322.basename(dir))),
+          ...subdirectories(programs).filter((dir) => /creo/i.test(win322.basename(dir))),
+          ...["Software", "Soft", "CAD", "Tools", "App", "Apps"].flatMap((folder) => subdirectories(win322.join(drive, folder))).filter((dir) => /creo|ptc/i.test(win322.basename(dir)))
         ];
         const firstLevel = [...ptcParents.flatMap(subdirectories), ...directCreoRoots];
-        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /creo/i.test(win32.basename(sub))));
+        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /creo/i.test(win322.basename(sub))));
         const allRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
         return allRoots.flatMap((root) => [
-          win32.join(root, "Parametric", "bin", "parametric.exe"),
-          win32.join(root, "bin", "parametric.exe")
+          win322.join(root, "Parametric", "bin", "parametric.exe"),
+          win322.join(root, "bin", "parametric.exe")
         ]);
       }
       case "inventor":
-        return subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /inventor/i.test(dir)).map((root) => win32.join(root, "Bin", "Inventor.exe"));
+        return subdirectories(win322.join(programs, "Autodesk")).filter((dir) => /inventor/i.test(dir)).map((root) => win322.join(root, "Bin", "Inventor.exe"));
       case "autocad":
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
-          ...subdirectories(win32.join(drive, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win322.join(programs, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win322.join(drive, "Autodesk")).filter((dir) => /autocad/i.test(dir)),
           ...subdirectories(drive).filter((dir) => /autocad/i.test(dir)),
-          ...subdirectories(win32.join(drive, "CAD")).filter((dir) => /autocad/i.test(dir)),
-          ...subdirectories(win32.join(drive, "Software")).filter((dir) => /autocad/i.test(dir))
-        ]).map((root) => win32.join(root, "acad.exe"));
+          ...subdirectories(win322.join(drive, "CAD")).filter((dir) => /autocad/i.test(dir)),
+          ...subdirectories(win322.join(drive, "Software")).filter((dir) => /autocad/i.test(dir))
+        ]).map((root) => win322.join(root, "acad.exe"));
       case "fusion":
-        return subdirectories(win32.join(drive, "Users")).flatMap((userDir) => subdirectories(win32.join(userDir, "AppData", "Local", "Autodesk", "webdeploy", "production"))).map((prod) => win32.join(prod, "Fusion360.exe"));
+        return subdirectories(win322.join(drive, "Users")).flatMap((userDir) => subdirectories(win322.join(userDir, "AppData", "Local", "Autodesk", "webdeploy", "production"))).map((prod) => win322.join(prod, "Fusion360.exe"));
       case "eplan": {
         const eplanRoots = sortNewestFirst([
-          ...subdirectories(win32.join(programs, "EPLAN", "Platform")),
-          ...subdirectories(win32.join(drive, "EPLAN", "Platform")),
-          ...subdirectories(win32.join(programs, "EPLAN", "Electric P8")),
-          ...subdirectories(win32.join(drive, "EPLAN", "Electric P8")),
+          ...subdirectories(win322.join(programs, "EPLAN", "Platform")),
+          ...subdirectories(win322.join(drive, "EPLAN", "Platform")),
+          ...subdirectories(win322.join(programs, "EPLAN", "Electric P8")),
+          ...subdirectories(win322.join(drive, "EPLAN", "Electric P8")),
           ...customParents.flatMap((parent) => [
-            ...subdirectories(win32.join(parent, "EPLAN", "Platform")),
-            ...subdirectories(win32.join(parent, "EPLAN", "Electric P8"))
+            ...subdirectories(win322.join(parent, "EPLAN", "Platform")),
+            ...subdirectories(win322.join(parent, "EPLAN", "Electric P8"))
           ])
         ]);
         return eplanRoots.flatMap((ver) => [
-          win32.join(ver, "Bin", "W3u.exe"),
-          win32.join(ver, "Bin", "EPLAN.exe")
+          win322.join(ver, "Bin", "W3u.exe"),
+          win322.join(ver, "Bin", "EPLAN.exe")
         ]);
       }
       case "abaqus": {
         const cmdDirs = [
-          win32.join(drive, "SIMULIA", "Commands"),
-          win32.join(drive, "SIMULIA", "Abaqus", "Commands")
+          win322.join(drive, "SIMULIA", "Commands"),
+          win322.join(drive, "SIMULIA", "Abaqus", "Commands")
         ];
         const estLaunchers = sortNewestFirst([
-          ...subdirectories(win32.join(drive, "SIMULIA", "EstProducts")),
-          ...subdirectories(win32.join(programs, "Dassault Systemes", "SimulationServices"))
-        ]).map((ver) => win32.join(ver, "win_b64", "code", "bin", "ABQLauncher.exe"));
+          ...subdirectories(win322.join(drive, "SIMULIA", "EstProducts")),
+          ...subdirectories(win322.join(programs, "Dassault Systemes", "SimulationServices"))
+        ]).map((ver) => win322.join(ver, "win_b64", "code", "bin", "ABQLauncher.exe"));
         return [
-          ...cmdDirs.map((dir) => win32.join(dir, "abaqus.bat")),
+          ...cmdDirs.map((dir) => win322.join(dir, "abaqus.bat")),
           ...cmdDirs.flatMap((dir) => filesMatching(dir, /^abq\d+\.bat$/i)),
           ...estLaunchers
         ];
       }
       case "ansys-workbench":
-        return ansysVersionRoots(drive).map((root) => win32.join(root, "Framework", "bin", "Win64", "RunWB2.exe"));
+        return ansysVersionRoots(drive).map((root) => win322.join(root, "Framework", "bin", "Win64", "RunWB2.exe"));
       case "ansys-fluent":
-        return ansysVersionRoots(drive).map((root) => win32.join(root, "fluent", "ntbin", "win64", "fluent.exe"));
+        return ansysVersionRoots(drive).map((root) => win322.join(root, "fluent", "ntbin", "win64", "fluent.exe"));
       case "ansys-aedt":
         return [
           ...ansysVersionRoots(drive).flatMap((root) => [
-            win32.join(root, "AnsysEM", "ansysedt.exe"),
-            win32.join(root, "Win64", "ansysedt.exe")
+            win322.join(root, "AnsysEM", "ansysedt.exe"),
+            win322.join(root, "Win64", "ansysedt.exe")
           ]),
           ...ansysEmStandaloneRoots(drive).flatMap((root) => [
-            win32.join(root, "Win64", "ansysedt.exe"),
-            win32.join(root, "ansysedt.exe")
+            win322.join(root, "Win64", "ansysedt.exe"),
+            win322.join(root, "ansysedt.exe")
           ])
         ];
       case "cst":
-        return sortNewestFirst([programs, win32.join(drive, "Program Files (x86)"), win32.join(programs, "Dassault Systemes"), drive].flatMap(subdirectories).filter((dir) => /cst/i.test(win32.basename(dir)))).flatMap((root) => [
-          win32.join(root, "AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
-          win32.join(root, "AMD64", "CST DESIGN ENVIRONMENT.exe"),
-          win32.join(root, "CST DESIGN ENVIRONMENT_AMD64.exe"),
-          win32.join(root, "CST DESIGN ENVIRONMENT.exe")
+        return sortNewestFirst([programs, win322.join(drive, "Program Files (x86)"), win322.join(programs, "Dassault Systemes"), drive].flatMap(subdirectories).filter((dir) => /cst/i.test(win322.basename(dir)))).flatMap((root) => [
+          win322.join(root, "AMD64", "CST DESIGN ENVIRONMENT_AMD64.exe"),
+          win322.join(root, "AMD64", "CST DESIGN ENVIRONMENT.exe"),
+          win322.join(root, "CST DESIGN ENVIRONMENT_AMD64.exe"),
+          win322.join(root, "CST DESIGN ENVIRONMENT.exe")
         ]);
       case "comsol":
         return sortNewestFirst([
-          win32.join(programs, "COMSOL"),
-          win32.join(drive, "COMSOL"),
-          ...customParents.map((parent) => win32.join(parent, "COMSOL"))
+          win322.join(programs, "COMSOL"),
+          win322.join(drive, "COMSOL"),
+          ...customParents.map((parent) => win322.join(parent, "COMSOL"))
         ].flatMap(subdirectories)).flatMap((root) => [
-          win32.join(root, "Multiphysics", "bin", "win64", "comsol.exe"),
-          win32.join(root, "Multiphysics", "bin", "win64", "comsolmphserver.exe"),
-          win32.join(root, "bin", "win64", "comsol.exe")
+          win322.join(root, "Multiphysics", "bin", "win64", "comsol.exe"),
+          win322.join(root, "Multiphysics", "bin", "win64", "comsolmphserver.exe"),
+          win322.join(root, "bin", "win64", "comsol.exe")
         ]);
       case "ansa": {
-        const localAppBeta = process.env.LOCALAPPDATA ? win32.join(process.env.LOCALAPPDATA, "Apps", "BETA_CAE_Systems") : "";
+        const localAppBeta = process.env.LOCALAPPDATA ? win322.join(process.env.LOCALAPPDATA, "Apps", "BETA_CAE_Systems") : "";
         const parents = [
-          win32.join(programs, "BETA_CAE_Systems"),
-          win32.join(drive, "BETA_CAE_Systems"),
+          win322.join(programs, "BETA_CAE_Systems"),
+          win322.join(drive, "BETA_CAE_Systems"),
           ...localAppBeta && localAppBeta.toLowerCase().startsWith(drive.toLowerCase()) ? [localAppBeta] : []
         ];
         const roots = sortNewestFirst(parents.flatMap(subdirectories));
         return roots.flatMap((root) => [
-          win32.join(root, "ansa64.bat"),
-          win32.join(root, "ansa64.exe"),
-          win32.join(root, "ansa.bat")
+          win322.join(root, "ansa64.bat"),
+          win322.join(root, "ansa64.exe"),
+          win322.join(root, "ansa.bat")
         ]);
       }
       case "hyperworks":
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Altair")),
+          ...subdirectories(win322.join(programs, "Altair")),
           ...subdirectories(drive).filter((dir) => /[\\/]altair[^\\/]*$/i.test(dir))
         ]).flatMap((root) => [
-          win32.join(root, "hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
-          win32.join(root, "hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
-          win32.join(root, "hw", "bin", "win64", "hw.exe"),
-          win32.join(root, "hm", "bin", "win64", "hmopengl.exe")
+          win322.join(root, "hwdesktop", "hwx", "bin", "win64", "runhwx.exe"),
+          win322.join(root, "hwdesktop", "hm", "bin", "win64", "hmbatch.exe"),
+          win322.join(root, "hw", "bin", "win64", "hw.exe"),
+          win322.join(root, "hm", "bin", "win64", "hmopengl.exe")
         ]);
       case "star-ccm": {
-        const siemensChildren = subdirectories(win32.join(programs, "Siemens"));
+        const siemensChildren = subdirectories(win322.join(programs, "Siemens"));
         const starRoots = sortNewestFirst([
-          ...siemensChildren.filter((dir) => /star-ccm/i.test(win32.basename(dir))),
-          ...siemensChildren.flatMap(subdirectories).filter((dir) => /star-ccm/i.test(win32.basename(dir)))
+          ...siemensChildren.filter((dir) => /star-ccm/i.test(win322.basename(dir))),
+          ...siemensChildren.flatMap(subdirectories).filter((dir) => /star-ccm/i.test(win322.basename(dir)))
         ]);
-        return starRoots.map((root) => win32.join(root, "star", "bin", "starccm+.exe"));
+        return starRoots.map((root) => win322.join(root, "star", "bin", "starccm+.exe"));
       }
       case "flotherm":
-        return sortNewestFirst([win32.join(programs, "Siemens"), win32.join(programs, "Mentor Graphics")].flatMap(subdirectories).filter((dir) => /flotherm/i.test(win32.basename(dir)))).map((root) => win32.join(root, "flosuite", "bin", "flotherm.exe"));
+        return sortNewestFirst([win322.join(programs, "Siemens"), win322.join(programs, "Mentor Graphics")].flatMap(subdirectories).filter((dir) => /flotherm/i.test(win322.basename(dir)))).map((root) => win322.join(root, "flosuite", "bin", "flotherm.exe"));
       case "adams":
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "MSC.Software", "Adams")),
-          ...subdirectories(win32.join(programs, "Hexagon", "Adams")),
-          ...subdirectories(win32.join(drive, "MSC.Software", "Adams")),
-          ...subdirectories(win32.join(drive, "Hexagon", "Adams"))
-        ]).map((ver) => win32.join(ver, "common", "mdi.bat"));
+          ...subdirectories(win322.join(programs, "MSC.Software", "Adams")),
+          ...subdirectories(win322.join(programs, "Hexagon", "Adams")),
+          ...subdirectories(win322.join(drive, "MSC.Software", "Adams")),
+          ...subdirectories(win322.join(drive, "Hexagon", "Adams"))
+        ]).map((ver) => win322.join(ver, "common", "mdi.bat"));
       case "flac3d":
-        return subdirectories(win32.join(programs, "Itasca")).filter((dir) => /flac3d/i.test(dir)).flatMap((root) => [
-          ...filesMatching(win32.join(root, "exe64"), /^flac3d\d+_gui\.exe$/i),
-          win32.join(root, "exe64", "flac3d900_gui.exe"),
-          win32.join(root, "exe64", "flac3d800_gui.exe"),
-          win32.join(root, "exe64", "flac3d700_gui.exe")
+        return subdirectories(win322.join(programs, "Itasca")).filter((dir) => /flac3d/i.test(dir)).flatMap((root) => [
+          ...filesMatching(win322.join(root, "exe64"), /^flac3d\d+_gui\.exe$/i),
+          win322.join(root, "exe64", "flac3d900_gui.exe"),
+          win322.join(root, "exe64", "flac3d800_gui.exe"),
+          win322.join(root, "exe64", "flac3d700_gui.exe")
         ]);
       case "calculix": {
         const ccxDirs = [
-          win32.join(drive, "CalculiX"),
-          win32.join(programs, "CalculiX"),
-          win32.join(programs, "CalculiX", "bin"),
-          win32.join(programs, "bConverged", "CalculiX", "ccx"),
-          win32.join(programs, "PrePoMax", "Solver"),
-          win32.join(drive, "PrePoMax", "Solver")
+          win322.join(drive, "CalculiX"),
+          win322.join(programs, "CalculiX"),
+          win322.join(programs, "CalculiX", "bin"),
+          win322.join(programs, "bConverged", "CalculiX", "ccx"),
+          win322.join(programs, "PrePoMax", "Solver"),
+          win322.join(drive, "PrePoMax", "Solver")
         ];
         return [
-          ...ccxDirs.map((dir) => win32.join(dir, "ccx.exe")),
+          ...ccxDirs.map((dir) => win322.join(dir, "ccx.exe")),
           ...ccxDirs.flatMap((dir) => filesMatching(dir, /^ccx[_.-]?\d[\d._-]*\.exe$/i))
         ];
       }
       case "kicad": {
-        const localKiCad = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? subdirectories(win32.join(process.env.LOCALAPPDATA, "Programs", "KiCad")) : [];
+        const localKiCad = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? subdirectories(win322.join(process.env.LOCALAPPDATA, "Programs", "KiCad")) : [];
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "KiCad")),
-          ...subdirectories(win32.join(drive, "KiCad")),
-          ...customParents.flatMap((parent) => subdirectories(win32.join(parent, "KiCad"))),
+          ...subdirectories(win322.join(programs, "KiCad")),
+          ...subdirectories(win322.join(drive, "KiCad")),
+          ...customParents.flatMap((parent) => subdirectories(win322.join(parent, "KiCad"))),
           ...localKiCad
-        ]).map((root) => win32.join(root, "bin", "kicad.exe"));
+        ]).map((root) => win322.join(root, "bin", "kicad.exe"));
       }
       case "easyeda-pro": {
         const localEasyEda = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? [
-          win32.join(process.env.LOCALAPPDATA, "Programs", "lceda-pro", "lceda-pro.exe"),
-          win32.join(process.env.LOCALAPPDATA, "Programs", "easyeda-pro", "easyeda-pro.exe"),
-          win32.join(process.env.LOCALAPPDATA, "Programs", "EasyEDA Pro", "easyeda-pro.exe")
+          win322.join(process.env.LOCALAPPDATA, "Programs", "lceda-pro", "lceda-pro.exe"),
+          win322.join(process.env.LOCALAPPDATA, "Programs", "easyeda-pro", "easyeda-pro.exe"),
+          win322.join(process.env.LOCALAPPDATA, "Programs", "EasyEDA Pro", "easyeda-pro.exe")
         ] : [];
         return [
-          win32.join(programs, "lceda-pro", "lceda-pro.exe"),
-          win32.join(programs, "EasyEDA Pro", "lceda-pro.exe"),
-          win32.join(programs, "EasyEDA Pro", "easyeda-pro.exe"),
-          win32.join(programs, "easyeda-pro", "easyeda-pro.exe"),
-          win32.join(drive, "lceda-pro", "lceda-pro.exe"),
-          win32.join(drive, "EasyEDA Pro", "lceda-pro.exe"),
+          win322.join(programs, "lceda-pro", "lceda-pro.exe"),
+          win322.join(programs, "EasyEDA Pro", "lceda-pro.exe"),
+          win322.join(programs, "EasyEDA Pro", "easyeda-pro.exe"),
+          win322.join(programs, "easyeda-pro", "easyeda-pro.exe"),
+          win322.join(drive, "lceda-pro", "lceda-pro.exe"),
+          win322.join(drive, "EasyEDA Pro", "lceda-pro.exe"),
           ...customParents.flatMap((parent) => [
-            win32.join(parent, "lceda-pro", "lceda-pro.exe"),
-            win32.join(parent, "EasyEDA Pro", "lceda-pro.exe"),
-            win32.join(parent, "EasyEDA Pro", "easyeda-pro.exe")
+            win322.join(parent, "lceda-pro", "lceda-pro.exe"),
+            win322.join(parent, "EasyEDA Pro", "lceda-pro.exe"),
+            win322.join(parent, "EasyEDA Pro", "easyeda-pro.exe")
           ]),
           ...localEasyEda
         ];
       }
       case "altium-designer":
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Altium")),
-          ...subdirectories(win32.join(drive, "Altium")),
-          ...customParents.flatMap((parent) => subdirectories(win32.join(parent, "Altium")))
-        ]).map((root) => win32.join(root, "X2.EXE"));
+          ...subdirectories(win322.join(programs, "Altium")),
+          ...subdirectories(win322.join(drive, "Altium")),
+          ...customParents.flatMap((parent) => subdirectories(win322.join(parent, "Altium")))
+        ]).map((root) => win322.join(root, "X2.EXE"));
       case "ads":
         return sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
-          ...subdirectories(win32.join(drive, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
-          ...subdirectories(win32.join(programs, "Agilent")).filter((dir) => /ads/i.test(win32.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win32.basename(dir))),
+          ...subdirectories(win322.join(programs, "Keysight")).filter((dir) => /ads/i.test(win322.basename(dir))),
+          ...subdirectories(win322.join(drive, "Keysight")).filter((dir) => /ads/i.test(win322.basename(dir))),
+          ...subdirectories(win322.join(programs, "Agilent")).filter((dir) => /ads/i.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /^ads\d/i.test(win322.basename(dir))),
           ...customParents.flatMap((parent) => [
-            ...subdirectories(win32.join(parent, "Keysight")).filter((dir) => /ads/i.test(win32.basename(dir))),
-            ...subdirectories(parent).filter((dir) => /^ads\d/i.test(win32.basename(dir)))
+            ...subdirectories(win322.join(parent, "Keysight")).filter((dir) => /ads/i.test(win322.basename(dir))),
+            ...subdirectories(parent).filter((dir) => /^ads\d/i.test(win322.basename(dir)))
           ])
-        ]).flatMap((root) => [win32.join(root, "bin", "ads.exe"), win32.join(root, "bin", "hpeesofde.exe")]);
+        ]).flatMap((root) => [win322.join(root, "bin", "ads.exe"), win322.join(root, "bin", "hpeesofde.exe")]);
       case "siemens-tia-plc":
       case "siemens-tia-hmi": {
         const portalRoots = sortNewestFirst([
-          win32.join(programs, "Siemens", "Automation", "Portal V21"),
-          ...subdirectories(win32.join(programs, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win32.basename(dir))),
-          ...subdirectories(win32.join(drive, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win32.basename(dir)))
+          win322.join(programs, "Siemens", "Automation", "Portal V21"),
+          ...subdirectories(win322.join(programs, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win322.basename(dir))),
+          ...subdirectories(win322.join(drive, "Siemens", "Automation")).filter((dir) => /^portal\s*v\d+/i.test(win322.basename(dir)))
         ]);
-        return portalRoots.map((root) => win32.join(root, "Bin", "Siemens.Automation.Portal.exe"));
+        return portalRoots.map((root) => win322.join(root, "Bin", "Siemens.Automation.Portal.exe"));
       }
       case "siemens-upper-computer": {
         const vsRoots = sortNewestFirst([
-          ...subdirectories(win32.join(programs, "Microsoft Visual Studio")).flatMap(subdirectories),
-          ...subdirectories(win32.join(drive, "Program Files (x86)", "Microsoft Visual Studio")).flatMap(subdirectories)
+          ...subdirectories(win322.join(programs, "Microsoft Visual Studio")).flatMap(subdirectories),
+          ...subdirectories(win322.join(drive, "Program Files (x86)", "Microsoft Visual Studio")).flatMap(subdirectories)
         ]);
         return [
-          ...vsRoots.map((editionDir) => win32.join(editionDir, "Common7", "IDE", "devenv.exe")),
-          win32.join(programs, "dotnet", "dotnet.exe")
+          ...vsRoots.map((editionDir) => win322.join(editionDir, "Common7", "IDE", "devenv.exe")),
+          win322.join(programs, "dotnet", "dotnet.exe")
         ];
       }
       case "caxa-cad-2d": {
         const caxaParents = [
-          win32.join(programs, "CAXA"),
-          win32.join(drive, "CAXA"),
-          ...customParents.map((parent) => win32.join(parent, "CAXA"))
+          win322.join(programs, "CAXA"),
+          win322.join(drive, "CAXA"),
+          ...customParents.map((parent) => win322.join(parent, "CAXA"))
         ];
         const firstLevel = [
           ...caxaParents.flatMap(subdirectories),
-          ...subdirectories(programs).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))),
-          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /caxa|电子图板/i.test(win32.basename(dir))))
+          ...subdirectories(programs).filter((dir) => /caxa|电子图板/i.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /caxa|电子图板/i.test(win322.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /caxa|电子图板/i.test(win322.basename(dir))))
         ];
-        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /caxa|draft|电子图板|20\d\d/i.test(win32.basename(sub))));
+        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => /caxa|draft|电子图板|20\d\d/i.test(win322.basename(sub))));
         const allRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
         return allRoots.flatMap((root) => [
-          win32.join(root, "Bin64", "CDRAFT_M.exe"),
-          win32.join(root, "CDRAFT_M.exe")
+          win322.join(root, "Bin64", "CDRAFT_M.exe"),
+          win322.join(root, "CDRAFT_M.exe")
         ]);
       }
     }
@@ -3874,7 +4425,7 @@ function resolveExplicitExecutable(id, explicitPath) {
     const resolved = creoParametricCandidatesFromRoot(trimmed).find(isFile);
     if (resolved)
       return resolved;
-    if (existsSync3(win32.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
+    if (existsSync3(win322.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
       return trimmed;
     }
   }
@@ -3882,15 +4433,15 @@ function resolveExplicitExecutable(id, explicitPath) {
     const resolved = autoCadExecutableCandidatesFromRoot(trimmed).find(isFile);
     if (resolved)
       return resolved;
-    if (existsSync3(win32.join(trimmed, "accoremgd.dll"))) {
+    if (existsSync3(win322.join(trimmed, "accoremgd.dll"))) {
       return trimmed;
     }
   }
   if (id === "siemens-tia-plc" || id === "siemens-tia-hmi") {
-    const portalExe = win32.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
+    const portalExe = win322.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
     if (isFile(portalExe))
       return portalExe;
-    if (existsSync3(win32.join(trimmed, "PublicAPI"))) {
+    if (existsSync3(win322.join(trimmed, "PublicAPI"))) {
       return trimmed;
     }
   }
@@ -4941,7 +5492,7 @@ async function requestWithSystemProxy(targetUrl, options = {}) {
 }
 
 // packages/core/dist/activation.js
-import { existsSync as existsSync5, readFileSync as readFileSync3 } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync3, rmSync } from "node:fs";
 import { hostname as hostname2 } from "node:os";
 import { dirname as dirname6, join as join5 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
@@ -5028,6 +5579,12 @@ function resolveActivationApiUrl(extraSearchDirs = []) {
     return DEFAULT_ACTIVATION_API_URL.replace(/\/+$/, "");
   }
   return void 0;
+}
+function activationCandidateUrls(apiUrl) {
+  if (apiUrl === LEGACY_ACTIVATION_API_URL || apiUrl === PRIMARY_ACTIVATION_API_URL) {
+    return [PRIMARY_ACTIVATION_API_URL, LEGACY_ACTIVATION_API_URL];
+  }
+  return [apiUrl];
 }
 var EDITION_LABEL_ZH = {
   cad: "CAD",
@@ -5152,10 +5709,110 @@ ${stepsZh.join("\n")}`,
 ${stepsEn.join("\n")}`
   };
 }
+function localizeUnbindError(code, messageZh, messageEn, extra = {}) {
+  return { ok: false, code, message: messageZh, messageZh, messageEn, ...extra };
+}
+async function requestSelfServiceUnbind(rawCode, options) {
+  const code = normalizeRedeemCode(rawCode);
+  if (!rawCode.trim()) {
+    return localizeUnbindError("missing", "\u8BF7\u8F93\u5165\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u3002", "Enter the original online redeem code (EA-...).");
+  }
+  if (!isShortRedeemCode(code)) {
+    return localizeUnbindError("invalid-code", "\u81EA\u52A9\u6362\u673A\u4EC5\u652F\u6301\u539F\u59CB EA-... \u5728\u7EBF\u5361\u5BC6\uFF0C\u4E0D\u652F\u6301 EA1... \u79BB\u7EBF\u6388\u6743\u7801\u3002", "Self-service transfer requires the original EA-... redeem code; EA1... offline certificates are not supported.");
+  }
+  const apiUrl = options.activationApiUrl?.replace(/\/+$/, "") ?? resolveActivationApiUrl([options.homeDir]);
+  if (!apiUrl) {
+    return localizeUnbindError("activation-url-missing", "\u672A\u914D\u7F6E\u5728\u7EBF\u6FC0\u6D3B\u670D\u52A1\u5730\u5740\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002", "No activation-service URL is configured. Contact the seller for assistance.");
+  }
+  const explicitFp = options.machineFingerprint?.trim().toUpperCase();
+  const machineFingerprint = explicitFp || computeMachineFingerprint().toUpperCase();
+  const rawCandidates = options.machineFingerprintCandidates !== void 0 ? [machineFingerprint, ...options.machineFingerprintCandidates] : explicitFp ? [machineFingerprint] : [machineFingerprint, ...computeLocalMachineFingerprintCandidates()];
+  const machineFingerprintCandidates = [...new Set(rawCandidates.map((fp) => fp.trim().toUpperCase()).filter((fp) => /^[A-F0-9]{8,64}$/.test(fp)))];
+  let response;
+  const networkErrors = [];
+  for (const baseUrl of activationCandidateUrls(apiUrl)) {
+    try {
+      response = await requestWithSystemProxy(`${baseUrl}/v1/unbind`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          code,
+          machineFingerprint,
+          ...machineFingerprintCandidates.length > 1 ? { machineFingerprintCandidates } : {}
+        }),
+        timeoutMs: options.timeoutMs ?? 15e3,
+        ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
+      });
+      break;
+    } catch (err) {
+      networkErrors.push(`${baseUrl}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (!response) {
+    const detail = networkErrors.join("; ");
+    return localizeUnbindError("network-error", `\u65E0\u6CD5\u8FDE\u63A5\u6FC0\u6D3B\u670D\u52A1\u5668\uFF08${detail}\uFF09\u3002\u8BF7\u68C0\u67E5\u6B63\u5E38\u7F51\u7EDC\u73AF\u5883\u540E\u91CD\u8BD5\uFF0C\u6216\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002`, `Could not reach the activation server (${detail}). Check your network and retry, or contact the seller.`);
+  }
+  let body;
+  try {
+    body = JSON.parse(response.text);
+  } catch {
+    if (response.status === 404 || response.status === 405) {
+      return localizeUnbindError("feature-not-enabled", "\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u7248\u672C\u6682\u4E0D\u652F\u6301\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002", "This activation server does not support self-service transfer yet. Contact the seller for assistance.");
+    }
+    return localizeUnbindError("server-error", `\u6FC0\u6D3B\u670D\u52A1\u5668\u8FD4\u56DE\u4E86\u65E0\u6548\u54CD\u5E94\uFF08HTTP ${response.status}\uFF09\u3002`, `The activation server returned an invalid response (HTTP ${response.status}).`);
+  }
+  if (!response.ok || body.ok !== true) {
+    const rawCodeValue = typeof body.code === "string" ? body.code : "";
+    const knownCodes = /* @__PURE__ */ new Set([
+      "missing",
+      "invalid-code",
+      "malformed",
+      "card-revoked",
+      "trial-not-transferable",
+      "machine-mismatch",
+      "cooldown-active",
+      "feature-not-enabled",
+      "activation-url-missing",
+      "network-error",
+      "server-error"
+    ]);
+    const resultCode = knownCodes.has(rawCodeValue) ? rawCodeValue : response.status === 404 || response.status === 405 ? "feature-not-enabled" : "server-error";
+    const fallbackZh = resultCode === "feature-not-enabled" ? "\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u7248\u672C\u6682\u4E0D\u652F\u6301\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002" : `\u81EA\u52A9\u6362\u673A\u5931\u8D25\uFF08HTTP ${response.status}\uFF09\u3002`;
+    const fallbackEn = resultCode === "feature-not-enabled" ? "This activation server does not support self-service transfer yet. Contact the seller for assistance." : `Self-service transfer failed (HTTP ${response.status}).`;
+    return localizeUnbindError(resultCode, typeof body.messageZh === "string" ? body.messageZh : typeof body.message === "string" ? body.message : fallbackZh, typeof body.messageEn === "string" ? body.messageEn : fallbackEn, {
+      ...typeof body.retryAt === "string" ? { retryAt: body.retryAt } : {},
+      ...typeof body.remainingDays === "number" ? { remainingDays: body.remainingDays } : {},
+      ...typeof body.cooldownDays === "number" ? { cooldownDays: body.cooldownDays } : {}
+    });
+  }
+  const messageZh = typeof body.messageZh === "string" ? body.messageZh : "\u672C\u673A\u7ED1\u5B9A\u5DF2\u91CA\u653E\uFF0C\u53EF\u5728\u65B0\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u5361\u5BC6\u91CD\u65B0\u6FC0\u6D3B\u3002";
+  const messageEn = typeof body.messageEn === "string" ? body.messageEn : "This machine binding has been released. Reactivate the original redeem code on the new computer.";
+  const envLicense = process.env.ENGIAXIS_LICENSE_KEY?.trim();
+  const hasRealEnvLicense = Boolean(envLicense && !/^\$\{[^}]+\}$/.test(envLicense));
+  const localLicenseCleared = !hasRealEnvLicense;
+  if (localLicenseCleared) {
+    rmSync(licenseFilePath(options.homeDir), { force: true });
+  }
+  return {
+    ok: true,
+    code: "unbound",
+    message: messageZh,
+    messageZh,
+    messageEn,
+    ...typeof body.unboundAt === "string" ? { unboundAt: body.unboundAt } : {},
+    ...typeof body.nextEligibleAt === "string" ? { nextEligibleAt: body.nextEligibleAt } : {},
+    ...typeof body.cooldownDays === "number" ? { cooldownDays: body.cooldownDays } : {},
+    localLicenseCleared
+  };
+}
 async function activateLicenseInput(rawInput, options) {
   const trimmed = rawInput.trim();
   const pubKey = options.publicKeyPem ?? resolvePublicKeyPem([options.homeDir]);
-  const machineFingerprint = (options.machineFingerprint ?? computeMachineFingerprint()).toUpperCase();
+  const explicitFp = options.machineFingerprint?.trim().toUpperCase();
+  const machineFingerprint = explicitFp || computeMachineFingerprint().toUpperCase();
+  const hasExplicitMachineSpec = options.machineFingerprint !== void 0 || options.machineFingerprintCandidates !== void 0;
+  const rawCandidates = options.machineFingerprintCandidates !== void 0 ? [machineFingerprint, ...options.machineFingerprintCandidates] : explicitFp ? [machineFingerprint] : [machineFingerprint, ...computeLocalMachineFingerprintCandidates()];
+  const machineFingerprintCandidates = [...new Set(rawCandidates.map((fp) => fp.trim().toUpperCase()).filter((fp) => /^[A-F0-9]{8,64}$/.test(fp)))];
   if (!trimmed) {
     return {
       ok: false,
@@ -5173,34 +5830,40 @@ async function activateLicenseInput(rawInput, options) {
         message: "\u672A\u914D\u7F6E\u5728\u7EBF\u5361\u5BC6\u6FC0\u6D3B\u670D\u52A1\u5730\u5740\uFF08activation-url.txt \u6216 ENGIAXIS_ACTIVATION_URL\uFF09\u3002\u8BF7\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u5DF2\u914D\u7F6E\u6FC0\u6D3B\u670D\u52A1\u7684\u63D2\u4EF6\u5305\uFF0C\u6216\u76F4\u63A5\u8F93\u5165 EA1.xxx \u79BB\u7EBF\u6388\u6743\u7801\u3002"
       };
     }
-    const candidateUrls = apiUrl === LEGACY_ACTIVATION_API_URL ? [PRIMARY_ACTIVATION_API_URL, LEGACY_ACTIVATION_API_URL] : apiUrl === PRIMARY_ACTIVATION_API_URL ? [PRIMARY_ACTIVATION_API_URL, LEGACY_ACTIVATION_API_URL] : [apiUrl];
-    let response;
-    const networkErrors = [];
-    for (const baseUrl of candidateUrls) {
-      try {
-        response = await requestWithSystemProxy(`${baseUrl}/v1/activate`, {
-          method: "POST",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({
-            code,
-            machineFingerprint,
-            ...options.edition ? { edition: options.edition } : {},
-            deviceName: hostname2()
-          }),
-          timeoutMs: options.timeoutMs ?? 15e3,
-          ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
-        });
-        break;
-      } catch (err) {
-        const detail = err instanceof Error ? err.message : String(err);
-        networkErrors.push(`${baseUrl}: ${detail}`);
+    const candidateUrls = activationCandidateUrls(apiUrl);
+    const postActivation = async (urls, fp, includeCandidates) => {
+      const errors = [];
+      for (const baseUrl of urls) {
+        try {
+          const res = await requestWithSystemProxy(`${baseUrl}/v1/activate`, {
+            method: "POST",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify({
+              code,
+              machineFingerprint: fp,
+              ...includeCandidates && machineFingerprintCandidates.length > 1 ? { machineFingerprintCandidates } : {},
+              ...options.edition ? { edition: options.edition } : {},
+              deviceName: hostname2()
+            }),
+            timeoutMs: options.timeoutMs ?? 15e3,
+            ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
+          });
+          return { response: res, usedBaseUrl: baseUrl, networkErrors: errors };
+        } catch (err) {
+          const detail = err instanceof Error ? err.message : String(err);
+          errors.push(`${baseUrl}: ${detail}`);
+        }
       }
-    }
+      return { networkErrors: errors };
+    };
+    const initialCall = await postActivation(candidateUrls, machineFingerprint, true);
+    let response = initialCall.response;
+    const activeBaseUrl = initialCall.usedBaseUrl;
     if (!response) {
       return {
         ok: false,
         code: "network-error",
-        message: `\u65E0\u6CD5\u8FDE\u63A5\u6FC0\u6D3B\u670D\u52A1\u5668\uFF08${networkErrors.join("; ")}\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\uFF0C\u6216\u70B9\u51FB\u300C\u590D\u5236\u673A\u5668\u7801\u300D\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u79BB\u7EBF\u6388\u6743\u7801\u3002`
+        message: `\u65E0\u6CD5\u8FDE\u63A5\u6FC0\u6D3B\u670D\u52A1\u5668\uFF08${initialCall.networkErrors.join("; ")}\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\uFF0C\u6216\u70B9\u51FB\u300C\u590D\u5236\u673A\u5668\u7801\u300D\u8054\u7CFB\u5356\u5BB6\u83B7\u53D6\u79BB\u7EBF\u6388\u6743\u7801\u3002`
       };
     }
     let body;
@@ -5212,6 +5875,30 @@ async function activateLicenseInput(rawInput, options) {
         code: "server-error",
         message: `\u6FC0\u6D3B\u670D\u52A1\u5668\u8FD4\u56DE\u4E86\u65E0\u6548\u54CD\u5E94\uFF08HTTP ${response.status}\uFF09\u3002`
       };
+    }
+    if (response.status === 409 && body.code === "device-limit-reached" && body.candidatesChecked !== true && activeBaseUrl && machineFingerprintCandidates.length > 1) {
+      const legacyRetries = machineFingerprintCandidates.slice(1, 16);
+      for (const legacyFp of legacyRetries) {
+        const retryCall = await postActivation([activeBaseUrl], legacyFp, false);
+        if (!retryCall.response)
+          break;
+        let retryBody;
+        try {
+          retryBody = JSON.parse(retryCall.response.text);
+        } catch {
+          break;
+        }
+        if (retryCall.response.ok && retryBody.ok === true && typeof retryBody.licenseKey === "string") {
+          response = retryCall.response;
+          body = retryBody;
+          break;
+        }
+        if (retryCall.response.status !== 409 || retryBody.code !== "device-limit-reached") {
+          response = retryCall.response;
+          body = retryBody;
+          break;
+        }
+      }
     }
     if (!response.ok || body.ok !== true || typeof body.licenseKey !== "string") {
       const serverCode = typeof body.code === "string" ? body.code : "server-error";
@@ -5240,7 +5927,7 @@ async function activateLicenseInput(rawInput, options) {
         message: serverMsg
       };
     }
-    const verified2 = verifyLicense(body.licenseKey, pubKey, { machineFingerprint });
+    const verified2 = verifyLicense(body.licenseKey, pubKey, hasExplicitMachineSpec ? { machineFingerprint, machineFingerprintCandidates } : {});
     if (!verified2.valid) {
       return {
         ok: false,
@@ -5258,7 +5945,10 @@ async function activateLicenseInput(rawInput, options) {
       ...typeof body.maxDevices === "number" ? { maxDevices: body.maxDevices } : {}
     };
   }
-  const verified = verifyLicense(trimmed, pubKey, options.machineFingerprint !== void 0 ? { machineFingerprint } : {});
+  const verified = verifyLicense(trimmed, pubKey, hasExplicitMachineSpec ? {
+    machineFingerprint,
+    ...options.machineFingerprintCandidates !== void 0 ? { machineFingerprintCandidates } : {}
+  } : {});
   if (!verified.valid) {
     return {
       ok: false,
@@ -5517,7 +6207,7 @@ import { promisify as promisify4 } from "node:util";
 
 // packages/core/dist/bridges/creoson.js
 import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
-import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync6, mkdirSync as mkdirSync3, openSync, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync6, mkdirSync as mkdirSync3, openSync, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync as rmSync2, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
 import { basename, dirname as dirname7, isAbsolute, join as join6, resolve as resolve3 } from "node:path";
 import { Readable } from "node:stream";
@@ -6482,7 +7172,7 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
       const attemptTimeoutMs = i === 0 ? 6e4 : 12e4;
       try {
         try {
-          rmSync(zipPath, { force: true });
+          rmSync2(zipPath, { force: true });
         } catch {
         }
         await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs);
@@ -6498,7 +7188,7 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
     await extractZipWindows(zipPath, targetDir);
   } finally {
     try {
-      rmSync(zipPath, { force: true });
+      rmSync2(zipPath, { force: true });
     } catch {
     }
   }
@@ -6908,7 +7598,7 @@ function renderCreoMcpLauncherPy(bridgeConfigPath, defaultPort = CREOSON_DEFAULT
 // packages/core/dist/bridges/in-app-plugins.js
 import { execFile as execFile4 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { chmodSync, cpSync, existsSync as existsSync7, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync2, statSync as statSync4, writeFileSync as writeFileSync3 } from "node:fs";
+import { chmodSync, cpSync, existsSync as existsSync7, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync3, statSync as statSync4, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir } from "node:os";
 import { basename as basename2, dirname as dirname8, join as join7, resolve as resolve4 } from "node:path";
 import { promisify as promisify3 } from "node:util";
@@ -7044,12 +7734,12 @@ function uninstallAbaqusPlugin(ctx) {
   const removed = [];
   const dstLoaderDir = join7(userHome, "abaqus_plugins", "mcp_control");
   if (existsSync7(dstLoaderDir)) {
-    rmSync2(dstLoaderDir, { recursive: true, force: true });
+    rmSync3(dstLoaderDir, { recursive: true, force: true });
     removed.push(dstLoaderDir);
   }
   const dstMain = join7(userHome, ".abaqus-mcp", "abaqus_mcp_plugin.py");
   if (existsSync7(dstMain)) {
-    rmSync2(dstMain, { force: true });
+    rmSync3(dstMain, { force: true });
     removed.push(dstMain);
   }
   const envFile = join7(userHome, "abaqus_v6.env");
@@ -7176,11 +7866,11 @@ function uninstallAnsysWorkbenchPlugin(ctx) {
     const dstXml = join7(extRoot, "WorkbenchMCP.xml");
     const dstDir = join7(extRoot, "WorkbenchMCP");
     if (existsSync7(dstXml)) {
-      rmSync2(dstXml, { force: true });
+      rmSync3(dstXml, { force: true });
       removed.push(dstXml);
     }
     if (existsSync7(dstDir)) {
-      rmSync2(dstDir, { recursive: true, force: true });
+      rmSync3(dstDir, { recursive: true, force: true });
       removed.push(dstDir);
     }
   }
@@ -7647,7 +8337,7 @@ async function uninstallNxPlugin(ctx) {
     const localDll = join7(expectedRoot, "startup", NX_BRIDGE_DLL_NAME);
     if (existsSync7(localDll)) {
       try {
-        rmSync2(localDll, { force: true });
+        rmSync3(localDll, { force: true });
         removed.push(localDll);
       } catch {
       }
@@ -7679,7 +8369,7 @@ async function uninstallNxPlugin(ctx) {
     const customDll = join7(resolve4(existing), "startup", NX_BRIDGE_DLL_NAME);
     if (existsSync7(customDll)) {
       try {
-        rmSync2(customDll, { force: true });
+        rmSync3(customDll, { force: true });
         removed.push(customDll);
       } catch {
       }
@@ -7991,7 +8681,7 @@ function uninstallAutoCadPlugin(ctx) {
   const bundleDir = resolveAutoCadBundleDir(ctx);
   const removed = [];
   if (existsSync7(bundleDir)) {
-    rmSync2(bundleDir, { recursive: true, force: true });
+    rmSync3(bundleDir, { recursive: true, force: true });
     removed.push(bundleDir);
   }
   return {
@@ -9538,10 +10228,43 @@ function upsertJsonMcpConfig(existingContent, servers, options = {}) {
     skippedServers
   };
 }
-function buildStandardMcpJson(servers, containerKey = "mcpServers") {
+function formatOpenCodeMcpEntry(server) {
+  const isHttp = server.transport === "http" || !server.command && Boolean(server.url);
+  if (isHttp) {
+    if (!server.url)
+      return null;
+    return {
+      type: "remote",
+      url: server.url,
+      enabled: server.enabled !== false
+    };
+  }
+  if (!server.command)
+    return null;
+  return {
+    type: "local",
+    command: [server.command, ...server.args ?? []],
+    ...server.env && Object.keys(server.env).length > 0 ? { environment: { ...server.env } } : {},
+    enabled: server.enabled !== false
+  };
+}
+function buildOpenCodeMcpJson(servers) {
+  const mcp = {};
+  for (const server of servers) {
+    const entry = formatOpenCodeMcpEntry(server);
+    if (entry)
+      mcp[server.name] = entry;
+  }
+  return `${JSON.stringify({ $schema: "https://opencode.ai/config.json", mcp }, null, 2)}
+`;
+}
+function buildStandardMcpJson(servers, format = "mcpServers") {
+  if (format === "opencode") {
+    return buildOpenCodeMcpJson(servers);
+  }
   const result = upsertJsonMcpConfig("", servers, {
-    containerKey,
-    includeTypeField: containerKey === "servers",
+    containerKey: format,
+    includeTypeField: format === "servers",
     httpUrlField: "url"
   });
   return result.content;
@@ -11029,7 +11752,7 @@ async function installAllMissingManagedRuntimes(homeDir, options = {}) {
 // packages/core/dist/provisioner.js
 function defaultConnectorHomeDir() {
   const fromEnv = process.env.ENGIAXIS_CONNECTOR_HOME?.trim();
-  if (fromEnv)
+  if (fromEnv && !/^\$\{[^}]+\}$/.test(fromEnv))
     return fromEnv;
   return join14(homedir8(), ".engiaxis-connector");
 }
@@ -13132,7 +13855,7 @@ default = true
 }
 
 // packages/core/dist/dsh-skills.js
-import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync3, statSync as statSync8, writeFileSync as writeFileSync12 } from "node:fs";
+import { cpSync as cpSync2, existsSync as existsSync16, mkdirSync as mkdirSync13, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync, rmSync as rmSync4, statSync as statSync8, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir10 } from "node:os";
 import { basename as basename4, join as join16, relative as relative2, resolve as resolve7 } from "node:path";
 var DSH_SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -13147,6 +13870,8 @@ var COMMERCIAL_SKILL_CATALOG = [
     titleEn: "Aircraft & UAV External-Flow CFD Skill",
     description: "\u5B8C\u6574\u8986\u76D6\u98DE\u884C\u5668/\u65E0\u4EBA\u673A/\u673A\u7FFC\u5916\u90E8\u6C14\u52A8 CFD \u4EFF\u771F\u5168\u94FE\u8DEF\uFF1A\u51E0\u4F55\u5750\u6807\u4E0E\u6765\u6D41\u8F74\u5BA1\u6821\u3001Fluent Meshing Watertight \u8FB9\u754C\u5C42\u7F51\u683C\u3001\u6C42\u89E3\u5668\u4E0E\u7406\u60F3\u6C14\u4F53/Sutherland \u914D\u7F6E\u3001\u653B\u89D2\u6821\u6B63 Cl/Cd \u76D1\u6D4B\u53CA Cp/\u9A6C\u8D6B\u6570\u540E\u5904\u7406\u811A\u672C\u3002",
     whenToUse: "\u5F53\u7528\u6237\u4F7F\u7528 Ansys Fluent \u8FDB\u884C\u65E0\u4EBA\u673A\u3001\u56FA\u5B9A\u7FFC\u98DE\u884C\u5668\u6216\u7FFC\u578B\u5916\u6D41\u573A\u6C14\u52A8\u4EFF\u771F\u3001\u8BA1\u7B97\u5347\u963B\u529B\u7CFB\u6570 Cl/Cd \u6216\u81EA\u52A8\u751F\u6210\u7F51\u683C/\u6C42\u89E3 Journal \u4E0E PyFluent \u811A\u672C\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u8BF7\u6309 fluent-aircraft-cfd \u89C4\u8303\u5BF9 UAV.step \u505A\u5750\u6807\u8F74\u5BA1\u8BA1\uFF0C\u5728 Mach 0.85\u3001AoA 3\xB0 \u5DE5\u51B5\u4E0B\u751F\u6210\u8FDC\u573A\u8FB9\u754C\u5C42\u7F51\u683C\u5E76\u6C42\u89E3 Cl/Cd \u4E0E\u538B\u529B\u4E91\u56FE\u3002",
+    examplePromptEn: "Follow fluent-aircraft-cfd to audit UAV.step axes, generate a farfield prism mesh, and solve Mach 0.85 at AoA 3 deg for Cl/Cd and pressure contours.",
     highlightsZh: [
       "\u542B YAML \u5DE5\u7A0B\u53C2\u6570\u6A21\u677F\uFF08config_template.yaml\uFF09\u4E0E\u5B8C\u6574 5 \u9636\u6BB5\u53C2\u8003\u624B\u518C",
       "\u5185\u7F6E\u7F51\u683C/\u6C42\u89E3 TUI Journal \u751F\u6210\u4E0E\u540E\u5904\u7406 Python \u81EA\u52A8\u5316\u811A\u672C",
@@ -13180,6 +13905,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "engineering",
     description: "\u6309\u56FD\u6807/\u5DE5\u7A0B\u4EA4\u4ED8\u89C4\u8303\u64B0\u5199\u7ED3\u6784\u6E05\u6670\u3001\u6570\u636E\u4E25\u8C28\u7684\u4EFF\u771F\u5206\u6790\u62A5\u544A\u3001\u8BBE\u8BA1\u8BF4\u660E\u4E66\u4E0E\u6280\u672F\u8BC4\u5BA1\u6587\u6863\u3002",
     whenToUse: "\u5F53\u7528\u6237\u9700\u8981\u7F16\u5199\u4EFF\u771F\u62A5\u544A\u3001\u7ED3\u6784\u6821\u6838\u62A5\u544A\u3001\u8BBE\u8BA1\u8BC4\u5BA1\u6587\u6863\u6216\u6280\u672F\u603B\u7ED3\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u8BF7\u7528 engineering-report-writer \u89C4\u8303\uFF0C\u5C06\u5F53\u524D\u652F\u67B6\u9759\u529B\u4EFF\u771F\u7684\u6700\u5927\u5E94\u529B 142 MPa\u3001\u5B89\u5168\u7CFB\u6570 2.4 \u4E0E\u4F18\u5316\u5EFA\u8BAE\u6574\u7406\u4E3A\u6807\u51C6\u4EA4\u4ED8\u62A5\u544A\u3002",
+    examplePromptEn: "Use engineering-report-writer to format our bracket FEA results (142 MPa peak stress, 2.4 safety factor) into a formal engineering report.",
     body: `# \u5DE5\u4E1A\u7EA7\u5DE5\u7A0B\u62A5\u544A\u64B0\u5199\u89C4\u8303
 
 ## \u62A5\u544A\u6807\u51C6\u7AE0\u8282\u7ED3\u6784
@@ -13201,6 +13928,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "engineering",
     description: "\u7CFB\u7EDF\u5316\u6392\u67E5 Abaqus / Ansys / COMSOL \u9759\u529B\u5B66\u3001\u975E\u7EBF\u6027\u63A5\u89E6\u4E0E CFD \u4EFF\u771F\u4E0D\u6536\u655B\u6216\u62A5\u9519\u95EE\u9898\u3002",
     whenToUse: "\u5F53\u7528\u6237\u63D0\u4F9B\u4EFF\u771F\u62A5\u9519\u4FE1\u606F\u3001.msg/.sta/.err \u65E5\u5FD7\u6216\u9047\u5230\u7F51\u683C\u7578\u53D8\u3001\u63A5\u89E6\u9707\u8361\u3001\u65F6\u95F4\u6B65\u8FC7\u5C0F\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u7528 cae-convergence-debugger \u6392\u67E5\u8FD9\u6BB5 Abaqus .msg \u62A5\u9519\uFF08Zero Pivot / Too many attempts\uFF09\uFF0C\u7ED9\u51FA\u6839\u56E0\u4E0E 3 \u4E2A\u4F18\u5148\u4FEE\u6539\u53C2\u6570\u3002",
+    examplePromptEn: "Use cae-convergence-debugger to diagnose this Abaqus .msg log (Zero Pivot / Too many attempts) and list the top 3 parameter fixes.",
     body: `# CAE \u4EFF\u771F\u4E0D\u6536\u655B\u6392\u67E5\u6D41\u7A0B
 
 \u5F53\u7528\u6237\u9047\u5230\u4EFF\u771F\u62A5\u9519\u6216\u4E0D\u6536\u655B\u65F6\uFF0C\u4E25\u683C\u6309\u4EE5\u4E0B 5 \u6B65\u5B9A\u4F4D\u5E76\u7ED9\u51FA\u53EF\u6267\u884C\u4FEE\u590D\u65B9\u6848\uFF1A
@@ -13221,6 +13950,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "engineering",
     description: "\u81EA\u52A8\u6838\u5BF9\u673A\u68B0/\u7535\u5B50 BOM \u6E05\u5355\u4E2D\u7684\u91CD\u590D\u6599\u53F7\u3001\u7F3A\u5931\u89C4\u683C\u3001\u6570\u91CF\u5F02\u5E38\u4E0E\u7248\u672C\u5DEE\u5F02\u5BF9\u6BD4\u3002",
     whenToUse: "\u5F53\u7528\u6237\u9700\u8981\u5BA1\u6838 BOM \u8868\u683C\u3001\u5BF9\u6BD4\u65B0\u65E7\u7248\u672C BOM \u53D8\u66F4\u6216\u6C47\u603B\u7269\u6599\u6210\u672C\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u7528 bom-excel-auditor \u6838\u5BF9\u8FD9\u4EFD\u673A\u68B0\u88C5\u914D BOM \u8868\uFF0C\u6807\u51FA\u91CD\u590D\u6599\u53F7\u3001\u7F3A\u5931\u89C4\u683C\u3001\u7528\u91CF\u5F02\u5E38\u53CA\u65B0\u65E7\u7248\u672C\u5DEE\u5F02\u3002",
+    examplePromptEn: "Use bom-excel-auditor to audit this assembly BOM for duplicate part numbers, missing specs, quantity anomalies, and ECN diffs.",
     body: `# BOM \u7269\u6599\u6E05\u5355\u5BA1\u8BA1\u6E05\u5355
 
 1. **\u5B57\u6BB5\u5B8C\u6574\u6027\u68C0\u67E5**\uFF1A\u68C0\u67E5\u6BCF\u4E00\u884C\u662F\u5426\u9F50\u5168\u300C\u4F4D\u53F7/\u5E8F\u53F7\u3001\u7269\u6599\u7F16\u7801\u3001\u540D\u79F0\u3001\u89C4\u683C\u578B\u53F7\u3001\u6750\u8D28/\u8868\u9762\u5904\u7406\u3001\u5355\u53F0\u7528\u91CF\u3001\u5355\u4F4D\u3001\u4F9B\u5E94\u5546/\u54C1\u724C\u300D\u3002
@@ -13238,6 +13969,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "engineering",
     description: "\u8F85\u52A9\u8FDB\u884C\u8F74\u5B54\u914D\u5408\uFF08\u57FA\u5B54\u5236/\u57FA\u8F74\u5236\uFF09\u3001\u5C3A\u5BF8\u94FE\u6781\u503C/RSS \u7D2F\u52A0\u8BA1\u7B97\u4E0E\u5F62\u4F4D\u516C\u5DEE\u6807\u6CE8\u68C0\u67E5\u3002",
     whenToUse: "\u5F53\u7528\u6237\u8FDB\u884C\u96F6\u4EF6\u914D\u5408\u8BBE\u8BA1\u3001\u95F4\u9699/\u8FC7\u76C8\u6821\u6838\u3001\u5C3A\u5BF8\u94FE\u7D2F\u52A0\u6216\u56FE\u7EB8\u8BC4\u5BA1\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u7528 mechanical-tolerance-checker \u6821\u6838 \xD825 H7/g6 \u8F74\u5B54\u914D\u5408\u95F4\u9699\uFF0C\u5E76\u6309\u6781\u503C\u6CD5\u4E0E RSS \u6CD5\u8BA1\u7B97 4 \u73AF\u5C3A\u5BF8\u94FE\u95ED\u73AF\u516C\u5DEE\u3002",
+    examplePromptEn: "Use mechanical-tolerance-checker to verify a \xD825 H7/g6 shaft-hole fit and compute worst-case + RSS 4-loop tolerance stack-up.",
     body: `# \u673A\u68B0\u516C\u5DEE\u914D\u5408\u4E0E\u5C3A\u5BF8\u94FE\u6821\u6838
 
 1. **\u660E\u786E\u914D\u5408\u76EE\u6807**\uFF1A\u786E\u8BA4\u5DE5\u4F5C\u6E29\u5EA6\u3001\u6DA6\u6ED1\u6761\u4EF6\u3001\u88C5\u914D\u65B9\u5F0F\u53CA\u6240\u9700\u6700\u5C0F/\u6700\u5927\u95F4\u9699\u6216\u8FC7\u76C8\u91CF\u3002
@@ -13254,6 +13987,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "office",
     description: "\u5C06\u5DE5\u7A0B\u5E08\u7684\u521B\u65B0\u70B9\u3001\u7ED3\u6784\u8349\u56FE\u6216\u7B97\u6CD5\u601D\u8DEF\u5FEB\u901F\u6574\u7406\u4E3A\u89C4\u8303\u7684\u53D1\u660E/\u5B9E\u7528\u65B0\u578B\u4E13\u5229\u6280\u672F\u4EA4\u5E95\u4E66\u3002",
     whenToUse: "\u5F53\u7528\u6237\u9700\u8981\u6574\u7406\u7814\u53D1\u521B\u65B0\u70B9\u3001\u7F16\u5199\u4E13\u5229\u6280\u672F\u4EA4\u5E95\u4E66\u6216\u63D0\u70BC\u6743\u5229\u8981\u6C42\u8981\u70B9\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u7528 patent-disclosure-drafter \u628A\u8FD9\u4E2A\u201C\u81EA\u9501\u5F0F\u5FEB\u6362\u5DE5\u88C5\u5939\u5177\u201D\u7ED3\u6784\u521B\u65B0\u70B9\u6574\u7406\u4E3A\u53D1\u660E\u4E13\u5229\u6280\u672F\u4EA4\u5E95\u4E66\uFF0C\u5E76\u7ED9\u51FA\u6743\u5229\u8981\u6C42\u8981\u70B9\u3002",
+    examplePromptEn: "Use patent-disclosure-drafter to turn this self-locking quick-change fixture concept into an invention patent disclosure with claim points.",
     body: `# \u4E13\u5229\u6280\u672F\u4EA4\u5E95\u4E66\u64B0\u5199\u89C4\u8303
 
 \u6309\u6807\u51C6\u4E13\u5229\u4EE3\u7406\u4EA4\u4ED8\u7ED3\u6784\u8F93\u51FA\uFF1A
@@ -13273,6 +14008,8 @@ var FREE_SKILL_TEMPLATES = [
     category: "office",
     description: "\u5C06\u96F6\u6563\u7684\u5DE5\u4F5C\u8BB0\u5F55\u3001\u63D0\u4EA4\u65E5\u5FD7\u6216\u4F1A\u8BAE\u901F\u8BB0\u6574\u7406\u4E3A\u6761\u7406\u6E05\u6670\u3001\u7ED3\u8BBA\u660E\u786E\u7684\u5468\u62A5\u4E0E\u884C\u52A8\u6E05\u5355\u3002",
     whenToUse: "\u5F53\u7528\u6237\u9700\u8981\u5199\u7814\u53D1\u5468\u62A5\u3001\u9879\u76EE\u8FDB\u5EA6\u6C47\u62A5\u6216\u6574\u7406\u4F1A\u8BAE\u7EAA\u8981\u65F6\u4F7F\u7528\u3002",
+    examplePromptZh: "\u7528 weekly-project-summary \u628A\u8FD9\u51E0\u6761\u672C\u5468 CAD/CAE \u8054\u8C03\u8BB0\u5F55\u6574\u7406\u4E3A\u201C\u7ED3\u8BBA\u5148\u884C + \u98CE\u9669\u9879 + \u4E0B\u5468\u884C\u52A8\u8868\u201D\u7814\u53D1\u5468\u62A5\u3002",
+    examplePromptEn: "Use weekly-project-summary to organize these weekly CAD/CAE notes into an executive summary, risks, and action-items table.",
     body: `# \u7814\u53D1\u5468\u62A5\u4E0E\u4F1A\u8BAE\u7EAA\u8981\u8F93\u51FA\u89C4\u8303
 
 - **\u7ED3\u8BBA\u5148\u884C**\uFF1A\u9876\u90E8\u7528 3 \u6761\u4EE5\u5185\u8981\u70B9\u603B\u7ED3\u672C\u5468\u6838\u5FC3\u91CC\u7A0B\u7891\u6216\u4F1A\u8BAE\u5173\u952E\u51B3\u8BAE\u3002
@@ -13281,6 +14018,39 @@ var FREE_SKILL_TEMPLATES = [
 - **\u4E0B\u5468\u8BA1\u5212 / Action Items**\uFF1A\u4F7F\u7528\u8868\u683C\u5217\u51FA\u300C\u4EFB\u52A1\u4E8B\u9879 | \u8D1F\u8D23\u4EBA | \u622A\u6B62\u65E5\u671F | \u4EA4\u4ED8\u6807\u51C6\u300D\u3002`
   }
 ];
+var BUILTIN_SKILL_EXAMPLES = {
+  "engiaxis-connector-setup": {
+    examplePromptZh: "\u68C0\u67E5\u6211\u5F53\u524D\u5DF2\u8FDE\u63A5\u7684 CAD/CAE \u8F6F\u4EF6\u72B6\u6001\uFF0C\u5E76\u5728 ~/EngiAxis-Projects \u4E0B\u521D\u59CB\u5316\u4E00\u4E2A\u65B0\u7684 SolidWorks \u5DE5\u4F5C\u76EE\u5F55\u3002",
+    examplePromptEn: "Check my connected CAD/CAE software status and initialize a new SolidWorks project directory under ~/EngiAxis-Projects."
+  },
+  "cad-connector": {
+    examplePromptZh: "\u9075\u5FAA cad-connector \u89C4\u8303\u5728 SolidWorks \u4E2D\u65B0\u5EFA 100\xD760\xD710 mm L \u578B\u652F\u67B6\uFF0C\u91CD\u5EFA\u5E76\u56DE\u8BFB\u7279\u5F81\u6811\u4E0E\u5305\u56F4\u76D2\u540E\u5BFC\u51FA STEP\u3002",
+    examplePromptEn: "Follow cad-connector to build a 100x60x10 mm L-bracket in SolidWorks, rebuild, read back the feature tree & bounding box, and export STEP."
+  },
+  "cae-connector": {
+    examplePromptZh: "\u9075\u5FAA cae-connector \u89C4\u8303\u68C0\u67E5 Abaqus \u63D2\u4EF6\u8FDE\u63A5\uFF0C\u5BF9\u60AC\u81C2\u6881\u65BD\u52A0 100 N \u8F7D\u8377\u5E76\u8F93\u51FA MPa \u5E94\u529B\u4E0E\u4F4D\u79FB\u6536\u655B\u7ED3\u679C\u3002",
+    examplePromptEn: "Follow cae-connector to verify the Abaqus plugin, apply a 100 N load on the cantilever beam, and report stress (MPa) and deflection convergence."
+  },
+  "eda-connector": {
+    examplePromptZh: "\u9075\u5FAA eda-connector \u89C4\u8303\u6253\u5F00\u5F53\u524D KiCad PCB \u5DE5\u7A0B\uFF0C\u6267\u884C DRC/ERC \u7535\u6C14\u89C4\u5219\u68C0\u67E5\u5E76\u5BFC\u51FA Gerber \u4E0E BOM\u3002",
+    examplePromptEn: "Follow eda-connector to inspect the active KiCad PCB project, run DRC/ERC checks, and export Gerber + BOM."
+  },
+  "ia-connector": {
+    examplePromptZh: "\u9075\u5FAA ia-connector \u89C4\u8303\u8FDE\u63A5 Siemens TIA Portal / WinCC \u5DE5\u7A0B\uFF0C\u8BFB\u53D6 PLC \u53D8\u91CF\u8868\u4E0E FB \u5757\u7ED3\u6784\u5E76\u8F93\u51FA\u8BCA\u65AD\u6458\u8981\u3002",
+    examplePromptEn: "Follow ia-connector to connect the Siemens TIA Portal / WinCC project, read PLC tag tables and FB blocks, and summarize diagnostics."
+  },
+  ...Object.fromEntries(COMMERCIAL_SKILL_CATALOG.map((s) => [s.name, { examplePromptZh: s.examplePromptZh, examplePromptEn: s.examplePromptEn }])),
+  ...Object.fromEntries(FREE_SKILL_TEMPLATES.map((t) => [t.name, { examplePromptZh: t.examplePromptZh, examplePromptEn: t.examplePromptEn }]))
+};
+function resolveSkillExamplePrompts(name2, frontmatter) {
+  const builtin = BUILTIN_SKILL_EXAMPLES[name2.trim().toLowerCase()];
+  const zh = frontmatter?.examplePromptZh || builtin?.examplePromptZh;
+  const en = frontmatter?.examplePromptEn || builtin?.examplePromptEn;
+  return {
+    ...zh ? { examplePromptZh: zh } : {},
+    ...en ? { examplePromptEn: en } : {}
+  };
+}
 function resolveAgentsHomeDir() {
   const override = process.env.DSH_AGENTS_HOME?.trim();
   if (override)
@@ -13394,12 +14164,17 @@ function parseSkillMarkdown(raw, fallbackName) {
   const name2 = fields.name || fallbackName;
   const description = fields.description || "";
   const whenToUse = fields.whenToUse || fields.when_to_use || void 0;
+  const exampleSingle = fields.example || fields.example_prompt || fields["example-prompt"] || void 0;
+  const examplePromptZh = fields["example-zh"] || fields.examplePromptZh || exampleSingle || void 0;
+  const examplePromptEn = fields["example-en"] || fields.examplePromptEn || exampleSingle || void 0;
+  const resolvedExamples = resolveSkillExamplePrompts(name2, { examplePromptZh, examplePromptEn });
   const userInvocable = fields["user-invocable"] !== void 0 ? fields["user-invocable"].toLowerCase() !== "false" : true;
   const disableModel = fields["disable-model-invocation"] !== void 0 ? fields["disable-model-invocation"].toLowerCase() === "true" : false;
   return {
     name: name2,
     description,
     ...whenToUse ? { whenToUse } : {},
+    ...resolvedExamples,
     userInvocable,
     modelInvocable: !disableModel,
     body
@@ -13510,7 +14285,7 @@ function upsertUserSkill(input, options = {}) {
   });
   writeFileSync12(targetFile, content, "utf8");
   if (existsSync16(staleFile)) {
-    rmSync3(staleFile, { force: true });
+    rmSync4(staleFile, { force: true });
   }
   return {
     ok: true,
@@ -13560,7 +14335,7 @@ function deleteUserSkill(name2, scope, options = {}) {
   const dir = join16(skillRootFromOptions(targetScope, options), clean);
   if (!existsSync16(dir))
     return { ok: true };
-  rmSync3(dir, { recursive: true, force: true });
+  rmSync4(dir, { recursive: true, force: true });
   return { ok: true };
 }
 function listRelativeFiles(rootDir, curDir = rootDir, out = []) {
@@ -13637,6 +14412,8 @@ function projectCommercialSkillsForLicense(edition, licenseActivated, options = 
       titleEn: spec.titleEn,
       description: spec.description,
       whenToUse: spec.whenToUse,
+      examplePromptZh: spec.examplePromptZh,
+      examplePromptEn: spec.examplePromptEn,
       highlightsZh: spec.highlightsZh,
       highlightsEn: spec.highlightsEn,
       includedFiles,
@@ -13692,7 +14469,7 @@ function installCommercialSkillToUserDir(skillName, options) {
   });
   const disabledFile = join16(targetDir, "SKILL.md.disabled");
   if (existsSync16(disabledFile)) {
-    rmSync3(disabledFile, { force: true });
+    rmSync4(disabledFile, { force: true });
   }
   const copiedFiles = listRelativeFiles(targetDir);
   return {
@@ -13707,7 +14484,7 @@ function installCommercialSkillToUserDir(skillName, options) {
 // packages/core/dist/updater.js
 import { spawn as spawn4 } from "node:child_process";
 import { createHash as createHash5, randomUUID } from "node:crypto";
-import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync4, writeFileSync as writeFileSync13 } from "node:fs";
+import { cpSync as cpSync3, existsSync as existsSync17, lstatSync, mkdirSync as mkdirSync14, readdirSync as readdirSync9, readFileSync as readFileSync15, rmSync as rmSync5, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname as dirname17, join as join17, relative as relative3, resolve as resolve8 } from "node:path";
 import { Readable as Readable3 } from "node:stream";
@@ -14053,7 +14830,7 @@ function replaceSubtree(srcDir, dstDir) {
   if (!existsSync17(srcDir))
     return;
   try {
-    rmSync4(dstDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 80 });
+    rmSync5(dstDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 80 });
   } catch (err) {
     const code = err?.code;
     if (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES") {
@@ -14338,7 +15115,7 @@ async function applyPluginUpdate(options) {
       messageEn: `Updated to v${targetVersion} via ${source} (license and user settings preserved). Restart ${hostLabelZh} to activate.`
     };
   } finally {
-    rmSync4(stageRoot, { recursive: true, force: true });
+    rmSync5(stageRoot, { recursive: true, force: true });
   }
 }
 
@@ -14488,7 +15265,10 @@ var CASE_COVERS = {
   "kicad-fpv-fc-6layer": "data:image/jpeg;base64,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",
   "hfss-wilkinson-3ghz": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23312e81%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cpath%20d%3D%22M52%20104%20L132%20104%20C162%20104%20166%2064%20210%2064%20L318%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M132%20104%20C162%20104%20166%20144%20210%20144%20L318%20144%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%2268%22%20width%3D%2212%22%20height%3D%2272%22%20rx%3D%222.5%22%20fill%3D%22%23a78bfa%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%22104%22%20r%3D%227%22%20fill%3D%22%23fde68a%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%2264%22%20r%3D%227%22%20fill%3D%22%23fde68a%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22144%22%20r%3D%227%22%20fill%3D%22%23fde68a%22%2F%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3EAnsys%20HFSS%20%C2%B7%203%20GHz%20Wilkinson%20%E5%8A%9F%E5%88%86%E5%99%A8%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E%E5%BE%AE%E5%B8%A6%E7%AD%89%E5%88%86%E5%8A%9F%E5%88%86%E5%99%A8%20%2B%20SMA%20%E7%AB%AF%E5%8F%A3%20%2B%20S%20%E5%8F%82%E6%95%B0%3C%2Ftext%3E%3C%2Fsvg%3E",
   "comsol-heatsink-cht": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22heat%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%220%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ef4444%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2282%22%20y%3D%22128%22%20width%3D%22220%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22url(%23heat)%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%22144%22%20width%3D%2288%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%23dc2626%22%2F%3E%3Cg%20fill%3D%22url(%23heat)%22%20opacity%3D%220.92%22%3E%3Crect%20x%3D%2292%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22118%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22144%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22196%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22248%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22274%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%2274%22%20rx%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M40%2076%20Q192%2058%20344%2076%22%20fill%3D%22none%22%20stroke%3D%22rgba(125%2C211%2C252%2C0.75)%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%226%204%22%2F%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3ECOMSOL%20%C2%B7%20%E4%B8%89%E7%BB%B4%E6%95%A3%E7%83%AD%E7%89%87%E5%85%B1%E8%BD%AD%E4%BC%A0%E7%83%AD%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E%E5%B1%82%E6%B5%81%E9%A3%8E%E9%81%93%20%2B%20%E8%8A%AF%E7%89%87%E7%83%AD%E6%BA%90%20%2B%20%E8%83%BD%E9%87%8F%E5%AE%88%E6%81%92%E6%A0%A1%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E",
-  "workbench-cantilever-beam": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dc2626%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2252%22%20y%3D%2254%22%20width%3D%2216%22%20height%3D%2296%22%20fill%3D%22%2352525b%22%2F%3E%3Cpath%20d%3D%22M68%2086%20Q195%2088%20318%20118%20L318%20138%20Q195%20108%2068%20106%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M312%2062%20L312%20108%22%20stroke%3D%22%23f87171%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22312%2C115%20305%2C103%20319%2C103%22%20fill%3D%22%23f87171%22%2F%3E%3Ctext%20x%3D%22276%22%20y%3D%2255%22%20fill%3D%22%23fca5a5%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%3EF%20%3D%20100%20N%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3EAnsys%20Mechanical%20%C2%B7%20%E4%B8%89%E7%BB%B4%E7%9F%A9%E5%BD%A2%E6%82%AC%E8%87%82%E6%A2%81%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E200%C3%9720%C3%9710%20mm%20%C2%B7%20100%20N%20%E9%9D%99%E5%8A%9B%E4%B8%8E%E7%90%86%E8%AE%BA%E8%A7%A3%E6%9E%90%E6%A0%A1%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E"
+  "workbench-cantilever-beam": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dc2626%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2252%22%20y%3D%2254%22%20width%3D%2216%22%20height%3D%2296%22%20fill%3D%22%2352525b%22%2F%3E%3Cpath%20d%3D%22M68%2086%20Q195%2088%20318%20118%20L318%20138%20Q195%20108%2068%20106%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M312%2062%20L312%20108%22%20stroke%3D%22%23f87171%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22312%2C115%20305%2C103%20319%2C103%22%20fill%3D%22%23f87171%22%2F%3E%3Ctext%20x%3D%22276%22%20y%3D%2255%22%20fill%3D%22%23fca5a5%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%3EF%20%3D%20100%20N%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3EAnsys%20Mechanical%20%C2%B7%20%E4%B8%89%E7%BB%B4%E7%9F%A9%E5%BD%A2%E6%82%AC%E8%87%82%E6%A2%81%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E200%C3%9720%C3%9710%20mm%20%C2%B7%20100%20N%20%E9%9D%99%E5%8A%9B%E4%B8%8E%E7%90%86%E8%AE%BA%E8%A7%A3%E6%9E%90%E6%A0%A1%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "sw-engineering-drawing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.09)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="20" width="332" height="142" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/><rect x="252" y="132" width="106" height="30" fill="rgba(15,23,42,0.7)" stroke="rgba(148,163,184,0.45)" stroke-width="1"/><line x1="252" y1="147" x2="358" y2="147" stroke="rgba(148,163,184,0.35)" stroke-width="1"/><rect x="52" y="96" width="118" height="22" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="24" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="12" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="111" y1="38" x2="111" y2="128" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><line x1="42" y1="74" x2="180" y2="74" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><rect x="210" y="50" width="94" height="62" fill="none" stroke="#38bdf8" stroke-width="1.8"/><line x1="238" y1="50" x2="238" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><line x1="276" y1="50" x2="276" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><text x="260" y="143" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="8.5">A3 GB \xB7 1st Angle</text><text x="260" y="157" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="8.5">GD&amp;T A|B|C \xB7 \xD825 H7</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">SolidWorks \xB7 \u53C2\u6570\u5316\u8F74\u627F\u5EA7\u4E0E A3 \u5DE5\u7A0B\u56FE</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u4E09\u89C6\u56FE + \u5256\u89C6 A-A + GD&amp;T + PDF/DWG \u5BFC\u51FA</text></svg>')}`,
+  "nx-parametric-bracket": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="100%" stop-color="#1c2541"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="28" width="112" height="122" rx="6" fill="rgba(15,23,42,0.78)" stroke="rgba(56,189,248,0.4)" stroke-width="1.2"/><text x="36" y="46" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600">Feature Tree</text><text x="36" y="64" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Expressions (10)</text><text x="36" y="80" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Base_Pad</text><text x="36" y="96" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Upright_Wall</text><text x="36" y="112" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Bore_Cut (\xD824)</text><text x="36" y="128" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Hole_Pattern (4x)</text><text x="36" y="144" fill="#34d399" font-family="monospace" font-size="8.5">\u2514\u2500 Edge_Blend \u2713</text><path d="M178 134 L322 134 L322 114 L218 114 L218 38 L194 38 L194 114 L178 114 Z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/><polygon points="218,74 268,114 218,114" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.6"/><circle cx="206" cy="64" r="9" fill="#0b132b" stroke="#34d399" stroke-width="2"/><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Siemens NX \xB7 \u53C2\u6570\u5316 L \u578B\u652F\u67B6\u7279\u5F81\u6811</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u8868\u8FBE\u5F0F\u9A71\u52A8 + \u53EF\u7F16\u8F91\u539F\u751F\u7279\u5F81 + \u6539\u53C2\u5173\u8054\u91CD\u5EFA</text></svg>')}`,
+  "fluent-elbow-mixing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><path d="M54 128 L166 128 Q214 128 214 80 L214 36" fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/><path d="M214 86 L326 86" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/><path d="M62 128 L164 128 Q214 128 214 78 L214 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-dasharray="6 4"/><text x="48" y="102" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Cold 293K</text><text x="276" y="72" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Hot 333K</text><text x="228" y="48" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Outlet</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ansys Fluent \xB7 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u5168\u6D41\u7A0B</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">Watertight \u7F51\u683C + \u8FB9\u754C\u5C42 + SST k-\u03C9 + \u5B88\u6052\u5BA1\u8BA1</text></svg>')}`
 };
 function caseCoversForEdition(edition) {
   const out = {};
@@ -14498,6 +15278,121 @@ function caseCoversForEdition(edition) {
       out[item.id] = cover;
   }
   return out;
+}
+
+// packages/mcp-server/dist/host-quickstart.js
+var EDITION_PACKAGE_NAMES = ALL_EDITIONS.map((edition) => EDITION_SPECS[edition].slug);
+function buildHostQuickStartBundle(lang, currentEdition = "suite") {
+  const slug = EDITION_SPECS[currentEdition]?.slug ?? "engiaxis-connector-<edition>";
+  const isZh = lang === "zh";
+  if (isZh) {
+    return {
+      desktopRequiredTitle: "\u5FC5\u987B\u4F7F\u7528 AI \u684C\u9762\u7AEF\u5BA2\u6237\u7AEF\uFF08\u975E\u6D4F\u89C8\u5668\u7F51\u9875\u7248\uFF09",
+      desktopRequiredBody: "\u672C\u673A\u5DE5\u7A0B\u8F6F\u4EF6\u6865\u63A5\u65E0\u6CD5\u5B89\u88C5\u5728\u6D4F\u89C8\u5668\u6253\u5F00\u7684 ChatGPT\u3001DeepSeek \u6216\u8C46\u5305\u7F51\u9875\u7248\u4E2D\u3002\u8BF7\u5148\u4E0B\u8F7D\u5E76\u6253\u5F00\u5BF9\u5E94\u7684 AI \u684C\u9762\u7AEF\u5BA2\u6237\u7AEF\uFF0C\u518D\u6309\u4E0B\u65B9\u6B65\u9AA4\u5B8C\u6210\u5BBF\u4E3B\u5B89\u88C5\u3002",
+      sectionTitle: "\u5BBF\u4E3B\u5B89\u88C5\u4E0E\u907F\u5751\u6307\u5F15\uFF08\u5148\u5B8C\u6210\u8FD9\u4E00\u90E8\u5206\uFF09",
+      packageNamesTitle: "\u7CBE\u786E\u7248\u672C\u5305\u540D\uFF086 \u4E2A\u7248\u672C\u5BF9\u7167\uFF09",
+      packageNamesHint: `\u5F53\u524D\u63D2\u4EF6\u5305\u540D\uFF1A${slug}\uFF08\u5B89\u88C5\u65F6\u8BF7\u6309\u5DF2\u8D2D\u7248\u672C\u9009\u62E9\u5BF9\u5E94\u7684\u5B8C\u6574\u5305\u540D\uFF09`,
+      packageNames: EDITION_PACKAGE_NAMES,
+      hosts: [
+        {
+          id: "doubao",
+          title: "\u8C46\u5305\u684C\u9762\u7AEF (Doubao Desktop)",
+          summary: `\u5728\u8C46\u5305\u684C\u9762\u7AEF\u5207\u6362\u5230\u300C\u672C\u5730\u7535\u8111\u6A21\u5F0F\u300D\u2192\u300C\u8FDE\u63A5\u5668\u300D\u2192\u300C\u6DFB\u52A0\u8FDE\u63A5\u5668\u300D\u2192\u300C\u65B0\u5EFA\u81EA\u5B9A\u4E49\u8FDE\u63A5\u5668\uFF08STDIO\uFF09\u300D\u3002\u63A8\u8350 npx \u65B9\u5F0F\uFF1A\u547D\u4EE4\u586B npx\uFF08Windows \u53EF\u586B npx.cmd\uFF09\uFF0C\u53C2\u6570\u586B --registry=https://registry.npmmirror.com -y ${slug}\uFF08\u955C\u50CF\u52A0\u901F\u76F4\u8FDE\uFF0C\u73AF\u5883\u53D8\u91CF\u5168\u90E8\u7559\u7A7A\uFF09\uFF1B\u6216\u89E3\u538B\u79BB\u7EBF\u5305\u8FD0\u884C Install-Doubao.ps1 / install.sh \u540E\u76F4\u63A5\u7C98\u8D34 1 \u884C\u542F\u52A8\u8DEF\u5F84\u3002`,
+          tip: "\u914D\u7F6E\u4E00\u6B21\u5E76\u5F00\u542F\u540E\u5373\u53EF\u957F\u671F\u5E38\u9A7B\uFF0C\u65E0\u9700\u4E3A\u6BCF\u4E2A\u65B0\u4EFB\u52A1\u91CD\u65B0\u8FDE\u63A5\uFF1A\u4EE5\u540E\u53EA\u9700\u5148\u6253\u5F00\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u518D\u5728\u8C46\u5305\u4E2D\u76F4\u63A5\u63CF\u8FF0\u5DE5\u7A0B\u4EFB\u52A1\u5373\u53EF\u3002"
+        },
+        {
+          id: "workbuddy",
+          title: "WorkBuddy \u684C\u9762\u7AEF",
+          summary: `\u5B89\u88C5\u547D\u4EE4\u5FC5\u987B\u5206\u4E24\u6B21\u4F9D\u6B21\u53D1\u9001\uFF08\u5207\u52FF\u5408\u5E76\u5728\u540C\u4E00\u6761\u6D88\u606F\u91CC\uFF09\uFF1A\u2460 \u5148\u53D1\u9001 /plugin marketplace add Cai-aa/EngiAxis-Connector\uFF1B\u2461 \u7B49\u5F85\u5B8C\u6210\u540E\uFF0C\u518D\u53D1\u9001 /plugin install ${slug}\uFF08\u6309\u5DF2\u8D2D\u7248\u672C\u66FF\u6362\u4E3A\u5BF9\u5E94\u5305\u540D\uFF09\u3002`,
+          tip: `\u5B89\u88C5\u5B8C\u6210\u540E\u52A1\u5FC5\u91CD\u542F WorkBuddy\uFF0C\u518D\u53D1\u9001 /${slug}:connector \u6253\u5F00\u53EF\u89C6\u5316\u8FDE\u63A5\u9762\u677F\u3002`
+        },
+        {
+          id: "chatgpt",
+          title: "ChatGPT Desktop / Codex",
+          summary: "\u5728\u63D2\u4EF6\u5E02\u573A\u6DFB\u52A0 Cai-aa/EngiAxis-Connector\u3002\u82E5\u4F7F\u7528\u672C\u5730\u76EE\u5F55\u5BFC\u5165\uFF0C\u5FC5\u987B\u9009\u62E9\u5305\u542B .agents/plugins/marketplace.json \u7684\u5E02\u573A\u6839\u76EE\u5F55\uFF0C\u4F8B\u5982 C:\\Users\\<\u7528\u6237\u540D>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace\u3002",
+          tip: "\u907F\u5751\uFF1A\u5207\u52FF\u591A\u9009\u4E00\u5C42\u8FDB\u5165 ...\\plugins \u5B50\u76EE\u5F55\uFF08\u4F8B\u5982 ...\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace\\plugins\uFF09\uFF0C\u5426\u5219 Codex \u4F1A\u62A5\u9519\u3002"
+        },
+        {
+          id: "dsh",
+          title: "DeepSeek Harness \u684C\u9762\u7AEF",
+          summary: `\u70B9\u51FB\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u2192\u300C\u6DFB\u52A0\u63D2\u4EF6\u300D\u2192 \u9009\u62E9\u955C\u50CF\uFF0C\u7136\u540E\u8F93\u5165\u4E0A\u65B9\u7CBE\u786E\u7248\u672C\u5305\u540D\uFF08\u4F8B\u5982 ${slug}\uFF09\u5373\u53EF\u5B89\u88C5\u3002`,
+          tip: "\u540C\u4E00 Profile \u4EC5\u542F\u7528\u4E00\u4E2A EngiAxis \u7248\u672C\uFF08\u5982 suite \u5DF2\u8986\u76D6\u5168\u90E8\u5355\u79D1\uFF09\uFF0C\u907F\u514D\u547D\u540D\u7A7A\u95F4\u51B2\u7A81\u3002"
+        },
+        {
+          id: "antigravity",
+          title: "Antigravity 2.0",
+          summary: "\u4E0B\u8F7D\u5BF9\u5E94\u7248\u672C\u7684 *-antigravity.zip\uFF0C\u89E3\u538B\u540E\u5728\u76EE\u5F55\u5185\u8FD0\u884C install.ps1\uFF08macOS / Linux \u8FD0\u884C bash ./install.sh\uFF09\uFF0C\u91CD\u542F\u5BA2\u6237\u7AEF\u540E\u5373\u53EF\u5728\u53F3\u4FA7\u680F\u6253\u5F00 EngiAxis \u9762\u677F\u3002"
+        }
+      ],
+      faqs: [
+        {
+          q: "\u8C46\u5305\u684C\u9762\u7AEF\u914D\u7F6E\u597D\u4E4B\u540E\uFF0C\u6BCF\u6B21\u65B0\u5EFA\u4EFB\u52A1\u90FD\u9700\u8981\u91CD\u65B0\u8FDE\u63A5\u5417\uFF1F",
+          a: "\u4E0D\u9700\u8981\u3002\u5728\u8C46\u5305\u684C\u9762\u7AEF\u300C\u672C\u5730\u7535\u8111\u6A21\u5F0F \u2192 \u8FDE\u63A5\u5668 \u2192 \u65B0\u5EFA\u81EA\u5B9A\u4E49\u8FDE\u63A5\u5668\uFF08STDIO\uFF09\u300D\u914D\u7F6E\u5E76\u5F00\u542F\u4E00\u6B21\u540E\uFF0C\u8FDE\u63A5\u5668\u5C31\u4F1A\u957F\u671F\u53EF\u7528\u3002\u4E4B\u540E\u6BCF\u6B21\u5F00\u5C55\u65B0\u4EFB\u52A1\uFF0C\u53EA\u9700\u5148\u6253\u5F00\u7535\u8111\u4E0A\u7684\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\uFF08\u5982 SolidWorks\u3001Creo\u3001Ansys\u3001KiCad \u7B49\uFF09\uFF0C\u518D\u76F4\u63A5\u5728\u8C46\u5305\u5BF9\u8BDD\u6846\u91CC\u4E0B\u8FBE\u5DE5\u7A0B\u4EFB\u52A1\u5373\u53EF\uFF0C\u65E0\u9700\u91CD\u590D\u914D\u7F6E\u8FDE\u63A5\u5668\u3002"
+        },
+        {
+          q: "WorkBuddy \u53D1\u4E86\u5B89\u88C5\u547D\u4EE4\u6CA1\u751F\u6548\uFF0C\u6216\u8005\u627E\u4E0D\u5230 /connector \u547D\u4EE4\u600E\u4E48\u529E\uFF1F",
+          a: `\u5E38\u89C1\u539F\u56E0\u6709\u4E24\u4E2A\uFF1A\u2460 \u628A /plugin marketplace add Cai-aa/EngiAxis-Connector \u548C /plugin install ${slug} \u7C98\u8D34\u5728\u4E86\u540C\u4E00\u6761\u6D88\u606F\u91CC\u2014\u2014\u5FC5\u987B\u5206\u4E24\u6B21\u4F9D\u6B21\u53D1\u9001\uFF1B\u2461 \u5B89\u88C5\u5B8C\u6210\u540E\u6CA1\u6709\u91CD\u542F WorkBuddy\u2014\u2014\u8BF7\u5B8C\u5168\u9000\u51FA\u5E76\u91CD\u65B0\u6253\u5F00 WorkBuddy\uFF0C\u518D\u53D1\u9001 /${slug}:connector\u3002`
+        },
+        {
+          q: "Codex \u6DFB\u52A0\u672C\u5730\u63D2\u4EF6\u76EE\u5F55\u65F6\u63D0\u793A\u627E\u4E0D\u5230\u63D2\u4EF6\u6216\u683C\u5F0F\u9519\u8BEF\uFF1F",
+          a: "\u8BF7\u68C0\u67E5\u662F\u5426\u591A\u9009\u4E86\u4E00\u5C42\u76EE\u5F55\uFF1A\u5FC5\u987B\u9009\u62E9\u5305\u542B .agents/plugins/marketplace.json \u7684\u5E02\u573A\u6839\u76EE\u5F55\uFF08\u793A\u4F8B\uFF1AC:\\Users\\<\u7528\u6237\u540D>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace\uFF09\uFF0C\u4E0D\u8981\u9009\u62E9\u4E0B\u4E00\u5C42\u7684 ...\\plugins \u76EE\u5F55\u3002"
+        }
+      ]
+    };
+  }
+  return {
+    desktopRequiredTitle: "Desktop AI Client Required (Not Browser Web Tabs)",
+    desktopRequiredBody: "Local engineering-software bridges cannot be installed in ChatGPT, DeepSeek, or Doubao web browser tabs. Install and open the matching Desktop AI client first, then complete host setup below.",
+    sectionTitle: "Host Setup & Common Pitfalls (Complete This First)",
+    packageNamesTitle: "Exact Edition Package Names (6 Editions)",
+    packageNamesHint: `Current plugin package: ${slug} (match the exact package name for your edition when installing)`,
+    packageNames: EDITION_PACKAGE_NAMES,
+    hosts: [
+      {
+        id: "doubao",
+        title: "Doubao Desktop",
+        summary: `Switch to Local PC Mode \u2192 Connectors \u2192 Add Connector \u2192 New Custom Connector (STDIO). Recommended npx setup: command npx (or npx.cmd on Windows), args -y ${slug} (leave env vars empty); or extract the offline ZIP, run Install-Doubao.ps1 / install.sh, and paste the 1-line launcher path.`,
+        tip: "Configure once and keep it enabled \u2014 you do NOT need to reconnect for every new task. Just open your target engineering software and prompt Doubao directly."
+      },
+      {
+        id: "workbuddy",
+        title: "WorkBuddy Desktop",
+        summary: `Send the two install commands as two separate messages in order (do NOT paste both in one message): \u2460 /plugin marketplace add Cai-aa/EngiAxis-Connector; \u2461 after it completes, send /plugin install ${slug} (using your exact edition package name).`,
+        tip: `Restart WorkBuddy after installation, then send /${slug}:connector to open the visual connector panel.`
+      },
+      {
+        id: "chatgpt",
+        title: "ChatGPT Desktop / Codex",
+        summary: "Add marketplace Cai-aa/EngiAxis-Connector. When adding a local plugin directory, select the marketplace root folder containing .agents/plugins/marketplace.json, for example C:\\Users\\<user>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace.",
+        tip: "Pitfall: do NOT select one folder too deep (...\\plugins), or Codex will report an error."
+      },
+      {
+        id: "dsh",
+        title: "DeepSeek Harness Desktop",
+        summary: `Open Plugins in the left sidebar \u2192 Add Plugin \u2192 choose a mirror, then enter the exact edition package name above (e.g. ${slug}).`,
+        tip: "Enable only one EngiAxis edition per profile (suite already covers all domains) to avoid namespace collisions."
+      },
+      {
+        id: "antigravity",
+        title: "Antigravity 2.0",
+        summary: "Download and extract the matching *-antigravity.zip, run install.ps1 (or bash ./install.sh on macOS/Linux), restart the client, and open the EngiAxis side panel."
+      }
+    ],
+    faqs: [
+      {
+        q: "In Doubao Desktop, do I need to reconnect EngiAxis for every new task?",
+        a: "No. Once you add and enable the STDIO custom connector in Doubao Desktop Local PC Mode, it stays available across sessions. For every new task, simply open your target engineering software and prompt Doubao directly."
+      },
+      {
+        q: "WorkBuddy install command did not work or /connector is missing?",
+        a: `Check two common pitfalls: (1) Send /plugin marketplace add Cai-aa/EngiAxis-Connector and /plugin install ${slug} as two separate messages in order rather than pasting both into one message; (2) Restart WorkBuddy after installation, then run /${slug}:connector.`
+      },
+      {
+        q: "Codex reports an error when selecting a local plugin directory?",
+        a: "Make sure you selected the marketplace root directory containing .agents/plugins/marketplace.json (e.g. C:\\Users\\<user>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace), NOT the inner ...\\plugins subfolder."
+      }
+    ]
+  };
 }
 
 // packages/mcp-server/dist/purchase-poster.js
@@ -14545,7 +15440,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.6.52";
+var CONNECTOR_VERSION = "1.6.53";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -14743,6 +15638,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
   const primaryHost = options.primaryHost ?? (transport === "sidecar" ? "antigravity" : transport === "dsh" ? "dsh" : transport === "workbuddy" ? "workbuddy" : transport === "doubao" ? "doubao" : "chatgpt");
   const iconsJson = JSON.stringify(softwareIconsForEdition(edition));
   const caseCoversJson = JSON.stringify(caseCoversForEdition(edition));
+  const hostQuickStartJson = JSON.stringify({
+    zh: buildHostQuickStartBundle("zh", edition),
+    en: buildHostQuickStartBundle("en", edition)
+  });
   const initialCasesJson = JSON.stringify(projectCasesForLicense(edition, false));
   const uiLanguage = options.uiLanguage ?? resolveUiLanguageState(options.homeDir);
   const initialUiLanguageJson = JSON.stringify(uiLanguage);
@@ -15052,6 +15951,25 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       background: var(--ea-accent-soft);
       color: var(--ea-accent);
       letter-spacing: 0.02em;
+    }
+    .ver-tag {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      color: var(--ea-muted);
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .ver-tag:hover {
+      border-color: var(--ea-accent);
+      color: var(--ea-text);
     }
 
     .sb-nav {
@@ -15536,6 +16454,86 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       display: flex;
       gap: 8px;
       align-items: center;
+    }
+    .lic-inline-hint {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ea-muted);
+      padding-top: 2px;
+    }
+    .lic-policy-box {
+      border-radius: 10px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-bg);
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+    .lic-policy-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ea-text);
+      margin: 0 0 6px;
+    }
+    .lic-policy-list {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ea-muted);
+    }
+    .lic-policy-list strong {
+      color: var(--ea-text);
+      font-weight: 600;
+    }
+    .unbind-disclosure {
+      margin-top: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-bg);
+      padding: 10px 13px;
+    }
+    .unbind-disclosure summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ea-text);
+      user-select: none;
+    }
+    .unbind-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .unbind-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ea-muted);
+    }
+    .unbind-confirm-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ea-muted);
+      cursor: pointer;
+    }
+    .unbind-confirm-row input[type="checkbox"] {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .btn.danger {
+      border-color: rgba(231, 76, 60, 0.45);
+      color: #e74c3c;
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: rgba(231, 76, 60, 0.12);
+      border-color: #e74c3c;
     }
     .text-input {
       flex: 1;
@@ -17109,6 +18107,46 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       border-radius: 11px;
       background: var(--ea-bg);
       overflow: hidden;
+    }
+    .case-workflow-sec {
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      background: var(--ea-surface-sub);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .case-workflow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--ea-text);
+    }
+    .case-workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .case-workflow-card {
+      border: 1px solid var(--ea-border);
+      border-radius: 9px;
+      background: var(--ea-surface);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .case-workflow-title { font-size: 11.5px; font-weight: 650; color: var(--ea-text); }
+    .case-workflow-detail { font-size: 11px; color: var(--ea-muted); line-height: 1.45; }
+    .case-workflow-out {
+      margin-top: auto;
+      padding-top: 4px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10px;
+      color: var(--ea-indigo);
     }
     .case-prompt-head {
       display: flex;
@@ -19242,6 +20280,42 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       margin-top: auto;
     }
     .sk-comm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sk-example-box {
+      border: 1px solid var(--ea-border);
+      border-radius: 9px;
+      background: var(--ea-surface-sub);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sk-example-box.compact { padding: 7px 9px; gap: 4px; }
+    .sk-example-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sk-example-label {
+      font-size: 10.5px;
+      font-weight: 650;
+      color: var(--ea-indigo);
+      letter-spacing: 0.01em;
+    }
+    .sk-example-text {
+      font-size: 11.5px;
+      color: var(--ea-text);
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+    .sk-example-box.compact .sk-example-text {
+      font-size: 11px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
     /* ---- Settings Update Card ---- */
     .upd-meta {
@@ -19495,6 +20569,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       <div class="sb-head">
         <span class="sb-title" id="sbTitle">EngiAxis Connector</span>
         <span class="ed-tag">${accent.tag}</span>
+        <button type="button" class="ver-tag" id="sbVersionTag" title="\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F">v${CONNECTOR_VERSION}</button>
       </div>
 
       <nav class="sb-nav">
@@ -19572,6 +20647,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="page-title-row">
                 <h1 class="page-title" id="pageTitle">\u8FDE\u63A5</h1>
                 <span class="ed-tag">${accent.tag}</span>
+                <button type="button" class="ver-tag" id="hdrVersionTag" title="\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F">v${CONNECTOR_VERSION}</button>
               </div>
               <p class="page-subtitle" id="pageSubtitle">\u8FDE\u63A5\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u4E0E Agent \u534F\u540C\u5DE5\u4F5C</p>
             </div>
@@ -19613,6 +20689,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <button type="button" class="btn primary" id="btnActivateInline">\u6FC0\u6D3B\u6388\u6743</button>
               <button type="button" class="btn buy-btn" id="btnBuyLicenseInline">\u83B7\u53D6\u6FC0\u6D3B\u7801</button>
             </div>
+            <div class="lic-inline-hint" id="inlineLicenseHint">\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\xB7 \u540C\u673A\u591A\u7AEF\u5171\u7528\uFF1A\u540C\u4E00\u53F0\u7535\u8111\u4E0A\u7684 ChatGPT/Codex\u3001DeepSeek Harness\u3001WorkBuddy\u3001Antigravity\u3001\u8C46\u5305\u7B49 AI \u5BA2\u6237\u7AEF\u65E0\u9700\u91CD\u590D\u6FC0\u6D3B\u3002</div>
             <div class="lic-feedback hidden" id="inlineLicenseFeedback" role="alert"></div>
           </div>
 
@@ -19850,7 +20927,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 <h1 class="page-title" id="guidePageTitle">\u65B0\u624B\u5F15\u5BFC</h1>
                 <span class="badge ok" id="guideProgressBadge">0 / 4</span>
               </div>
-              <p class="page-subtitle" id="guidePageSubtitle">\u8DDF\u7740 4 \u6B65\u4EA4\u4E92\u6307\u5F15\u5FEB\u901F\u4E0A\u624B EngiAxis Connector\uFF1A\u5B8C\u6210\u6FC0\u6D3B\u3001\u63A5\u5165\u672C\u673A\u8F6F\u4EF6\u3001\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u5E76\u8DD1\u901A\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218</p>
+              <p class="page-subtitle" id="guidePageSubtitle">\u5148\u5728 AI \u684C\u9762\u7AEF\u5B8C\u6210\u5BBF\u4E3B\u5B89\u88C5\uFF0C\u518D\u8DDF\u7740 4 \u6B65\u5B8C\u6210\u6FC0\u6D3B\u3001\u672C\u673A\u8F6F\u4EF6\u63A5\u5165\u4E0E\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218</p>
             </div>
             <div class="header-controls">
               <button type="button" class="btn sm" id="btnGuideGoConnections">\u8FD4\u56DE\u8FDE\u63A5</button>
@@ -19866,10 +20943,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="page-title-row">
                 <h1 class="page-title" id="settingsTitle">\u6388\u6743\u4E0E\u8BBE\u7F6E</h1>
                 <span class="ed-tag">${spec.sku}</span>
+                <button type="button" class="ver-tag" id="settingsHdrVersionTag" title="\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F">v${CONNECTOR_VERSION}</button>
               </div>
               <p class="page-subtitle" id="settingsSubtitle">${spec.nameZh} \xB7 \u7BA1\u7406\u8F6F\u4EF6\u6388\u6743\u3001\u5BBF\u4E3B\u540C\u6B65\u4E0E\u8FD0\u884C\u65E5\u5FD7</p>
             </div>
             <div class="header-controls">
+              <button type="button" class="btn sm" id="btnCopyVersionDiag">\u590D\u5236\u7248\u672C\u4E0E\u8BCA\u65AD</button>
               <button type="button" class="btn" id="btnBackToConnections">\u8FD4\u56DE\u8FDE\u63A5</button>
             </div>
           </div>
@@ -19879,9 +20958,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="s-card-head">
                 <div>
                   <h2 class="s-card-title" id="secLicTitle">\u8F6F\u4EF6\u6388\u6743</h2>
-                  <p class="s-card-desc" id="secLicDesc">\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08\u81EA\u52A8\u7ED1\u5B9A\u672C\u673A\u6C38\u4E45\u751F\u6548\uFF09\u53CA\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002</p>
+                  <p class="s-card-desc" id="secLicDesc">\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\uFF0C\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\u4E0E\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002</p>
                 </div>
                 <span class="badge warn" id="settingsLicBadge">\u672A\u6FC0\u6D3B</span>
+              </div>
+              <div class="lic-policy-box" id="settingsLicPolicy">
+                <div class="lic-policy-title" id="settingsLicPolicyTitle">\u6388\u6743\u89C4\u5219\u4E0E\u6362\u673A\u8BF4\u660E</div>
+                <ul class="lic-policy-list" id="settingsLicPolicyList">
+                  <li><strong>\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\uFF1A</strong>\u6BCF\u4E2A\u6FC0\u6D3B\u7801\u7ED1\u5B9A 1 \u53F0\u7535\u8111\uFF0C\u4E0D\u662F 5 \u53F0\u7535\u8111\u3002</li>
+                  <li><strong>\u540C\u673A\u591A\u7AEF\u5171\u7528\uFF1A</strong>\u540C\u4E00\u53F0\u7535\u8111\u4E0A\u7684 ChatGPT/Codex\u3001DeepSeek Harness\u3001WorkBuddy\u3001Antigravity\u3001\u8C46\u5305\u7B49 AI \u5BA2\u6237\u7AEF\u65E0\u9700\u91CD\u590D\u6FC0\u6D3B\u3002</li>
+                  <li><strong>\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\u8BF4\u660E\uFF1A</strong>\u6388\u6743\u8DDF\u968F\u672C\u673A\u786C\u4EF6\u800C\u975E\u4E2A\u4EBA AI \u8D26\u53F7\uFF1B\u5982\u9700\u66F4\u6362\u7535\u8111\u6216\u5DE5\u4F5C\u4EA4\u63A5\uFF0C\u53EF\u5148\u5728\u539F\u7ED1\u5B9A\u7535\u8111\u4F7F\u7528\u4E0B\u65B9\u300C\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u300D\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF08\u6216\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\uFF09\uFF0C\u518D\u5728\u65B0\u7535\u8111\u4F7F\u7528\u539F\u5361\u5BC6\u91CD\u65B0\u6FC0\u6D3B\u3002</li>
+                </ul>
               </div>
               <div class="meta-grid" id="settingsLicMeta"></div>
               <div class="lic-form">
@@ -19891,6 +20978,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 <button type="button" class="btn" id="btnCopyFpSettings">\u590D\u5236\u673A\u5668\u7801</button>
               </div>
               <div class="lic-feedback hidden" id="settingsLicenseFeedback" role="alert"></div>
+              <details class="unbind-disclosure" id="settingsUnbindDisclosure">
+                <summary id="settingsUnbindSummary">\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A</summary>
+                <div class="unbind-body">
+                  <p class="unbind-desc" id="settingsUnbindDesc">\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002\u82E5\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u6682\u672A\u5F00\u542F\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002</p>
+                  <div class="lic-form">
+                    <input id="settingsUnbindInput" class="text-input" type="text" placeholder="\u8F93\u5165\u539F\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09" />
+                    <button type="button" class="btn danger" id="btnUnbindSettings">\u91CA\u653E\u672C\u673A\u7ED1\u5B9A</button>
+                  </div>
+                  <label class="unbind-confirm-row" for="settingsUnbindConfirm">
+                    <input type="checkbox" id="settingsUnbindConfirm" />
+                    <span id="settingsUnbindConfirmLabel">\u6211\u786E\u8BA4\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF1A\u89E3\u7ED1\u6210\u529F\u540E\u672C\u673A\u6388\u6743\u5C06\u7ACB\u5373\u6E05\u9664\uFF0C\u5982\u9700\u7EE7\u7EED\u4F7F\u7528\u987B\u91CD\u65B0\u6FC0\u6D3B\u3002</span>
+                  </label>
+                  <div class="lic-feedback hidden" id="settingsUnbindFeedback" role="alert"></div>
+                </div>
+              </details>
             </div>
 
             <div class="s-card" id="settingsLanguageCard">
@@ -19943,7 +21045,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="host-grid" id="hostSyncGrid"></div>
 
               <div class="custom-sync-box">
-                <div class="custom-sync-label" id="customSyncLabel">\u5176\u4ED6\u4EFB\u610F MCP \u5BA2\u6237\u7AEF\uFF08Cherry Studio / Cline / Roo Code / Zed / Kiro / OpenCode \u7B49\uFF09</div>
+                <div class="custom-sync-label" id="customSyncLabel">\u901A\u7528 MCP \u5BA2\u6237\u7AEF\uFF08OpenCode / MiniMax Code / Cline / Cherry Studio / \u6807\u51C6 mcp.json\uFF09</div>
                 <div class="custom-sync-form">
                   <input id="customSyncPath" class="text-input" type="text" placeholder="\u8F93\u5165\u4EFB\u610F\u672C\u5730 MCP JSON \u914D\u7F6E\u6587\u4EF6\u7EDD\u5BF9\u8DEF\u5F84\uFF08\u5982 C:/Users/.../mcp.json\uFF09" />
                   <select id="customSyncContainer" class="select-input">
@@ -19958,11 +21060,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <div class="export-json-panel hidden" id="exportJsonPanel">
                 <div class="export-json-head">
                   <div class="export-json-tabs">
-                    <button type="button" class="btn sm primary" id="btnExportStd">\u6807\u51C6 mcpServers</button>
-                    <button type="button" class="btn sm" id="btnExportVscode">VS Code servers</button>
+                    <button type="button" class="btn sm primary" id="btnExportStd">\u6807\u51C6 mcp.json (mcpServers)</button>
+                    <button type="button" class="btn sm" id="btnExportOpenCode">OpenCode (mcp)</button>
+                    <button type="button" class="btn sm" id="btnExportVscode">VS Code (servers)</button>
                   </div>
-                  <button type="button" class="btn sm" id="btnCopyExportJson">\u590D\u5236 JSON</button>
+                  <div class="s-card-actions">
+                    <button type="button" class="btn sm" id="btnCopyExportJson">\u590D\u5236 JSON</button>
+                    <button type="button" class="btn sm" id="btnDownloadExportJson">\u5BFC\u51FA mcp.json</button>
+                  </div>
                 </div>
+                <div class="upd-note" id="exportJsonHint" style="margin:6px 0 8px"></div>
                 <pre class="export-json-pre" id="exportJsonPre">{}</pre>
               </div>
             </div>
@@ -20047,6 +21154,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const INITIAL_UI_LANGUAGE = ${initialUiLanguageJson};
       const SOFTWARE_ICONS = ${iconsJson};
       const CASE_COVERS = ${caseCoversJson};
+      const HOST_QUICKSTART = ${hostQuickStartJson};
       const PURCHASE_POSTER = ${JSON.stringify(PURCHASE_POSTER_DATA_URI)};
       const PURCHASE_URL = ${JSON.stringify(PURCHASE_STORE_URL)};
       const INITIAL_CASES = ${initialCasesJson};
@@ -20307,7 +21415,25 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           needKey: '\u8BF7\u5148\u8F93\u5165\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1....\uFF09',
           keyPlaceholder: '\u8F93\u5165\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1.xxx\uFF09',
           secLicTitle: '\u8F6F\u4EF6\u6388\u6743',
-          secLicDesc: '\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08\u81EA\u52A8\u7ED1\u5B9A\u672C\u673A\u6C38\u4E45\u751F\u6548\uFF09\u53CA\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002',
+          secLicDesc: '\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\uFF0C\u652F\u6301\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\u4E0E\u79BB\u7EBF Ed25519 \u6388\u6743\u7801\u3002',
+          inlineLicHint: '\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\xB7 \u540C\u673A\u591A\u7AEF\u5171\u7528\uFF1A\u540C\u4E00\u53F0\u7535\u8111\u4E0A\u7684 ChatGPT/Codex\u3001DeepSeek Harness\u3001WorkBuddy\u3001Antigravity\u3001\u8C46\u5305\u7B49 AI \u5BA2\u6237\u7AEF\u65E0\u9700\u91CD\u590D\u6FC0\u6D3B\u3002',
+          licPolicyTitle: '\u6388\u6743\u89C4\u5219\u4E0E\u6362\u673A\u8BF4\u660E',
+          licPolicyItems: [
+            ['\u4E00\u7801\u4E00\u673A\uFF08\u7ED1\u5B9A\u672C\u673A\u786C\u4EF6\uFF0C\u4E0D\u7ED1\u5B9A AI \u8D26\u53F7\uFF09\uFF1A', '\u6BCF\u4E2A\u6FC0\u6D3B\u7801\u7ED1\u5B9A 1 \u53F0\u7535\u8111\uFF0C\u4E0D\u662F 5 \u53F0\u7535\u8111\u3002'],
+            ['\u540C\u673A\u591A\u7AEF\u5171\u7528\uFF1A', '\u540C\u4E00\u53F0\u7535\u8111\u4E0A\u7684 ChatGPT/Codex\u3001DeepSeek Harness\u3001WorkBuddy\u3001Antigravity\u3001\u8C46\u5305\u7B49 AI \u5BA2\u6237\u7AEF\u65E0\u9700\u91CD\u590D\u6FC0\u6D3B\u3002'],
+            ['\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\u8BF4\u660E\uFF1A', '\u6388\u6743\u8DDF\u968F\u672C\u673A\u786C\u4EF6\u800C\u975E\u4E2A\u4EBA AI \u8D26\u53F7\uFF1B\u5982\u9700\u66F4\u6362\u7535\u8111\u6216\u5DE5\u4F5C\u4EA4\u63A5\uFF0C\u53EF\u5148\u5728\u539F\u7ED1\u5B9A\u7535\u8111\u4F7F\u7528\u4E0B\u65B9\u300C\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u300D\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF08\u6216\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\uFF09\uFF0C\u518D\u5728\u65B0\u7535\u8111\u4F7F\u7528\u539F\u5361\u5BC6\u91CD\u65B0\u6FC0\u6D3B\u3002'],
+          ],
+          copyVersionDiag: '\u590D\u5236\u7248\u672C\u4E0E\u8BCA\u65AD',
+          versionDiagCopied: '\u5DF2\u590D\u5236\u63D2\u4EF6\u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F',
+          versionTagTitle: '\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F',
+          unbindSummary: '\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A',
+          unbindDesc: '\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002\u82E5\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u6682\u672A\u5F00\u542F\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002',
+          unbindPlaceholder: '\u8F93\u5165\u539F\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09',
+          unbindBtn: '\u91CA\u653E\u672C\u673A\u7ED1\u5B9A',
+          unbindBusy: '\u6B63\u5728\u91CA\u653E...',
+          unbindConfirmLabel: '\u6211\u786E\u8BA4\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF1A\u89E3\u7ED1\u6210\u529F\u540E\u672C\u673A\u6388\u6743\u5C06\u7ACB\u5373\u6E05\u9664\uFF0C\u5982\u9700\u7EE7\u7EED\u4F7F\u7528\u987B\u91CD\u65B0\u6FC0\u6D3B\u3002',
+          unbindNeedKey: '\u8BF7\u5148\u8F93\u5165\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u3002',
+          unbindNeedConfirm: '\u8BF7\u5148\u52FE\u9009\u4E0B\u65B9\u786E\u8BA4\u6846\uFF0C\u518D\u70B9\u51FB\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\u3002',
           secSyncTitle: '\u540C\u6B65\u5230 Agent \u684C\u9762\u7AEF',
           secSyncDesc: '\u5C06\u5DF2\u542F\u7528\u7684\u5DE5\u7A0B\u8F6F\u4EF6 MCP \u9002\u914D\u5668\u4E00\u952E\u540C\u6B65\u5230\u672C\u673A\u4EFB\u610F\u652F\u6301 MCP \u7684\u684C\u9762\u7AEF Agent\u3002',
           syncDetectedBtn: '\u4E00\u952E\u540C\u6B65\u5DF2\u68C0\u6D4B\u5BA2\u6237\u7AEF',
@@ -20316,14 +21442,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           hostDetected: '\u5DF2\u68C0\u6D4B',
           hostNotDetected: '\u672A\u68C0\u6D4B\u5230',
           hostSyncedFmt: function (n) { return '\u5DF2\u540C\u6B65 ' + n + ' \u4E2A'; },
-          customSyncLabel: '\u5176\u4ED6\u4EFB\u610F MCP \u5BA2\u6237\u7AEF\uFF08Cherry Studio / Cline / Roo Code / Zed / Kiro / OpenCode \u7B49\uFF09',
+          customSyncLabel: '\u901A\u7528 MCP \u5BA2\u6237\u7AEF\uFF08OpenCode / MiniMax Code / Cline / Cherry Studio / \u6807\u51C6 mcp.json\uFF09',
           customSyncPlaceholder: '\u8F93\u5165\u4EFB\u610F\u672C\u5730 MCP JSON \u914D\u7F6E\u6587\u4EF6\u7EDD\u5BF9\u8DEF\u5F84\uFF08\u5982 C:/Users/.../mcp.json\uFF09',
           optAuto: '\u81EA\u52A8\u8BC6\u522B\u952E\u540D',
           syncCustomBtn: '\u540C\u6B65\u5230\u8BE5\u6587\u4EF6',
-          exportStdBtn: '\u6807\u51C6 mcpServers',
-          exportVscodeBtn: 'VS Code servers',
+          exportStdBtn: '\u6807\u51C6 mcp.json (mcpServers)',
+          exportOpenCodeBtn: 'OpenCode (mcp)',
+          exportVscodeBtn: 'VS Code (servers)',
           copyJsonBtn: '\u590D\u5236 JSON',
+          downloadJsonBtn: '\u5BFC\u51FA mcp.json',
+          downloadOpenCodeBtn: '\u5BFC\u51FA opencode.json',
+          exportHintMcpServers: '\u9002\u7528\u4E8E MiniMax Code / Cline / Continue / Cherry Studio / Cursor \u7B49\uFF1A\u590D\u5236\u540E\u7C98\u8D34\u5230\u5BA2\u6237\u7AEF mcp.json \u7684 mcpServers \u4E2D\u5373\u53EF\u3002',
+          exportHintOpenCode: '\u9002\u7528\u4E8E OpenCode\uFF1A\u590D\u5236\u540E\u7C98\u8D34\u5230 ~/.config/opencode/opencode.json \u6216\u9879\u76EE\u6839\u76EE\u5F55 opencode.json\uFF08\u4F7F\u7528 "mcp"\u3001type: "local" \u4E0E command \u6570\u7EC4\uFF09\u3002',
+          exportHintServers: '\u9002\u7528\u4E8E VS Code / Copilot MCP\uFF1A\u590D\u5236\u540E\u7C98\u8D34\u5230 Code/User/mcp.json \u6216\u9879\u76EE .vscode/mcp.json \u4E2D\u3002',
           jsonCopiedToast: '\u901A\u7528 MCP JSON \u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u7C98\u8D34\u5230\u4EFB\u610F MCP \u5BA2\u6237\u7AEF',
+          jsonDownloadedToast: '\u5DF2\u5BFC\u51FA\u914D\u7F6E\u6587\u4EF6',
           needCustomPathToast: '\u8BF7\u5148\u8F93\u5165\u76EE\u6807 MCP JSON \u914D\u7F6E\u6587\u4EF6\u7684\u7EDD\u5BF9\u8DEF\u5F84',
           secLogTitle: '\u8FDE\u63A5\u4E0E\u914D\u7F6E\u65E5\u5FD7',
           clearLog: '\u6E05\u7A7A',
@@ -20347,7 +21480,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           notDetected: '\u672A\u68C0\u6D4B\u5230\u5B89\u88C5',
           toolsListTitle: '\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177',
           supportedVersionsLabel: '\u652F\u6301\u7248\u672C',
-          metaEdition: '\u5F53\u524D\u63D2\u4EF6\u7248\u672C',
+          metaEdition: '\u5F53\u524D\u5957\u88C5\u7248\u672C',
+          metaPluginVersion: '\u63D2\u4EF6\u7248\u672C\u53F7',
           metaLicenseEdition: '\u5DF2\u6FC0\u6D3B\u6388\u6743',
           metaCustomer: '\u6388\u6743\u5F52\u5C5E',
           metaExpiry: '\u6709\u6548\u671F',
@@ -20471,7 +21605,25 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           needKey: 'Please enter a redeem code (EA-...) or offline key (EA1....).',
           keyPlaceholder: 'Enter redeem code (EA-CAD-XXXX-XXXX-XXXX) or offline key (EA1.xxx)',
           secLicTitle: 'Product License',
-          secLicDesc: 'Supports online redeem codes (auto-bound permanently) and offline Ed25519 keys.',
+          secLicDesc: '1 Code = 1 PC (bound to hardware, not AI account). Supports online redeem codes and offline Ed25519 keys.',
+          inlineLicHint: '1 Code = 1 PC (bound to hardware, not AI account) \xB7 Shared on this PC across ChatGPT/Codex, DeepSeek Harness, WorkBuddy, Antigravity & Doubao with no extra activation.',
+          licPolicyTitle: 'Activation Rules & PC Transfer',
+          licPolicyItems: [
+            ['1 Code = 1 PC (Hardware-bound, Not AI Account): ', 'Each redeem code binds to 1 computer, not 5 separate computers.'],
+            ['Shared Across AI Clients on This PC: ', 'ChatGPT/Codex, DeepSeek Harness, WorkBuddy, Antigravity, Doubao, and other AI clients on the same computer share one activation automatically.'],
+            ['PC Transfer / Offboarding: ', 'The license follows this PC hardware rather than a personal AI account. Before switching PCs or handing over a workstation, release this PC via Self-Service Unbind below (or contact the seller), then reactivate the original code on the new PC.'],
+          ],
+          copyVersionDiag: 'Copy Version & Diagnostics',
+          versionDiagCopied: 'Connector version & diagnostics copied',
+          versionTagTitle: 'Click to copy EngiAxis Connector version & diagnostics',
+          unbindSummary: 'Switch PC / Offboarding: Self-Service Unbind',
+          unbindDesc: 'Requires the original online redeem code (EA-...) on the currently bound PC. Subject to server cooldown (default 30 days). If the activation server has not enabled self-service transfer yet, contact the seller for manual unbind.',
+          unbindPlaceholder: 'Enter original online redeem code (EA-CAD-XXXX-XXXX-XXXX)',
+          unbindBtn: 'Release This PC',
+          unbindBusy: 'Releasing...',
+          unbindConfirmLabel: 'I confirm releasing this PC binding: local license will be cleared immediately and must be reactivated before reuse.',
+          unbindNeedKey: 'Please enter the original online redeem code (EA-...).',
+          unbindNeedConfirm: 'Please check the confirmation box before releasing this PC binding.',
           secSyncTitle: 'Sync to Agent Desktop Apps',
           secSyncDesc: 'Sync active engineering MCP adapters to any MCP-compatible desktop Agent client.',
           syncDetectedBtn: 'Sync All Detected',
@@ -20480,14 +21632,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           hostDetected: 'Detected',
           hostNotDetected: 'Not found',
           hostSyncedFmt: function (n) { return n + ' synced'; },
-          customSyncLabel: 'Any Other MCP Agent (Cherry Studio, Cline, Roo Code, Zed, Kiro, OpenCode, etc.)',
+          customSyncLabel: 'Generic MCP Client (OpenCode / MiniMax Code / Cline / Cherry Studio / Standard mcp.json)',
           customSyncPlaceholder: 'Absolute path to any local MCP JSON config file (e.g. ~/.agent/mcp.json)',
           optAuto: 'Auto-detect key',
           syncCustomBtn: 'Sync to File',
-          exportStdBtn: 'Standard mcpServers',
-          exportVscodeBtn: 'VS Code servers',
+          exportStdBtn: 'Standard mcp.json (mcpServers)',
+          exportOpenCodeBtn: 'OpenCode (mcp)',
+          exportVscodeBtn: 'VS Code (servers)',
           copyJsonBtn: 'Copy JSON',
+          downloadJsonBtn: 'Export mcp.json',
+          downloadOpenCodeBtn: 'Export opencode.json',
+          exportHintMcpServers: 'For MiniMax Code, Cline, Continue, Cherry Studio, Cursor, etc.: paste into the client mcp.json under "mcpServers".',
+          exportHintOpenCode: 'For OpenCode: paste into ~/.config/opencode/opencode.json or project opencode.json (uses "mcp", type: "local", command array, and environment).',
+          exportHintServers: 'For VS Code / Copilot MCP: paste into Code/User/mcp.json or .vscode/mcp.json under "servers".',
           jsonCopiedToast: 'Standard MCP JSON copied \u2014 paste into any MCP Agent',
+          jsonDownloadedToast: 'Configuration file exported',
           needCustomPathToast: 'Please enter an absolute path to the target MCP JSON file',
           secLogTitle: 'Activity Log',
           clearLog: 'Clear',
@@ -20512,6 +21671,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           toolsListTitle: 'Discovered MCP Tools',
           supportedVersionsLabel: 'Supported versions',
           metaEdition: 'Plugin Edition',
+          metaPluginVersion: 'Connector Version',
           metaLicenseEdition: 'Active License',
           metaCustomer: 'License Holder',
           metaExpiry: 'Validity',
@@ -20614,8 +21774,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const gBack = document.getElementById('btnGuideGoConnections');
         if (gTitle) gTitle.textContent = isZh ? '\u65B0\u624B\u5F15\u5BFC' : 'Quick Start Guide';
         if (gSub) gSub.textContent = isZh
-          ? '\u8DDF\u7740 4 \u6B65\u4EA4\u4E92\u6307\u5F15\u5FEB\u901F\u4E0A\u624B EngiAxis Connector\uFF1A\u5B8C\u6210\u6FC0\u6D3B\u3001\u63A5\u5165\u672C\u673A\u8F6F\u4EF6\u3001\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u5E76\u8DD1\u901A\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218'
-          : 'Follow this 4-step interactive walkthrough to activate your license, connect local software, pick a project folder, and run your first engineering task';
+          ? '\u5148\u5728 AI \u684C\u9762\u7AEF\u5B8C\u6210\u5BBF\u4E3B\u5B89\u88C5\uFF0C\u518D\u8DDF\u7740 4 \u6B65\u5B8C\u6210\u6FC0\u6D3B\u3001\u672C\u673A\u8F6F\u4EF6\u63A5\u5165\u4E0E\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218'
+          : 'Set up the desktop AI host first, then follow 4 steps to activate, connect local software, and run your first engineering task';
         if (gBack) gBack.textContent = t('backToConnections');
         const docTitle = document.getElementById('doctorPageTitle');
         const docFree = document.getElementById('doctorFreeBadge');
@@ -20728,6 +21888,33 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         document.getElementById('btnCopyFpSettings').textContent = t('copyFp');
         document.getElementById('secLicTitle').textContent = t('secLicTitle');
         document.getElementById('secLicDesc').textContent = t('secLicDesc');
+        const inlineHintEl = document.getElementById('inlineLicenseHint');
+        if (inlineHintEl) inlineHintEl.textContent = t('inlineLicHint');
+        const licPolicyTitleEl = document.getElementById('settingsLicPolicyTitle');
+        if (licPolicyTitleEl) licPolicyTitleEl.textContent = t('licPolicyTitle');
+        const licPolicyListEl = document.getElementById('settingsLicPolicyList');
+        if (licPolicyListEl) {
+          const items = (isZh ? STR.zh.licPolicyItems : STR.en.licPolicyItems) || [];
+          licPolicyListEl.innerHTML = items.map(function (pair) {
+            return '<li><strong>' + esc(pair[0]) + '</strong>' + esc(pair[1]) + '</li>';
+          }).join('');
+        }
+        const copyDiagBtn = document.getElementById('btnCopyVersionDiag');
+        if (copyDiagBtn) copyDiagBtn.textContent = t('copyVersionDiag');
+        ['sbVersionTag', 'hdrVersionTag', 'settingsHdrVersionTag'].forEach(function (vid) {
+          const el = document.getElementById(vid);
+          if (el) el.title = t('versionTagTitle');
+        });
+        const unbindSumEl = document.getElementById('settingsUnbindSummary');
+        if (unbindSumEl) unbindSumEl.textContent = t('unbindSummary');
+        const unbindDescEl = document.getElementById('settingsUnbindDesc');
+        if (unbindDescEl) unbindDescEl.textContent = t('unbindDesc');
+        const unbindInpEl = document.getElementById('settingsUnbindInput');
+        if (unbindInpEl) unbindInpEl.placeholder = t('unbindPlaceholder');
+        const unbindBtnEl = document.getElementById('btnUnbindSettings');
+        if (unbindBtnEl && !unbindBtnEl.disabled) unbindBtnEl.textContent = t('unbindBtn');
+        const unbindConfirmLblEl = document.getElementById('settingsUnbindConfirmLabel');
+        if (unbindConfirmLblEl) unbindConfirmLblEl.textContent = t('unbindConfirmLabel');
         document.getElementById('secSyncTitle').textContent = t('secSyncTitle');
         document.getElementById('secSyncDesc').textContent = t('secSyncDesc');
         document.getElementById('btnSyncDetected').textContent = t('syncDetectedBtn');
@@ -20737,8 +21924,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         document.getElementById('optAuto').textContent = t('optAuto');
         document.getElementById('btnSyncCustom').textContent = t('syncCustomBtn');
         document.getElementById('btnExportStd').textContent = t('exportStdBtn');
+        const btnOpenCode = document.getElementById('btnExportOpenCode');
+        if (btnOpenCode) btnOpenCode.textContent = t('exportOpenCodeBtn');
         document.getElementById('btnExportVscode').textContent = t('exportVscodeBtn');
         document.getElementById('btnCopyExportJson').textContent = t('copyJsonBtn');
+        const btnDl = document.getElementById('btnDownloadExportJson');
+        if (btnDl) btnDl.textContent = exportJsonFormat === 'opencode' ? t('downloadOpenCodeBtn') : t('downloadJsonBtn');
+        const hintEl = document.getElementById('exportJsonHint');
+        if (hintEl) {
+          hintEl.textContent = exportJsonFormat === 'opencode'
+            ? t('exportHintOpenCode')
+            : (exportJsonFormat === 'servers' ? t('exportHintServers') : t('exportHintMcpServers'));
+        }
         document.getElementById('secLogTitle').textContent = t('secLogTitle');
         document.getElementById('btnClearLog').textContent = t('clearLog');
         const logBoxEl = document.getElementById('logContent');
@@ -21355,7 +22552,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           }
         }
 
+        const curVer = (state && state.version) || CURRENT_VERSION;
+        ['sbVersionTag', 'hdrVersionTag', 'settingsHdrVersionTag'].forEach(function (vid) {
+          const el = document.getElementById(vid);
+          if (el) el.textContent = 'v' + curVer;
+        });
+
         document.getElementById('settingsLicMeta').innerHTML = [
+          '<div class="meta-item"><span class="meta-label">' + esc(t('metaPluginVersion')) + '</span><span class="meta-val mono">EngiAxis Connector v' + esc(curVer) + '</span></div>',
           '<div class="meta-item"><span class="meta-label">' + esc(t('metaEdition')) + '</span><span class="meta-val">' + esc(EDITION_SKU) + '</span></div>',
           '<div class="meta-item"><span class="meta-label">' + esc(t('metaLicenseEdition')) + '</span><span class="meta-val">' + esc(licEditionLabel) + '</span></div>',
           '<div class="meta-item"><span class="meta-label">' + esc(t('metaCustomer')) + '</span><span class="meta-val">' + esc(customerLabel) + '</span></div>',
@@ -22401,6 +23605,30 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           progBadge.className = 'badge ' + (p.doneCount >= p.total ? 'ok' : 'warn');
         }
         const firstReady = p.readyList[0] || p.connectedList[0] || null;
+        const hq = isZh ? HOST_QUICKSTART.zh : HOST_QUICKSTART.en;
+        const desktopNotice = '<div class="case-lic-bar">'
+          + '<strong>' + esc(hq.desktopRequiredTitle) + '</strong> \xB7 '
+          + esc(hq.desktopRequiredBody)
+          + '</div>';
+        const hostSetupHtml = '<div class="guide-sec-title">' + esc(hq.sectionTitle) + '</div>'
+          + '<div class="guide-feat-card">'
+          + '  <div class="guide-feat-title">' + esc(hq.packageNamesTitle) + '</div>'
+          + '  <div class="guide-feat-desc">' + esc(hq.packageNamesHint) + '</div>'
+          + '  <div class="guide-feat-desc" style="margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">' + esc(hq.packageNames.join(' / ')) + '</div>'
+          + '</div>'
+          + '<div class="guide-feat-grid">'
+          + hq.hosts.map(function (g) {
+              const isCurrent = g.id === PRIMARY_HOST;
+              return '<div class="guide-feat-card">'
+                + '<div class="guide-feat-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'
+                + '  <span>' + esc(g.title) + '</span>'
+                + (isCurrent ? '<span class="badge ok">' + esc(isZh ? '\u5F53\u524D\u5BBF\u4E3B' : 'Current Host') + '</span>' : '')
+                + '</div>'
+                + '<div class="guide-feat-desc">' + esc(g.summary) + '</div>'
+                + (g.tip ? '<div class="guide-feat-desc" style="margin-top:6px;font-weight:500;">' + esc(g.tip) + '</div>' : '')
+                + '</div>';
+            }).join('')
+          + '</div>';
 
         const steps = [
           {
@@ -22461,7 +23689,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           },
         ];
 
-        const stepsHtml = '<div class="guide-grid">' + steps.map(function (s) {
+        const stepsHtml = desktopNotice + hostSetupHtml
+          + '<div class="guide-sec-title">' + esc(isZh ? '\u8FDE\u63A5\u5668\u5185 4 \u6B65\u4E0A\u624B' : '4 Steps Inside the Connector') + '</div>'
+          + '<div class="guide-grid">' + steps.map(function (s) {
           return '<div class="guide-step-card' + (s.done ? ' is-done' : '') + '">'
             + '<div class="guide-step-head">'
             + '  <div class="guide-step-title-wrap">'
@@ -22629,6 +23859,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 a: '\u2460 \u540C\u4E00\u53F0\u7535\u8111\u7684 DeepSeek Harness \u4EC5\u9700\u5B89\u88C5\u5E76\u542F\u7528 1 \u4E2A EngiAxis \u7248\u672C\uFF08\u5168\u80FD\u7248\u5DF2\u542B\u6240\u6709\u5355\u79D1\u529F\u80FD\uFF09\uFF0C\u4E0D\u8981\u540C\u65F6\u542F\u7528\u591A\u4E2A\u7248\u672C\uFF0C\u5426\u5219\u4F1A\u62A5 locale namespace \u51B2\u7A81\uFF1B\u2461 \u65B0\u7248\u53D1\u5E03 24 \u5C0F\u65F6\u5185\u56E0\u5185\u7F6E pnpm \u51B7\u9759\u671F\uFF0C\u5982\u9700\u7ACB\u523B\u5B89\u88C5\u6700\u65B0\u7248\uFF0C\u53EF\u5728\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7\uFF08\u5982 engiaxis-connector-suite@' + CURRENT_VERSION + '\uFF09\u6216\u4F7F\u7528\u79BB\u7EBF\u5305\uFF1B\u2462 \u82E5\u70ED\u5347\u7EA7\u540E\u51FA\u73B0 serverName already in use\uFF0C\u8BF7\u70B9\u5DE6\u4E0A\u89D2\u300C\u5E94\u7528 \u2192 \u9000\u51FA\u300D\u786E\u4FDD\u6258\u76D8\u5F7B\u5E95\u5173\u95ED\u540E\u91CD\u542F\u3002',
               },
               {
+                q: 'OpenCode / MiniMax Code \u7B49\u901A\u7528 MCP \u5BA2\u6237\u7AEF\u5982\u4F55\u63A5\u5165\uFF1F',
+                a: '\u5728\u300C\u8BBE\u7F6E \u2192 \u540C\u6B65\u5230 Agent \u684C\u9762\u7AEF\u300D\u70B9\u51FB\u300C\u5BFC\u51FA\u901A\u7528 mcp.json\u300D\uFF1AMiniMax Code\u3001Cline\u3001Continue\u3001Cherry Studio \u7B49\u5BA2\u6237\u7AEF\u9009\u62E9\u300C\u6807\u51C6 mcp.json (mcpServers)\u300D\u4E00\u952E\u590D\u5236\u6216\u5BFC\u51FA mcp.json \u5373\u53EF\uFF1BOpenCode \u8BF7\u5207\u6362\u300COpenCode (mcp)\u300D\u6807\u7B7E\u590D\u5236\u5E76\u653E\u5165 ~/.config/opencode/opencode.json \u6216\u9879\u76EE\u6839\u76EE\u5F55 opencode.json\u3002\u4E5F\u53EF\u5728\u4E0B\u65B9\u8F93\u5165\u6846\u586B\u5165\u672C\u5730\u914D\u7F6E\u6587\u4EF6\u7EDD\u5BF9\u8DEF\u5F84\u4E00\u952E\u540C\u6B65\u3002',
+              },
+              {
+                q: 'CAD/CAE \u56FE\u7EB8\u6216\u6A21\u578B\u4F1A\u4E0A\u4F20\u5230\u4E91\u7AEF\u5417\uFF1F\u5982\u4F55\u642D\u914D\u672C\u5730\u5F00\u6E90\u5927\u6A21\u578B\uFF08Ollama / vLLM / LM Studio\uFF09\u5B9E\u73B0\u5185\u7F51\u5B8C\u5168\u79BB\u7EBF\u4F7F\u7528\uFF1F',
+                a: 'EngiAxis \u6240\u6709\u5DE5\u7A0B\u8F6F\u4EF6\u6865\u63A5\u3001\u51E0\u4F55\u8BFB\u5199\u4E0E MCP \u670D\u52A1\u5747 100% \u5728\u672C\u673A\u8FD0\u884C\uFF0C\u7EDD\u4E0D\u4F1A\u5C06\u4EFB\u4F55\u56FE\u7EB8\u3001\u6A21\u578B\u6216\u5DE5\u7A0B\u6587\u4EF6\u4E0A\u4F20\u81F3 EngiAxis \u670D\u52A1\u5668\uFF1B\u5BF9\u8BDD\u8FC7\u7A0B\u4E2D\u4EC5\u63D0\u793A\u8BCD\u4E0E\u5DE5\u5177\u8C03\u7528\u6587\u672C\u4F1A\u53D1\u9001\u7ED9\u60A8\u81EA\u884C\u914D\u7F6E\u7684\u5927\u6A21\u578B\u670D\u52A1\u5546\u3002\u5982\u9700\u4F01\u4E1A\u5185\u7F51 100% \u672C\u5730\u95ED\u73AF\uFF0C\u53EF\u91C7\u7528\u300C\u672C\u5730\u6A21\u578B\u540E\u7AEF\uFF08Ollama / vLLM / LM Studio\uFF09+ \u652F\u6301 MCP \u7684\u672C\u5730\u5BA2\u6237\u7AEF\uFF08\u5982 OpenCode / Cline / Continue\uFF09+ EngiAxis \u79BB\u7EBF\u6FC0\u6D3B\u7801\uFF08EA1 \u5F00\u5934\uFF09\u4E0E\u79BB\u7EBF\u6E90\u7801\u5305\u300D\uFF0C\u5B9E\u73B0\u5168\u7A0B\u5C40\u57DF\u7F51\u6216\u5355\u673A\u79BB\u7EBF\u8FD0\u884C\u3002',
+              },
+              {
                 q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
                 a: '\u4E0D\u4F1A\u3002\u8F6F\u4EF6\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
               },
@@ -22659,14 +23897,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 a: 'Enable only ONE EngiAxis Connector edition per DeepSeek Harness profile. Within 24h of a new release, specify the exact version (e.g. engiaxis-connector-suite@' + CURRENT_VERSION + ') to bypass pnpm cooldown. If a hot-upgrade triggers "serverName already in use", fully quit DeepSeek Harness (including the system tray) and reopen it.',
               },
               {
+                q: 'How do I connect OpenCode, MiniMax Code, or other generic MCP clients?',
+                a: 'Open Settings \u2192 Sync to Agent Desktop Apps and click "Export mcp.json". For MiniMax Code, Cline, Continue, or Cherry Studio, use the "Standard mcp.json (mcpServers)" tab to copy or export mcp.json. For OpenCode, switch to the "OpenCode (mcp)" tab and paste into ~/.config/opencode/opencode.json or your project opencode.json. You can also enter any local MCP JSON file path to sync directly.',
+              },
+              {
+                q: 'Are CAD/CAE drawings or models uploaded to the cloud? How can I run 100% locally with Ollama / vLLM / LM Studio?',
+                a: 'All EngiAxis software bridges, geometry operations, and MCP servers run 100% locally on your machine and never upload CAD/CAE/EDA files to EngiAxis servers. Only chat prompts and tool text go to whichever LLM provider you configure. For a 100% air-gapped or intranet workflow, pair a local model backend (Ollama / vLLM / LM Studio) with an MCP-capable client (e.g. OpenCode / Cline / Continue) and an EngiAxis offline license key (EA1...) + offline release bundle.',
+              },
+              {
                 q: 'Will upgrading the plugin erase my license or configured software?',
                 a: 'No. Your license, isolated runtimes, and custom skills live in your user home directory and are preserved across upgrades.',
               },
             ];
 
+        const allFaqs = (Array.isArray(hq.faqs) ? hq.faqs : []).concat(faqs);
         const faqHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u5E38\u89C1\u95EE\u9898\u81EA\u52A9\u6392\u67E5\uFF08FAQ\uFF09' : 'Frequently Asked Questions') + '</div>'
           + '<div class="guide-faq-list">'
-          + faqs.map(function (f, i) {
+          + allFaqs.map(function (f, i) {
               return '<details class="guide-faq-item"' + (i === 0 ? ' open' : '') + '>'
                 + '<summary>' + esc(f.q) + '</summary>'
                 + '<div class="guide-faq-body">' + esc(f.a) + '</div>'
@@ -23205,6 +24452,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '        <div class="case-tags-row">' + caseMetrics(current).map(function (m) { return '<span class="case-chip">' + esc(m) + '</span>'; }).join('') + '</div>',
             '      </div>',
             '    </div>',
+            '    ' + renderCaseWorkflowHtml(current),
             '    ' + renderCasePromptBoxHtml(current),
             '    <div class="case-source-note">' + esc(t('caseSourcePrefix') + current.sourceDoc) + '</div>',
             '  </section>',
@@ -23244,6 +24492,30 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           }).join('') + '</div>';
         }
         renderCaseModal();
+      }
+
+      function renderCaseWorkflowHtml(c) {
+        if (!c || !Array.isArray(c.workflow) || c.workflow.length === 0) return '';
+        const cards = c.workflow.map(function (step) {
+          const title = isZh ? (step.titleZh || step.titleEn || '') : (step.titleEn || step.titleZh || '');
+          const detail = isZh ? (step.detailZh || step.detailEn || '') : (step.detailEn || step.detailZh || '');
+          const out = isZh ? (step.outputZh || step.outputEn || '') : (step.outputEn || step.outputZh || '');
+          return [
+            '<div class="case-workflow-card">',
+            '  <div class="case-workflow-title">' + esc(title) + '</div>',
+            '  <div class="case-workflow-detail">' + esc(detail) + '</div>',
+            (out ? '  <div class="case-workflow-out">\u2192 ' + esc(out) + '</div>' : ''),
+            '</div>',
+          ].join('');
+        }).join('');
+        return [
+          '<div class="case-workflow-sec">',
+          '  <div class="case-workflow-head">',
+          '    <span>' + esc(isZh ? ('\u5206\u6B65\u5DE5\u7A0B\u5DE5\u4F5C\u6D41\uFF08\u5171 ' + c.workflow.length + ' \u6B65\uFF09') : ('Step-by-Step Workflow (' + c.workflow.length + ' steps)')) + '</span>',
+          '  </div>',
+          '  <div class="case-workflow-grid">' + cards + '</div>',
+          '</div>',
+        ].join('');
       }
 
       function renderCaseBundledResourcesHtml(c) {
@@ -23305,6 +24577,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           '    <div class="case-source-note">' + esc(t('caseSourcePrefix') + c.sourceDoc) + '</div>',
           '  </div>',
           '</div>',
+          renderCaseWorkflowHtml(c),
           renderCasePromptBoxHtml(c),
         ].join('');
         backdrop.classList.add('open');
@@ -23464,7 +24737,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       async function loadExportJson(format) {
         exportJsonFormat = format || 'mcpServers';
         document.getElementById('btnExportStd').classList.toggle('primary', exportJsonFormat === 'mcpServers');
+        const btnOpenCode = document.getElementById('btnExportOpenCode');
+        if (btnOpenCode) btnOpenCode.classList.toggle('primary', exportJsonFormat === 'opencode');
         document.getElementById('btnExportVscode').classList.toggle('primary', exportJsonFormat === 'servers');
+        const btnDl = document.getElementById('btnDownloadExportJson');
+        if (btnDl) btnDl.textContent = exportJsonFormat === 'opencode' ? t('downloadOpenCodeBtn') : t('downloadJsonBtn');
+        const hintEl = document.getElementById('exportJsonHint');
+        if (hintEl) {
+          hintEl.textContent = exportJsonFormat === 'opencode'
+            ? t('exportHintOpenCode')
+            : (exportJsonFormat === 'servers' ? t('exportHintServers') : t('exportHintMcpServers'));
+        }
         const pre = document.getElementById('exportJsonPre');
         pre.textContent = isZh ? '\u6B63\u5728\u751F\u6210\u914D\u7F6E...' : 'Generating config...';
         try {
@@ -23729,6 +25012,73 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           }
         } else {
           el.textContent = message;
+        }
+      }
+
+      function copyVersionDiagnostics() {
+        const curVer = (state && state.version) || CURRENT_VERSION;
+        const lic = state && state.license ? state.license : null;
+        const fp = (lic && lic.machineFingerprint) || '--';
+        const licSummary = lic && lic.activated
+          ? ('Active (' + String(lic.edition || EDITION).toUpperCase() + (lic.expiresAt ? (', expires ' + String(lic.expiresAt)) : ', Perpetual') + ')')
+          : 'Not Activated';
+        const lines = [
+          'EngiAxis Connector: v' + curVer + ' (' + EDITION_SKU + ' / ' + EDITION + ')',
+          'Host Client: ' + primaryHostDisplayName() + ' (' + PRIMARY_HOST + ')',
+          'License: ' + licSummary,
+          'Machine ID: ' + fp,
+        ];
+        copyTextWithToast(lines.join('\\n'), t('versionDiagCopied'));
+      }
+
+      async function handleSelfServiceUnbind() {
+        const inputEl = document.getElementById('settingsUnbindInput');
+        const confirmEl = document.getElementById('settingsUnbindConfirm');
+        const btnEl = document.getElementById('btnUnbindSettings');
+        const feedbackEl = document.getElementById('settingsUnbindFeedback');
+        if (!inputEl || !btnEl || !feedbackEl) return;
+        const key = (inputEl.value || '').trim();
+        if (!key) {
+          setLicenseFeedback(feedbackEl, 'err', t('unbindNeedKey'));
+          toast(t('unbindNeedKey'));
+          return;
+        }
+        if (!confirmEl || !confirmEl.checked) {
+          setLicenseFeedback(feedbackEl, 'err', t('unbindNeedConfirm'));
+          toast(t('unbindNeedConfirm'));
+          return;
+        }
+        const origLabel = btnEl.textContent;
+        btnEl.disabled = true;
+        btnEl.textContent = t('unbindBusy');
+        setLicenseFeedback(feedbackEl, 'busy', isZh ? '\u6B63\u5728\u6821\u9A8C\u5361\u5BC6\u5E76\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u8BF7\u7A0D\u5019...' : 'Verifying redeem code and releasing this PC binding...');
+        try {
+          const res = await callTool('connector_unbind_license', { license_key: key, confirm: true });
+          const data = res.data || {};
+          if (res.isError || !data.ok) {
+            const msg = (isZh ? (data.messageZh || data.message) : (data.messageEn || data.message))
+              || (isZh ? '\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u5931\u8D25\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002' : 'Self-service unbind failed. Contact the seller for assistance.');
+            setLicenseFeedback(feedbackEl, 'err', msg);
+            toast(msg);
+            appendLog('\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u672A\u5B8C\u6210: ' + msg);
+          } else {
+            const msg = (isZh ? (data.messageZh || data.message) : (data.messageEn || data.message))
+              || (isZh ? '\u672C\u673A\u7ED1\u5B9A\u5DF2\u91CA\u653E\uFF0C\u53EF\u5728\u65B0\u7535\u8111\u4F7F\u7528\u539F\u5361\u5BC6\u91CD\u65B0\u6FC0\u6D3B\u3002' : 'This machine binding has been released.');
+            inputEl.value = '';
+            confirmEl.checked = false;
+            setLicenseFeedback(feedbackEl, 'ok', msg);
+            toast(msg);
+            appendLog('\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u6210\u529F: ' + msg);
+            await refreshStatus(true);
+          }
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : String(err);
+          setLicenseFeedback(feedbackEl, 'err', msg);
+          toast(msg);
+          appendLog('\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u5F02\u5E38: ' + msg);
+        } finally {
+          btnEl.disabled = false;
+          btnEl.textContent = origLabel || t('unbindBtn');
         }
       }
 
@@ -25175,6 +26525,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         renderSkillsView();
       }
 
+      function renderSkillExampleBoxHtml(item, compact) {
+        if (!item) return '';
+        const exampleText = isZh
+          ? (item.examplePromptZh || item.examplePromptEn || '')
+          : (item.examplePromptEn || item.examplePromptZh || '');
+        if (!exampleText) return '';
+        return '<div class="sk-example-box' + (compact ? ' compact' : '') + '">'
+          + '<div class="sk-example-head">'
+          + '<span class="sk-example-label">' + esc(isZh ? '\u4E00\u53E5\u8BDD\u8C03\u7528\u793A\u4F8B' : 'One-Line Prompt Example') + '</span>'
+          + '<button type="button" class="wb-copy-btn" data-copy-skill-example="' + esc(exampleText) + '">' + esc(isZh ? '\u590D\u5236\u793A\u4F8B' : 'Copy') + '</button>'
+          + '</div>'
+          + '<div class="sk-example-text" title="' + esc(exampleText) + '">' + esc(exampleText) + '</div>'
+          + '</div>';
+      }
+
       function renderCommercialSkillsPaneHtml(commercialSkills, query) {
         const primaryScope = getPrimarySkillScope();
         const primaryFull = formatSkillScopeFull(primaryScope);
@@ -25232,6 +26597,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '</div>'
             + '</div>'
             + '<div class="sk-comm-desc">' + esc(item.description || '') + '</div>'
+            + renderSkillExampleBoxHtml(item, false)
             + (highlights.length > 0
               ? '<ul class="sk-comm-highlights">' + highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>'
               : '')
@@ -25345,6 +26711,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '</div>'
               + '</div>'
               + '<div class="wb-tpl-desc">' + esc(tpl.description) + '</div>'
+              + renderSkillExampleBoxHtml(tpl, true)
               + '<div class="wb-tpl-foot">'
               + (tpl.installed
                 ? '<span class="wb-tpl-installed"><span class="wb-dot ok"></span>' + esc(isZh ? '\u5DF2\u5B89\u88C5' : 'Installed') + '</span>'
@@ -25486,6 +26853,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '<div class="wb-callout-text">' + esc(sk.whenToUse) + '</div></div>'
             : '')
           + '</div>'
+          + renderSkillExampleBoxHtml(sk, false)
           + '<div class="wb-box">'
           + '<div class="wb-box-head">'
           + '<span class="wb-box-head-left">'
@@ -25621,6 +26989,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '<div class="bento-store-title" title="' + esc(title) + '">' + esc(title) + '</div>'
               + '<div class="bento-store-desc" title="' + esc(tpl.description) + '">' + esc(tpl.description) + '</div>'
               + '</div>'
+              + renderSkillExampleBoxHtml(tpl, true)
               + '<div class="bento-store-foot">'
               + '<span class="bento-cfg-hint" style="font-family:ui-monospace,Consolas,monospace">' + esc(tpl.name) + '</span>'
               + '<button type="button" class="bento-pill-btn ' + (tpl.installed ? 'installed' : 'primary') + '" data-skill-tpl="' + esc(tpl.name) + '">'
@@ -25701,6 +27070,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<button type="button" class="toggle' + (sk.enabled ? ' on' : '') + '" data-skill-action="toggle" data-skill-name="' + esc(sk.name) + '" data-skill-scope="' + esc(sk.scope) + '" data-skill-next="' + (sk.enabled ? '0' : '1') + '"' + (busy ? ' disabled' : '') + ' aria-pressed="' + (sk.enabled ? 'true' : 'false') + '" aria-label="' + esc(sk.name) + '"></button>'
             + '</div>'
             + '<div class="bento-skill-desc" title="' + esc(desc) + '">' + esc(desc) + '</div>'
+            + renderSkillExampleBoxHtml(sk, true)
             + '<div class="bento-skill-foot">'
             + '<span class="bento-micro-tag mono ' + scopeTone + '">' + esc(scopeTag) + '</span>'
             + '<div class="bento-micro-actions">'
@@ -25762,6 +27132,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<div class="bento-section-label"><span>' + esc(isZh ? '\u6280\u80FD\u7B80\u4ECB' : 'Description') + '</span></div>'
             + '<div class="bento-info-card">' + esc(comm.description || '') + '</div>'
             + '</div>'
+            + (renderSkillExampleBoxHtml(comm, false)
+              ? '<div class="bento-kv-section">' + renderSkillExampleBoxHtml(comm, false) + '</div>'
+              : '')
             + (files.length > 0
               ? '<div class="bento-kv-section"><div class="bento-section-label"><span>' + esc(isZh ? ('\u968F\u9644\u5B8C\u6574\u6587\u4EF6\uFF08' + files.length + ' \u4E2A\uFF09') : ('Included Files (' + files.length + ')')) + '</span></div>'
                 + '<div class="sk-comm-files">' + files.map(function (f) { return '<span class="sk-comm-file-chip">' + esc(f) + '</span>'; }).join('') + '</div></div>'
@@ -25806,6 +27179,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '</div>'
             + (tpl.whenToUse
               ? '<div class="bento-kv-section"><div class="bento-section-label"><span>' + esc(isZh ? '\u89E6\u53D1\u65F6\u673A (whenToUse)' : 'When to Use') + '</span></div><div class="bento-info-card">' + esc(tpl.whenToUse) + '</div></div>'
+              : '')
+            + (renderSkillExampleBoxHtml(tpl, false)
+              ? '<div class="bento-kv-section">' + renderSkillExampleBoxHtml(tpl, false) + '</div>'
               : '')
             + '<div class="bento-kv-section">'
             + '<div class="bento-section-label"><span>' + esc(isZh ? 'SKILL.md \u6B63\u6587\u9884\u89C8' : 'Markdown Body Preview') + '</span></div>'
@@ -25855,6 +27231,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           + '</div>'
           + (sk.whenToUse
             ? '<div class="bento-kv-section"><div class="bento-section-label"><span>' + esc(isZh ? '\u89E6\u53D1\u65F6\u673A (whenToUse)' : 'When to Use') + '</span></div><div class="bento-info-card">' + esc(sk.whenToUse) + '</div></div>'
+            : '')
+          + (renderSkillExampleBoxHtml(sk, false)
+            ? '<div class="bento-kv-section">' + renderSkillExampleBoxHtml(sk, false) + '</div>'
             : '')
           + (sk.filePath
             ? '<div class="bento-kv-section">'
@@ -26454,6 +27833,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           document.getElementById('settingsLicenseFeedback'),
         );
       });
+      ['sbVersionTag', 'hdrVersionTag', 'settingsHdrVersionTag', 'btnCopyVersionDiag'].forEach(function (vid) {
+        const el = document.getElementById(vid);
+        if (el) el.addEventListener('click', copyVersionDiagnostics);
+      });
+      const btnUnbindSettingsEl = document.getElementById('btnUnbindSettings');
+      if (btnUnbindSettingsEl) {
+        btnUnbindSettingsEl.addEventListener('click', handleSelfServiceUnbind);
+      }
 
       document.getElementById('btnClearLog').addEventListener('click', function () {
         document.getElementById('logContent').textContent = '\u5C31\u7EEA\u3002';
@@ -26493,6 +27880,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (exportJsonVisible) loadExportJson(exportJsonFormat);
       });
       document.getElementById('btnExportStd').addEventListener('click', function () { loadExportJson('mcpServers'); });
+      const btnExportOpenCodeEl = document.getElementById('btnExportOpenCode');
+      if (btnExportOpenCodeEl) btnExportOpenCodeEl.addEventListener('click', function () { loadExportJson('opencode'); });
       document.getElementById('btnExportVscode').addEventListener('click', function () { loadExportJson('servers'); });
       document.getElementById('btnCopyExportJson').addEventListener('click', function () {
         const text = document.getElementById('exportJsonPre').textContent || '';
@@ -26503,6 +27892,33 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           toast(t('jsonCopiedToast'));
         }
       });
+      const btnDownloadExportJsonEl = document.getElementById('btnDownloadExportJson');
+      if (btnDownloadExportJsonEl) {
+        btnDownloadExportJsonEl.addEventListener('click', function () {
+          const text = document.getElementById('exportJsonPre').textContent || '';
+          if (!text || text === '{}') return;
+          const fileName = exportJsonFormat === 'opencode' ? 'opencode.json' : 'mcp.json';
+          try {
+            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+              const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              toast(t('jsonDownloadedToast') + ': ' + fileName);
+              return;
+            }
+          } catch {}
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          toast(t('jsonCopiedToast'));
+        });
+      }
 
       document.getElementById('filterPills').addEventListener('click', function (e) {
         const btn = e.target.closest('button[data-filter]');
@@ -26765,6 +28181,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             renderSkillsView();
             return;
           }
+          const copyExBtn = e.target.closest('button[data-copy-skill-example]');
+          if (copyExBtn) {
+            e.stopPropagation();
+            copyTextWithToast(copyExBtn.getAttribute('data-copy-skill-example') || '', isZh ? '\u5DF2\u590D\u5236\u4E00\u53E5\u8BDD\u8C03\u7528\u793A\u4F8B' : 'Copied example prompt');
+            return;
+          }
           const copyTxtBtn = e.target.closest('button[data-copy-text]');
           if (copyTxtBtn) {
             copyTextWithToast(copyTxtBtn.getAttribute('data-copy-text') || '', isZh ? '\u5DF2\u590D\u5236\u8DEF\u5F84' : 'Copied');
@@ -26855,6 +28277,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const skBentoPrevBd = document.getElementById('skillBentoPreviewBackdrop');
       if (skBentoPrevBd) {
         skBentoPrevBd.addEventListener('click', function (e) {
+          const copyExBtn = e.target.closest('button[data-copy-skill-example]');
+          if (copyExBtn) {
+            e.stopPropagation();
+            copyTextWithToast(copyExBtn.getAttribute('data-copy-skill-example') || '', isZh ? '\u5DF2\u590D\u5236\u4E00\u53E5\u8BDD\u8C03\u7528\u793A\u4F8B' : 'Copied example prompt');
+            return;
+          }
           if (e.target === skBentoPrevBd || e.target.closest('[data-close-skill-preview]')) {
             closeSkillBentoPreview();
             return;
@@ -28509,6 +29937,26 @@ var ConnectorMcpServer = class {
         }
       },
       {
+        name: "connector_unbind_license",
+        title: "Release Machine Binding (Self-Service Transfer)",
+        description: "Release the current machine binding for an online EngiAxis Connector redeem code (EA-...) when transferring to another computer, subject to activation server opt-in and cooldown rules.",
+        inputSchema: {
+          type: "object",
+          required: ["license_key", "confirm"],
+          properties: {
+            license_key: {
+              type: "string",
+              description: "Original online redeem code starting with EA- (CAD/CAE/EDA/IA/TRIO/SUITE)."
+            },
+            confirm: {
+              type: "boolean",
+              description: "Must be true to confirm releasing the current PC binding and clearing the local license."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      {
         name: "connector_setup",
         title: "Setup Software Adapter",
         description: "Provision an isolated runtime, verify MCP stdio handshake, and optionally register a software adapter into ChatGPT Desktop, WorkBuddy Desktop, or DeepSeek Harness. Requires a valid license covering the software category.",
@@ -28763,14 +30211,14 @@ var ConnectorMcpServer = class {
       {
         name: "connector_export_mcp_json",
         title: "Export Standard MCP JSON",
-        description: 'Generate ready-to-paste standard mcp.json ("mcpServers") or VS Code ("servers") configuration for all active engineering software MCP adapters in this edition.',
+        description: 'Generate ready-to-paste standard mcp.json ("mcpServers"), VS Code ("servers"), or OpenCode ("opencode" -> "mcp") configuration for all active engineering software MCP adapters in this edition.',
         inputSchema: {
           type: "object",
           properties: {
             format: {
               type: "string",
-              enum: ["mcpServers", "servers"],
-              description: 'Top-level container key ("mcpServers" for standard MCP Agents or "servers" for VS Code). Defaults to "mcpServers".'
+              enum: ["mcpServers", "servers", "opencode"],
+              description: 'Export format: "mcpServers" (standard mcp.json / MiniMax Code / Cline / Cursor), "servers" (VS Code), or "opencode" (opencode.json "mcp" format). Defaults to "mcpServers".'
             }
           },
           additionalProperties: false
@@ -30019,6 +31467,23 @@ var ConnectorMcpServer = class {
       });
       return jsonText(outcome, !outcome.ok);
     }
+    if (name2 === "connector_unbind_license") {
+      const key = typeof rawArgs.license_key === "string" ? rawArgs.license_key.trim() : "";
+      if (rawArgs.confirm !== true) {
+        return jsonText({
+          ok: false,
+          code: "confirmation-required",
+          message: "\u8BF7\u5148\u52FE\u9009\u786E\u8BA4\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u518D\u6267\u884C\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u3002",
+          messageZh: "\u8BF7\u5148\u52FE\u9009\u786E\u8BA4\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u518D\u6267\u884C\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u3002",
+          messageEn: "Please confirm releasing this machine binding before running self-service transfer."
+        }, true);
+      }
+      const outcome = await requestSelfServiceUnbind(key, {
+        homeDir: this.config.homeDir,
+        activationApiUrl: this.config.activationApiUrl
+      });
+      return jsonText(outcome, !outcome.ok);
+    }
     if (name2 === "connector_setup") {
       const softwareId = typeof rawArgs.software_id === "string" ? rawArgs.software_id : "";
       if (!adapterById(softwareId) || !isAdapterInEdition(softwareId, this.config.edition)) {
@@ -30462,13 +31927,14 @@ var ConnectorMcpServer = class {
       return jsonText(res, !res.synced);
     }
     if (name2 === "connector_export_mcp_json") {
-      const format = rawArgs.format === "servers" ? "servers" : "mcpServers";
+      const format = rawArgs.format === "servers" ? "servers" : rawArgs.format === "opencode" ? "opencode" : "mcpServers";
       const servers = this.collectSyncableHostServers({ includeDisabled: false });
       const json = buildStandardMcpJson(servers, format);
       return jsonText({
         ok: true,
         count: servers.length,
         format,
+        edition: this.config.edition,
         servers: servers.map((s) => s.name),
         json
       });

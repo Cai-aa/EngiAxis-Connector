@@ -7,6 +7,14 @@ description: Quick Start onboarding guide, license activation, project directory
 
 Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Start / 新手引导), wants to connect an engineering desktop application, activate a product license key, choose a project directory, or debug an MCP bridge.
 
+## Prerequisite: Desktop AI Client & Host Quick Reference (宿主安装与避坑)
+- **Desktop AI Client Required (必须使用桌面端客户端)**: Local engineering software bridges cannot be installed in browser web tabs for ChatGPT, DeepSeek, or Doubao. Always confirm the user is running a Desktop AI client first.
+- **Exact Edition Package Names (精确版本包名)**: `engiaxis-connector-cad`, `engiaxis-connector-cae`, `engiaxis-connector-eda`, `engiaxis-connector-ia`, `engiaxis-connector-trio`, `engiaxis-connector-suite`.
+- **Doubao Desktop (豆包桌面端)**: Configure once in **Local PC Mode → Connectors → Add Custom Connector (STDIO)** (via `npx` / `npx.cmd` with `--registry=https://registry.npmmirror.com -y engiaxis-connector-<edition>` or offline `Install-Doubao.ps1`). Once enabled, it stays available — **no need to reconnect for each new task**; simply open the target engineering software and prompt Doubao directly.
+- **WorkBuddy Desktop**: Send the two commands as **two separate messages in order (分两次依次发送)** — ① `/plugin marketplace add Cai-aa/EngiAxis-Connector`, then ② `/plugin install engiaxis-connector-<edition>` — and **restart WorkBuddy (重启 WorkBuddy)** before running `/engiaxis-connector-<edition>:connector`.
+- **ChatGPT Desktop / Codex**: When selecting a local plugin directory, pick the **marketplace root** containing `.agents/plugins/marketplace.json` (e.g. `C:\Users\<user>\Downloads\engiaxis-connector-vX.Y.Z-chatgpt-marketplace`), **NOT** the inner `...\plugins` subfolder.
+- **DeepSeek Harness Desktop**: Left sidebar **Plugins (插件) → Add Plugin (添加插件) → choose a mirror (选择镜像)** and enter the exact edition package name; enable only one EngiAxis edition per profile.
+
 ## 4-Step Quick Start Guide (新手引导)
 1. **Activate License (激活授权)**: Open **License & Settings (授权与设置)** and activate with a redeem code (`EA-...`) or offline key (`EA1...`). One machine-bound license works across all supported desktop hosts.
 2. **Connect Local Software (一键接入)**: Open **Connections (连接)** and click `+` next to any locally installed CAD/CAE/EDA software. EngiAxis automatically provisions an isolated Python/Node runtime and configures MCP.
