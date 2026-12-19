@@ -6786,8 +6786,8 @@ var execFileAsync2 = promisify2(execFile3);
 var CREOSON_DEFAULT_PORT = 9056;
 var CREOSON_DOWNLOAD_URL = "https://github.com/SimplifiedLogic/creoson/releases/download/v3.0.2/CreosonServerWithSetup-3.0.2-win64.zip";
 var CREOSON_MIRROR_PREFIXES = [
-  "https://ghfast.top/",
-  "https://gh-proxy.org/"
+  "https://gh-proxy.org/",
+  "https://ghfast.top/"
 ];
 function buildCreosonDownloadUrls(primaryUrl) {
   const trimmed = primaryUrl.trim();
@@ -7856,14 +7856,62 @@ ${decodeWindowsBuffer(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s
   }
   return String(err);
 }
-async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
+async function isLoopbackProxyReachable(proxyUrl, timeoutMs = 500) {
+  let parsed;
+  try {
+    parsed = new URL(proxyUrl);
+  } catch {
+    return true;
+  }
+  const host = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (host !== "127.0.0.1" && host !== "localhost" && host !== "::1") {
+    return true;
+  }
+  const port = Number(parsed.port) || (parsed.protocol === "https:" ? 443 : 80);
+  return await new Promise((resolvePromise) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled)
+        return;
+      settled = true;
+      try {
+        socket.destroy();
+      } catch {
+      }
+      resolvePromise(ok);
+    };
+    const socket = createConnection2({ host: host === "localhost" ? "127.0.0.1" : host, port });
+    socket.setTimeout(timeoutMs);
+    socket.once("connect", () => done(true));
+    socket.once("timeout", () => done(false));
+    socket.once("error", () => done(false));
+  });
+}
+async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTimeoutMs = 1e4) {
   mkdirSync4(dirname8(destPath), { recursive: true });
-  const proxyUrl = detectSystemProxyUrl(url);
+  const rawProxyUrl = detectSystemProxyUrl(url);
+  const proxyStale = rawProxyUrl ? !await isLoopbackProxyReachable(rawProxyUrl) : false;
+  const proxyUrl = proxyStale ? void 0 : rawProxyUrl;
   const errors = [];
+  if (proxyStale && rawProxyUrl) {
+    errors.push(`proxy-stale(${rawProxyUrl}): skipped unreachable local proxy`);
+  }
+  const connectSec = Math.max(5, Math.min(20, Math.ceil(connectTimeoutMs / 1e3)));
   if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
     try {
       const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
-      await execFileAsync2(curlBin, ["-fsSL", "--max-time", String(Math.ceil(timeoutMs / 1e3)), "-x", proxyUrl, "-o", destPath, url], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
+      await execFileAsync2(curlBin, [
+        "-fsSL",
+        "--connect-timeout",
+        String(connectSec),
+        "--max-time",
+        String(Math.ceil(timeoutMs / 1e3)),
+        "-x",
+        proxyUrl,
+        "-o",
+        destPath,
+        url
+      ], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
       if (existsSync7(destPath) && statSync3(destPath).size > 1024)
         return;
     } catch (err) {
@@ -7871,19 +7919,36 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
     }
   }
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
-    if (!res.ok || !res.body) {
-      throw new Error(`HTTP ${res.status}`);
+    const controller = new AbortController();
+    let headersReceived = false;
+    const headersTimer = setTimeout(() => {
+      if (!headersReceived)
+        controller.abort(new Error(`headers timeout after ${connectTimeoutMs}ms`));
+    }, connectTimeoutMs);
+    const totalTimer = setTimeout(() => {
+      controller.abort(new Error(`download timeout after ${timeoutMs}ms`));
+    }, timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal, redirect: "follow" });
+      headersReceived = true;
+      clearTimeout(headersTimer);
+      if (!res.ok || !res.body) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const nodeStream = Readable.fromWeb(res.body);
+      await pipeline(nodeStream, createWriteStream(destPath));
+    } finally {
+      clearTimeout(headersTimer);
+      clearTimeout(totalTimer);
     }
-    const nodeStream = Readable.fromWeb(res.body);
-    await pipeline(nodeStream, createWriteStream(destPath));
     if (existsSync7(destPath) && statSync3(destPath).size > 1024)
       return;
     throw new Error("Downloaded file is unexpectedly small or empty.");
   } catch (err) {
     errors.push(`direct: ${err instanceof Error ? err.message : String(err)}`);
   }
-  if (process.platform === "win32") {
+  if (process.platform === "win32" && !proxyStale) {
+    const wininetTimeoutMs = Math.min(timeoutMs, Math.max(connectTimeoutMs * 2, 2e4));
     const psScript = [
       '$ErrorActionPreference = "Stop"',
       "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
@@ -7901,7 +7966,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 18e4) {
     ].join("\n");
     try {
       await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
-        timeout: timeoutMs + 5e3,
+        timeout: wininetTimeoutMs,
         windowsHide: true,
         encoding: "buffer",
         env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: destPath }
@@ -7943,13 +8008,14 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
     for (let i = 0; i < candidateUrls.length; i += 1) {
       const candidate = candidateUrls[i];
       const label = i === 0 ? "primary" : `mirror-${String(i)}`;
-      const attemptTimeoutMs = i === 0 ? 6e4 : 12e4;
+      const attemptTimeoutMs = i === 0 ? 45e3 : 9e4;
+      const connectTimeoutMs = i === 0 ? 1e4 : 12e3;
       try {
         try {
           rmSync2(zipPath, { force: true });
         } catch {
         }
-        await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs);
+        await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs, connectTimeoutMs);
         downloaded = true;
         break;
       } catch (err) {
@@ -15009,8 +15075,8 @@ var execFileAsync4 = promisify4(execFile5);
 var MAX_ARCHIVE_COMPRESSED_BYTES = 512 * 1024 * 1024;
 var MAX_ARCHIVE_EXTRACTED_BYTES = 1024 * 1024 * 1024;
 var SOURCE_ARCHIVE_MIRROR_PREFIXES = [
-  "https://ghfast.top/",
-  "https://gh-proxy.org/"
+  "https://gh-proxy.org/",
+  "https://ghfast.top/"
 ];
 function parseGitHubRepoTarget(baseUrl, repo, ref) {
   const cleanBase = baseUrl.replace(/\/+$/gu, "");
@@ -17589,7 +17655,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.7.0";
+var CONNECTOR_VERSION = "1.7.1";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -24611,8 +24677,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               : 'Local workspace backend restarted or disconnected (Failed to fetch). Close this tab and re-run /connector in WorkBuddy, then retry.';
           }
           return isZh
-            ? '\u672C\u5730\u8FDE\u63A5\u5668\u670D\u52A1\u5DF2\u91CD\u542F\u6216\u6682\u65F6\u65AD\u5F00\uFF08Failed to fetch\uFF09\uFF0C\u8BF7\u5237\u65B0\u6216\u91CD\u65B0\u6253\u5F00\u8FDE\u63A5\u5668\u9762\u677F\u540E\u91CD\u8BD5\u3002'
-            : 'Local connector backend restarted or disconnected (Failed to fetch). Refresh or reopen the connector panel and retry.';
+            ? '\u672C\u5730\u8FDE\u63A5\u5668\u670D\u52A1\u5DF2\u91CD\u542F\u3001\u6682\u65F6\u65AD\u5F00\u6216\u672C\u6B21\u4E0B\u8F7D/\u6865\u63A5\u8017\u65F6\u8FC7\u957F\u5BFC\u81F4\u8BF7\u6C42\u4E2D\u65AD\uFF08Failed to fetch\uFF09\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC/\u4EE3\u7406\uFF08\u6216\u524D\u5F80\u300C\u8FD0\u884C\u73AF\u5883\u300D\u81EA\u68C0\uFF09\u5E76\u5237\u65B0\u6216\u91CD\u65B0\u6253\u5F00\u8FDE\u63A5\u5668\u9762\u677F\u540E\u91CD\u8BD5\u3002'
+            : 'Local connector backend restarted, disconnected, or timed out during a long download/bridge operation (Failed to fetch). Check network/proxy in Environment Doctor, then refresh or reopen the connector panel and retry.';
         }
         return raw || (isZh ? '\u8BF7\u6C42\u5931\u8D25' : 'Request failed');
       }
@@ -36184,6 +36250,9 @@ function apply(ctx, rawConfig = {}) {
       });
     });
     registerExact(CONNECTOR_TOOL_PATH, "POST", async (req, res) => {
+      if (typeof req.setTimeout === "function") req.setTimeout(0);
+      if (typeof res.setTimeout === "function") res.setTimeout(0);
+      if (typeof req.socket?.setTimeout === "function") req.socket.setTimeout(0);
       const body = await readJsonBody2(req);
       const toolName = typeof body.name === "string" ? body.name.trim() : "";
       if (!toolName) {
@@ -36201,6 +36270,9 @@ function apply(ctx, rawConfig = {}) {
       sendJson2(res, result.isError ? 400 : 200, result.structuredContent ?? {});
     });
     registerExact(CONNECTOR_SETUP_PATH, "POST", async (req, res) => {
+      if (typeof req.setTimeout === "function") req.setTimeout(0);
+      if (typeof res.setTimeout === "function") res.setTimeout(0);
+      if (typeof req.socket?.setTimeout === "function") req.socket.setTimeout(0);
       const body = await readJsonBody2(req);
       const id = typeof body.id === "string" ? body.id : void 0;
       if (!id || !isAdapterInEdition(id, edition)) {
