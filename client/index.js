@@ -411,6 +411,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
   const iframeRef = (0, import_react.useRef)(null);
   const lang = t?.("langCode") ?? (typeof document !== "undefined" ? document.documentElement.lang : "zh");
   const title = t?.("title") ?? "EngiAxis Connector";
+  const [view, setView] = (0, import_react.useState)("connections");
   (0, import_react.useEffect)(() => {
     const pushTheme = () => {
       const win = iframeRef.current?.contentWindow;
@@ -479,7 +480,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
       observer?.disconnect();
     };
   }, [lang, sendPromptToSession]);
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     "div",
     {
       style: {
@@ -493,29 +494,35 @@ function ConnectorPanel({ t, sendPromptToSession }) {
         boxSizing: "border-box",
         background: "transparent"
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-        "iframe",
-        {
-          ref: iframeRef,
-          src: "connector/app",
-          title,
-          onLoad: () => {
-            iframeRef.current?.contentWindow?.postMessage({
-              type: "engiaxis-dsh-theme",
-              theme: detectDshTheme(),
-              lang
-            }, "*");
-          },
-          style: {
-            width: "100%",
-            height: "100%",
-            flex: 1,
-            border: "none",
-            display: "block",
-            background: "transparent"
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", gap: 6, padding: "6px 8px", flex: "0 0 auto" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", onClick: () => setView("connections"), style: { border: 0, borderRadius: 6, padding: "5px 10px", cursor: "pointer", color: "inherit", background: view === "connections" ? "rgba(59,130,246,.18)" : "transparent" }, children: "\u8F6F\u4EF6\u8FDE\u63A5" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", onClick: () => setView("viewer"), style: { border: 0, borderRadius: 6, padding: "5px 10px", cursor: "pointer", color: "inherit", background: view === "viewer" ? "rgba(59,130,246,.18)" : "transparent" }, children: "\u5DE5\u7A0B Viewer" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "iframe",
+          {
+            ref: iframeRef,
+            src: view === "viewer" ? "connector/viewer" : "connector/app",
+            title,
+            onLoad: () => {
+              iframeRef.current?.contentWindow?.postMessage({
+                type: "engiaxis-dsh-theme",
+                theme: detectDshTheme(),
+                lang
+              }, "*");
+            },
+            style: {
+              width: "100%",
+              height: "100%",
+              flex: 1,
+              border: "none",
+              display: "block",
+              background: "transparent"
+            }
           }
-        }
-      )
+        )
+      ]
     }
   );
 }

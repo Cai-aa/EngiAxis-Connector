@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — EDA Edition
 EngiAxis 工程连接器 · EDA 版
-SKU: EA-CONN-EDA | Version: v1.7.2 | Target: doubao
+SKU: EA-CONN-EDA | Version: v1.8.1 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:

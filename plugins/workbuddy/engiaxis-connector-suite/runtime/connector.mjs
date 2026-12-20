@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 // packages/mcp-server/src/cli.ts
-import { copyFileSync as copyFileSync4, existsSync as existsSync24, mkdirSync as mkdirSync19, readdirSync as readdirSync10, readFileSync as readFileSync20, writeFileSync as writeFileSync17 } from "node:fs";
-import { dirname as dirname22, join as join23, resolve as resolve10 } from "node:path";
+import { copyFileSync as copyFileSync5, existsSync as existsSync25, mkdirSync as mkdirSync20, readdirSync as readdirSync11, readFileSync as readFileSync21, writeFileSync as writeFileSync18 } from "node:fs";
+import { dirname as dirname23, join as join24, resolve as resolve11 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // packages/core/dist/editions.js
@@ -75,13 +75,13 @@ var EDITION_SPECS = {
     categories: ["cad", "cae", "eda", "ia"]
   }
 };
-function isEditionId(value) {
-  return value === "cad" || value === "cae" || value === "eda" || value === "ia" || value === "trio" || value === "suite";
+function isEditionId(value2) {
+  return value2 === "cad" || value2 === "cae" || value2 === "eda" || value2 === "ia" || value2 === "trio" || value2 === "suite";
 }
-function parseEditionId(value, fallback = "suite") {
-  if (!value)
+function parseEditionId(value2, fallback = "suite") {
+  if (!value2)
     return fallback;
-  const normalized = value.trim().toLowerCase();
+  const normalized = value2.trim().toLowerCase();
   if (normalized === "all" || normalized === "all-in-one" || normalized === "pro")
     return "suite";
   if (normalized === "rd" || normalized === "cax-eda" || normalized === "cad-cae-eda")
@@ -90,7 +90,7 @@ function parseEditionId(value, fallback = "suite") {
     return "ia";
   if (isEditionId(normalized))
     return normalized;
-  throw new Error(`Unknown edition "${value}". Expected one of: cad, cae, eda, ia, trio, suite.`);
+  throw new Error(`Unknown edition "${value2}". Expected one of: cad, cae, eda, ia, trio, suite.`);
 }
 function editionCoversCategory(edition, category) {
   return EDITION_SPECS[edition].categories.includes(category);
@@ -335,15 +335,15 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v0.9.0 (protocol v4) provides 134 built-in CREOSON/Windchill tools, unlocks 18 local Pro/TOOLKIT native feature-tree modeling & skeleton tools (152 local: extrude, revolve, helical sweep for editable-pitch solid threads & coil springs, hole, pattern, round, chamfer, offset datum, assembly cutout) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 200 tools with optional --provider backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v0.9.0\uFF08\u534F\u8BAE v4\uFF09\u5185\u7F6E 134 \u4E2A CREOSON / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 18 \u4E2A\u7279\u5F81\u6811\u5EFA\u6A21\u4E0E\u9AA8\u67B6\u5DE5\u5177\uFF08\u672C\u5730\u5171 152 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u504F\u79FB\u57FA\u51C6\u9762/\u88C5\u914D\u5207\u9664\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 200 \u4E2A\u5DE5\u5177\u3002",
-    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling)",
-    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\uFF09",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v1.0.0 (protocol v5) provides 142 built-in CREOSON/drawing/3-layer review & Windchill tools, unlocks 26 local Pro/TOOLKIT native modeling & engineering drawing tools (168 local: extrude, revolve, helical sweep for editable-pitch solid threads & coil springs, hole, pattern, round, chamfer, offset datum, assembly cutout + native section/detail views, auto model dimensions/centerlines, GD&T, technical notes, BOM tables/balloons & searchable PDF/DXF/DWG export) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 217 tools with optional --provider backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v1.0.0\uFF08\u534F\u8BAE v5\uFF09\u5185\u7F6E 142 \u4E2A CREOSON / \u5DE5\u7A0B\u56FE\u7F16\u6392 / \u4E09\u5C42\u67E5\u56FE\u5BA1\u56FE / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u672C\u5730\u5171 168 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664 + \u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u53EF\u68C0\u7D22 PDF\xB7DXF\xB7DWG \u5BFC\u51FA\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 217 \u4E2A\u5DE5\u5177\u3002",
+    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling & drawings)",
+    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\u4E0E\u6DF1\u5EA6\u5DE5\u7A0B\u56FE\uFF09",
     capabilities: [
-      "Creo MCP v0.9.0 \xB7 Protocol v4 (134 CREOSON / 152 local / up to 200 tools)",
-      "Native feature-tree modeling: extrude, revolve, helical sweep (editable-pitch threads/springs), hole, pattern, round, chamfer & cutout",
-      "CREOSON parts, assemblies, drawings & Windchill workflows",
-      "Skeletons, body partition, shrinkwrap & multi-model variants"
+      "Creo MCP v1.0.0 \xB7 Protocol v5 (142 CREOSON / 168 local / up to 217 tools)",
+      "One-click GB/T, ISO & ANSI 3D-to-2D engineering drawings (.drw): auto sheet/scale, orthographic + iso + section/detail views, auto dimensions/centerlines, GD&T, BOM/balloons & PDF/DXF/DWG export",
+      "3-layer drawing query & rules audit: model-drawing sync, view/text collision, overall envelope dims, title block, assembly BOM reconciliation, GD&T datum integrity & safe auto-fix",
+      "Native feature-tree modeling: extrude, revolve, helical sweep (editable-pitch threads/springs), hole, pattern, round, chamfer & cutout"
     ],
     iconFile: null,
     source: {
@@ -351,10 +351,15 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/Creo",
       bundledDir: "creo",
-      minSourceVersion: "0.9.0",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
+        "src/creo_mcp/session_launcher.py",
         "src/creo_mcp/modeling_toolkit.py",
+        "src/creo_mcp/drawing_orchestrator.py",
+        "src/creo_mcp/drawing_review.py",
+        "src/creo_mcp/drawing_toolkit.py",
         "native/modeling.c",
+        "native/drawing.c",
         "native/json_mini.c"
       ]
     },
@@ -368,9 +373,10 @@ var SOFTWARE_CATALOG = [
       const major = creoMajorVersionFromExecutable(discoveredExecutable);
       return major ? ["--creo-version", major] : [];
     },
-    buildEnv: () => ({
+    buildEnv: ({ discoveredExecutable }) => ({
       PYTHONUTF8: "1",
-      PYTHONUNBUFFERED: "1"
+      PYTHONUNBUFFERED: "1",
+      ...discoveredExecutable ? { CREO_EXECUTABLE: discoveredExecutable } : {}
     })
   },
   {
@@ -3058,19 +3064,19 @@ function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
   if (!parsed || typeof parsed !== "object") {
     return { valid: false, code: "invalid-payload", message: "License payload is not an object." };
   }
-  const record = parsed;
-  if (record.v !== 1 || typeof record.id !== "string" || record.id.trim() === "" || typeof record.edition !== "string" || !isEditionId(record.edition) || typeof record.customer !== "string" || record.customer.trim() === "" || typeof record.issuedAt !== "string" || record.expiresAt !== null && typeof record.expiresAt !== "string" || record.machine !== null && typeof record.machine !== "string") {
+  const record2 = parsed;
+  if (record2.v !== 1 || typeof record2.id !== "string" || record2.id.trim() === "" || typeof record2.edition !== "string" || !isEditionId(record2.edition) || typeof record2.customer !== "string" || record2.customer.trim() === "" || typeof record2.issuedAt !== "string" || record2.expiresAt !== null && typeof record2.expiresAt !== "string" || record2.machine !== null && typeof record2.machine !== "string") {
     return { valid: false, code: "invalid-payload", message: "License payload fields are invalid." };
   }
   const payload = {
     v: 1,
-    id: record.id,
-    edition: record.edition,
-    customer: record.customer,
-    issuedAt: record.issuedAt,
-    expiresAt: record.expiresAt,
-    machine: record.machine,
-    ...typeof record.seats === "number" ? { seats: record.seats } : {}
+    id: record2.id,
+    edition: record2.edition,
+    customer: record2.customer,
+    issuedAt: record2.issuedAt,
+    expiresAt: record2.expiresAt,
+    machine: record2.machine,
+    ...typeof record2.seats === "number" ? { seats: record2.seats } : {}
   };
   const now = options.now ?? /* @__PURE__ */ new Date();
   if (payload.expiresAt !== null) {
@@ -4683,12 +4689,12 @@ async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
   return matched ? { installed: true, detail: matched, detectedPaths: allMatched } : { installed: false, detail: "Not auto-detected; specify an executable path or install the vendor software.", detectedPaths: [] };
 }
 function probeTcpPort(port, host = "127.0.0.1", timeoutMs = 800) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const socket = createConnection({ host, port });
     const done = (ok) => {
       socket.removeAllListeners();
       socket.destroy();
-      resolve11(ok);
+      resolve12(ok);
     };
     socket.setTimeout(timeoutMs);
     socket.once("connect", () => done(true));
@@ -4726,10 +4732,10 @@ function parsePaxPath(payload) {
     const length = Number.parseInt(text.slice(cursor, space), 10);
     if (!Number.isFinite(length) || length <= space - cursor + 1 || cursor + length > text.length)
       break;
-    const record = text.slice(space + 1, cursor + length - 1);
+    const record2 = text.slice(space + 1, cursor + length - 1);
     cursor += length;
-    if (record.startsWith("path="))
-      return record.slice(5);
+    if (record2.startsWith("path="))
+      return record2.slice(5);
   }
   return void 0;
 }
@@ -4765,16 +4771,16 @@ function parseQuotedArrayItems(body) {
     }
     const quote = ch;
     index += 1;
-    let value = "";
+    let value2 = "";
     while (index < body.length && body[index] !== quote) {
       if (quote === '"' && body[index] === "\\" && index + 1 < body.length) {
         index += 1;
       }
-      value += body.charAt(index);
+      value2 += body.charAt(index);
       index += 1;
     }
     index += 1;
-    const trimmed = value.trim();
+    const trimmed = value2.trim();
     if (trimmed !== "")
       items.push(trimmed);
   }
@@ -4799,8 +4805,8 @@ function parsePyprojectVersion(tomlText) {
   return void 0;
 }
 function compareSemver(a, b) {
-  const parse = (value) => {
-    const core = value.trim().replace(/^v/iu, "").split(/[-+]/u)[0] ?? "";
+  const parse = (value2) => {
+    const core = value2.trim().replace(/^v/iu, "").split(/[-+]/u)[0] ?? "";
     return core.split(".").map((part) => {
       const n = Number.parseInt(part, 10);
       return Number.isFinite(n) ? n : 0;
@@ -4869,8 +4875,8 @@ async function extractTarGzStreamSubpath(compressedStream, subpath, destinationD
     decompressedQueue.push(chunk);
   });
   const pumpGunzip = (chunk) => new Promise((resolvePump, rejectPump) => {
-    const onError = (err) => {
-      rejectPump(err);
+    const onError = (err2) => {
+      rejectPump(err2);
     };
     gunzip.once("error", onError);
     const done = () => {
@@ -5026,8 +5032,8 @@ async function extractTarGzStream(compressedStream, destinationDir, options) {
     decompressedQueue.push(chunk);
   });
   const pumpGunzip = (chunk) => new Promise((resolvePump, rejectPump) => {
-    const onError = (err) => {
-      rejectPump(err);
+    const onError = (err2) => {
+      rejectPump(err2);
     };
     gunzip.once("error", onError);
     const done = () => {
@@ -5321,8 +5327,8 @@ function parseWindowsProxyServer(raw, protocol) {
   const trimmed = raw.trim();
   if (!trimmed)
     return void 0;
-  const normalize = (value, defaultScheme = "http") => {
-    const v = value.trim();
+  const normalize = (value2, defaultScheme = "http") => {
+    const v = value2.trim();
     if (!v)
       return void 0;
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v))
@@ -5424,7 +5430,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
     reqHeaders["content-length"] = String(bodyBuf.byteLength);
   }
   if (target.protocol === "http:") {
-    return new Promise((resolve11, reject) => {
+    return new Promise((resolve12, reject) => {
       const requestFn = proxy.protocol === "https:" ? httpsRequest : httpRequest;
       const headers = {
         ...reqHeaders,
@@ -5443,7 +5449,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
         res.on("data", (c) => chunks.push(c));
         res.on("end", () => {
           const status = res.statusCode ?? 0;
-          resolve11({
+          resolve12({
             ok: status >= 200 && status < 300,
             status,
             text: Buffer.concat(chunks).toString("utf8"),
@@ -5460,17 +5466,17 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
     });
   }
   const targetPort = target.port ? Number(target.port) : 443;
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve12, reject) => {
     let settled = false;
-    const done = (err, res) => {
+    const done = (err2, res) => {
       if (settled)
         return;
       settled = true;
       clearTimeout(timer);
-      if (err)
-        reject(err);
+      if (err2)
+        reject(err2);
       else
-        resolve11(res);
+        resolve12(res);
     };
     const connectReqFn = proxy.protocol === "https:" ? httpsRequest : httpRequest;
     const connectReq = connectReqFn({
@@ -5487,7 +5493,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
       connectReq.destroy();
       done(new Error(`Proxy CONNECT timed out after ${timeoutMs}ms`));
     }, timeoutMs);
-    connectReq.on("error", (err) => done(err));
+    connectReq.on("error", (err2) => done(err2));
     connectReq.on("connect", (connectRes, socket, head) => {
       if (connectRes.statusCode !== 200) {
         socket.destroy();
@@ -5500,7 +5506,7 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
         socket,
         servername: target.hostname
       });
-      tlsSocket.on("error", (err) => done(err));
+      tlsSocket.on("error", (err2) => done(err2));
       const innerReq = httpsRequest({
         host: target.hostname,
         port: targetPort,
@@ -5524,9 +5530,9 @@ function requestViaHttpConnectProxy(targetUrl, proxyUrlRaw, options = {}) {
             transport: "http-proxy"
           });
         });
-        res.on("error", (err) => done(err));
+        res.on("error", (err2) => done(err2));
       });
-      innerReq.on("error", (err) => done(err));
+      innerReq.on("error", (err2) => done(err2));
       if (bodyBuf)
         innerReq.write(bodyBuf);
       innerReq.end();
@@ -5579,7 +5585,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
     "}",
     "Write-Output (ConvertTo-Json -Compress @{ status = $status; text = $text })"
   ].join("\n");
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve12, reject) => {
     execFile2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       encoding: "utf8",
       timeout: timeoutMs + 5e3,
@@ -5594,9 +5600,9 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
         EA_REQ_HAS_BODY: options.body !== void 0 ? "1" : "0",
         EA_REQ_BODY: options.body ?? ""
       }
-    }, (err, stdout, stderr) => {
-      if (err) {
-        reject(new Error((stderr || err.message || "WinINet request failed").trim()));
+    }, (err2, stdout, stderr) => {
+      if (err2) {
+        reject(new Error((stderr || err2.message || "WinINet request failed").trim()));
         return;
       }
       try {
@@ -5605,7 +5611,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
           throw new Error("Empty WinINet response");
         const parsed = JSON.parse(line);
         const status = Number(parsed.status) || 0;
-        resolve11({
+        resolve12({
           ok: status >= 200 && status < 300,
           status,
           text: typeof parsed.text === "string" ? parsed.text : "",
@@ -5647,22 +5653,22 @@ async function requestWithSystemProxy(targetUrl, options = {}) {
   if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
     try {
       return await requestViaHttpConnectProxy(targetUrl, proxyUrl, options);
-    } catch (err) {
-      errors.push(`proxy(${proxyUrl}): ${err instanceof Error ? err.message : String(err)}`);
+    } catch (err2) {
+      errors.push(`proxy(${proxyUrl}): ${err2 instanceof Error ? err2.message : String(err2)}`);
     }
   }
   try {
     return await requestViaFetch(targetUrl, options, globalThis.fetch);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    const cause = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : "";
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
+    const cause = err2 instanceof Error && err2.cause instanceof Error ? ` (${err2.cause.message})` : "";
     errors.push(`direct: ${msg}${cause}`);
   }
   if (process.platform === "win32") {
     try {
       return await requestViaWindowsWinInet(targetUrl, options);
-    } catch (err) {
-      errors.push(`wininet: ${err instanceof Error ? err.message : String(err)}`);
+    } catch (err2) {
+      errors.push(`wininet: ${err2 instanceof Error ? err2.message : String(err2)}`);
     }
   }
   throw new Error(errors.join("; ") || "Network request failed");
@@ -5921,8 +5927,8 @@ async function requestSelfServiceUnbind(rawCode, options) {
         ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
       });
       break;
-    } catch (err) {
-      networkErrors.push(`${baseUrl}: ${err instanceof Error ? err.message : String(err)}`);
+    } catch (err2) {
+      networkErrors.push(`${baseUrl}: ${err2 instanceof Error ? err2.message : String(err2)}`);
     }
   }
   if (!response) {
@@ -6026,8 +6032,8 @@ async function activateLicenseInput(rawInput, options) {
             ...options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}
           });
           return { response: res, usedBaseUrl: baseUrl, networkErrors: errors };
-        } catch (err) {
-          const detail = err instanceof Error ? err.message : String(err);
+        } catch (err2) {
+          const detail = err2 instanceof Error ? err2.message : String(err2);
           errors.push(`${baseUrl}: ${detail}`);
         }
       }
@@ -6183,21 +6189,21 @@ function formatMcpExitError(code, sig, stderr) {
   }
   return `${base}. stderr: ${trimmed}`;
 }
-function terminateChild(child) {
-  if (child.exitCode !== null || child.killed)
+function terminateChild(child2) {
+  if (child2.exitCode !== null || child2.killed)
     return;
   try {
-    child.stdin?.end();
+    child2.stdin?.end();
   } catch {
   }
   try {
-    child.kill("SIGTERM");
+    child2.kill("SIGTERM");
   } catch {
   }
   const timer = setTimeout(() => {
-    if (child.exitCode === null) {
+    if (child2.exitCode === null) {
       try {
-        child.kill("SIGKILL");
+        child2.kill("SIGKILL");
       } catch {
       }
     }
@@ -6205,7 +6211,7 @@ function terminateChild(child) {
   timer.unref();
 }
 async function withMcpSession(launch, timeoutMs, action, signal) {
-  const child = spawn(launch.command, [...launch.args], {
+  const child2 = spawn(launch.command, [...launch.args], {
     cwd: launch.cwd,
     env: { ...process.env, ...launch.env },
     stdio: ["pipe", "pipe", "pipe"],
@@ -6213,25 +6219,25 @@ async function withMcpSession(launch, timeoutMs, action, signal) {
   });
   let stderr = "";
   const maxStderr = 16 * 1024;
-  child.stderr?.on("data", (chunk) => {
+  child2.stderr?.on("data", (chunk) => {
     if (stderr.length < maxStderr) {
       stderr += chunk.toString("utf8").slice(0, maxStderr - stderr.length);
     }
   });
   let nextId = 1;
   const pending = /* @__PURE__ */ new Map();
-  const rejectAll = (err) => {
+  const rejectAll = (err2) => {
     for (const entry of pending.values())
-      entry.reject(err);
+      entry.reject(err2);
     pending.clear();
   };
-  child.once("error", (err) => {
-    rejectAll(err instanceof Error ? err : new Error(String(err)));
+  child2.once("error", (err2) => {
+    rejectAll(err2 instanceof Error ? err2 : new Error(String(err2)));
   });
-  child.once("exit", (code, sig) => {
+  child2.once("exit", (code, sig) => {
     rejectAll(new Error(formatMcpExitError(code, sig, stderr)));
   });
-  const rl = createInterface({ input: child.stdout });
+  const rl = createInterface({ input: child2.stdout });
   rl.on("line", (line) => {
     const trimmed = line.trim();
     if (!trimmed.startsWith("{"))
@@ -6256,30 +6262,30 @@ async function withMcpSession(launch, timeoutMs, action, signal) {
   });
   const onAbort = () => {
     rejectAll(new Error("MCP operation cancelled."));
-    terminateChild(child);
+    terminateChild(child2);
   };
   signal?.addEventListener("abort", onAbort, { once: true });
   const timeoutHandle = setTimeout(() => {
     rejectAll(new Error(`MCP stdio operation timed out after ${timeoutMs}ms.`));
-    terminateChild(child);
+    terminateChild(child2);
   }, timeoutMs);
   timeoutHandle.unref();
   const sendMessage = (payload) => {
-    if (!child.stdin || child.stdin.destroyed) {
+    if (!child2.stdin || child2.stdin.destroyed) {
       throw new Error("MCP server stdin is closed.");
     }
-    child.stdin.write(`${JSON.stringify(payload)}
+    child2.stdin.write(`${JSON.stringify(payload)}
 `);
   };
   const rpc = (method, params) => {
     const id = nextId++;
-    return new Promise((resolve11, reject) => {
-      pending.set(id, { resolve: resolve11, reject });
+    return new Promise((resolve12, reject) => {
+      pending.set(id, { resolve: resolve12, reject });
       try {
         sendMessage({ jsonrpc: "2.0", id, method, ...params ? { params } : {} });
-      } catch (err) {
+      } catch (err2) {
         pending.delete(id);
-        reject(err instanceof Error ? err : new Error(String(err)));
+        reject(err2 instanceof Error ? err2 : new Error(String(err2)));
       }
     });
   };
@@ -6287,15 +6293,15 @@ async function withMcpSession(launch, timeoutMs, action, signal) {
     sendMessage({ jsonrpc: "2.0", method, ...params ? { params } : {} });
   };
   try {
-    const value = await action(rpc, notify);
-    return { ok: true, value, stderr: stderr.trim() };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err), stderr: stderr.trim() };
+    const value2 = await action(rpc, notify);
+    return { ok: true, value: value2, stderr: stderr.trim() };
+  } catch (err2) {
+    return { ok: false, error: err2 instanceof Error ? err2.message : String(err2), stderr: stderr.trim() };
   } finally {
     clearTimeout(timeoutHandle);
     signal?.removeEventListener("abort", onAbort);
     rl.close();
-    terminateChild(child);
+    terminateChild(child2);
   }
 }
 async function probeMcpStdio(launch, options = {}) {
@@ -6803,21 +6809,21 @@ function buildCreosonDownloadUrls(primaryUrl) {
   }
   return urls;
 }
-function parsePositiveIntEnv(raw, min, max) {
+function parsePositiveIntEnv(raw, min, max2) {
   if (!raw?.trim())
     return void 0;
   const parsed = Number.parseInt(raw.trim(), 10);
   if (!Number.isFinite(parsed) || parsed <= 0)
     return void 0;
-  return Math.max(min, Math.min(max, parsed));
+  return Math.max(min, Math.min(max2, parsed));
 }
-function parsePositiveFloatEnv(raw, min, max) {
+function parsePositiveFloatEnv(raw, min, max2) {
   if (!raw?.trim())
     return void 0;
   const parsed = Number.parseFloat(raw.trim());
   if (!Number.isFinite(parsed) || parsed <= 0)
     return void 0;
-  return Math.max(min, Math.min(max, parsed));
+  return Math.max(min, Math.min(max2, parsed));
 }
 function classifyCreoError(rawError) {
   const text = rawError || "";
@@ -6959,8 +6965,8 @@ function resolveCreoCommonNativeLayout(dir) {
       nativeObj: join7(dir, "x86e_win64", "obj")
     };
   }
-  for (const child of safeReaddir(dir).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }))) {
-    const sub = join7(dir, child);
+  for (const child2 of safeReaddir(dir).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }))) {
+    const sub = join7(dir, child2);
     const nestedExe = join7(sub, "x86e_win64", "obj", "pro_comm_msg.exe");
     if (existsSync7(nestedExe)) {
       return {
@@ -7008,10 +7014,10 @@ function discoverStandardCreoCommonFiles(drivesOrRoots) {
     if (isValidCreoCommonDir(directCommon)) {
       candidates.add(directCommon);
     }
-    for (const child of safeReaddir(containerDir)) {
-      if (!/creo/iu.test(child))
+    for (const child2 of safeReaddir(containerDir)) {
+      if (!/creo/iu.test(child2))
         continue;
-      const creoDir = join7(containerDir, child);
+      const creoDir = join7(containerDir, child2);
       if (!isDirectory(creoDir))
         continue;
       const common = join7(creoDir, "Common Files");
@@ -7141,11 +7147,11 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
       const otkDirect = join7(otkJavaDir, "pfcasync.jar");
       if (existsSync7(otkDirect))
         return otkDirect;
-      for (const child of safeReaddir(otkJavaDir)) {
-        const candidate = join7(otkJavaDir, child, "pfcasync.jar");
+      for (const child2 of safeReaddir(otkJavaDir)) {
+        const candidate = join7(otkJavaDir, child2, "pfcasync.jar");
         if (existsSync7(candidate))
           return candidate;
-        const nested = join7(otkJavaDir, child, "text", "java", "pfcasync.jar");
+        const nested = join7(otkJavaDir, child2, "text", "java", "pfcasync.jar");
         if (existsSync7(nested))
           return nested;
       }
@@ -7193,11 +7199,11 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
         if (existsSync7(std))
           return std;
         const otkDir = join7(sibBase, "otk", "otk_java");
-        for (const child of safeReaddir(otkDir)) {
-          const c1 = join7(otkDir, child, "pfcasync.jar");
+        for (const child2 of safeReaddir(otkDir)) {
+          const c1 = join7(otkDir, child2, "pfcasync.jar");
           if (existsSync7(c1))
             return c1;
-          const c2 = join7(otkDir, child, "text", "java", "pfcasync.jar");
+          const c2 = join7(otkDir, child2, "text", "java", "pfcasync.jar");
           if (existsSync7(c2))
             return c2;
         }
@@ -7209,10 +7215,10 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
       const workFull = join7(tmpRoot, workDir);
       if (!isDirectory(workFull))
         continue;
-      for (const child of safeReaddir(workFull)) {
-        if (!/jlink/i.test(child))
+      for (const child2 of safeReaddir(workFull)) {
+        if (!/jlink/i.test(child2))
           continue;
-        const candidate = join7(workFull, child, "text", "java", "pfcasync.jar");
+        const candidate = join7(workFull, child2, "text", "java", "pfcasync.jar");
         if (existsSync7(candidate))
           return candidate;
       }
@@ -7251,10 +7257,10 @@ function importCreoPfcAsyncJar(homeDir, sourceJarPath) {
       destPath,
       message: `\u5DF2\u5BFC\u5165 pfcasync.jar \u81F3 ${destPath}\u3002`
     };
-  } catch (err) {
+  } catch (err2) {
     return {
       ok: false,
-      message: `\u5BFC\u5165 pfcasync.jar \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`
+      message: `\u5BFC\u5165 pfcasync.jar \u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
     };
   }
 }
@@ -7333,9 +7339,9 @@ function discoverCreosonInstallDir(options) {
     candidates.push(fromEnv);
   const managed = resolveCreosonHomeDir(options.homeDir);
   candidates.push(managed);
-  for (const child of safeReaddir(managed)) {
-    if (/creoson/i.test(child))
-      candidates.push(join7(managed, child));
+  for (const child2 of safeReaddir(managed)) {
+    if (/creoson/i.test(child2))
+      candidates.push(join7(managed, child2));
   }
   for (const tmpRoot of hubTmpRoots(options.hubRoots, options.includeDefaultCodeRoots ?? true)) {
     for (const workDir of safeReaddir(tmpRoot)) {
@@ -7344,17 +7350,17 @@ function discoverCreosonInstallDir(options) {
         continue;
       if (/creoson/i.test(workDir))
         candidates.push(workFull);
-      for (const child of safeReaddir(workFull)) {
-        if (/creoson/i.test(child))
-          candidates.push(join7(workFull, child));
+      for (const child2 of safeReaddir(workFull)) {
+        if (/creoson/i.test(child2))
+          candidates.push(join7(workFull, child2));
       }
     }
   }
   for (const common of ["C:\\creoson", "C:\\CREOSON", "C:\\Program Files\\CREOSON", "D:\\creoson", "E:\\creoson"]) {
     candidates.push(common);
-    for (const child of safeReaddir(common)) {
-      if (/creoson/i.test(child))
-        candidates.push(join7(common, child));
+    for (const child2 of safeReaddir(common)) {
+      if (/creoson/i.test(child2))
+        candidates.push(join7(common, child2));
     }
   }
   for (const dir of candidates) {
@@ -7545,45 +7551,45 @@ function inspectCreoPrerequisites(options) {
     expectedProCommMsgExe: nativeLayout?.proCommMsgExe,
     env
   });
-  if (toolkitHelper && toolkitHelper.protocol >= 4) {
+  if (toolkitHelper && toolkitHelper.protocol >= 5) {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u534F\u8BAE v4\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Protocol v4)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09",
+      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Protocol v5)",
       ok: true,
       optional: true,
-      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664\u7B49 18 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09",
-      statusEn: "Ready (18 native feature-tree modeling & skeleton tools unlocked, including editable-pitch helical sweep)"
+      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u7279\u5F81\u6811\u5EFA\u6A21/\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
+      statusEn: "Ready (26 native tools unlocked: feature-tree modeling & helical sweep + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
     });
   } else if (toolkitHelper) {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u5F85\u5347\u7EA7 v4\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Upgrade to v4)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u5F85\u5347\u7EA7 v5\uFF09",
+      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Upgrade to v5)",
       ok: false,
       optional: true,
-      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v4 \u89E3\u9501\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9/\u5F39\u7C27\u7B49 18 \u4E2A\u5DE5\u5177\uFF09`,
-      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v4 for native parametric helical sweep)`
+      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v5 \u89E3\u9501\u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8/GD&T/BOM\u7403\u6807\u4E0E\u5168\u91CF\u5BA1\u56FE\u7B49 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
+      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v5 for native section/detail views, auto annotations, GD&T & BOM balloons)`
     });
   } else if (toolkitSdkDir) {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
+      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 18 \u4E2A\u539F\u751F\u5EFA\u6A21\u5DE5\u5177\uFF08\u542B\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9/\u5F39\u7C27\uFF0C\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
-      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 18 native modeling tools incl. helical sweep (requires VS C++ Build Tools)'
+      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
+      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 26 native modeling & drawing tools (requires VS C++ Build Tools)'
     });
   } else {
     checks.push({
       id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\uFF08\u53EF\u9009\uFF09",
-      labelEn: "Pro/TOOLKIT Native Feature Modeling (Optional)",
+      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
+      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 134 \u4E2A CREOSON \u6838\u5FC3\u5DE5\u5177\uFF1B\u5982\u9700\u62C9\u4F38/\u65CB\u8F6C/\u87BA\u65CB\u626B\u63CF/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u539F\u751F\u5EFA\u6A21\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
-      statusEn: "Pro/TOOLKIT SDK not installed (134 CREOSON tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 18 native modeling tools)"
+      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 142 \u4E2A CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
+      statusEn: "Pro/TOOLKIT SDK not installed (142 CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 26 native modeling & drawing tools)"
     });
   }
   return checks;
@@ -7638,8 +7644,8 @@ function discoverCreoToolkitHelper(options) {
   }
   const nativeRoot = join7(resolveCreosonHomeDir(options.homeDir), "native");
   candidates.push(join7(nativeRoot, "creo_skeleton.exe"));
-  for (const child of safeReaddir(nativeRoot)) {
-    candidates.push(join7(nativeRoot, child, "creo_skeleton.exe"));
+  for (const child2 of safeReaddir(nativeRoot)) {
+    candidates.push(join7(nativeRoot, child2, "creo_skeleton.exe"));
   }
   const allRoots = options.includeDefaultCodeRoots === false ? [...options.hubRoots ?? []] : [...options.hubRoots ?? [], "E:\\Code", "D:\\Code", "C:\\Code"];
   for (const root of allRoots) {
@@ -7750,24 +7756,24 @@ async function ensureCreoToolkitHelperBuilt(options) {
     return resolve3(info.proCommMsgExe).toLowerCase() === resolve3(expectedProComm).toLowerCase();
   };
   const existingInSource = inspectCreoToolkitHelper(join7(sourceBuildDir, "creo_skeleton.exe"));
-  if (existingInSource && existingInSource.protocol >= 4 && matchesCurrentCreo(existingInSource)) {
+  if (existingInSource && existingInSource.protocol >= 5 && matchesCurrentCreo(existingInSource)) {
     mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
     return {
       ok: true,
       built: false,
       helper: existingInSource,
-      message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
+      message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
     };
   }
   const existingInCache = inspectCreoToolkitHelper(join7(nativeCacheDir, "creo_skeleton.exe"));
-  if (existingInCache && existingInCache.protocol >= 4 && matchesCurrentCreo(existingInCache)) {
+  if (existingInCache && existingInCache.protocol >= 5 && matchesCurrentCreo(existingInCache)) {
     const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
     const helper = copied ?? existingInCache;
     return {
       ok: true,
       built: false,
       helper,
-      message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
+      message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
     };
   }
   const buildScript = join7(options.sourceDir, "native", "build-toolkit.ps1");
@@ -7823,11 +7829,11 @@ async function ensureCreoToolkitHelperBuilt(options) {
       helper: builtInfo,
       message: `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`
     };
-  } catch (err) {
+  } catch (err2) {
     return {
       ok: false,
       built: false,
-      message: `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u8DF3\u8FC7\uFF1A${summarizeSubprocessError(err)}`
+      message: `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u8DF3\u8FC7\uFF1A${summarizeSubprocessError(err2)}`
     };
   }
 }
@@ -7846,9 +7852,9 @@ function decodeWindowsBuffer(raw) {
     }
   }
 }
-function summarizeSubprocessError(err) {
-  if (err && typeof err === "object") {
-    const e = err;
+function summarizeSubprocessError(err2) {
+  if (err2 && typeof err2 === "object") {
+    const e = err2;
     const decoded = `${decodeWindowsBuffer(e.stderr)}
 ${decodeWindowsBuffer(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s) => s && !/^[~+]+$/u.test(s) && !/^CategoryInfo\s*:/iu.test(s) && !/^FullyQualifiedErrorId\s*:/iu.test(s) && !/^所在位置\s/u.test(s));
     if (decoded.length > 0)
@@ -7856,7 +7862,7 @@ ${decodeWindowsBuffer(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s
     if (typeof e.message === "string" && e.message.trim())
       return e.message.trim().split(/\r?\n/u)[0].slice(0, 260);
   }
-  return String(err);
+  return String(err2);
 }
 async function isLoopbackProxyReachable(proxyUrl, timeoutMs = 500) {
   let parsed;
@@ -7916,8 +7922,8 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
       ], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
       if (existsSync7(destPath) && statSync3(destPath).size > 1024)
         return;
-    } catch (err) {
-      errors.push(`curl-proxy(${proxyUrl}): ${summarizeSubprocessError(err)}`);
+    } catch (err2) {
+      errors.push(`curl-proxy(${proxyUrl}): ${summarizeSubprocessError(err2)}`);
     }
   }
   try {
@@ -7946,8 +7952,8 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
     if (existsSync7(destPath) && statSync3(destPath).size > 1024)
       return;
     throw new Error("Downloaded file is unexpectedly small or empty.");
-  } catch (err) {
-    errors.push(`direct: ${err instanceof Error ? err.message : String(err)}`);
+  } catch (err2) {
+    errors.push(`direct: ${err2 instanceof Error ? err2.message : String(err2)}`);
   }
   if (process.platform === "win32" && !proxyStale) {
     const wininetTimeoutMs = Math.min(timeoutMs, Math.max(connectTimeoutMs * 2, 2e4));
@@ -7975,8 +7981,8 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
       });
       if (existsSync7(destPath) && statSync3(destPath).size > 1024)
         return;
-    } catch (err) {
-      errors.push(`wininet: ${summarizeSubprocessError(err)}`);
+    } catch (err2) {
+      errors.push(`wininet: ${summarizeSubprocessError(err2)}`);
     }
   }
   throw new Error(errors.join("; ") || `Failed to download ${url}`);
@@ -7995,8 +8001,8 @@ async function extractZipWindows(zipPath, destDir) {
       encoding: "buffer",
       env: { ...process.env, EA_ZIP_SRC: zipPath, EA_ZIP_DST: destDir }
     });
-  } catch (err) {
-    throw new Error(`\u89E3\u538B CREOSON \u538B\u7F29\u5305\u5931\u8D25: ${summarizeSubprocessError(err)}`);
+  } catch (err2) {
+    throw new Error(`\u89E3\u538B CREOSON \u538B\u7F29\u5305\u5931\u8D25: ${summarizeSubprocessError(err2)}`);
   }
 }
 async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir) {
@@ -8020,8 +8026,8 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
         await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs, connectTimeoutMs);
         downloaded = true;
         break;
-      } catch (err) {
-        downloadErrors.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+      } catch (err2) {
+        downloadErrors.push(`${label}: ${err2 instanceof Error ? err2.message : String(err2)}`);
       }
     }
     if (!downloaded) {
@@ -8037,8 +8043,8 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
   const direct = inspectCreosonDir(targetDir, env, creoCommonDir);
   if (direct)
     return direct;
-  for (const child of safeReaddir(targetDir)) {
-    const nested = inspectCreosonDir(join7(targetDir, child), env, creoCommonDir);
+  for (const child2 of safeReaddir(targetDir)) {
+    const nested = inspectCreosonDir(join7(targetDir, child2), env, creoCommonDir);
     if (nested)
       return nested;
   }
@@ -8108,6 +8114,7 @@ async function ensureCreosonRunning(options) {
     homeDir: options.homeDir,
     hubRoots: options.hubRoots,
     includeDefaultCodeRoots: options.includeDefaultCodeRoots,
+    scanStandardRoots: options.includeDefaultCodeRoots !== false,
     env
   });
   let runtime = discoverCreosonInstallDir({
@@ -8203,7 +8210,7 @@ async function ensureCreosonRunning(options) {
     }
     try {
       runtime = await provisionCreosonRuntime(options.homeDir, options.downloadUrl ?? CREOSON_DOWNLOAD_URL, env, creoCommonDir);
-    } catch (err) {
+    } catch (err2) {
       return {
         ok: false,
         ready: false,
@@ -8211,7 +8218,7 @@ async function ensureCreosonRunning(options) {
         creoCommonDir,
         pfcAsyncJar,
         code: "creoson-download-failed",
-        message: `\u81EA\u52A8\u4E0B\u8F7D CREOSON \u8FD0\u884C\u65F6\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`
+        message: `\u81EA\u52A8\u4E0B\u8F7D CREOSON \u8FD0\u884C\u65F6\u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
       };
     }
   }
@@ -8248,7 +8255,7 @@ async function ensureCreosonRunning(options) {
 `;
     writeFileSync3(logFile, launchHeader, { flag: "a", encoding: "utf8" });
     logFd = openSync(logFile, "a");
-    const child = spawn2(runtime.javaExe, [
+    const child2 = spawn2(runtime.javaExe, [
       "-classpath",
       classpath.join(";"),
       `-Dsli.jlink.timeout=${timeouts.jlinkTimeoutSec}`,
@@ -8261,12 +8268,12 @@ async function ensureCreosonRunning(options) {
       windowsHide: true,
       stdio: ["ignore", logFd, logFd]
     });
-    const pid = child.pid;
+    const pid = child2.pid;
     if (pid) {
       writeFileSync3(pidFile, `${pid}
 `, "utf8");
     }
-    child.unref();
+    child2.unref();
     const ready = await waitForCreosonReady(port, timeouts.startTimeoutMs, probePort);
     if (!ready) {
       const tail = readTailLog(logFile, 15);
@@ -8305,8 +8312,8 @@ async function ensureCreosonRunning(options) {
       logFile,
       message: `CREOSON \u672C\u5730\u6865\u63A5\u5DF2\u5728\u540E\u53F0\u81EA\u52A8\u542F\u52A8\uFF08127.0.0.1:${port}${pid ? `\uFF0CPID ${pid}` : ""}\uFF09\u3002`
     };
-  } catch (err) {
-    const rawErr = `\u542F\u52A8 CREOSON \u8FDB\u7A0B\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`;
+  } catch (err2) {
+    const rawErr = `\u542F\u52A8 CREOSON \u8FDB\u7A0B\u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`;
     const formatted = formatCreoDiagnosticError(rawErr, "zh");
     return {
       ok: false,
@@ -9345,8 +9352,8 @@ function installAbaqusPlugin(ctx) {
       envHookWritten = true;
       installedPaths.push(envFile);
     }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     envHookWarning = `\u672A\u4FEE\u6539\u53EA\u8BFB/\u53D7\u9650\u7684 ${envFile}\uFF08${msg}\uFF09\uFF0C\u4F46\u4E0D\u5F71\u54CD\u4F7F\u7528\uFF1A\u53EF\u5728 Abaqus \u9876\u90E8\u83DC\u5355 Plug-ins \u2192 Abaqus MCP \u2192 Start Socket Bridge \u542F\u52A8\u6865\u63A5`;
   }
   return {
@@ -9529,8 +9536,8 @@ function inspectAnsysWorkbenchPlugin(ctx) {
   };
 }
 var ADS_ADDON_NAME = "ADS MCP Bridge";
-function escapeXmlAttr(value) {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function escapeXmlAttr(value2) {
+  return value2.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function upsertAdsAddonXml(existingXml, addonName, startupFilePath) {
   const attrName = escapeXmlAttr(addonName);
@@ -9735,9 +9742,9 @@ function copyDllSafely(srcDll, dstDll) {
   try {
     cpSync(srcDll, dstDll, { force: true });
     return { ok: true, skippedIdentical: false };
-  } catch (err) {
-    const code = err?.code;
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const code = err2?.code;
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || code === "EIO" || /EBUSY|EPERM|EACCES|EIO|being used by another process|denied|占用/i.test(msg);
     return { ok: false, locked, error: msg };
   }
@@ -9755,12 +9762,12 @@ async function execPowerShellBuffer(args, options) {
       stdout: decodeProcessOutput(res.stdout),
       stderr: decodeProcessOutput(res.stderr)
     };
-  } catch (err) {
-    const stdoutBuf = Reflect.get(Object(err), "stdout");
-    const stderrBuf = Reflect.get(Object(err), "stderr");
+  } catch (err2) {
+    const stdoutBuf = Reflect.get(Object(err2), "stdout");
+    const stderrBuf = Reflect.get(Object(err2), "stderr");
     const stderr = formatPowerShellError(decodeProcessOutput(stderrBuf));
     const stdout = formatPowerShellError(decodeProcessOutput(stdoutBuf));
-    const fallback = err instanceof Error ? formatPowerShellError(err.message) : String(err);
+    const fallback = err2 instanceof Error ? formatPowerShellError(err2.message) : String(err2);
     throw new Error(stderr || stdout || fallback);
   }
 }
@@ -9769,8 +9776,8 @@ async function readWindowsUserUgiiUserDir() {
   const trimmed = stdout.trim();
   return trimmed || void 0;
 }
-async function writeWindowsUserUgiiUserDir(value) {
-  const escaped = value === null ? "$null" : `'${value.replace(/'/g, "''")}'`;
+async function writeWindowsUserUgiiUserDir(value2) {
+  const escaped = value2 === null ? "$null" : `'${value2.replace(/'/g, "''")}'`;
   await execPowerShellBuffer(["-Command", `[Environment]::SetEnvironmentVariable('UGII_USER_DIR', ${escaped}, 'User')`], { timeout: 15e3 });
 }
 function inferNxRoot(discoveredExecutable, env = process.env) {
@@ -9940,8 +9947,8 @@ async function installNxPlugin(ctx) {
       restartRequired: !copyRes.skippedIdentical,
       message: copyRes.skippedIdentical ? `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5176 startup \u76EE\u5F55\u4E2D\u7684\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\u3002` : `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5E76\u5C06\u6865\u63A5 DLL \u65E0\u635F\u90E8\u7F72\u81F3 ${customDll}\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\u3002`
     };
-  } catch (err) {
-    const detail = formatPowerShellError(err instanceof Error ? err.message : String(err));
+  } catch (err2) {
+    const detail = formatPowerShellError(err2 instanceof Error ? err2.message : String(err2));
     return {
       ok: false,
       id: "nx",
@@ -10016,13 +10023,13 @@ async function uninstallNxPlugin(ctx) {
       restartRequired: removed.length > 0,
       message: `UGII_USER_DIR \u5F53\u524D\u6307\u5411\u5176\u4ED6\u76EE\u5F55\uFF08${existing}\uFF09\uFF0C\u672A\u4FEE\u6539\u539F\u6709\u914D\u7F6E\u3002`
     };
-  } catch (err) {
+  } catch (err2) {
     return {
       ok: false,
       id: "nx",
       installedPaths: [],
       restartRequired: false,
-      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${formatPowerShellError(err instanceof Error ? err.message : String(err))}`
+      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${formatPowerShellError(err2 instanceof Error ? err2.message : String(err2))}`
     };
   }
 }
@@ -10200,9 +10207,9 @@ function findPrebuiltAutoCadDll(sourceDir, target) {
   }
   return void 0;
 }
-function summarizeDotnetBuildError(err) {
-  if (err && typeof err === "object") {
-    const e = err;
+function summarizeDotnetBuildError(err2) {
+  if (err2 && typeof err2 === "object") {
+    const e = err2;
     if (e.code === "ENOENT")
       return "\u672A\u68C0\u6D4B\u5230 dotnet SDK\uFF08\u672A\u5B89\u88C5 .NET SDK\uFF09";
     const combined = `${decodeProcessOutput(e.stderr)}
@@ -10216,7 +10223,7 @@ ${decodeProcessOutput(e.stdout)}`;
     if (typeof e.message === "string" && e.message.trim())
       return e.message.split(/\r?\n/u)[0].slice(0, 240);
   }
-  return String(err).slice(0, 240);
+  return String(err2).slice(0, 240);
 }
 async function installAutoCadPlugin(ctx) {
   if ((ctx.platform ?? process.platform) !== "win32") {
@@ -10250,7 +10257,7 @@ async function installAutoCadPlugin(ctx) {
       ];
       try {
         await execFileAsync3("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true, encoding: "buffer" });
-      } catch (err) {
+      } catch (err2) {
         if (prebuiltDll) {
           builtDll = prebuiltDll;
           usedPrebuilt = true;
@@ -10260,7 +10267,7 @@ async function installAutoCadPlugin(ctx) {
             id: "autocad",
             installedPaths: [],
             restartRequired: false,
-            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${summarizeDotnetBuildError(err)}`
+            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${summarizeDotnetBuildError(err2)}`
           };
         }
       }
@@ -10386,13 +10393,13 @@ async function installInAppPlugin(id, ctx) {
           message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u5355\u72EC\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
         };
     }
-  } catch (err) {
+  } catch (err2) {
     return {
       ok: false,
       id,
       installedPaths: [],
       restartRequired: false,
-      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u81EA\u52A8\u90E8\u7F72\u8DF3\u8FC7\uFF08\u6743\u9650\u6216\u6587\u4EF6\u5360\u7528\u53D7\u9650\uFF0C\u4E0D\u5F71\u54CD MCP \u670D\u52A1\u63A5\u5165\uFF09\uFF1A${err instanceof Error ? err.message : String(err)}`
+      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u81EA\u52A8\u90E8\u7F72\u8DF3\u8FC7\uFF08\u6743\u9650\u6216\u6587\u4EF6\u5360\u7528\u53D7\u9650\uFF0C\u4E0D\u5F71\u54CD MCP \u670D\u52A1\u63A5\u5165\uFF09\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
     };
   }
 }
@@ -10418,13 +10425,13 @@ async function uninstallInAppPlugin(id, ctx = {}) {
           message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u6E05\u7406\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
         };
     }
-  } catch (err) {
+  } catch (err2) {
     return {
       ok: false,
       id,
       installedPaths: [],
       restartRequired: false,
-      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u6E05\u7406\u8DF3\u8FC7\uFF1A${err instanceof Error ? err.message : String(err)}`
+      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u6E05\u7406\u8DF3\u8FC7\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
     };
   }
 }
@@ -10444,11 +10451,11 @@ function resolveChatGptConfigTomlPath() {
     return join9(codexHome, "config.toml");
   return join9(homedir2(), ".codex", "config.toml");
 }
-function tomlLiteralString(value) {
-  if (!value.includes("'") && !value.includes("\n") && !value.includes("\r")) {
-    return `'${value}'`;
+function tomlLiteralString(value2) {
+  if (!value2.includes("'") && !value2.includes("\n") && !value2.includes("\r")) {
+    return `'${value2}'`;
   }
-  return JSON.stringify(value);
+  return JSON.stringify(value2);
 }
 function tomlKey(key) {
   return /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key);
@@ -11159,8 +11166,8 @@ function resolveDshHomeDir() {
 function resolveDshProfilePatchPath(profile = "desktop") {
   return join11(resolveDshHomeDir(), "profiles", profile, "cordis.patch.yml");
 }
-function yamlQuote(value) {
-  return JSON.stringify(value);
+function yamlQuote(value2) {
+  return JSON.stringify(value2);
 }
 function yamlKey(key) {
   return /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key);
@@ -11170,11 +11177,11 @@ function sanitizeStringArray(values) {
     return [];
   return values.filter((item) => typeof item === "string");
 }
-function sanitizeStringRecord(record) {
-  if (!record || typeof record !== "object")
+function sanitizeStringRecord(record2) {
+  if (!record2 || typeof record2 !== "object")
     return [];
   const out = [];
-  for (const [k, v] of Object.entries(record)) {
+  for (const [k, v] of Object.entries(record2)) {
     if (k.trim() && typeof v === "string") {
       out.push([k, v]);
     }
@@ -11809,11 +11816,11 @@ var AGENT_HOST_SPECS = {
     resolveDetectDirs: () => [dirname14(resolveTraeMcpJsonPath())]
   }
 };
-function isAgentHostId(value) {
-  return ALL_AGENT_HOSTS.includes(value);
+function isAgentHostId(value2) {
+  return ALL_AGENT_HOSTS.includes(value2);
 }
-function isPlainRecord(value) {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+function isPlainRecord(value2) {
+  return Boolean(value2) && typeof value2 === "object" && !Array.isArray(value2);
 }
 function formatJsonMcpEntry(server, options = {}) {
   const isHttp = server.transport === "http" || !server.command && Boolean(server.url);
@@ -11845,9 +11852,9 @@ function upsertJsonMcpConfig(existingContent, servers, options = {}) {
     let parsed;
     try {
       parsed = JSON.parse(trimmed);
-    } catch (err) {
+    } catch (err2) {
       const target = options.configPathForError ? ` (${options.configPathForError})` : "";
-      const reason = err instanceof Error ? err.message : String(err);
+      const reason = err2 instanceof Error ? err2.message : String(err2);
       throw new Error(`Existing MCP JSON file${target} contains invalid JSON and was not overwritten: ${reason}`);
     }
     if (!isPlainRecord(parsed)) {
@@ -12479,8 +12486,8 @@ ${res.error?.message ?? ""}`.trim();
       ...isWindowsAppControlBlocked(combined) ? { appControlBlocked: true } : {},
       detail: lastLine.slice(0, 260)
     };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     return {
       ok: false,
       ...isWindowsAppControlBlocked(msg) ? { appControlBlocked: true } : {},
@@ -12528,8 +12535,8 @@ ${res.error?.message ?? ""}`.trim();
     if (maxMinor !== void 0 && (major > 3 || major === 3 && minor > maxMinor))
       return { ok: false };
     return { ok: true, executable, version, major, minor };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     return {
       ok: false,
       ...isWindowsAppControlBlocked(msg) ? { appControlBlocked: true } : {},
@@ -12714,9 +12721,9 @@ ${res.stderr ?? ""}`);
       status: res.status,
       detail: parts.join(", ") || "\u65E0\u7248\u672C\u8F93\u51FA"
     };
-  } catch (err) {
-    const errCode = err?.code;
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const errCode = err2?.code;
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     return {
       ok: false,
       output: "",
@@ -12926,7 +12933,7 @@ async function detectStaleLocalProxy(env = process.env) {
 }
 function buildRuntimeSubprocessEnv(options) {
   const env = { ...options.baseEnv ?? process.env };
-  const sep = process.platform === "win32" ? ";" : ":";
+  const sep2 = process.platform === "win32" ? ";" : ":";
   const prependDirs = [
     resolveManagedUvDir(options.homeDir),
     resolveManagedPythonDir(options.homeDir),
@@ -12935,10 +12942,10 @@ function buildRuntimeSubprocessEnv(options) {
   if (prependDirs.length > 0) {
     const pathKey = Object.keys(env).find((k) => k.toLowerCase() === "path") ?? "PATH";
     const currentPath = env[pathKey] ?? "";
-    const existingParts = currentPath.split(sep).filter(Boolean);
+    const existingParts = currentPath.split(sep2).filter(Boolean);
     const missing = prependDirs.filter((d) => !existingParts.some((p) => p.toLowerCase() === d.toLowerCase()));
     if (missing.length > 0) {
-      env[pathKey] = [...missing, ...existingParts].join(sep);
+      env[pathKey] = [...missing, ...existingParts].join(sep2);
     }
   }
   if (options.stripStaleProxy) {
@@ -12996,14 +13003,14 @@ function selectLatestUvWheelFromSimpleHtml(html, baseUrl, platformTag) {
     const rawHref = m[1];
     const version = m[2];
     const tags = m[3];
-    const sha256 = m[4];
+    const sha2562 = m[4];
     if (!rawHref || !version || !tags)
       continue;
     if (!tags.toLowerCase().includes(platformTag.toLowerCase()))
       continue;
     try {
       const resolvedUrl = new URL(rawHref, baseUrl).toString();
-      matches.push({ version, url: resolvedUrl, ...sha256 ? { sha256 } : {} });
+      matches.push({ version, url: resolvedUrl, ...sha2562 ? { sha256: sha2562 } : {} });
     } catch {
     }
   }
@@ -13118,8 +13125,8 @@ ${res.error?.message ?? ""}`.trim();
         return;
       }
       resolvePromise({ ok: false, detail: "pip \u5B89\u88C5 uv \u540E\u672A\u5B9A\u4F4D\u5230 uv \u53EF\u6267\u884C\u6587\u4EF6" });
-    } catch (err) {
-      resolvePromise({ ok: false, detail: err instanceof Error ? err.message : String(err) });
+    } catch (err2) {
+      resolvePromise({ ok: false, detail: err2 instanceof Error ? err2.message : String(err2) });
     }
   });
 }
@@ -13291,10 +13298,10 @@ function installManagedUv(homeDir, options = {}) {
           attempts,
           message: fallbackUsed ? `\u5DF2\u81EA\u52A8\u5207\u6362\u5907\u7528\u6E90\uFF08${dlHost}\uFF09\u5E76\u5B8C\u6210\u72EC\u7ACB\u6258\u7BA1 ${verify2.output} \u5B89\u88C5\uFF08\u76EE\u5F55\uFF1A${targetDir}\uFF0C\u5DF2\u542F\u7528\u6E05\u534E PyPI \u52A0\u901F\u6E90\uFF09\u3002` : `\u5DF2\u81EA\u52A8\u5B89\u88C5\u72EC\u7ACB\u6258\u7BA1 ${verify2.output}\uFF08\u76EE\u5F55\uFF1A${targetDir}\uFF0C\u5E76\u5DF2\u81EA\u52A8\u542F\u7528\u6E05\u534E PyPI \u52A0\u901F\u6E90\uFF09\u3002`
         };
-      } catch (err) {
+      } catch (err2) {
         await rm(stagingDir, { recursive: true, force: true }).catch(() => {
         });
-        const errMsg = err instanceof Error ? err.message : String(err);
+        const errMsg = err2 instanceof Error ? err2.message : String(err2);
         attempts.push({ channel: ch.channel, kind: ch.kind, url: ch.url, ok: false, durationMs: Date.now() - startedAt, error: errMsg });
         options.onProgress?.(`\u901A\u9053 ${ch.channel} \u5931\u8D25\uFF08${errMsg.slice(0, 80)}\uFF09\uFF0C\u81EA\u52A8\u5207\u6362\u4E0B\u4E00\u5907\u7528\u6E90...`);
       }
@@ -13407,14 +13414,14 @@ function installManagedUv(homeDir, options = {}) {
             durationMs: Date.now() - startedAt,
             error: verifyInPlace.detail ?? "pip \u5B89\u88C5\u540E\u7684 uv \u6821\u9A8C\u5931\u8D25"
           });
-        } catch (err) {
+        } catch (err2) {
           attempts.push({
             channel,
             kind: "pip-fallback",
             url: mirrorUrl,
             ok: false,
             durationMs: Date.now() - startedAt,
-            error: err instanceof Error ? err.message : String(err)
+            error: err2 instanceof Error ? err2.message : String(err2)
           });
         }
       }
@@ -13526,13 +13533,13 @@ function installManagedPython(homeDir, options = {}) {
         mirrorUsed: "registry.npmmirror.com",
         message: `\u5DF2\u81EA\u52A8\u5B89\u88C5\u72EC\u7ACB\u6258\u7BA1 Python ${verify2.version}\uFF08\u76EE\u5F55\uFF1A${targetDir}\uFF0C\u514D\u7BA1\u7406\u5458\u6743\u9650\u3001\u4E0D\u4FEE\u6539\u7CFB\u7EDF\u73AF\u5883\u53D8\u91CF\uFF09\u3002`
       };
-    } catch (err) {
+    } catch (err2) {
       await rm(stagingDir, { recursive: true, force: true }).catch(() => {
       });
       return {
         ok: false,
         target: "python",
-        message: `\u81EA\u52A8\u5B89\u88C5\u6258\u7BA1 Python 3.12 \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`
+        message: `\u81EA\u52A8\u5B89\u88C5\u6258\u7BA1 Python 3.12 \u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
       };
     }
   });
@@ -13636,13 +13643,13 @@ function installManagedNode(homeDir, options = {}) {
         mirrorUsed: "registry.npmmirror.com",
         message: `\u5DF2\u81EA\u52A8\u5B89\u88C5\u72EC\u7ACB\u6258\u7BA1 Node.js ${verify2.output}\uFF08\u542B npm / npx\uFF0C\u5E76\u5DF2\u9ED8\u8BA4\u914D\u7F6E\u963F\u91CC\u4E91\u955C\u50CF\u6E90\uFF09\u3002`
       };
-    } catch (err) {
+    } catch (err2) {
       await rm(stagingDir, { recursive: true, force: true }).catch(() => {
       });
       return {
         ok: false,
         target: "node",
-        message: `\u81EA\u52A8\u5B89\u88C5\u6258\u7BA1 Node.js 22 \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`
+        message: `\u81EA\u52A8\u5B89\u88C5\u6258\u7BA1 Node.js 22 \u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
       };
     }
   });
@@ -13766,13 +13773,13 @@ async function readAllPythonSources(dir) {
   return out;
 }
 function runSubprocess(argv, cwd, timeoutMs, signal, env) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const [cmd, ...args] = argv;
     if (!cmd) {
-      resolve11({ ok: false, notFound: true, diagnostic: "Empty command." });
+      resolve12({ ok: false, notFound: true, diagnostic: "Empty command." });
       return;
     }
-    const child = spawn3(cmd, args, {
+    const child2 = spawn3(cmd, args, {
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
@@ -13782,11 +13789,11 @@ function runSubprocess(argv, cwd, timeoutMs, signal, env) {
     let stdout = "";
     let stderr = "";
     const maxBytes = 64 * 1024;
-    child.stdout?.on("data", (c) => {
+    child2.stdout?.on("data", (c) => {
       if (stdout.length < maxBytes)
         stdout += c.toString("utf8").slice(0, maxBytes - stdout.length);
     });
-    child.stderr?.on("data", (c) => {
+    child2.stderr?.on("data", (c) => {
       if (stderr.length < maxBytes)
         stderr += c.toString("utf8").slice(0, maxBytes - stderr.length);
     });
@@ -13797,11 +13804,11 @@ function runSubprocess(argv, cwd, timeoutMs, signal, env) {
       settled = true;
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
-      resolve11(res);
+      resolve12(res);
     };
     const onAbort = () => {
       try {
-        child.kill("SIGTERM");
+        child2.kill("SIGTERM");
       } catch {
       }
       finish({ ok: false, notFound: false, diagnostic: "Operation cancelled." });
@@ -13809,21 +13816,21 @@ function runSubprocess(argv, cwd, timeoutMs, signal, env) {
     signal?.addEventListener("abort", onAbort, { once: true });
     const timer = setTimeout(() => {
       try {
-        child.kill("SIGTERM");
+        child2.kill("SIGTERM");
       } catch {
       }
       finish({ ok: false, notFound: false, diagnostic: `Command timed out after ${timeoutMs}ms: ${argv.join(" ")}` });
     }, timeoutMs);
     timer.unref();
-    child.once("error", (err) => {
-      const code = Reflect.get(Object(err), "code");
+    child2.once("error", (err2) => {
+      const code = Reflect.get(Object(err2), "code");
       finish({
         ok: false,
         notFound: code === "ENOENT",
-        diagnostic: err instanceof Error ? err.message : String(err)
+        diagnostic: err2 instanceof Error ? err2.message : String(err2)
       });
     });
-    child.once("close", (code) => {
+    child2.once("close", (code) => {
       const output = stderr.trim() || stdout.trim();
       finish({
         ok: code === 0,
@@ -13924,8 +13931,8 @@ function verifyBridgeManifest(dir, manifestRelPath) {
   let parsed;
   try {
     parsed = JSON.parse(readFileSync13(manifestPath, "utf8"));
-  } catch (err) {
-    return { ok: false, detail: `Invalid ${manifestRelPath}: ${err instanceof Error ? err.message : String(err)}` };
+  } catch (err2) {
+    return { ok: false, detail: `Invalid ${manifestRelPath}: ${err2 instanceof Error ? err2.message : String(err2)}` };
   }
   if (parsed.sha256 && typeof parsed.sha256 === "object" && !Array.isArray(parsed.sha256)) {
     for (const [fileName, expected] of Object.entries(parsed.sha256)) {
@@ -13977,10 +13984,10 @@ async function replaceDirectoryResilient(srcDir, dstDir, moveSource = false) {
       await cp(srcDir, dstDir, { recursive: true, force: true });
     }
     return;
-  } catch (err) {
-    const code = err?.code;
+  } catch (err2) {
+    const code = err2?.code;
     if (code !== "EBUSY" && code !== "EPERM" && code !== "EACCES" && code !== "ENOTEMPTY") {
-      throw err;
+      throw err2;
     }
     await mkdir3(dstDir, { recursive: true });
     await cp(srcDir, dstDir, { recursive: true, force: true });
@@ -14205,9 +14212,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     }
     return {};
   }
-  saveRecord(record) {
+  saveRecord(record2) {
     const current = this.readRegistry();
-    current[record.id] = record;
+    current[record2.id] = record2;
     mkdirSync12(dirname16(this.registryPath), { recursive: true });
     writeFileSync11(this.registryPath, `${JSON.stringify(current, null, 2)}
 `, "utf8");
@@ -14228,8 +14235,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       throw new Error(`Unknown software adapter: ${id}`);
     const app = await detectSoftwareExecutable(id, this.getExecutablePath(id));
     const registry = this.readRegistry();
-    const record = registry[id];
-    const provisioned = Boolean(record && existsSync15(record.command));
+    const record2 = registry[id];
+    const provisioned = Boolean(record2 && existsSync15(record2.command));
     let hostServers = null;
     if (preloadedHostServers !== void 0) {
       hostServers = preloadedHostServers;
@@ -14272,24 +14279,24 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       args: matched.args,
       cwd: matched.cwd ?? process.cwd(),
       env: matched.env
-    } : provisioned && record ? { command: record.command, args: record.args, cwd: record.cwd, env: record.env } : void 0;
+    } : provisioned && record2 ? { command: record2.command, args: record2.args, cwd: record2.cwd, env: record2.env } : void 0;
     const cachedProbe = launch ? this.readProbeCache()[id] : void 0;
     const cacheValid = Boolean(launch && cachedProbe && cachedProbe.signature === _ConnectorProvisioner.launchSignature(launch));
-    const recordMatchesLaunch = Boolean(provisioned && record && (!matched || matched.command === record.command));
-    const toolNames = cacheValid && cachedProbe ? cachedProbe.toolNames : recordMatchesLaunch && record ? record.toolNames : [];
-    const toolCount = cacheValid && cachedProbe ? cachedProbe.toolCount : recordMatchesLaunch && record ? record.toolCount : 0;
+    const recordMatchesLaunch = Boolean(provisioned && record2 && (!matched || matched.command === record2.command));
+    const toolNames = cacheValid && cachedProbe ? cachedProbe.toolNames : recordMatchesLaunch && record2 ? record2.toolNames : [];
+    const toolCount = cacheValid && cachedProbe ? cachedProbe.toolCount : recordMatchesLaunch && record2 ? record2.toolCount : 0;
     const effectiveBridgePort = spec.bridgePort ?? (matched?.transport === "http" ? parseLoopbackHttpPort(matched.url) : void 0);
     const bridgeReady = effectiveBridgePort ? await probeTcpPort(effectiveBridgePort) : null;
     const bridgeDetail = effectiveBridgePort ? `127.0.0.1:${effectiveBridgePort} TCP ${bridgeReady ? "open" : "unreachable"}` : matched?.transport === "http" && matched.url ? matched.url : "not-required";
-    const sourceVersion = (recordMatchesLaunch && record?.sourceVersion) ?? (recordMatchesLaunch && record?.sourceDir ? readSourcePackageVersion(record.sourceDir, spec) : void 0) ?? (matched?.cwd ? readSourcePackageVersion(matched.cwd, spec) : void 0);
+    const sourceVersion = (recordMatchesLaunch && record2?.sourceVersion) ?? (recordMatchesLaunch && record2?.sourceDir ? readSourcePackageVersion(record2.sourceDir, spec) : void 0) ?? (matched?.cwd ? readSourcePackageVersion(matched.cwd, spec) : void 0);
     const inAppStatus = hasManagedInAppPlugin(id) ? inspectInAppPlugin(id, {
-      sourceDir: record?.sourceDir ?? matched?.cwd,
+      sourceDir: record2?.sourceDir ?? matched?.cwd,
       discoveredExecutable: app.installed && isAbsolute6(app.detail) ? app.detail : void 0
     }) : void 0;
     const setupChecklist = id === "creo" ? inspectCreoPrerequisites({
       homeDir: this.config.homeDir,
       creoExecutable: app.installed && isAbsolute6(app.detail) ? app.detail : void 0,
-      sourceDir: record?.sourceDir ?? matched?.cwd,
+      sourceDir: record2?.sourceDir ?? matched?.cwd,
       hubRoots: this.config.hubRoots,
       bridgeReady,
       port: effectiveBridgePort ?? CREOSON_DEFAULT_PORT
@@ -14403,8 +14410,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       return { ok: false, id, installedPaths: [], restartRequired: false, message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u5355\u72EC\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002` };
     }
     const spec = adapterById(id);
-    const record = this.readRegistry()[id];
-    let sourceDir = record?.sourceDir;
+    const record2 = this.readRegistry()[id];
+    let sourceDir = record2?.sourceDir;
     const needsSourceRefresh = !sourceDir || !existsSync15(sourceDir) || Boolean(spec?.source && (!sourceVersionSatisfies(readSourcePackageVersion(sourceDir, spec), spec.source.minSourceVersion) || !sourceFilesSatisfied(sourceDir, spec.source.requiredSourceFiles)));
     let sourceResolveErr;
     if (needsSourceRefresh && spec) {
@@ -14424,7 +14431,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       };
     }
     const detected = await detectSoftwareExecutable(id, this.getExecutablePath(id));
-    const runtimeConfigPath = spec?.requiresBridgeTokenConfig ? ensureAdsBridgeConfig(record?.runtimeDir ?? join15(this.runtimesDir, id), this.config.homeDir) : void 0;
+    const runtimeConfigPath = spec?.requiresBridgeTokenConfig ? ensureAdsBridgeConfig(record2?.runtimeDir ?? join15(this.runtimesDir, id), this.config.homeDir) : void 0;
     return installInAppPlugin(id, {
       sourceDir,
       discoveredExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
@@ -14435,8 +14442,8 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (!hasManagedInAppPlugin(id)) {
       return { ok: true, id, installedPaths: [], restartRequired: false, message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u6E05\u7406\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002` };
     }
-    const record = this.readRegistry()[id];
-    return uninstallInAppPlugin(id, { sourceDir: record?.sourceDir });
+    const record2 = this.readRegistry()[id];
+    return uninstallInAppPlugin(id, { sourceDir: record2?.sourceDir });
   }
   async setup(id, options = {}) {
     const spec = adapterById(id);
@@ -14600,7 +14607,7 @@ ${probe.stderr ?? ""}`;
       };
     }
     options.onStage?.("save");
-    const record = {
+    const record2 = {
       id,
       command: launch.command,
       args: launch.args,
@@ -14614,11 +14621,11 @@ ${probe.stderr ?? ""}`;
       toolNames: probe.toolNames,
       updatedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
-    this.saveRecord(record);
+    this.saveRecord(record2);
     return {
       ok: true,
       id,
-      record,
+      record: record2,
       probe,
       ...bridgeResult ? { bridgeResult } : {},
       ...inAppPluginResult ? { inAppPluginResult } : {}
@@ -14630,6 +14637,37 @@ ${probe.stderr ?? ""}`;
       return { ok: false, detail: `${spec.title} does not have an automated MCP source package yet.` };
     }
     const minVersion = source.minSourceVersion;
+    if (this.config.bundledMcpDir) {
+      const bundledSource = join15(this.config.bundledMcpDir, spec.source.bundledDir);
+      const checked = validateSourceDir(bundledSource, spec);
+      if (checked.checkOk) {
+        const bundledVersion = readSourcePackageVersion(bundledSource, spec);
+        if (sourceVersionSatisfies(bundledVersion, minVersion) && sourceFilesSatisfied(bundledSource, source.requiredSourceFiles)) {
+          const writableCopy = join15(this.sourcesDir, "bundled", spec.id);
+          const existingCheck = existsSync15(writableCopy) ? validateSourceDir(writableCopy, spec) : void 0;
+          const existingVersion = existingCheck?.checkOk ? readSourcePackageVersion(writableCopy, spec) : void 0;
+          const existingManifestOk = existingCheck?.checkOk ? verifyBridgeManifest(writableCopy, source.bridgeManifestFile).ok : false;
+          const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || !existingManifestOk || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
+          if (needsCopy) {
+            await replaceDirectoryResilient(bundledSource, writableCopy, false);
+          }
+          const copiedCheck = validateSourceDir(writableCopy, spec);
+          const manifestCheck = verifyBridgeManifest(writableCopy, source.bridgeManifestFile);
+          if (!manifestCheck.ok) {
+            return { ok: false, detail: manifestCheck.detail ?? "Bridge integrity verification failed." };
+          }
+          const sourceVersion = readSourcePackageVersion(writableCopy, spec);
+          return {
+            ok: true,
+            sourceDir: writableCopy,
+            sourceOrigin: "bundled",
+            ...sourceVersion ? { sourceVersion } : {},
+            launchArgs: copiedCheck.launchArgs,
+            ...copiedCheck.pythonPath ? { pythonPath: copiedCheck.pythonPath } : {}
+          };
+        }
+      }
+    }
     const repoNames = [source.repo, ...source.localRepoAliases ?? []];
     for (const root of this.config.hubRoots) {
       const candidates = [
@@ -14638,49 +14676,23 @@ ${probe.stderr ?? ""}`;
       ];
       for (const candidate of candidates) {
         const checked = validateSourceDir(candidate, spec);
-        if (checked.checkOk) {
-          const manifestCheck = verifyBridgeManifest(candidate, source.bridgeManifestFile);
-          if (!manifestCheck.ok) {
-            return { ok: false, detail: manifestCheck.detail ?? "Bridge integrity verification failed." };
-          }
-          const sourceVersion = readSourcePackageVersion(candidate, spec);
-          return {
-            ok: true,
-            sourceDir: candidate,
-            sourceOrigin: "local",
-            ...sourceVersion ? { sourceVersion } : {},
-            launchArgs: checked.launchArgs,
-            ...checked.pythonPath ? { pythonPath: checked.pythonPath } : {}
-          };
+        if (!checked.checkOk)
+          continue;
+        const sourceVersion = readSourcePackageVersion(candidate, spec);
+        if (!sourceVersionSatisfies(sourceVersion, minVersion) || !sourceFilesSatisfied(candidate, source.requiredSourceFiles)) {
+          continue;
         }
-      }
-    }
-    if (this.config.bundledMcpDir) {
-      const bundledSource = join15(this.config.bundledMcpDir, spec.source.bundledDir);
-      const checked = validateSourceDir(bundledSource, spec);
-      if (checked.checkOk) {
-        const bundledVersion = readSourcePackageVersion(bundledSource, spec);
-        const writableCopy = join15(this.sourcesDir, "bundled", spec.id);
-        const existingCheck = existsSync15(writableCopy) ? validateSourceDir(writableCopy, spec) : void 0;
-        const existingVersion = existingCheck?.checkOk ? readSourcePackageVersion(writableCopy, spec) : void 0;
-        const existingManifestOk = existingCheck?.checkOk ? verifyBridgeManifest(writableCopy, source.bridgeManifestFile).ok : false;
-        const needsCopy = !existingCheck?.checkOk || forceRefresh || !sourceVersionSatisfies(existingVersion, minVersion) || !sourceFilesSatisfied(writableCopy, source.requiredSourceFiles) || !existingManifestOk || Boolean(bundledVersion && (!existingVersion || compareSemver(bundledVersion, existingVersion) > 0));
-        if (needsCopy) {
-          await replaceDirectoryResilient(bundledSource, writableCopy, false);
-        }
-        const copiedCheck = validateSourceDir(writableCopy, spec);
-        const manifestCheck = verifyBridgeManifest(writableCopy, source.bridgeManifestFile);
+        const manifestCheck = verifyBridgeManifest(candidate, source.bridgeManifestFile);
         if (!manifestCheck.ok) {
           return { ok: false, detail: manifestCheck.detail ?? "Bridge integrity verification failed." };
         }
-        const sourceVersion = readSourcePackageVersion(writableCopy, spec);
         return {
           ok: true,
-          sourceDir: writableCopy,
-          sourceOrigin: "bundled",
+          sourceDir: candidate,
+          sourceOrigin: "local",
           ...sourceVersion ? { sourceVersion } : {},
-          launchArgs: copiedCheck.launchArgs,
-          ...copiedCheck.pythonPath ? { pythonPath: copiedCheck.pythonPath } : {}
+          launchArgs: checked.launchArgs,
+          ...checked.pythonPath ? { pythonPath: checked.pythonPath } : {}
         };
       }
     }
@@ -14785,7 +14797,7 @@ ${probe.stderr ?? ""}`;
       const summary = errors[errors.length - 1] ?? "fetch failed";
       const detail = candidateUrls.length > 1 ? `\u4ECE GitHub \u62C9\u53D6 ${spec.source.repo} \u6E90\u7801\u5931\u8D25\uFF08\u5DF2\u81EA\u52A8\u5C1D\u8BD5\u76EE\u5F55\u76F4\u62C9\u3001\u7CFB\u7EDF\u4EE3\u7406\u4E0E\u56FD\u5185\u52A0\u901F\u955C\u50CF\uFF09\uFF1A${summary}\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u6216\u7CFB\u7EDF\u4EE3\u7406\u8BBE\u7F6E\u540E\u91CD\u8BD5\u3002` : summary;
       return { ok: false, detail };
-    } catch (err) {
+    } catch (err2) {
       await rm2(stagingDir, { recursive: true, force: true });
       if (forceRefresh && cacheSatisfiesMinimum) {
         return {
@@ -14797,7 +14809,7 @@ ${probe.stderr ?? ""}`;
           ...cachedCheck.pythonPath ? { pythonPath: cachedCheck.pythonPath } : {}
         };
       }
-      return { ok: false, detail: err instanceof Error ? err.message : String(err) };
+      return { ok: false, detail: err2 instanceof Error ? err2.message : String(err2) };
     }
   }
   async provisionRuntime(spec, sourceDir, signal) {
@@ -15128,9 +15140,9 @@ function decodeProcessOutput2(raw) {
     }
   }
 }
-function summarizeArchiveSubprocessError(err) {
-  if (err && typeof err === "object") {
-    const e = err;
+function summarizeArchiveSubprocessError(err2) {
+  if (err2 && typeof err2 === "object") {
+    const e = err2;
     const combined = `${decodeProcessOutput2(e.stderr)}
 ${decodeProcessOutput2(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((s) => s && !/^(?:CategoryInfo|FullyQualifiedErrorId|所在位置|\+|~)/iu.test(s));
     if (combined.length > 0)
@@ -15140,7 +15152,7 @@ ${decodeProcessOutput2(e.stdout)}`.split(/\r?\n/u).map((s) => s.trim()).filter((
       return firstLine3.replace(/powershell\.exe\s+.*$/i, "powershell download failed").slice(0, 220);
     }
   }
-  return String(err).slice(0, 220);
+  return String(err2).slice(0, 220);
 }
 function isLoopbackUrl(url) {
   try {
@@ -15319,8 +15331,8 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
           return;
         }
         throw new Error("Downloaded archive is unexpectedly small or empty.");
-      } catch (err) {
-        errors.push(`curl-proxy(${proxyUrl}): ${summarizeArchiveSubprocessError(err)}`);
+      } catch (err2) {
+        errors.push(`curl-proxy(${proxyUrl}): ${summarizeArchiveSubprocessError(err2)}`);
         await cleanupTmp();
         await rm2(stagingDir, { recursive: true, force: true });
         await mkdir3(stagingDir, { recursive: true });
@@ -15337,8 +15349,8 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
         signal
       });
       return;
-    } catch (err) {
-      errors.push(`direct: ${summarizeArchiveSubprocessError(err)}`);
+    } catch (err2) {
+      errors.push(`direct: ${summarizeArchiveSubprocessError(err2)}`);
       await rm2(stagingDir, { recursive: true, force: true });
       await mkdir3(stagingDir, { recursive: true });
     }
@@ -15370,8 +15382,8 @@ async function downloadAndExtractSourceArchive(url, repoSubpath, stagingDir, tim
           return;
         }
         throw new Error("Downloaded archive is unexpectedly small or empty.");
-      } catch (err) {
-        errors.push(`wininet: ${summarizeArchiveSubprocessError(err)}`);
+      } catch (err2) {
+        errors.push(`wininet: ${summarizeArchiveSubprocessError(err2)}`);
       }
     }
     throw new Error(errors.join("; ") || `Failed to download ${url}`);
@@ -15570,14 +15582,14 @@ function firstLine2(text) {
   return text.split(/\r?\n/u).map((s) => s.trim()).find(Boolean) ?? "";
 }
 function probeTcpPort2(host, port, timeoutMs = 600) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     let settled = false;
     const finish = (ok) => {
       if (settled)
         return;
       settled = true;
       socket.destroy();
-      resolve11(ok);
+      resolve12(ok);
     };
     const socket = createConnection4({ host, port });
     socket.setTimeout(timeoutMs);
@@ -15594,12 +15606,12 @@ async function probeHttpUrl(url, timeoutMs = 2600) {
     const res = await fetch(url, { method: "HEAD", signal: ac.signal, redirect: "follow" });
     clearTimeout(timer);
     return { ok: res.status >= 200 && res.status < 500, status: res.status, latencyMs: Date.now() - started };
-  } catch (err) {
+  } catch (err2) {
     clearTimeout(timer);
     return {
       ok: false,
       latencyMs: Date.now() - started,
-      error: err instanceof Error ? err.message : String(err)
+      error: err2 instanceof Error ? err2.message : String(err2)
     };
   }
 }
@@ -15990,8 +16002,8 @@ default = true
         writeFileSync12(uvTomlPath, `${existing.trimEnd()}${existing.trim() ? "\n" : ""}${block.trimStart()}`, "utf8");
       }
       return { ok: true, message: `\u5DF2\u5C06\u6E05\u534E PyPI \u955C\u50CF\u5199\u5165 ${uvTomlPath}` };
-    } catch (err) {
-      return { ok: false, message: `\u5199\u5165 uv.toml \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}` };
+    } catch (err2) {
+      return { ok: false, message: `\u5199\u5165 uv.toml \u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}` };
     }
   }
   if (action === "clean_dsh_static_conflicts") {
@@ -16260,10 +16272,10 @@ var BUILTIN_SKILL_EXAMPLES = {
 };
 function resolveSkillExamplePrompts(name, frontmatter) {
   const builtin = BUILTIN_SKILL_EXAMPLES[name.trim().toLowerCase()];
-  const zh = frontmatter?.examplePromptZh || builtin?.examplePromptZh;
+  const zh2 = frontmatter?.examplePromptZh || builtin?.examplePromptZh;
   const en = frontmatter?.examplePromptEn || builtin?.examplePromptEn;
   return {
-    ...zh ? { examplePromptZh: zh } : {},
+    ...zh2 ? { examplePromptZh: zh2 } : {},
     ...en ? { examplePromptEn: en } : {}
   };
 }
@@ -16327,8 +16339,8 @@ function unquoteYamlScalar(raw) {
   }
   return trimmed;
 }
-function quoteYamlScalar(value) {
-  const singleLine = value.replace(/\r?\n/g, " ").trim();
+function quoteYamlScalar(value2) {
+  const singleLine = value2.replace(/\r?\n/g, " ").trim();
   if (/^[A-Za-z0-9_.\-\u4e00-\u9fff ]+$/.test(singleLine) && !/^(?:true|false|null|~|\d)/i.test(singleLine)) {
     return singleLine;
   }
@@ -16704,6 +16716,266 @@ import { cpSync as cpSync3, existsSync as existsSync18, lstatSync, mkdirSync as 
 import { tmpdir } from "node:os";
 import { dirname as dirname18, join as join18, relative as relative3, resolve as resolve8 } from "node:path";
 import { Readable as Readable3 } from "node:stream";
+
+// packages/core/dist/changelog.js
+function normalizeVersionTag(raw) {
+  if (!raw || typeof raw !== "string")
+    return "";
+  return raw.trim().replace(/^v/iu, "");
+}
+var RELEASE_CHANGELOGS = [
+  {
+    version: "1.8.1",
+    date: "2026-04-20",
+    headlineZh: "Creo \u6DF1\u5EA6\u95ED\u6E90 v1.0.0\uFF08200 \u5DE5\u5177\uFF09\xB7 \u7EDF\u4E00\u79BB\u7EBF\u5DE5\u7A0B\u89C6\u56FE\u5668 \xB7 \u65B0\u7248\u66F4\u65B0\u63D0\u793A",
+    headlineEn: "Creo Pro v1.0.0 (200 Tools) \xB7 Unified Offline Engineering Viewer \xB7 What\u2019s New Prompt",
+    summaryZh: "\u672C\u6B21\u66F4\u65B0\u5E26\u6765 Creo Parametric 200 \u5DE5\u5177\u5168\u94FE\u8DEF\u95ED\u6E90\u80FD\u529B\uFF08\u5DF2\u5728 Creo 13.4 \u5B9E\u673A\u901A\u8FC7\uFF09\u3001\u96F6\u5916\u7F51\u4F9D\u8D56\u7684 CAD/CAE/EDA/EM \u7EDF\u4E00\u79BB\u7EBF\u89C6\u56FE\u5668\uFF0C\u4EE5\u53CA\u5168\u65B0\u5347\u7EA7\u540E\u66F4\u65B0\u5185\u5BB9\u81EA\u52A8\u63D0\u793A\u529F\u80FD\u3002",
+    summaryEn: "Introduces 200 closed-source Creo Parametric tools (live-verified on Creo 13.4), a zero-CDN offline CAD/CAE/EDA/EM Viewer, and automatic post-update What\u2019s New release highlights.",
+    highlights: [
+      {
+        tagZh: "Creo \u6DF1\u5EA6\u95ED\u6E90",
+        tagEn: "Creo Pro",
+        tone: "accent",
+        titleZh: "Creo Parametric v1.0.0 \u5347\u7EA7\u81F3 200 \u5DE5\u5177\uFF08Creo 13.4 \u5B9E\u673A\u9A8C\u8BC1\uFF09",
+        titleEn: "Creo Parametric v1.0.0 with 200 Tools (Live-Verified on Creo 13.4)",
+        detailZh: "\u5185\u7F6E 8 \u4E2A Pro/TOOLKIT \u539F\u751F C \u6A21\u5757\uFF08\u514D\u5916\u7F51\u62C9\u53D6\uFF09\uFF1A\u5347\u7EA7 2D \u8349\u7ED8\u5668\u4E0E\u62BD\u58F3/\u62D4\u6A21/\u7B4B/\u626B\u63CF/\u653E\u6837/\u653B\u4E1D\u5B54\uFF1B\u65B0\u589E\u4F01\u4E1A\u6A21\u677F\u56FD\u6807\u51FA\u56FE Pro\u30013D DFM \u5BA1\u56FE\uFF08\u58C1\u539A/\u62D4\u6A21/\u5E72\u6D89\uFF09\u4E0E FAI \u9996\u4EF6\u68C0\u9A8C\u6C14\u6CE1\u56FE + Excel \u8868\uFF1B\u652F\u6301 DXF/\u77E2\u91CF PDF \u4E00\u952E\u7FFB\u6A21 3D \u95ED\u73AF\u6821\u9A8C\uFF0C\u4EE5\u53CA\u6709\u673A NURBS \u66F2\u9762\u3001\u5851\u80F6 BOSS/\u6B62\u53E3/\u5361\u6263\u5B8F\u3001FMX \u65E0\u53C2\u6539\u6A21\u4E0E\u94A3\u91D1\u6279\u91CF 1:1 \u6FC0\u5149\u5207\u5272 DXF\u3002",
+        detailEn: "Bundled 8 native Pro/TOOLKIT C modules offline: upgraded 2D sketcher & native shell/draft/rib/sweep/blend/tapped-hole; enterprise GB/ISO/ANSI Drawing Pro, 3D DFM audit & FAI balloon PNG/PDF + Excel reports; DXF/vector-PDF 2D-to-3D reconstruction with closed-loop verification; organic NURBS surfacing, plastic boss/lip/snap macros, FMX STEP editing & batch 1:1 laser-cut sheetmetal DXF.",
+        editions: ["cad", "trio", "suite"]
+      },
+      {
+        tagZh: "\u79BB\u7EBF\u89C6\u56FE\u5668",
+        tagEn: "Unified Viewer",
+        tone: "ok",
+        titleZh: "\u65B0\u589E\u7EDF\u4E00\u79BB\u7EBF CAD / CAE / EDA / EM \u5DE5\u7A0B\u89C6\u56FE\u5668",
+        titleEn: "New Unified Offline CAD / CAE / EDA / EM Engineering Viewer",
+        detailZh: "\u5168\u672C\u5730\u79BB\u7EBF\u4EA4\u4E92\u9884\u89C8 STEP/IGES/DXF \u6A21\u578B\u3001VTK \u6807\u91CF/\u77E2\u91CF\u573A\u4E91\u56FE\u3001Touchstone S \u53C2\u6570\u4E0E\u8FDC\u573A\u65B9\u5411\u56FE\u3001KiCad PCB/SCH \u4E0E Gerber/Excellon/ODB++\uFF0C\u652F\u6301 A/B \u5BF9\u6BD4\u5BA1\u9605\u4E0E\u81EA\u5305\u542B\u79BB\u7EBF HTML / \u5BA1\u8BA1 ZIP \u5BFC\u51FA\u3002",
+        detailEn: "Zero-CDN local interactive preview for STEP/IGES/DXF models, VTK scalar/vector fields, Touchstone S-parameters & far-field patterns, KiCad/Gerber/ODB++, with A/B diff review and self-contained HTML / audit ZIP export."
+      },
+      {
+        tagZh: "\u66F4\u65B0\u4F53\u9A8C",
+        tagEn: "Release UX",
+        tone: "info",
+        titleZh: "\u65B0\u589E\u65B0\u7248\u672C\u66F4\u65B0\u5185\u5BB9\u81EA\u52A8\u63D0\u793A\u4E0E\u5386\u53F2\u65E5\u5FD7\u67E5\u9605",
+        titleEn: "Automatic Post-Update What\u2019s New Modal & Changelog History",
+        detailZh: "\u6BCF\u6B21\u5347\u7EA7\u81F3\u65B0\u7248\u672C\u540E\u9996\u6B21\u6253\u5F00\u9762\u677F\u5C06\u81EA\u52A8\u5C55\u793A\u672C\u7248\u4EAE\u70B9\uFF0C\u5173\u95ED\u540E\u8DE8\u4E94\u7AEF\u8BB0\u4F4F\u5DF2\u8BFB\u4E0D\u518D\u91CD\u590D\u6253\u6270\uFF1B\u68C0\u67E5\u66F4\u65B0\u65F6\u53EF\u63D0\u524D\u9884\u89C8\u65B0\u7248\u53D8\u66F4\uFF0C\u5E76\u53EF\u968F\u65F6\u5728\u9876\u680F\u6216\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E \u2192 \u7248\u672C\u4E0E\u5728\u7EBF\u66F4\u65B0\u300D\u56DE\u987E\u5386\u53F2\u66F4\u65B0\u5185\u5BB9\u3002",
+        detailEn: "Automatically shows key release highlights once after updating and syncs read status across all 5 hosts on this PC. Preview incoming release notes before upgrading, or reopen changelog history anytime from the header or Settings."
+      },
+      {
+        tagZh: "\u5408\u89C4\u4E0E\u7A33\u5B9A",
+        tagEn: "Compliance",
+        tone: "ok",
+        titleZh: "\u7B2C\u4E09\u65B9\u4F9D\u8D56\u8BB8\u53EF\u8BC1\u5408\u89C4\u95E8\u7981\u4E0E Creo \u667A\u80FD\u81EA\u542F\u52A0\u56FA",
+        titleEn: "Third-Party License Compliance Gate & Smart Creo Auto-Launch Hardening",
+        detailZh: "\u6784\u5EFA\u671F\u81EA\u52A8\u6838\u9A8C\u5168\u91CF\u7B2C\u4E09\u65B9\u4F9D\u8D56\u8BB8\u53EF\u8BC1\u5E76\u968F\u5305\u9644\u5E26\u6807\u51C6\u58F0\u660E\uFF1B\u65B0\u589E Creo \u667A\u80FD\u62C9\u8D77\u4E0E\u4E2D\u6587 Windows \u8FDB\u7A0B\u63A2\u6D4B\u3001J-Link \u542F\u52A8\u671F\u4FDD\u62A4\u53CA\u8C46\u5305\u5BA2\u6237\u7AEF\u81EA\u52A8\u5728\u7EBF\u66F4\u65B0\u652F\u6301\u3002",
+        detailEn: "Automated third-party dependency license policy gate with bundled notices; improved Creo auto-launch with Chinese Windows process detection, J-Link boot protection, and Doubao Desktop in-place updater support."
+      }
+    ]
+  },
+  {
+    version: "1.7.2",
+    date: "2026-04-16",
+    headlineZh: "\u4FEE\u590D\u9519\u8BEF\u8BCA\u65AD\u6A2A\u5E45\u53D8\u91CF\u5F02\u5E38\u5BFC\u81F4\u906E\u76D6\u540E\u7AEF\u771F\u5B9E\u62A5\u9519",
+    headlineEn: "Fix Error Banner ReferenceError Masking Backend Diagnostics",
+    summaryZh: "\u4FEE\u590D\u524D\u7AEF\u9519\u8BEF\u8BCA\u65AD\u6A2A\u5E45\u4E2D\u8BEF\u7528\u672A\u5B9A\u4E49\u53D8\u91CF\u5BFC\u81F4\u771F\u5B9E\u9519\u8BEF\u88AB\u63A9\u76D6\u7684\u95EE\u9898\uFF0C\u5E76\u8865\u9F50\u524D\u7AEF\u5F02\u5E38\u515C\u5E95\u4E0E\u56DE\u5F52\u5355\u6D4B\u3002",
+    summaryEn: "Resolved an inline UI variable bug in the error banner so real backend diagnostics always display reliably.",
+    highlights: [
+      {
+        tagZh: "\u95EE\u9898\u4FEE\u590D",
+        tagEn: "Bug Fix",
+        tone: "ok",
+        titleZh: "\u4FEE\u590D\u70B9\u51FB\u300C\u542F\u52A8\u6865\u63A5\u300D\u7B49\u64CD\u4F5C\u62A5\u9519\u65F6\u5F39\u51FA lang is not defined",
+        titleEn: 'Fixed "lang is not defined" when displaying error banners',
+        detailZh: "\u4FEE\u6B63\u9519\u8BEF\u8BCA\u65AD\u6A2A\u5E45 6 \u5904\u8BED\u8A00\u53D8\u91CF\u5F15\u7528\u5E76\u589E\u52A0\u5B89\u5168 try/catch \u515C\u5E95\uFF0C\u786E\u4FDD\u6240\u6709\u8F6F\u4EF6\u8FDE\u63A5\u4E0E\u6865\u63A5\u9519\u8BEF\u6E05\u6670\u53EF\u8BFB\u4E14\u652F\u6301\u4E00\u952E\u590D\u5236\u5B8C\u6574\u8BCA\u65AD\u3002",
+        detailEn: "Corrected 6 language flag references in the error banner with safe try/catch guards so diagnostics and copy-report actions never fail."
+      }
+    ]
+  },
+  {
+    version: "1.7.1",
+    date: "2026-04-15",
+    headlineZh: "CREOSON \u955C\u50CF\u63D0\u901F 10 \u79D2\u5FEB\u901F\u5207\u6E90 & DeepSeek Harness \u957F\u8BF7\u6C42\u9632\u65AD\u8FDE",
+    headlineEn: "Faster CREOSON Mirrors (10s Failover) & DSH Long-Request Timeout Fix",
+    summaryZh: "\u4F18\u5316\u4E0B\u8F7D CREOSON \u4E0E\u4F9D\u8D56\u5305\u7684\u52A0\u901F\u955C\u50CF\u4F18\u5148\u7EA7\u4E0E\u5931\u6548\u4EE3\u7406\u8DF3\u8FC7\u903B\u8F91\uFF0C\u89E3\u9664 DSH \u672C\u5730\u957F\u8017\u65F6\u63A5\u53E3 HTTP \u8D85\u65F6\u3002",
+    summaryEn: "Prioritized reliable mirrors with automatic dead-proxy bypass and removed premature HTTP socket timeouts in DeepSeek Harness.",
+    highlights: [
+      {
+        tagZh: "\u7F51\u7EDC\u52A0\u901F",
+        tagEn: "Network",
+        tone: "accent",
+        titleZh: "\u955C\u50CF\u4F18\u5148\u7EA7\u91CD\u6392\u4E0E 10 \u79D2\u9996\u5305\u6781\u901F\u5207\u6E90",
+        titleEn: "Reordered Download Mirrors & 10-Second Fast Failover",
+        detailZh: "\u4F18\u5148\u4F7F\u7528\u7A33\u5B9A\u955C\u50CF\u6E90\u5E76\u81EA\u52A8\u8DF3\u8FC7\u5DF2\u5173\u95ED\u7684\u672C\u673A\u4EE3\u7406\u7AEF\u53E3\uFF0C\u9996\u5305 10 \u79D2\u8D85\u65F6\u81EA\u52A8\u5207\u6E90\uFF0C\u4E0D\u518D\u957F\u65F6\u95F4\u5361\u6B7B\u7B49\u5F85\u3002",
+        detailEn: "Prioritizes reliable mirrors, skips unreachable local proxy ports automatically, and fails over within 10s when a source stalls."
+      },
+      {
+        tagZh: "\u7A33\u5B9A\u6027",
+        tagEn: "Reliability",
+        tone: "ok",
+        titleZh: "\u89E3\u9664 DeepSeek Harness \u957F\u8BF7\u6C42 HTTP \u8D85\u65F6",
+        titleEn: "Removed DSH Long-Running Setup/Tool HTTP Socket Timeout",
+        detailZh: "\u4FEE\u590D\u9996\u6B21\u4E0B\u8F7D\u7EC4\u4EF6\u6216\u914D\u7F6E\u8F6F\u4EF6\u8017\u65F6\u8F83\u957F\u65F6\u524D\u7AEF\u8BEF\u62A5 Failed to fetch \u7684\u95EE\u9898\u3002",
+        detailEn: 'Prevents premature "Failed to fetch" errors during initial component downloads and adapter provisioning in DeepSeek Harness.'
+      }
+    ]
+  },
+  {
+    version: "1.7.0",
+    date: "2026-04-13",
+    headlineZh: "\u65B0\u589E Ansys ICEM CFD \u63A5\u5165 \xB7 NX v0.23.0 CAM/\u5DE5\u7A0B\u56FE \xB7 Creo \u66F2\u9762\u673A\u6784\u53E0\u52A0\u5C42",
+    headlineEn: "Ansys ICEM CFD \xB7 Siemens NX v0.23.0 CAM & Drawings \xB7 Creo Surface/Mechanism Overlay",
+    summaryZh: "\u5168\u80FD\u7248\u6B63\u5F0F\u652F\u6301 30 \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u65B0\u589E ICEM CFD \u7F51\u683C\u524D\u5904\u7406 10 \u5DE5\u5177\u3001NX CAM \u5200\u8DEF\u4E0E\u88C5\u914D\u5DE5\u7A0B\u56FE\u53CA\u591A\u6B3E\u8F6F\u4EF6 Windows \u517C\u5BB9\u52A0\u56FA\u3002",
+    summaryEn: "Suite expands to 30 engineering apps with Ansys ICEM CFD meshing, NX v0.23.0 CAM & assembly drawings, and SolidWorks/CST/Creo compatibility hardening.",
+    highlights: [
+      {
+        tagZh: "\u65B0\u589E\u8F6F\u4EF6",
+        tagEn: "New App",
+        tone: "accent",
+        titleZh: "\u65B0\u589E Ansys ICEM CFD \u7F51\u683C\u524D\u5904\u7406\uFF0810 \u5DE5\u5177 \xB7 \u5B9E\u673A\u9A8C\u8BC1\uFF09",
+        titleEn: "Added Ansys ICEM CFD Meshing Adapter (10 Tools)",
+        detailZh: "\u8986\u76D6\u51E0\u4F55\u5BFC\u5165\u4E0E\u62D3\u6251\u4FEE\u590D\u3001\u68F1\u67F1\u8FB9\u754C\u5C42\u3001\u56DB\u9762\u4F53/\u516D\u9762\u4F53\u5206\u5757\u7F51\u683C\u3001\u8D28\u91CF\u68C0\u67E5\u53CA Fluent/CFX/CGNS/Nastran \u5BFC\u51FA\u3002",
+        detailEn: "Covers geometry import/topology repair, prism layers, tet/hex blocking, mesh quality checks, and multi-solver export.",
+        editions: ["cae", "trio", "suite"]
+      },
+      {
+        tagZh: "\u80FD\u529B\u5347\u7EA7",
+        tagEn: "Upgrade",
+        tone: "info",
+        titleZh: "Siemens NX v0.23.0 CAM \u5200\u8DEF\u4E0E\u590D\u6742\u88C5\u914D\u5DE5\u7A0B\u56FE",
+        titleEn: "Siemens NX v0.23.0 CAM Toolpaths & Complex Assembly Drawings",
+        detailZh: "\u652F\u6301\u6807\u51C6\u94E3\u524A/\u94BB\u5B54\u5200\u8DEF\u4E0E\u5B89\u5168\u9501\u95E8\u7981\u540E\u5904\u7406\u3001\u4E00\u952E\u7206\u70B8\u56FE/\u5256\u89C6/\u660E\u7EC6\u8868/\u9632\u91CD\u53E0\u7403\u6807\u5DE5\u7A0B\u56FE\u4E0E NX 2412 PDF \u5BFC\u51FA\u3002",
+        detailEn: "Adds milling/drilling CAM toolpaths, locked NC postprocessing, and assembly drawings with exploded views, BOM, balloons & NX 2412 PDF fix.",
+        editions: ["cad", "trio", "suite"]
+      },
+      {
+        tagZh: "\u517C\u5BB9\u52A0\u56FA",
+        tagEn: "Compatibility",
+        tone: "ok",
+        titleZh: "SolidWorks 2023+\u3001CST 2026 \u4E0E\u73AF\u5883\u533B\u751F\u5931\u6548\u4EE3\u7406\u81EA\u52A8\u7ED5\u8FC7",
+        titleEn: "SolidWorks 2023+, CST 2026 & Environment Doctor Proxy Bypass",
+        detailZh: "\u4FEE\u590D\u591A\u8BED\u8A00\u57FA\u51C6\u9762\u3001CST 2026 VBA \u517C\u5BB9\u4E0E\u672C\u673A\u5DF2\u5173\u95ED\u4EE3\u7406\u963B\u585E\u6D4B\u901F\u95EE\u9898\u3002",
+        detailEn: "Improves multilingual datum plane handling, CST 2026 VBA sanitization, and automatic bypass of closed local proxies."
+      }
+    ]
+  },
+  {
+    version: "1.6.53",
+    date: "2026-04-10",
+    headlineZh: "\u7A33\u5B9A\u7248\u673A\u5668\u7801 v3 \xB7 \u53D7\u63A7\u81EA\u52A9\u6362\u673A \xB7 \u901A\u7528 mcp.json / OpenCode \u5BFC\u51FA",
+    headlineEn: "Stable Machine ID v3 \xB7 Self-Service PC Transfer \xB7 Generic mcp.json / OpenCode Export",
+    summaryZh: "\u5F7B\u5E95\u6D88\u9664\u540C\u673A\u8DE8\u5BBF\u4E3B\u673A\u5668\u7801\u6F02\u79FB\uFF0C\u65B0\u589E\u6388\u6743\u81EA\u52A9\u6362\u673A\u89E3\u7ED1\u3001\u4E94\u7AEF\u65B0\u624B\u5F15\u5BFC\u4E0E\u901A\u7528 MCP \u914D\u7F6E\u5BFC\u51FA\u3002",
+    summaryEn: "Eliminates cross-host machine ID drift, adds self-service PC transfer unbind, 5-host onboarding guides, and universal mcp.json / OpenCode export.",
+    highlights: [
+      {
+        tagZh: "\u6388\u6743\u4F53\u9A8C",
+        tagEn: "Licensing",
+        tone: "ok",
+        titleZh: "\u7A33\u5B9A\u673A\u5668\u6307\u7EB9 v3 + \u53D7\u63A7\u81EA\u52A9\u6362\u673A\u89E3\u7ED1",
+        titleEn: "Stable Machine Fingerprint v3 + Self-Service Unbind",
+        detailZh: "\u540C\u4E00\u53F0\u7535\u8111\u8DE8 ChatGPT\u3001DSH\u3001WorkBuddy\u3001Antigravity\u3001\u8C46\u5305\u65E0\u7F1D\u5171\u4EAB\u6FC0\u6D3B\uFF0C\u5168\u91CF\u517C\u5BB9\u5386\u53F2\u8BC1\u4E66\u5E76\u652F\u6301\u6362\u673A\u81EA\u52A9\u89E3\u7ED1\u3002",
+        detailEn: "Seamless single-PC activation sharing across all 5 desktop clients with full legacy compatibility and guarded self-service unbind."
+      },
+      {
+        tagZh: "\u5F00\u653E\u751F\u6001",
+        tagEn: "Ecosystem",
+        tone: "info",
+        titleZh: "\u652F\u6301\u5BFC\u51FA\u6807\u51C6 mcp.json / OpenCode \u914D\u7F6E\u4E0E\u672C\u5730\u6A21\u578B\u6307\u5F15",
+        titleEn: "Standard mcp.json / OpenCode Export & Local LLM Guide",
+        detailZh: "\u4E00\u952E\u5BFC\u51FA\u9002\u914D Cursor\u3001Cline\u3001Cherry Studio\u3001OpenCode \u4E0E VS Code \u7684\u914D\u7F6E\uFF0C\u5185\u7F6E Ollama / LM Studio / vLLM \u79BB\u7EBF\u63A5\u5165\u6307\u5357\u3002",
+        detailEn: "Export ready-to-use MCP configs for Cursor, Cline, Cherry Studio, OpenCode, and VS Code, plus Ollama/vLLM/LM Studio offline guides."
+      }
+    ]
+  }
+];
+function getReleaseChangelog(version) {
+  const clean = normalizeVersionTag(version);
+  if (!clean)
+    return void 0;
+  return RELEASE_CHANGELOGS.find((entry) => normalizeVersionTag(entry.version) === clean);
+}
+function getRecentChangelogs(limit = 5) {
+  const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
+  return RELEASE_CHANGELOGS.slice(0, safeLimit);
+}
+function summarizeReleaseNotesMarkdown(markdown, maxChars = 900) {
+  if (!markdown || typeof markdown !== "string")
+    return void 0;
+  const lines = markdown.split(/\r?\n/u);
+  const kept = [];
+  let inHighlights = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line)
+      continue;
+    if (/^#{2,3}\s+.*(?:亮点|更新内容|what'?s new|highlights|changelog)/iu.test(line)) {
+      inHighlights = true;
+      continue;
+    }
+    if (/^#{2,3}\s+/u.test(line)) {
+      if (inHighlights && kept.length > 0)
+        break;
+      continue;
+    }
+    if (line.startsWith(">"))
+      continue;
+    if (inHighlights || /^[-*•]\s+/u.test(line)) {
+      const cleaned = line.replace(/^[-*•]\s+/u, "\u2022 ").replace(/\*\*([^*]+)\*\*/gu, "$1").replace(/`([^`]+)`/gu, "$1").replace(/\[([^\]]+)\]\([^)]+\)/gu, "$1");
+      kept.push(cleaned);
+      if (kept.length >= 6 || kept.join("\n").length >= maxChars)
+        break;
+    }
+  }
+  const joined = kept.join("\n").trim();
+  if (!joined)
+    return void 0;
+  return joined.length > maxChars ? `${joined.slice(0, maxChars - 1).trimEnd()}\u2026` : joined;
+}
+function buildWhatsNewState(currentVersion, lastSeenVersion, edition) {
+  const cleanCurrent = normalizeVersionTag(currentVersion) || "0.0.0";
+  const cleanSeen = normalizeVersionTag(lastSeenVersion) || null;
+  const filterEntry = (entry) => {
+    if (!edition)
+      return entry;
+    const scoped = entry.highlights.filter((h) => !h.editions || h.editions.includes(edition));
+    return {
+      ...entry,
+      highlights: scoped.length > 0 ? scoped : entry.highlights
+    };
+  };
+  const matched = getReleaseChangelog(cleanCurrent);
+  const fallbackEntry = {
+    version: cleanCurrent,
+    date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+    headlineZh: `EngiAxis Connector v${cleanCurrent} \u5DF2\u5C31\u7EEA`,
+    headlineEn: `EngiAxis Connector v${cleanCurrent} is ready`,
+    summaryZh: "\u5DF2\u66F4\u65B0\u81F3\u6700\u65B0\u63D2\u4EF6\u7248\u672C\uFF0C\u5305\u542B\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u7A33\u5B9A\u6027\u4F18\u5316\u4E0E\u529F\u80FD\u589E\u5F3A\u3002",
+    summaryEn: "Updated to the latest plugin release with engineering adapter improvements and stability fixes.",
+    highlights: [
+      {
+        tagZh: "\u7248\u672C\u66F4\u65B0",
+        tagEn: "Release",
+        tone: "accent",
+        titleZh: `\u5F53\u524D\u5DF2\u8FD0\u884C v${cleanCurrent}`,
+        titleEn: `Now running v${cleanCurrent}`,
+        detailZh: "\u53EF\u70B9\u51FB\u4E0B\u65B9\u300C\u67E5\u770B\u5386\u53F2\u7248\u672C\u66F4\u65B0\u8BB0\u5F55\u300D\u6216\u5728 GitHub Releases \u9875\u9762\u6D4F\u89C8\u5B8C\u6574\u53D1\u884C\u8BF4\u660E\u3002",
+        detailEn: "Expand Earlier Releases below or visit GitHub Releases for full release notes."
+      }
+    ]
+  };
+  const currentRelease = filterEntry(matched ?? fallbackEntry);
+  const recentReleases = getRecentChangelogs(5).map(filterEntry);
+  const hasUnseenUpdate = cleanSeen !== cleanCurrent;
+  const isUpgrade = Boolean(cleanSeen && cleanSeen !== cleanCurrent);
+  return {
+    currentVersion: cleanCurrent,
+    lastSeenVersion: cleanSeen,
+    hasUnseenUpdate,
+    isUpgrade,
+    currentRelease,
+    recentReleases
+  };
+}
+
+// packages/core/dist/updater.js
 var DEFAULT_NPMMIRROR_REGISTRY = "https://registry.npmmirror.com";
 var DEFAULT_GITHUB_REPO = "Cai-aa/EngiAxis-Connector";
 var DEFAULT_GITHUB_API_BASE = "https://api.github.com";
@@ -16829,8 +17101,9 @@ async function fetchNpmLatest(registryBase, slug, timeoutMs, fetchImpl) {
     ...typeof parsed.dist?.shasum === "string" ? { shasum: parsed.dist.shasum.trim() } : {}
   };
 }
-async function fetchGithubLatestVersion(apiBase, repo, timeoutMs, fetchImpl) {
-  const url = `${apiBase.replace(/\/+$/u, "")}/repos/${repo}/releases/latest`;
+async function fetchGithubReleaseMetadata(apiBase, repo, timeoutMs, fetchImpl, tag) {
+  const pathSuffix = tag ? `/repos/${repo}/releases/tags/v${tag.replace(/^v/iu, "")}` : `/repos/${repo}/releases/latest`;
+  const url = `${apiBase.replace(/\/+$/u, "")}${pathSuffix}`;
   const res = await requestWithSystemProxy(url, {
     method: "GET",
     headers: {
@@ -16845,7 +17118,10 @@ async function fetchGithubLatestVersion(apiBase, repo, timeoutMs, fetchImpl) {
   const parsed = JSON.parse(res.text);
   if (typeof parsed.tag_name !== "string" || !parsed.tag_name.trim())
     return null;
-  return parsed.tag_name.trim().replace(/^v/iu, "");
+  return {
+    version: parsed.tag_name.trim().replace(/^v/iu, ""),
+    ...typeof parsed.body === "string" && parsed.body.trim() ? { body: parsed.body } : {}
+  };
 }
 async function checkPluginUpdate(options) {
   const cacheKey = `${options.edition}:${options.primaryHost}:${options.currentVersion}`;
@@ -16872,20 +17148,22 @@ async function checkPluginUpdate(options) {
   let npmMeta = null;
   try {
     npmMeta = await fetchNpmLatest(npmBase, slug, timeoutMs, options.fetchImpl);
-  } catch (err) {
-    errors.push(`npmmirror: ${err instanceof Error ? err.message : String(err)}`);
+  } catch (err2) {
+    errors.push(`npmmirror: ${err2 instanceof Error ? err2.message : String(err2)}`);
   }
   let latestVersion = npmMeta?.version;
   let source = npmMeta ? "npmmirror" : void 0;
+  let ghReleaseBody;
   if (!latestVersion) {
     try {
-      const ghVer = await fetchGithubLatestVersion(ghApiBase, ghRepo, timeoutMs, options.fetchImpl);
-      if (ghVer) {
-        latestVersion = ghVer;
+      const ghMeta = await fetchGithubReleaseMetadata(ghApiBase, ghRepo, timeoutMs, options.fetchImpl);
+      if (ghMeta?.version) {
+        latestVersion = ghMeta.version;
+        ghReleaseBody = ghMeta.body;
         source = "github";
       }
-    } catch (err) {
-      errors.push(`github: ${err instanceof Error ? err.message : String(err)}`);
+    } catch (err2) {
+      errors.push(`github: ${err2 instanceof Error ? err2.message : String(err2)}`);
     }
   }
   if (!latestVersion) {
@@ -16906,6 +17184,16 @@ async function checkPluginUpdate(options) {
   }
   const ghUrls = buildGithubAssetUrls(ghWebBase, ghRepo, options.edition, latestVersion, options.primaryHost);
   const updateAvailable = compareSemver(latestVersion, options.currentVersion) > 0;
+  if (updateAvailable && !ghReleaseBody) {
+    try {
+      const ghMeta = await fetchGithubReleaseMetadata(ghApiBase, ghRepo, Math.min(timeoutMs, 3e3), options.fetchImpl, latestVersion);
+      if (ghMeta?.body)
+        ghReleaseBody = ghMeta.body;
+    } catch {
+    }
+  }
+  const localEntry = getReleaseChangelog(latestVersion);
+  const releaseNotes = summarizeReleaseNotesMarkdown(ghReleaseBody) ?? (localEntry ? [localEntry.headlineZh, ...localEntry.highlights.map((h) => `\u2022 ${h.titleZh}`)].join("\n") : void 0);
   const guidance = manualGuidanceForHost(options.edition, options.primaryHost, {
     latestVersion,
     localLinkInstall: localLink.isLocalLink,
@@ -16927,6 +17215,7 @@ async function checkPluginUpdate(options) {
     ...npmMeta?.shasum ? { tarballShasum: npmMeta.shasum } : {},
     ...ghUrls.zipUrl ? { githubZipUrl: ghUrls.zipUrl } : {},
     githubChecksumsUrl: ghUrls.checksumsUrl,
+    ...releaseNotes ? { releaseNotes } : {},
     checkedAt,
     manualGuidanceZh: guidance.zh,
     manualGuidanceEn: guidance.en
@@ -17047,10 +17336,10 @@ function replaceSubtree(srcDir, dstDir) {
     return;
   try {
     rmSync5(dstDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 80 });
-  } catch (err) {
-    const code = err?.code;
+  } catch (err2) {
+    const code = err2?.code;
     if (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES") {
-      throw err;
+      throw err2;
     }
   }
   mkdirSync15(dirname18(dstDir), { recursive: true });
@@ -17211,8 +17500,8 @@ async function applyPluginUpdate(options) {
         }
         payloadDir = candidate;
         source = "github";
-      } catch (err) {
-        downloadErrors.push(`github-zip: ${err instanceof Error ? err.message : String(err)}`);
+      } catch (err2) {
+        downloadErrors.push(`github-zip: ${err2 instanceof Error ? err2.message : String(err2)}`);
       }
     }
     if (!payloadDir) {
@@ -17233,8 +17522,8 @@ async function applyPluginUpdate(options) {
         }
         payloadDir = npmStage;
         source = "npmmirror";
-      } catch (err) {
-        downloadErrors.push(`npmmirror-tgz: ${err instanceof Error ? err.message : String(err)}`);
+      } catch (err2) {
+        downloadErrors.push(`npmmirror-tgz: ${err2 instanceof Error ? err2.message : String(err2)}`);
       }
     }
     if (!payloadDir || !source) {
@@ -17293,7 +17582,7 @@ async function applyPluginUpdate(options) {
         const connectorJs = join18(pluginRoot, "runtime", "connector.mjs");
         if (existsSync18(connectorJs)) {
           try {
-            const child = spawn4(process.execPath, [
+            const child2 = spawn4(process.execPath, [
               connectorJs,
               "doubao-ui",
               "--edition",
@@ -17308,7 +17597,7 @@ async function applyPluginUpdate(options) {
               windowsHide: true,
               stdio: "ignore"
             });
-            child.unref();
+            child2.unref();
           } catch {
           }
         }
@@ -17455,12 +17744,50 @@ function saveUiLanguagePreference(homeDir, language, options = {}) {
 `, "utf8");
   return resolveUiLanguageState(homeDir, options);
 }
+function readLastSeenVersion(homeDir) {
+  const settingsPath = resolveUiSettingsPath(homeDir);
+  if (!existsSync19(settingsPath))
+    return null;
+  try {
+    const parsed = JSON.parse(readFileSync17(settingsPath, "utf8"));
+    if (typeof parsed?.lastSeenVersion !== "string")
+      return null;
+    const clean = parsed.lastSeenVersion.trim().replace(/^v/iu, "");
+    return clean || null;
+  } catch {
+    return null;
+  }
+}
+function saveLastSeenVersion(homeDir, version) {
+  const clean = version.trim().replace(/^v/iu, "");
+  const settingsPath = resolveUiSettingsPath(homeDir);
+  let existing = {};
+  if (existsSync19(settingsPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync17(settingsPath, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        existing = { ...parsed };
+      }
+    } catch {
+      existing = {};
+    }
+  }
+  mkdirSync16(dirname19(settingsPath), { recursive: true });
+  const next = {
+    ...existing,
+    lastSeenVersion: clean,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  writeFileSync15(settingsPath, `${JSON.stringify(next, null, 2)}
+`, "utf8");
+  return clean;
+}
 
 // packages/mcp-server/src/mcp-server.ts
 import { execFile as execFile6 } from "node:child_process";
-import { existsSync as existsSync22, mkdirSync as mkdirSync18, statSync as statSync9, unwatchFile, watchFile } from "node:fs";
-import { homedir as homedir11 } from "node:os";
-import { dirname as dirname21, isAbsolute as isAbsolute7, join as join21, resolve as resolve9 } from "node:path";
+import { existsSync as existsSync23, mkdirSync as mkdirSync19, statSync as statSync10, unwatchFile, watchFile } from "node:fs";
+import { homedir as homedir12 } from "node:os";
+import { dirname as dirname22, isAbsolute as isAbsolute8, join as join22, resolve as resolve10 } from "node:path";
 import { createInterface as createInterface3 } from "node:readline";
 import { promisify as promisify5 } from "node:util";
 
@@ -17658,7 +17985,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.7.2";
+var CONNECTOR_VERSION = "1.8.1";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -17863,11 +18190,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
   const initialCasesJson = JSON.stringify(projectCasesForLicense(edition, false));
   const uiLanguage = options.uiLanguage ?? resolveUiLanguageState(options.homeDir);
   const initialUiLanguageJson = JSON.stringify(uiLanguage);
+  const initialWhatsNew = options.whatsNew ?? buildWhatsNewState(
+    CONNECTOR_VERSION,
+    options.homeDir ? readLastSeenVersion(options.homeDir) : null,
+    edition
+  );
+  const initialWhatsNewJson = JSON.stringify(initialWhatsNew);
   const htmlLang = uiLanguage.effective === "zh" ? "zh-CN" : "en";
   const cacheKey = `engiaxis-connector:state:${edition}:v${CONNECTOR_VERSION}`;
   const caseLayoutKey = `engiaxis-connector:case-layout:${edition}`;
   const skillsLayoutKey = `engiaxis-connector:skills-layout:${edition}`;
   const langPrefKey = "engiaxis-connector:ui-lang-pref:v1";
+  const whatsNewSeenKey = "engiaxis-connector:whats-new-seen:v1";
   const preloadTag = transport === "sidecar" ? '\n  <script src="/preload.js"></script>' : "";
   return `<!doctype html>
 <html lang="${htmlLang}" data-surface="${surface}" data-edition="${edition}" data-transport="${transport}" data-host="${primaryHost}">
@@ -22893,6 +23227,214 @@ function renderMcpAppHtml(edition, surface, options = {}) {
     }
     .btn.pro-lock:hover { opacity: 0.9; }
 
+    /* ---- What's New / Release Notes Modal & Trigger ---- */
+    .wn-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ea-accent) 28%, var(--ea-border));
+      background: var(--ea-accent-soft);
+      color: var(--ea-accent);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .wn-trigger:hover { opacity: 0.88; }
+    .wn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ea-accent);
+      flex-shrink: 0;
+    }
+    .wn-modal {
+      max-width: 600px !important;
+      width: min(600px, calc(100vw - 28px));
+    }
+    .wn-hero {
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--ea-accent) 26%, var(--ea-border));
+      background: linear-gradient(135deg, var(--ea-accent-soft) 0%, var(--ea-surface) 70%);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .wn-hero-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .wn-ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ea-accent);
+      color: #ffffff;
+    }
+    .wn-date-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--ea-pill-bg);
+      color: var(--ea-muted);
+    }
+    .wn-headline {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ea-text);
+      line-height: 1.38;
+    }
+    .wn-summary {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ea-muted);
+      line-height: 1.52;
+    }
+    .wn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 44vh;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 12px;
+    }
+    .wn-item {
+      border-radius: 10px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      padding: 10px 12px;
+    }
+    .wn-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .wn-tag {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--ea-accent-soft);
+      color: var(--ea-accent);
+      margin-top: 1px;
+    }
+    .wn-tag.tone-ok { background: var(--ea-ok-soft); color: var(--ea-ok); }
+    .wn-tag.tone-info { background: var(--ea-sky-soft); color: var(--ea-sky); }
+    .wn-tag.tone-warn { background: var(--ea-warn-soft); color: var(--ea-warn); }
+    .wn-item-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ea-text);
+      line-height: 1.38;
+    }
+    .wn-item-detail {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.54;
+    }
+    .wn-history {
+      border-top: 1px solid var(--ea-divider);
+      padding-top: 10px;
+      margin-bottom: 12px;
+    }
+    .wn-history summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ea-muted);
+      user-select: none;
+    }
+    .wn-history-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .wn-history-entry {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-bg);
+      font-size: 11.5px;
+    }
+    .wn-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 650;
+      color: var(--ea-text);
+      margin-bottom: 3px;
+    }
+    .wn-history-desc {
+      color: var(--ea-muted);
+      line-height: 1.45;
+    }
+    .wn-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--ea-divider);
+    }
+    .wn-foot-hint {
+      font-size: 11.5px;
+      color: var(--ea-muted);
+    }
+    .wn-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .upd-notes-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--ea-accent) 26%, var(--ea-border));
+      background: var(--ea-accent-soft);
+    }
+    .upd-notes-title {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ea-text);
+      margin-bottom: 5px;
+    }
+    .upd-notes-body {
+      margin: 0;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.52;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     /* Narrow Auxiliary Pane responsive overrides (placed last to override base widths) */
     html, body, .workspace {
       max-width: 100%;
@@ -23030,6 +23572,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 <h1 class="page-title" id="pageTitle">\u8FDE\u63A5</h1>
                 <span class="ed-tag">${accent.tag}</span>
                 <button type="button" class="ver-tag" id="hdrVersionTag" title="\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F">v${CONNECTOR_VERSION}</button>
+                <button type="button" class="wn-trigger" id="btnHdrWhatsNew" title="\u67E5\u770B\u5F53\u524D\u7248\u672C\u66F4\u65B0\u5185\u5BB9\u4E0E\u5386\u53F2\u66F4\u65B0\u65E5\u5FD7"><span class="wn-dot hidden" id="hdrWhatsNewDot"></span><span id="hdrWhatsNewLabel">\u66F4\u65B0\u65E5\u5FD7</span></button>
               </div>
               <p class="page-subtitle" id="pageSubtitle">\u8FDE\u63A5\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u4E0E Agent \u534F\u540C\u5DE5\u4F5C</p>
             </div>
@@ -23403,12 +23946,17 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 </div>
                 <div class="s-card-actions">
                   <span class="badge" id="settingsUpdateBadge">v${CONNECTOR_VERSION}</span>
+                  <button type="button" class="btn sm" id="btnViewWhatsNew">\u66F4\u65B0\u65E5\u5FD7</button>
                   <button type="button" class="btn sm" id="btnCheckUpdate">\u68C0\u67E5\u66F4\u65B0</button>
                   <button type="button" class="btn primary sm hidden" id="btnApplyUpdate">\u4E00\u952E\u5728\u7EBF\u66F4\u65B0</button>
                 </div>
               </div>
               <div class="upd-meta" id="settingsUpdateMeta"></div>
               <div class="upd-note" id="settingsUpdateNote"></div>
+              <div class="upd-notes-box hidden" id="settingsUpdateNotes">
+                <div class="upd-notes-title" id="settingsUpdateNotesTitle"></div>
+                <pre class="upd-notes-body" id="settingsUpdateNotesBody"></pre>
+              </div>
               <div class="lic-feedback hidden" id="settingsUpdateFeedback" role="status"></div>
             </div>
 
@@ -23482,6 +24030,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
   <!-- Purchase License QR Modal -->
   <div class="modal-backdrop" id="purchaseBackdrop" aria-hidden="true">
     <div class="modal purchase-modal" id="purchaseModal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- What's New / Release Notes Modal -->
+  <div class="modal-backdrop" id="whatsNewBackdrop" aria-hidden="true">
+    <div class="modal wn-modal" id="whatsNewModal" role="dialog" aria-modal="true"></div>
   </div>${primaryHost === "dsh" ? `
 
   <!-- Universal DSH MCP Add/Edit Modal -->
@@ -23549,7 +24102,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const CASE_LAYOUT_KEY = ${JSON.stringify(caseLayoutKey)};
       const SKILLS_LAYOUT_KEY = ${JSON.stringify(skillsLayoutKey)};
       const LANG_PREF_KEY = ${JSON.stringify(langPrefKey)};
+      const WHATS_NEW_SEEN_KEY = ${JSON.stringify(whatsNewSeenKey)};
       const INITIAL_UI_LANGUAGE = ${initialUiLanguageJson};
+      const INITIAL_WHATS_NEW = ${initialWhatsNewJson};
       const SOFTWARE_ICONS = ${iconsJson};
       const CASE_COVERS = ${caseCoversJson};
       const HOST_QUICKSTART = ${hostQuickStartJson};
@@ -23591,6 +24146,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       let pathEditorOpenForId = null;
       let pathEditorDraftById = {};
       let purchaseModalOpen = false;
+      let whatsNewData = INITIAL_WHATS_NEW || null;
+      let whatsNewModalOpen = false;
+      let whatsNewAutoPrompted = false;
       let caseLayout = 'gallery';
       try {
         const savedLayout = localStorage.getItem(CASE_LAYOUT_KEY);
@@ -24374,11 +24932,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const updTitle = document.getElementById('secUpdateTitle');
         const updDesc = document.getElementById('secUpdateDesc');
         const btnCheckUpd = document.getElementById('btnCheckUpdate');
+        const btnViewWn = document.getElementById('btnViewWhatsNew');
+        const hdrWnLbl = document.getElementById('hdrWhatsNewLabel');
+        const hdrWnBtn = document.getElementById('btnHdrWhatsNew');
         if (updTitle) updTitle.textContent = isZh ? '\u7248\u672C\u4E0E\u5728\u7EBF\u66F4\u65B0' : 'Version & Online Updates';
         if (updDesc) updDesc.textContent = isZh
           ? '\u81EA\u52A8\u68C0\u6D4B\u6700\u65B0\u7248\u672C\uFF0CAntigravity\u3001WorkBuddy \u4E0E\u8C46\u5305\u684C\u9762\u7AEF\u652F\u6301\u5B89\u5168\u6821\u9A8C\u540E\u4E00\u952E\u539F\u5730\u5347\u7EA7\uFF08\u5B8C\u6574\u4FDD\u7559\u6388\u6743\u4E0E\u4E2A\u4EBA\u914D\u7F6E\uFF09\u3002'
           : 'Check for newer releases; Antigravity, WorkBuddy, and Doubao Desktop support verified 1-click in-place upgrades while preserving licenses.';
         if (btnCheckUpd && !updateChecking) btnCheckUpd.textContent = isZh ? '\u68C0\u67E5\u66F4\u65B0' : 'Check Updates';
+        if (btnViewWn) btnViewWn.textContent = isZh ? '\u66F4\u65B0\u65E5\u5FD7' : 'What\u2019s New';
+        if (hdrWnLbl) hdrWnLbl.textContent = isZh ? '\u66F4\u65B0\u5185\u5BB9' : 'What\u2019s New';
+        if (hdrWnBtn) hdrWnBtn.title = isZh ? '\u67E5\u770B\u5F53\u524D\u7248\u672C\u66F4\u65B0\u5185\u5BB9\u4E0E\u5386\u53F2\u66F4\u65B0\u65E5\u5FD7' : 'View current release highlights and changelog history';
+        syncWhatsNewIndicators();
+        if (whatsNewModalOpen) renderWhatsNewModal();
 
         if (IS_DSH_HOST) {
           const tInst = document.getElementById('tabMcpInstalledLabel');
@@ -24985,6 +25551,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (next.update && typeof next.update === 'object') {
           updateInfo = next.update;
         }
+        if (next.whatsNew && typeof next.whatsNew === 'object') {
+          whatsNewData = next.whatsNew;
+        }
         if (next.license && next.license.activated && doctorData && doctorData.locked) {
           doctorData = null;
         }
@@ -24999,6 +25568,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           void runDoctorScan();
         }
         renderUpdateCard();
+        syncWhatsNewIndicators();
+        maybeAutoOpenWhatsNew();
         updateModelContext();
         void autoProbeMissingToolCounts();
         if (!autoCheckedUpdate && (PRIMARY_HOST === 'antigravity' || PRIMARY_HOST === 'workbuddy' || PRIMARY_HOST === 'doubao')) {
@@ -25387,6 +25958,22 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               titleEn: 'Native Helical Sweep (Editable-Pitch Thread)',
               descEn: 'Build a native parametric solid thread in Creo with live editable pitch',
               promptEn: 'Use Creo Parametric native feature-tree tools (creo_extrude_feature + creo_helical_sweep_feature, no STEP import) to build an M6 threaded stud (m6_thread_demo.prt): OD 6mm, length 16mm, with an 8mm native helical sweep cut 60-degree external thread (pitch 1.0mm bound to parameter THREAD_PITCH). Verify feature status and volume delta, confirm live pitch editing via THREAD_PITCH regeneration, and save into the project folder.',
+            },
+            {
+              titleZh: '\u{1F4D0} \u4E00\u952E\u751F\u6210\u56FD\u6807\u5DE5\u7A0B\u56FE\uFF08.DRW + \u5256\u89C6/\u6807\u6CE8/PDF/DXF\uFF09',
+              descZh: '\u81EA\u52A8\u9009\u56FE\u5E45\u4E0E\u6807\u51C6\u6BD4\u4F8B\uFF0C\u751F\u6210\u7B2C\u4E00\u89C6\u89D2\u4E09\u89C6\u56FE/\u7B49\u8F74\u6D4B/\u5256\u89C6/\u81EA\u52A8\u5C3A\u5BF8/\u6280\u672F\u8981\u6C42\u5E76\u5BFC\u51FA PDF/DXF',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u4E3A\u5F53\u524D\u6216\u6307\u5B9A\u6A21\u578B\u751F\u6210\u56FD\u6807 GB/T \u7B2C\u4E00\u89C6\u89D2\u539F\u751F\u5DE5\u7A0B\u56FE\uFF08.drw\uFF09\uFF1A\u5148\u8C03\u7528 creo_drawing_capabilities \u548C creo_list_drawing_templates \u68C0\u67E5\u672C\u673A\u80FD\u529B\u4E0E\u6A21\u677F\uFF0C\u518D\u8C03\u7528 creo_generate_engineering_drawing \u81EA\u52A8\u9009\u56FE\u5E45\u4E0E\u6807\u51C6\u6BD4\u4F8B\uFF0C\u653E\u7F6E\u4E3B/\u4FEF/\u5DE6\u4E09\u89C6\u56FE\u4E0E\u7B49\u8F74\u6D4B\u56FE\uFF08\u5982 Pro/TOOLKIT v5 \u5DF2\u5C31\u7EEA\uFF0C\u540C\u65F6\u5F00\u542F\u5256\u89C6\u56FE\u3001\u81EA\u52A8\u663E\u793A\u6A21\u578B\u5C3A\u5BF8\u4E0E\u4E2D\u5FC3\u7EBF\u3001\u8865\u9F50\u56FD\u6807\u6280\u672F\u8981\u6C42\uFF0C\u88C5\u914D\u4F53\u81EA\u52A8\u751F\u6210\u56FD\u6807 BOM \u660E\u7EC6\u8868\u4E0E\u7403\u6807\uFF09\uFF0C\u540C\u6B65\u6807\u9898\u680F\u53C2\u6570\u5E76\u6821\u9A8C layout_audit.collision_free \u65E0\u91CD\u53E0\u540E\uFF0C\u6279\u91CF\u5BFC\u51FA PDF \u548C DXF \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
+              titleEn: 'One-Click GB/ISO Engineering Drawing (.DRW + PDF/DXF)',
+              descEn: 'Auto sheet/scale, first-angle views, section/annotations/notes/BOM & batch export',
+              promptEn: 'Use Creo Parametric to generate a GB/T first-angle native .drw engineering drawing for the active or specified model: check capabilities/templates via creo_drawing_capabilities & creo_list_drawing_templates, run creo_generate_engineering_drawing with automatic sheet size & standard scale, orthographic + isometric views (plus native section view, auto model dimensions/centerlines, technical notes, and assembly BOM/balloons when Pro/TOOLKIT v5 is ready), sync title block parameters, verify layout_audit.collision_free, and export PDF and DXF into the project directory.',
+            },
+            {
+              titleZh: '\u{1F50D} \u5DE5\u7A0B\u56FE\u667A\u80FD\u67E5\u56FE\u4E0E\u89C4\u8303\u5BA1\u56FE\uFF087\u5927\u7C7B\u89C4\u5219 + \u81EA\u52A8\u4FEE\u590D\uFF09',
+              descZh: '\u81EA\u52A8\u6838\u67E5\u56FE\u6A21\u4E00\u81F4\u3001\u89C6\u56FE/\u6587\u5B57\u78B0\u649E\u3001\u603B\u5C3A\u5BF8\u6F0F\u6807\u3001\u6807\u9898\u680F\u3001\u88C5\u914D BOM\u3001GD&T \u57FA\u51C6\u4E0E\u6280\u672F\u8981\u6C42',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u5BF9\u5F53\u524D\u6253\u5F00\u7684\u5DE5\u7A0B\u56FE\uFF08\u6216\u9879\u76EE\u76EE\u5F55\u4E0B\u7684 .drw/.dxf\uFF09\u6267\u884C\u5168\u9762\u67E5\u56FE\u4E0E\u89C4\u8303\u5BA1\u56FE\uFF1A\u5148\u8C03\u7528 creo_inspect_drawing \u8BFB\u53D6\u56FE\u9762\u7ED3\u6784\u4E0E\u5173\u8054 3D \u6A21\u578B\u5C5E\u6027\uFF0C\u518D\u8C03\u7528 creo_review_drawing \u6309 GB/T \u6807\u51C6\u8FD0\u884C\u4E09\u5C42\u5BA1\u56FE\uFF08\u6838\u67E5\u56FE\u6A21\u4E00\u81F4\u6027\u3001\u89C6\u56FE\u4E0E\u6587\u5B57\u78B0\u649E\u3001\u603B\u957F\u5BBD\u9AD8\u6F0F\u6807\u3001\u6807\u9898\u680F\u5FC5\u586B\u9879\u3001\u88C5\u914D BOM \u6570\u91CF\u6838\u5BF9\u3001GD&T \u57FA\u51C6\u5B8C\u6574\u6027\u4E0E\u6280\u672F\u8981\u6C42\u5B8C\u6574\u6027\uFF09\uFF0C\u6309\u9519\u8BEF/\u8B66\u544A/\u5EFA\u8BAE\u5206\u7EA7\u8F93\u51FA\u5BA1\u56FE\u62A5\u544A\uFF1B\u5BF9\u53EF\u81EA\u52A8\u4FEE\u590D\u7684\u9879\u5148\u7528 creo_apply_drawing_fixes(dry_run=true) \u5217\u51FA\u4FEE\u590D\u9884\u89C8\uFF0C\u5F85\u6211\u786E\u8BA4\u540E\u518D\u6267\u884C\u4FEE\u590D\u4E0E\u590D\u68C0\u3002',
+              titleEn: 'Smart Drawing Query & 7-Category Audit (with Auto-Fix)',
+              descEn: 'Audit model sync, view/text collisions, envelope dims, title block, BOM, GD&T & notes',
+              promptEn: 'Run a full engineering drawing inspection and audit in Creo Parametric: call creo_inspect_drawing followed by creo_review_drawing (GB/T 3-layer audit covering model-drawing sync, view/text collisions, missing overall envelope dimensions, title block required fields, assembly BOM reconciliation, GD&T datum integrity, and technical notes completeness). Present the graded findings report and preview auto-fixable items via creo_apply_drawing_fixes(dry_run=true) before asking for confirmation.',
             },
             {
               titleZh: '\u{1F50D} \u68C0\u67E5\u5F53\u524D\u6A21\u578B & \u5BFC\u51FA STEP',
@@ -27204,6 +27791,172 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         renderPurchaseModal();
       }
 
+      function getLocalSeenWhatsNewVersion() {
+        try {
+          const val = localStorage.getItem(WHATS_NEW_SEEN_KEY);
+          return typeof val === 'string' && val.trim() ? val.trim().replace(/^v/i, '') : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function hasUnseenWhatsNew() {
+        const wn = whatsNewData;
+        const curVer = String((wn && wn.currentVersion) || CURRENT_VERSION || '').replace(/^v/i, '');
+        if (!curVer) return false;
+        const localSeen = getLocalSeenWhatsNewVersion();
+        if (localSeen === curVer) return false;
+        if (wn && typeof wn.hasUnseenUpdate === 'boolean') return wn.hasUnseenUpdate;
+        const serverSeen = wn && typeof wn.lastSeenVersion === 'string' ? wn.lastSeenVersion.replace(/^v/i, '') : null;
+        return serverSeen !== curVer;
+      }
+
+      function syncWhatsNewIndicators() {
+        const unseen = hasUnseenWhatsNew();
+        const dot = document.getElementById('hdrWhatsNewDot');
+        if (dot) dot.classList.toggle('hidden', !unseen);
+      }
+
+      function renderWhatsNewModal() {
+        const backdrop = document.getElementById('whatsNewBackdrop');
+        const modal = document.getElementById('whatsNewModal');
+        if (!backdrop || !modal) return;
+        if (!whatsNewModalOpen) {
+          backdrop.classList.remove('open');
+          backdrop.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        const wn = whatsNewData || INITIAL_WHATS_NEW || {};
+        const curVer = String(wn.currentVersion || CURRENT_VERSION || '').replace(/^v/i, '');
+        const prevVer = wn.lastSeenVersion ? String(wn.lastSeenVersion).replace(/^v/i, '') : '';
+        const isUpgrade = Boolean(wn.isUpgrade && prevVer && prevVer !== curVer);
+        const curRel = wn.currentRelease || null;
+        const highlights = (curRel && Array.isArray(curRel.highlights)) ? curRel.highlights : [];
+        const recent = Array.isArray(wn.recentReleases)
+          ? wn.recentReleases.filter(function (r) { return r && String(r.version || '').replace(/^v/i, '') !== curVer; })
+          : [];
+
+        const modalTitle = isUpgrade
+          ? (isZh ? ('\u5DF2\u66F4\u65B0\u81F3 v' + curVer) : ('Updated to v' + curVer))
+          : (isZh ? ('v' + curVer + ' \u66F4\u65B0\u5185\u5BB9') : ('What\u2019s New in v' + curVer));
+        const modalSub = isUpgrade
+          ? (isZh ? ('\u5DF2\u4ECE v' + prevVer + ' \u5347\u7EA7\u81F3 v' + curVer + '\uFF0C\u4EE5\u4E0B\u662F\u672C\u7248\u672C\u6838\u5FC3\u65B0\u589E\u4E0E\u6539\u8FDB') : ('Upgraded from v' + prevVer + ' to v' + curVer + '. Here are the highlights:'))
+          : (isZh ? ('EngiAxis Connector v' + curVer + ' \u6838\u5FC3\u66F4\u65B0\u4EAE\u70B9') : ('Key highlights and improvements in EngiAxis Connector v' + curVer));
+        const headline = curRel
+          ? (isZh ? (curRel.headlineZh || curRel.headlineEn || '') : (curRel.headlineEn || curRel.headlineZh || ''))
+          : '';
+        const summary = curRel
+          ? (isZh ? (curRel.summaryZh || curRel.summaryEn || '') : (curRel.summaryEn || curRel.summaryZh || ''))
+          : '';
+        const relDate = curRel && curRel.date ? String(curRel.date) : '';
+
+        const itemsHtml = highlights.map(function (h) {
+          const tag = isZh ? (h.tagZh || h.tagEn || '') : (h.tagEn || h.tagZh || '');
+          const title = isZh ? (h.titleZh || h.titleEn || '') : (h.titleEn || h.titleZh || '');
+          const detail = isZh ? (h.detailZh || h.detailEn || '') : (h.detailEn || h.detailZh || '');
+          const toneClass = h.tone ? (' tone-' + esc(h.tone)) : '';
+          return '<div class="wn-item">'
+            + '<div class="wn-item-head">'
+            + (tag ? '<span class="wn-tag' + toneClass + '">' + esc(tag) + '</span>' : '')
+            + '<div class="wn-item-title">' + esc(title) + '</div>'
+            + '</div>'
+            + (detail ? '<p class="wn-item-detail">' + esc(detail) + '</p>' : '')
+            + '</div>';
+        }).join('');
+
+        const historyHtml = recent.length > 0
+          ? ('<details class="wn-history">'
+            + '<summary>' + esc(isZh ? ('\u67E5\u770B\u5386\u53F2\u7248\u672C\u66F4\u65B0\u8BB0\u5F55\uFF08\u8FD1 ' + recent.length + ' \u4E2A\u7248\u672C\uFF09') : ('Earlier Releases (' + recent.length + ' versions)')) + '</summary>'
+            + '<div class="wn-history-list">'
+            + recent.map(function (r) {
+                const rv = String(r.version || '').replace(/^v/i, '');
+                const rHead = isZh ? (r.headlineZh || r.headlineEn || '') : (r.headlineEn || r.headlineZh || '');
+                const rSum = isZh ? (r.summaryZh || r.summaryEn || '') : (r.summaryEn || r.summaryZh || '');
+                return '<div class="wn-history-entry">'
+                  + '<div class="wn-history-head"><span>v' + esc(rv) + ' \xB7 ' + esc(rHead) + '</span><span style="color:var(--ea-muted);font-weight:400">' + esc(r.date || '') + '</span></div>'
+                  + (rSum ? '<div class="wn-history-desc">' + esc(rSum) + '</div>' : '')
+                  + '</div>';
+              }).join('')
+            + '</div>'
+            + '</details>')
+          : '';
+
+        modal.innerHTML = [
+          '<div class="modal-head">',
+          '  <div class="modal-ident">',
+          '    <h3 class="modal-title">' + esc(modalTitle) + '</h3>',
+          '    <div class="modal-sub">' + esc(modalSub) + '</div>',
+          '  </div>',
+          '  <button type="button" class="icon-btn" data-close-whats-new="1" aria-label="Close">' + iconSvg('close') + '</button>',
+          '</div>',
+          '<div class="wn-hero">',
+          '  <div class="wn-hero-badges">',
+          '    <span class="wn-ver-pill">v' + esc(curVer) + '</span>',
+          (isUpgrade ? '    <span class="wn-date-pill">v' + esc(prevVer) + ' \u2192 v' + esc(curVer) + '</span>' : ''),
+          (relDate ? '    <span class="wn-date-pill">' + esc(relDate) + '</span>' : ''),
+          '  </div>',
+          (headline ? '  <h4 class="wn-headline">' + esc(headline) + '</h4>' : ''),
+          (summary ? '  <p class="wn-summary">' + esc(summary) + '</p>' : ''),
+          '</div>',
+          '<div class="wn-list">' + itemsHtml + '</div>',
+          historyHtml,
+          '<div class="wn-foot">',
+          '  <span class="wn-foot-hint">' + esc(isZh ? '\u53EF\u968F\u65F6\u5728\u9876\u680F\u300C\u66F4\u65B0\u5185\u5BB9\u300D\u6216\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u91CD\u65B0\u67E5\u9605' : 'Reopen anytime from "What\u2019s New" in the header or Settings') + '</span>',
+          '  <div class="wn-foot-actions">',
+          (activeView !== 'settings' ? '    <button type="button" class="btn sm" data-whats-new-settings="1">' + esc(isZh ? '\u7248\u672C\u4E0E\u66F4\u65B0\u8BBE\u7F6E' : 'Update Settings') + '</button>' : ''),
+          '    <button type="button" class="btn primary sm" data-close-whats-new="1">' + esc(isZh ? '\u77E5\u9053\u4E86\uFF0C\u5F00\u59CB\u4F7F\u7528' : 'Got It') + '</button>',
+          '  </div>',
+          '</div>',
+        ].join('');
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function markWhatsNewSeen() {
+        const curVer = String((whatsNewData && whatsNewData.currentVersion) || CURRENT_VERSION || '').replace(/^v/i, '');
+        if (!curVer) return;
+        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, curVer); } catch {}
+        if (whatsNewData && typeof whatsNewData === 'object') {
+          whatsNewData = Object.assign({}, whatsNewData, {
+            lastSeenVersion: curVer,
+            hasUnseenUpdate: false,
+            isUpgrade: false,
+          });
+        }
+        syncWhatsNewIndicators();
+        callTool('connector_mark_whats_new_seen', { version: curVer }).then(function (res) {
+          if (res && res.data && res.data.whatsNew && typeof res.data.whatsNew === 'object') {
+            whatsNewData = res.data.whatsNew;
+            syncWhatsNewIndicators();
+          }
+        }).catch(function () {});
+      }
+
+      function openWhatsNewModal() {
+        whatsNewModalOpen = true;
+        renderWhatsNewModal();
+      }
+
+      function closeWhatsNewModal(persistSeen) {
+        whatsNewModalOpen = false;
+        renderWhatsNewModal();
+        if (persistSeen !== false) {
+          markWhatsNewSeen();
+        }
+      }
+
+      function maybeAutoOpenWhatsNew() {
+        if (whatsNewAutoPrompted) return;
+        const surf = document.documentElement.getAttribute('data-surface') || 'global';
+        if (surf === 'widget') return;
+        if (!hasUnseenWhatsNew()) return;
+        if (selectedAdapterId || selectedCaseId || purchaseModalOpen || mcpEditorState || mcpImportOpen || skillEditorState || skillPreviewTarget) {
+          return;
+        }
+        whatsNewAutoPrompted = true;
+        openWhatsNewModal();
+      }
+
       async function handleCaseAction(action, caseId) {
         if (action === 'buy-license') {
           openPurchaseModal();
@@ -27377,6 +28130,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const btnCheck = document.getElementById('btnCheckUpdate');
         const btnApply = document.getElementById('btnApplyUpdate');
         const fb = document.getElementById('settingsUpdateFeedback');
+        const notesWrap = document.getElementById('settingsUpdateNotes');
+        const notesTitle = document.getElementById('settingsUpdateNotesTitle');
+        const notesBody = document.getElementById('settingsUpdateNotesBody');
         if (!badge || !meta || !note) return;
 
         const info = updateInfo;
@@ -27447,6 +28203,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             : (isZh ? '\u70B9\u51FB\u300C\u68C0\u67E5\u66F4\u65B0\u300D\u67E5\u770B\u6700\u65B0\u7248\u672C\u4FE1\u606F\u4E0E\u5F53\u524D\u5BA2\u6237\u7AEF\u63A8\u8350\u7684\u5347\u7EA7\u65B9\u5F0F\u3002' : 'Click Check Updates to inspect the latest version and recommended upgrade path.');
         }
 
+        if (notesWrap && notesTitle && notesBody) {
+          const incomingNotes = (hasUpdate && info && typeof info.releaseNotes === 'string' && info.releaseNotes.trim())
+            ? info.releaseNotes.trim()
+            : '';
+          if (incomingNotes) {
+            notesWrap.classList.remove('hidden');
+            notesTitle.textContent = isZh
+              ? ('v' + info.latestVersion + ' \u65B0\u7248\u66F4\u65B0\u5185\u5BB9\u9884\u89C8')
+              : ('What\u2019s New in v' + info.latestVersion);
+            notesBody.textContent = incomingNotes;
+          } else {
+            notesWrap.classList.add('hidden');
+            notesTitle.textContent = '';
+            notesBody.textContent = '';
+          }
+        }
+
         if (fb) {
           if (updateFeedback && updateFeedback.message) {
             fb.className = 'lic-feedback ' + (updateFeedback.kind || 'ok');
@@ -27514,7 +28287,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             toast(msg);
             appendLog('\u5728\u7EBF\u66F4\u65B0\u5931\u8D25: ' + msg);
           } else {
-            const msg = (isZh ? data.messageZh : data.messageEn) || (isZh ? '\u66F4\u65B0\u5B8C\u6210\uFF0C\u8BF7\u91CD\u542F\u5BA2\u6237\u7AEF\u751F\u6548' : 'Updated successfully. Please restart client.');
+            const baseMsg = (isZh ? data.messageZh : data.messageEn) || (isZh ? '\u66F4\u65B0\u5B8C\u6210\uFF0C\u8BF7\u91CD\u542F\u5BA2\u6237\u7AEF\u751F\u6548' : 'Updated successfully. Please restart client.');
+            const msg = (data.updated && data.newVersion)
+              ? (baseMsg + (isZh ? ('\uFF08\u91CD\u542F\u540E\u5C06\u81EA\u52A8\u5C55\u793A v' + data.newVersion + ' \u66F4\u65B0\u5185\u5BB9\uFF09') : (' (What\u2019s New for v' + data.newVersion + ' will appear after restart)')))
+              : baseMsg;
             updateFeedback = { kind: 'ok', message: msg };
             if (data.updated && data.newVersion) {
               updateInfo = Object.assign({}, updateInfo || {}, {
@@ -30843,6 +31619,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       if (btnCheckUpdEl) btnCheckUpdEl.addEventListener('click', function () { void checkForPluginUpdate(true, false); });
       const btnApplyUpdEl = document.getElementById('btnApplyUpdate');
       if (btnApplyUpdEl) btnApplyUpdEl.addEventListener('click', function () { void applyOnlinePluginUpdate(); });
+      const btnViewWnEl = document.getElementById('btnViewWhatsNew');
+      if (btnViewWnEl) btnViewWnEl.addEventListener('click', function () { openWhatsNewModal(); });
+      const btnHdrWnEl = document.getElementById('btnHdrWhatsNew');
+      if (btnHdrWnEl) btnHdrWnEl.addEventListener('click', function () { openWhatsNewModal(); });
+      const wnBackdropEl = document.getElementById('whatsNewBackdrop');
+      if (wnBackdropEl) {
+        wnBackdropEl.addEventListener('click', function (e) {
+          if (e.target === wnBackdropEl || e.target.closest('[data-close-whats-new]')) {
+            closeWhatsNewModal(true);
+            return;
+          }
+          if (e.target.closest('[data-whats-new-settings]')) {
+            closeWhatsNewModal(true);
+            setView('settings');
+          }
+        });
+      }
       document.querySelectorAll('.js-wb-dock').forEach(function (btnWbDockEl) {
         btnWbDockEl.addEventListener('click', function () {
           const inFrame = window.self !== window.top;
@@ -31281,6 +32074,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             closePurchaseModal();
             return;
           }
+          if (whatsNewModalOpen) {
+            closeWhatsNewModal(true);
+            return;
+          }
           if (selectedCaseId) {
             selectedCaseId = null;
             renderCaseModal();
@@ -31486,10 +32283,10 @@ var PersistentMcpStdioClient = class {
   get signature() {
     return clientSignature(this.launch);
   }
-  rejectAll(err) {
+  rejectAll(err2) {
     for (const entry of this.pending.values()) {
       clearTimeout(entry.timer);
-      entry.reject(err);
+      entry.reject(err2);
     }
     this.pending.clear();
   }
@@ -31499,31 +32296,31 @@ var PersistentMcpStdioClient = class {
     }
     if (this.initPromise) return this.initPromise;
     this.initPromise = (async () => {
-      const child = spawn5(this.launch.command, [...this.launch.args], {
+      const child2 = spawn5(this.launch.command, [...this.launch.args], {
         cwd: this.launch.cwd,
         env: { ...process.env, ...this.launch.env },
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true
       });
-      this.child = child;
+      this.child = child2;
       const maxStderr = 16 * 1024;
-      child.stderr?.on("data", (chunk) => {
+      child2.stderr?.on("data", (chunk) => {
         if (this.stderr.length < maxStderr) {
           this.stderr += chunk.toString("utf8").slice(0, maxStderr - this.stderr.length);
         }
       });
-      child.once("error", (err) => {
-        this.rejectAll(err instanceof Error ? err : new Error(String(err)));
+      child2.once("error", (err2) => {
+        this.rejectAll(err2 instanceof Error ? err2 : new Error(String(err2)));
         this.cleanupHandles();
         this.onExited();
       });
-      child.once("exit", (code, sig) => {
+      child2.once("exit", (code, sig) => {
         const suffix = this.stderr.trim() ? ` stderr: ${this.stderr.trim()}` : "";
         this.rejectAll(new Error(`Adapter "${this.adapterId}" MCP process exited (code=${String(code)}, signal=${String(sig)}).${suffix}`));
         this.cleanupHandles();
         this.onExited();
       });
-      const rl = createInterface2({ input: child.stdout });
+      const rl = createInterface2({ input: child2.stdout });
       this.rl = rl;
       rl.on("line", (line) => {
         const trimmed = line.trim();
@@ -31551,9 +32348,9 @@ var PersistentMcpStdioClient = class {
         clientInfo: { name: "engiaxis-doubao-hub", version: "1.0.0" }
       }, 25e3);
       this.sendNotifyRaw("notifications/initialized");
-    })().catch((err) => {
+    })().catch((err2) => {
       this.close();
-      throw err;
+      throw err2;
     });
     return this.initPromise;
   }
@@ -31564,7 +32361,7 @@ var PersistentMcpStdioClient = class {
   }
   sendRpcRaw(method, params, timeoutMs) {
     const id = this.nextId++;
-    return new Promise((resolve11, reject) => {
+    return new Promise((resolve12, reject) => {
       if (!this.child?.stdin || this.child.stdin.destroyed) {
         reject(new Error(`Adapter "${this.adapterId}" stdin is closed.`));
         return;
@@ -31574,14 +32371,14 @@ var PersistentMcpStdioClient = class {
         reject(new Error(`Adapter "${this.adapterId}" timed out on ${method} after ${timeoutMs}ms.`));
       }, timeoutMs);
       timer.unref();
-      this.pending.set(id, { resolve: resolve11, reject, timer });
+      this.pending.set(id, { resolve: resolve12, reject, timer });
       try {
         this.child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, ...params ? { params } : {} })}
 `);
-      } catch (err) {
+      } catch (err2) {
         clearTimeout(timer);
         this.pending.delete(id);
-        reject(err instanceof Error ? err : new Error(String(err)));
+        reject(err2 instanceof Error ? err2 : new Error(String(err2)));
       }
     });
   }
@@ -31622,22 +32419,22 @@ var PersistentMcpStdioClient = class {
   close() {
     if (this.closed) return;
     this.closed = true;
-    const child = this.child;
+    const child2 = this.child;
     this.rejectAll(new Error(`Adapter "${this.adapterId}" client closed.`));
     this.cleanupHandles();
-    if (!child || child.exitCode !== null || child.killed) return;
+    if (!child2 || child2.exitCode !== null || child2.killed) return;
     try {
-      child.stdin?.end();
+      child2.stdin?.end();
     } catch {
     }
     try {
-      child.kill("SIGTERM");
+      child2.kill("SIGTERM");
     } catch {
     }
     const killTimer = setTimeout(() => {
-      if (child.exitCode === null) {
+      if (child2.exitCode === null) {
         try {
-          child.kill("SIGKILL");
+          child2.kill("SIGKILL");
         } catch {
         }
       }
@@ -31657,20 +32454,20 @@ var DoubaoMcpHub = class {
     const out = [];
     if (!readRes.exists) {
       const registry = this.options.provisioner.readRegistry();
-      for (const [key, record] of Object.entries(registry)) {
+      for (const [key, record2] of Object.entries(registry)) {
         const id = key;
         if (!allowedIds.has(id)) continue;
         const spec = adapterById(id);
         if (!spec || !adapterCategories(spec).some((cat) => this.options.isCategoryLicensed(cat))) continue;
-        if (!record?.command || isPathCommandMissing(record.command)) continue;
+        if (!record2?.command || isPathCommandMissing(record2.command)) continue;
         out.push({
           id,
           title: spec.title,
           launch: {
-            command: record.command,
-            args: record.args,
-            cwd: record.cwd ?? process.cwd(),
-            env: record.env
+            command: record2.command,
+            args: record2.args,
+            cwd: record2.cwd ?? process.cwd(),
+            env: record2.env
           }
         });
       }
@@ -31785,10 +32582,10 @@ var DoubaoMcpHub = class {
     try {
       const client = this.getOrCreateClient(route.adapterId, route.launch);
       return await client.callTool(route.originalName, args);
-    } catch (err) {
+    } catch (err2) {
       return {
         isError: true,
-        content: [{ type: "text", text: JSON.stringify({ error: err instanceof Error ? err.message : String(err), adapterId: route.adapterId, tool: route.originalName }) }]
+        content: [{ type: "text", text: JSON.stringify({ error: err2 instanceof Error ? err2.message : String(err2), adapterId: route.adapterId, tool: route.originalName }) }]
       };
     }
   }
@@ -31827,8 +32624,8 @@ var DEFAULT_DOUBAO_UI_PORT = DOUBAO_DEFAULT_UI_PORT;
 var WORKBUDDY_UI_TOKEN_FILENAME = "workbuddy-ui-token";
 var DOUBAO_UI_TOKEN_FILENAME = "doubao-ui-token";
 var VALID_TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,128}$/;
-function isValidToken(value) {
-  return VALID_TOKEN_PATTERN.test(value);
+function isValidToken(value2) {
+  return VALID_TOKEN_PATTERN.test(value2);
 }
 function resolveOrCreateWorkBuddyUiToken(options = {}) {
   const host = options.host ?? "workbuddy";
@@ -31864,12 +32661,12 @@ function resolveOrCreateWorkBuddyUiToken(options = {}) {
         writeFileSync16(tokenFilePath, `${generated}
 `, { encoding: "utf8", mode: 384, flag: "wx" });
         return { token: generated, persistent: true, tokenFilePath };
-      } catch (err) {
-        if (err.code === "EEXIST") {
+      } catch (err2) {
+        if (err2.code === "EEXIST") {
           const raced = readExisting();
           if (raced) return { token: raced, persistent: true, tokenFilePath };
         }
-        throw err;
+        throw err2;
       }
     }
     writeFileSync16(tokenFilePath, `${generated}
@@ -31996,7 +32793,7 @@ async function spawnDetachedDoubaoUiDaemon(edition, spec, port, homeDir) {
     ...homeDir ? ["--home", homeDir] : []
   ];
   try {
-    const child = spawn6(nodeBin, args, {
+    const child2 = spawn6(nodeBin, args, {
       cwd: spec.pluginRoot,
       detached: true,
       windowsHide: true,
@@ -32007,7 +32804,7 @@ async function spawnDetachedDoubaoUiDaemon(edition, spec, port, homeDir) {
         ENGIAXIS_PLUGIN_ROOT: spec.pluginRoot
       }
     });
-    child.unref();
+    child2.unref();
   } catch {
     return false;
   }
@@ -32161,17 +32958,17 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
           return;
         }
         sendJson(res, 404, { error: "Not found" });
-      } catch (err) {
-        sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
+      } catch (err2) {
+        sendJson(res, 500, { error: err2 instanceof Error ? err2.message : String(err2) });
       }
     })();
   });
   server.requestTimeout = 0;
   server.headersTimeout = 0;
   const listenOnPort = (targetPort) => new Promise((resolveListen, rejectListen) => {
-    const onError = (err) => {
+    const onError = (err2) => {
       server.off("listening", onListening);
-      rejectListen(err);
+      rejectListen(err2);
     };
     const onListening = () => {
       server.off("error", onError);
@@ -32203,11 +33000,11 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
     persistent: resolvedToken.persistent,
     host,
     ...resolvedToken.tokenFilePath ? { tokenFilePath: resolvedToken.tokenFilePath } : {},
-    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
+    close: () => new Promise((resolve12, reject) => server.close((err2) => err2 ? reject(err2) : resolve12()))
   };
 }
-function escapeHtmlAttr(value) {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function escapeHtmlAttr(value2) {
+  return value2.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function renderWorkBuddyShellHtml(edition, loopbackUrl) {
   const title = sidebarTitleForEdition(edition);
@@ -32320,9 +33117,4009 @@ html,body{margin:0;padding:0;width:100%;height:100%;min-height:740px;overflow:hi
 </html>`;
 }
 
+// packages/mcp-server/src/viewer-service.ts
+import { createHash as createHash7, randomBytes as randomBytes3, randomUUID as randomUUID2, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createReadStream as createReadStream2, existsSync as existsSync22, mkdirSync as mkdirSync18, readFileSync as readFileSync19, readdirSync as readdirSync10, realpathSync, rmSync as rmSync6, statSync as statSync9, writeFileSync as writeFileSync17, copyFileSync as copyFileSync4 } from "node:fs";
+import { createServer as createServer2 } from "node:http";
+import { homedir as homedir11 } from "node:os";
+import { basename as basename5, dirname as dirname21, extname, isAbsolute as isAbsolute7, join as join21, relative as relative4, resolve as resolve9, sep } from "node:path";
+
+// node_modules/.pnpm/fflate@0.8.4/node_modules/fflate/esm/index.mjs
+import { createRequire } from "module";
+var require2 = createRequire("/");
+var _a;
+var Worker;
+var isMarkedAsUntransferable;
+try {
+  _a = require2("worker_threads"), Worker = _a.Worker, isMarkedAsUntransferable = _a.isMarkedAsUntransferable;
+} catch (e) {
+}
+var u8 = Uint8Array;
+var u16 = Uint16Array;
+var i32 = Int32Array;
+var fleb = new u8([
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0,
+  /* unused */
+  0,
+  0,
+  /* impossible */
+  0
+]);
+var fdeb = new u8([
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13,
+  /* unused */
+  0,
+  0
+]);
+var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+var freb = function(eb, start) {
+  var b = new u16(31);
+  for (var i = 0; i < 31; ++i) {
+    b[i] = start += 1 << eb[i - 1];
+  }
+  var r = new i32(b[30]);
+  for (var i = 1; i < 30; ++i) {
+    for (var j = b[i]; j < b[i + 1]; ++j) {
+      r[j] = j - b[i] << 5 | i;
+    }
+  }
+  return { b, r };
+};
+var _a = freb(fleb, 2);
+var fl = _a.b;
+var revfl = _a.r;
+fl[28] = 258, revfl[258] = 28;
+var _b = freb(fdeb, 0);
+var fd = _b.b;
+var revfd = _b.r;
+var rev = new u16(32768);
+for (i = 0; i < 32768; ++i) {
+  x = (i & 43690) >> 1 | (i & 21845) << 1;
+  x = (x & 52428) >> 2 | (x & 13107) << 2;
+  x = (x & 61680) >> 4 | (x & 3855) << 4;
+  rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+}
+var x;
+var i;
+var hMap = (function(cd, mb, r) {
+  var s = cd.length;
+  var i = 0;
+  var l = new u16(mb);
+  for (; i < s; ++i) {
+    if (cd[i])
+      ++l[cd[i] - 1];
+  }
+  var le = new u16(mb);
+  for (i = 1; i < mb; ++i) {
+    le[i] = le[i - 1] + l[i - 1] << 1;
+  }
+  var co;
+  if (r) {
+    co = new u16(1 << mb);
+    var rvb = 15 - mb;
+    for (i = 0; i < s; ++i) {
+      if (cd[i]) {
+        var sv = i << 4 | cd[i];
+        var r_1 = mb - cd[i];
+        var v = le[cd[i] - 1]++ << r_1;
+        for (var m = v | (1 << r_1) - 1; v <= m; ++v) {
+          co[rev[v] >> rvb] = sv;
+        }
+      }
+    }
+  } else {
+    co = new u16(s);
+    for (i = 0; i < s; ++i) {
+      if (cd[i]) {
+        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+      }
+    }
+  }
+  return co;
+});
+var flt = new u8(288);
+for (i = 0; i < 144; ++i)
+  flt[i] = 8;
+var i;
+for (i = 144; i < 256; ++i)
+  flt[i] = 9;
+var i;
+for (i = 256; i < 280; ++i)
+  flt[i] = 7;
+var i;
+for (i = 280; i < 288; ++i)
+  flt[i] = 8;
+var i;
+var fdt = new u8(32);
+for (i = 0; i < 32; ++i)
+  fdt[i] = 5;
+var i;
+var flm = /* @__PURE__ */ hMap(flt, 9, 0);
+var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
+var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
+var max = function(a) {
+  var m = a[0];
+  for (var i = 1; i < a.length; ++i) {
+    if (a[i] > m)
+      m = a[i];
+  }
+  return m;
+};
+var bits = function(d, p, m) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+};
+var bits16 = function(d, p) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+};
+var shft = function(p) {
+  return (p + 7) / 8 | 0;
+};
+var slc = function(v, s, e) {
+  if (s == null || s < 0)
+    s = 0;
+  if (e == null || e > v.length)
+    e = v.length;
+  return new u8(v.subarray(s, e));
+};
+var ec = [
+  "unexpected EOF",
+  "invalid block type",
+  "invalid length/literal",
+  "invalid distance",
+  "stream finished",
+  "no stream handler",
+  ,
+  // determined by compression function
+  "no callback",
+  "invalid UTF-8 data",
+  "invalid extra field",
+  "date not in range 1980-2099",
+  "filename too long",
+  "stream finishing",
+  "invalid zip data",
+  // determined by unknown compression method
+  "comment too long"
+];
+var err = function(ind, msg, nt) {
+  var e = new Error(msg || ec[ind]);
+  e.code = ind;
+  if (Error.captureStackTrace)
+    Error.captureStackTrace(e, err);
+  if (!nt)
+    throw e;
+  return e;
+};
+var inflt = function(dat, st, buf, dict) {
+  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+  var noBuf = !buf, fst = st.i;
+  var resize = noBuf || fst != 2;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  if (!sl || final && !lm)
+    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
+  if (noBuf)
+    buf = new u8(sl * 3);
+  var cbuf = function(l2) {
+    var bl = buf.length;
+    if (l2 > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l2));
+      nbuf.set(buf);
+      buf = nbuf;
+    }
+  };
+  do {
+    if (!lm) {
+      final = bits(dat, pos, 1);
+      var type = bits(dat, pos + 1, 3);
+      pos += 3;
+      if (!type) {
+        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+        if (t > sl) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + l);
+        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
+        st.b = bt += l, st.p = pos = t * 8, st.f = final;
+        continue;
+      } else if (type == 1)
+        lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+      else if (type == 2) {
+        var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+        var tl = hLit + bits(dat, pos + 5, 31) + 1;
+        pos += 14;
+        var ldt = new u8(tl);
+        var clt = new u8(19);
+        for (var i = 0; i < hcLen; ++i) {
+          clt[clim[i]] = bits(dat, pos + i * 3, 7);
+        }
+        pos += hcLen * 3;
+        var clb = max(clt), clbmsk = (1 << clb) - 1;
+        var clm = hMap(clt, clb, 1);
+        for (var i = 0; i < tl; ) {
+          var r = clm[bits(dat, pos, clbmsk)];
+          pos += r & 15;
+          var s = r >> 4;
+          if (s < 16) {
+            ldt[i++] = s;
+          } else {
+            var c = 0, n = 0;
+            if (s == 16)
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
+            else if (s == 17)
+              n = 3 + bits(dat, pos, 7), pos += 3;
+            else if (s == 18)
+              n = 11 + bits(dat, pos, 127), pos += 7;
+            while (n--)
+              ldt[i++] = c;
+          }
+        }
+        var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+        lbt = max(lt);
+        dbt = max(dt);
+        lm = hMap(lt, lbt, 1);
+        dm = hMap(dt, dbt, 1);
+      } else
+        err(1);
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+    }
+    if (resize)
+      cbuf(bt + 131072);
+    var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+    var lpos = pos;
+    for (; ; lpos = pos) {
+      var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+      pos += c & 15;
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+      if (!c)
+        err(2);
+      if (sym < 256)
+        buf[bt++] = sym;
+      else if (sym == 256) {
+        lpos = pos, lm = null;
+        break;
+      } else {
+        var add = sym - 254;
+        if (sym > 264) {
+          var i = sym - 257, b = fleb[i];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i];
+          pos += b;
+        }
+        var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+        if (!d)
+          err(3);
+        pos += d & 15;
+        var dt = fd[dsym];
+        if (dsym > 3) {
+          var b = fdeb[dsym];
+          dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+        }
+        if (pos > tbts) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + 131072);
+        var end = bt + add;
+        if (bt < dt) {
+          var shift = dl - dt, dend = Math.min(dt, end);
+          if (shift + bt < 0)
+            err(3);
+          for (; bt < dend; ++bt)
+            buf[bt] = dict[shift + bt];
+        }
+        for (; bt < end; ++bt)
+          buf[bt] = buf[bt - dt];
+      }
+    }
+    st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+    if (lm)
+      final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+  } while (!final && (resize || bt < buf.length));
+  return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+};
+var wbits = function(d, p, v) {
+  v <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v;
+  d[o + 1] |= v >> 8;
+};
+var wbits16 = function(d, p, v) {
+  v <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v;
+  d[o + 1] |= v >> 8;
+  d[o + 2] |= v >> 16;
+};
+var hTree = function(d, mb) {
+  var t = [];
+  for (var i = 0; i < d.length; ++i) {
+    if (d[i])
+      t.push({ s: i, f: d[i] });
+  }
+  var s = t.length;
+  var t2 = t.slice();
+  if (s <= 1) {
+    var c = s && t[0].s;
+    var v = new u8(c + 1);
+    v[c] = 1;
+    return { t: v, l: 1 };
+  }
+  t.sort(function(a, b) {
+    return a.f - b.f;
+  });
+  t.push({ s: -1, f: 25001 });
+  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
+  t[0] = { s: -1, f: l.f + r.f, l, r };
+  while (i1 != s - 1) {
+    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
+    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
+    t[i1++] = { s: -1, f: l.f + r.f, l, r };
+  }
+  var maxSym = t2[0].s;
+  for (var i = 1; i < s; ++i) {
+    if (t2[i].s > maxSym)
+      maxSym = t2[i].s;
+  }
+  var tr = new u16(maxSym + 1);
+  var mbt = ln(t[i1 - 1], tr, 0);
+  if (mbt > mb) {
+    var i = 0, dt = 0;
+    var lft = mbt - mb, cst = 1 << lft;
+    t2.sort(function(a, b) {
+      return tr[b.s] - tr[a.s] || a.f - b.f;
+    });
+    for (; i < s; ++i) {
+      var i2_1 = t2[i].s;
+      if (tr[i2_1] > mb) {
+        dt += cst - (1 << mbt - tr[i2_1]);
+        tr[i2_1] = mb;
+      } else
+        break;
+    }
+    dt >>= lft;
+    while (dt > 0) {
+      var i2_2 = t2[i].s;
+      if (tr[i2_2] < mb)
+        dt -= 1 << mb - tr[i2_2]++ - 1;
+      else
+        ++i;
+    }
+    for (; i >= 0 && dt; --i) {
+      var i2_3 = t2[i].s;
+      if (tr[i2_3] == mb) {
+        --tr[i2_3];
+        ++dt;
+      }
+    }
+    mbt = mb;
+  }
+  return { t: new u8(tr), l: mbt };
+};
+var ln = function(n, l, d) {
+  return n.s == -1 ? Math.max(ln(n.l, l, d + 1), ln(n.r, l, d + 1)) : l[n.s] = d;
+};
+var lc = function(c) {
+  var s = c.length;
+  while (s && !c[--s])
+    ;
+  var cl = new u16(++s);
+  var cli = 0, cln = c[0], cls = 1;
+  var w = function(v) {
+    cl[cli++] = v;
+  };
+  for (var i = 1; i <= s; ++i) {
+    if (c[i] == cln && i != s)
+      ++cls;
+    else {
+      if (!cln && cls > 2) {
+        for (; cls > 138; cls -= 138)
+          w(32754);
+        if (cls > 2) {
+          w(cls > 10 ? cls - 11 << 5 | 28690 : cls - 3 << 5 | 12305);
+          cls = 0;
+        }
+      } else if (cls > 3) {
+        w(cln), --cls;
+        for (; cls > 6; cls -= 6)
+          w(8304);
+        if (cls > 2)
+          w(cls - 3 << 5 | 8208), cls = 0;
+      }
+      while (cls--)
+        w(cln);
+      cls = 1;
+      cln = c[i];
+    }
+  }
+  return { c: cl.subarray(0, cli), n: s };
+};
+var clen = function(cf, cl) {
+  var l = 0;
+  for (var i = 0; i < cl.length; ++i)
+    l += cf[i] * cl[i];
+  return l;
+};
+var wfblk = function(out, pos, dat) {
+  var s = dat.length;
+  var o = shft(pos + 2);
+  out[o] = s;
+  out[o + 1] = s >> 8;
+  out[o + 2] = out[o] ^ 255;
+  out[o + 3] = out[o + 1] ^ 255;
+  for (var i = 0; i < s; ++i)
+    out[o + i + 4] = dat[i];
+  return (o + 4 + s) * 8;
+};
+var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
+  wbits(out, p++, final);
+  ++lf[256];
+  var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
+  var _b2 = hTree(df, 15), ddt = _b2.t, mdb = _b2.l;
+  var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
+  var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
+  var lcfreq = new u16(19);
+  for (var i = 0; i < lclt.length; ++i)
+    ++lcfreq[lclt[i] & 31];
+  for (var i = 0; i < lcdt.length; ++i)
+    ++lcfreq[lcdt[i] & 31];
+  var _e = hTree(lcfreq, 7), lct = _e.t, mlcb = _e.l;
+  var nlcc = 19;
+  for (; nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
+    ;
+  var flen = bl + 5 << 3;
+  var ftlen = clen(lf, flt) + clen(df, fdt) + eb;
+  var dtlen = clen(lf, dlt) + clen(df, ddt) + eb + 14 + 3 * nlcc + clen(lcfreq, lct) + 2 * lcfreq[16] + 3 * lcfreq[17] + 7 * lcfreq[18];
+  if (bs >= 0 && flen <= ftlen && flen <= dtlen)
+    return wfblk(out, p, dat.subarray(bs, bs + bl));
+  var lm, ll, dm, dl;
+  wbits(out, p, 1 + (dtlen < ftlen)), p += 2;
+  if (dtlen < ftlen) {
+    lm = hMap(dlt, mlb, 0), ll = dlt, dm = hMap(ddt, mdb, 0), dl = ddt;
+    var llm = hMap(lct, mlcb, 0);
+    wbits(out, p, nlc - 257);
+    wbits(out, p + 5, ndc - 1);
+    wbits(out, p + 10, nlcc - 4);
+    p += 14;
+    for (var i = 0; i < nlcc; ++i)
+      wbits(out, p + 3 * i, lct[clim[i]]);
+    p += 3 * nlcc;
+    var lcts = [lclt, lcdt];
+    for (var it = 0; it < 2; ++it) {
+      var clct = lcts[it];
+      for (var i = 0; i < clct.length; ++i) {
+        var len = clct[i] & 31;
+        wbits(out, p, llm[len]), p += lct[len];
+        if (len > 15)
+          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
+      }
+    }
+  } else {
+    lm = flm, ll = flt, dm = fdm, dl = fdt;
+  }
+  for (var i = 0; i < li; ++i) {
+    var sym = syms[i];
+    if (sym > 255) {
+      var len = sym >> 18 & 31;
+      wbits16(out, p, lm[len + 257]), p += ll[len + 257];
+      if (len > 7)
+        wbits(out, p, sym >> 23 & 31), p += fleb[len];
+      var dst = sym & 31;
+      wbits16(out, p, dm[dst]), p += dl[dst];
+      if (dst > 3)
+        wbits16(out, p, sym >> 5 & 8191), p += fdeb[dst];
+    } else {
+      wbits16(out, p, lm[sym]), p += ll[sym];
+    }
+  }
+  wbits16(out, p, lm[256]);
+  return p + ll[256];
+};
+var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
+var et = /* @__PURE__ */ new u8(0);
+var dflt = function(dat, lvl, plvl, pre, post, st) {
+  var s = st.z == null ? dat.length : st.z;
+  var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
+  var w = o.subarray(pre, o.length - post);
+  var lst = st.l;
+  var pos = (st.r || 0) & 7, wi = st.w || 0;
+  if (lvl) {
+    if (pos)
+      w[0] = st.r >> 3;
+    var opt = deo[lvl - 1];
+    var n = opt >> 13, c = opt & 8191;
+    var msk_1 = (1 << plvl) - 1;
+    var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
+    var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
+    var hsh = function(i2) {
+      return (dat[i2] ^ dat[i2 + 1] << bs1_1 ^ dat[i2 + 2] << bs2_1) & msk_1;
+    };
+    var syms = new i32(25e3);
+    var lf = new u16(288), df = new u16(32);
+    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, bs = wi;
+    for (; i + 2 < s; ++i) {
+      var hv = hsh(i);
+      var imod = i & 32767, pimod = head[hv];
+      prev[imod] = pimod;
+      head[hv] = imod;
+      if (wi <= i) {
+        var rem = s - i;
+        if ((lc_1 > 7e3 || li > 24576) && (rem > 423 || !lst)) {
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
+          li = lc_1 = eb = 0, bs = i;
+          for (var j = 0; j < 286; ++j)
+            lf[j] = 0;
+          for (var j = 0; j < 30; ++j)
+            df[j] = 0;
+        }
+        var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
+        if (rem > 2 && hv == hsh(i - dif)) {
+          var maxn = Math.min(n, rem) - 1;
+          var maxd = Math.min(32767, i);
+          var ml = Math.min(258, rem);
+          while (dif <= maxd && --ch_1 && imod != pimod) {
+            if (dat[i + l] == dat[i + l - dif]) {
+              var nl = 0;
+              for (; nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
+                ;
+              if (nl > l) {
+                l = nl, d = dif;
+                if (nl > maxn)
+                  break;
+                var mmd = Math.min(dif, nl - 2);
+                var md = 0;
+                for (var j = 0; j < mmd; ++j) {
+                  var ti = i - dif + j & 32767;
+                  var pti = prev[ti];
+                  var cd = ti - pti & 32767;
+                  if (cd > md)
+                    md = cd, pimod = ti;
+                }
+              }
+            }
+            imod = pimod, pimod = prev[imod];
+            dif += imod - pimod & 32767;
+          }
+        }
+        if (d) {
+          syms[li++] = 268435456 | revfl[l] << 18 | revfd[d];
+          var lin = revfl[l] & 31, din = revfd[d] & 31;
+          eb += fleb[lin] + fdeb[din];
+          ++lf[257 + lin];
+          ++df[din];
+          wi = i + l;
+          ++lc_1;
+        } else {
+          syms[li++] = dat[i];
+          ++lf[dat[i]];
+        }
+      }
+    }
+    for (i = Math.max(i, wi); i < s; ++i) {
+      syms[li++] = dat[i];
+      ++lf[dat[i]];
+    }
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
+    if (!lst) {
+      st.r = pos & 7 | w[pos / 8 | 0] << 3;
+      pos -= 7;
+      st.h = head, st.p = prev, st.i = i;
+    }
+  } else {
+    var z = Math.max(s, wi + lst);
+    for (var i = wi; i < z; i += 65535) {
+      var e = i + 65535;
+      if (e >= s) {
+        w[pos / 8 | 0] = lst;
+        e = s;
+      }
+      pos = wfblk(w, pos + 1, dat.subarray(i, e));
+    }
+    st.i = s;
+  }
+  return slc(o, 0, pre + shft(pos) + post);
+};
+var crct = /* @__PURE__ */ (function() {
+  var t = new Int32Array(256);
+  for (var i = 0; i < 256; ++i) {
+    var c = i, k = 9;
+    while (--k)
+      c = (c & 1 && -306674912) ^ c >>> 1;
+    t[i] = c;
+  }
+  return t;
+})();
+var crc = function() {
+  var c = -1;
+  return {
+    p: function(d) {
+      var cr = c;
+      for (var i = 0; i < d.length; ++i)
+        cr = crct[cr & 255 ^ d[i]] ^ cr >>> 8;
+      c = cr;
+    },
+    d: function() {
+      return ~c;
+    }
+  };
+};
+var dopt = function(dat, opt, pre, post, st) {
+  if (!st) {
+    st = { l: 1 };
+    if (opt.dictionary) {
+      var dict = opt.dictionary.subarray(-32768);
+      var newDat = new u8(dict.length + dat.length);
+      newDat.set(dict);
+      newDat.set(dat, dict.length);
+      dat = newDat;
+      st.w = dict.length;
+    }
+  }
+  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
+};
+var mrg = function(a, b) {
+  var o = {};
+  for (var k in a)
+    o[k] = a[k];
+  for (var k in b)
+    o[k] = b[k];
+  return o;
+};
+var b2 = function(d, b) {
+  return d[b] | d[b + 1] << 8;
+};
+var b4 = function(d, b) {
+  return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+};
+var b8 = function(d, b) {
+  return b4(d, b) + b4(d, b + 4) * 4294967296;
+};
+var wbytes = function(d, b, v) {
+  for (; v; ++b)
+    d[b] = v, v >>>= 8;
+};
+var wbytes8 = function(d, b, v) {
+  for (; v; ++b)
+    v -= d[b] = v % 256, v /= 256;
+};
+var gzh = function(c, o) {
+  var fn = o.filename;
+  c[0] = 31, c[1] = 139, c[2] = 8, c[8] = o.level < 2 ? 4 : o.level == 9 ? 2 : 0, c[9] = 3;
+  if (o.mtime != 0)
+    wbytes(c, 4, Math.floor(new Date(o.mtime || Date.now()) / 1e3));
+  if (fn) {
+    c[3] = 8;
+    for (var i = 0; i <= fn.length; ++i)
+      c[i + 10] = fn.charCodeAt(i);
+  }
+};
+var gzs = function(d) {
+  if (d[0] != 31 || d[1] != 139 || d[2] != 8)
+    err(6, "invalid gzip data");
+  var flg = d[3];
+  var st = 10;
+  if (flg & 4)
+    st += (d[10] | d[11] << 8) + 2;
+  for (var zs = (flg >> 3 & 1) + (flg >> 4 & 1); zs > 0; zs -= !d[st++])
+    ;
+  return st + (flg & 2);
+};
+var gzl = function(d) {
+  var l = d.length;
+  return (d[l - 4] | d[l - 3] << 8 | d[l - 2] << 16 | d[l - 1] << 24) >>> 0;
+};
+var gzhl = function(o) {
+  return 10 + (o.filename ? o.filename.length + 1 : 0);
+};
+var zls = function(d, dict) {
+  if ((d[0] & 15) != 8 || d[0] >> 4 > 7 || (d[0] << 8 | d[1]) % 31)
+    err(6, "invalid zlib data");
+  if ((d[1] >> 5 & 1) == +!dict)
+    err(6, "invalid zlib data: " + (d[1] & 32 ? "need" : "unexpected") + " dictionary");
+  return (d[1] >> 3 & 4) + 2;
+};
+function deflateSync(data, opts) {
+  return dopt(data, opts || {}, 0, 0);
+}
+function inflateSync(data, opts) {
+  return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+}
+function gzipSync(data, opts) {
+  if (!opts)
+    opts = {};
+  var c = crc(), l = data.length;
+  c.p(data);
+  var d = dopt(data, opts, gzhl(opts), 8), s = d.length;
+  return gzh(d, opts), wbytes(d, s - 8, c.d()), wbytes(d, s - 4, l), d;
+}
+function gunzipSync(data, opts) {
+  var st = gzs(data), sc = data.length - st - 8, su = gzl(data);
+  if (sc < 0 || su > sc * 1032)
+    err(6, "invalid gzip data");
+  return inflt(data.subarray(st, -8), { i: 2 }, opts && opts.out || new u8(su), opts && opts.dictionary);
+}
+function unzlibSync(data, opts) {
+  return inflt(data.subarray(zls(data, opts && opts.dictionary), -4), { i: 2 }, opts && opts.out, opts && opts.dictionary);
+}
+var fltn = function(d, p, t, o) {
+  for (var k in d) {
+    var val = d[k], n = p + k, op = o;
+    if (Array.isArray(val))
+      op = mrg(o, val[1]), val = val[0];
+    if (ArrayBuffer.isView(val))
+      t[n] = [val, op];
+    else {
+      t[n += "/"] = [new u8(0), op];
+      fltn(val, n, t, o);
+    }
+  }
+};
+var te = typeof TextEncoder != "undefined" && /* @__PURE__ */ new TextEncoder();
+var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+var tds = 0;
+try {
+  td.decode(et, { stream: true });
+  tds = 1;
+} catch (e) {
+}
+var dutf8 = function(d) {
+  for (var r = "", i = 0; ; ) {
+    var c = d[i++];
+    var eb = (c > 127) + (c > 223) + (c > 239);
+    if (i + eb > d.length)
+      return { s: r, r: slc(d, i - 1) };
+    if (!eb)
+      r += String.fromCharCode(c);
+    else if (eb == 3) {
+      c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+    } else if (eb & 1)
+      r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
+    else
+      r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
+  }
+};
+function strToU8(str2, latin1) {
+  if (latin1) {
+    var ar_1 = new u8(str2.length);
+    for (var i = 0; i < str2.length; ++i)
+      ar_1[i] = str2.charCodeAt(i);
+    return ar_1;
+  }
+  if (te)
+    return te.encode(str2);
+  var l = str2.length;
+  var ar = new u8(str2.length + (str2.length >> 1));
+  var ai = 0;
+  var w = function(v) {
+    ar[ai++] = v;
+  };
+  for (var i = 0; i < l; ++i) {
+    if (ai + 5 > ar.length) {
+      var n = new u8(ai + 8 + (l - i << 1));
+      n.set(ar);
+      ar = n;
+    }
+    var c = str2.charCodeAt(i);
+    if (c < 128 || latin1)
+      w(c);
+    else if (c < 2048)
+      w(192 | c >> 6), w(128 | c & 63);
+    else if (c > 55295 && c < 57344)
+      c = 65536 + ((c & 1023) << 10) | str2.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+    else
+      w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
+  }
+  return slc(ar, 0, ai);
+}
+function strFromU8(dat, latin1) {
+  if (latin1) {
+    var r = "";
+    for (var i = 0; i < dat.length; i += 16384)
+      r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
+    return r;
+  } else if (td) {
+    return td.decode(dat);
+  } else {
+    var _a2 = dutf8(dat), s = _a2.s, r = _a2.r;
+    if (r.length)
+      err(8);
+    return s;
+  }
+}
+var slzh = function(d, b) {
+  return b + 30 + b2(d, b + 26) + b2(d, b + 28);
+};
+var dzs = function(d, u, c) {
+  return u ? strFromU8(d) : c ? c(d) : strFromU8(d, true);
+};
+var rzd = function(e) {
+  return new Date((e >> 25) + 1980, (e >> 21 & 15) - 1, e >> 16 & 31, e >> 11 & 31, e >> 5 & 63, (e & 31) << 1);
+};
+var zh = function(d, b, c) {
+  var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = dzs(d.subarray(b + 46, b + 46 + fnl), b2(d, b + 8) & 2048, c), es = b + 46 + fnl;
+  var _a2 = z64hs(d, es, efl, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a2[0], su = _a2[1], off = _a2[2];
+  return [b2(d, b + 10), rzd(b4(d, b + 12)), sc, su, fn, es + efl + b2(d, b + 32), b4(d, b + 38), off];
+};
+var z64hs = function(d, b, l, sc, su, off) {
+  var nsc = sc == 4294967295, nsu = su == 4294967295, noff = off == 4294967295, e = b + l;
+  var nf = nsc + nsu + noff;
+  if (nf) {
+    for (; b + 4 < e; b += 4 + b2(d, b + 2)) {
+      if (b2(d, b) == 1) {
+        return [
+          nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+          nsu ? b8(d, b + 4) : su,
+          noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+          1
+        ];
+      }
+    }
+  }
+  return [sc, su, off, 0];
+};
+var exfl = function(ex) {
+  var le = 0;
+  if (ex) {
+    for (var k in ex) {
+      var l = ex[k].length;
+      le += l + 4;
+    }
+  }
+  if (le > 65535)
+    err(9);
+  return le;
+};
+var z64es = function(su, sc, lh) {
+  return Math.max(su, sc, lh) > 4294967295 ? lh < 0 ? 20 : 28 : 0;
+};
+var wzh = function(d, b, f, fn, u, c, ce, co) {
+  var fl2 = fn.length, col = co && co.length;
+  var ex = f.extra, su = f.size;
+  if (ex && ex[1])
+    err(9);
+  wbytes(d, b, ce >= 0 ? 33639248 : 67324752), b += 4;
+  if (ce >= 0)
+    d[b++] = 20, d[b++] = f.os;
+  d[b] = 20, b += 2;
+  d[b++] = f.flag << 1 | (c < 0 && 8), d[b++] = u && 8;
+  d[b++] = f.compression, d[b++] = f.compression >> 8;
+  var dt = new Date(f.mtime == null ? Date.now() : f.mtime), y = dt.getFullYear() - 1980;
+  if (y < 0 || y > 119)
+    err(10);
+  wbytes(d, b, y << 25 | dt.getMonth() + 1 << 21 | dt.getDate() << 16 | dt.getHours() << 11 | dt.getMinutes() << 5 | dt.getSeconds() >> 1), b += 4;
+  if (c >= 0) {
+    var z64s = z64es(su, c, ce);
+    if (z64s) {
+      var z64e = new u8(z64s - 4);
+      ex = mrg(ex || {}, { 1: z64e });
+      wbytes8(z64e, 0, su);
+      wbytes8(z64e, 8, c);
+      if (ce >= 0) {
+        wbytes8(z64e, 16, ce);
+        ce = 4294967295;
+      }
+      su = c = 4294967295;
+    }
+    wbytes(d, b, f.crc);
+    wbytes(d, b + 4, c);
+    wbytes(d, b + 8, su);
+  }
+  wbytes(d, b + 12, fl2);
+  wbytes(d, b + 14, exfl(ex)), b += 16;
+  if (ce >= 0) {
+    wbytes(d, b, col);
+    wbytes(d, b + 6, f.attrs);
+    wbytes(d, b + 10, ce), b += 14;
+  }
+  d.set(fn, b);
+  b += fl2;
+  for (var k in ex) {
+    var exf = ex[k], l = exf.length;
+    wbytes(d, b, +k);
+    wbytes(d, b + 2, l);
+    d.set(exf, b + 4), b += 4 + l;
+  }
+  if (col)
+    d.set(co, b), b += col;
+  return b;
+};
+var zfl = function(c, e) {
+  return c > 65535 || e > 4294967295 ? 98 : 22;
+};
+var wzf = function(o, b, p, c, d, e) {
+  if (c > 65535 || e > 4294967295) {
+    wbytes(o, b, 101075792);
+    o[b + 4] = 44;
+    o[b + 12] = o[b + 14] = 45;
+    wbytes8(o, b + 24, c);
+    wbytes8(o, b + 32, c);
+    wbytes8(o, b + 40, d);
+    wbytes8(o, b + 48, e);
+    wbytes(o, b + 56, 117853008);
+    wbytes8(o, b + 64, b + p);
+    o[b + 72] = 1;
+    c = 65535, d = e = 4294967295, b += 76;
+  }
+  wbytes(o, b, 101010256);
+  wbytes(o, b + 8, c);
+  wbytes(o, b + 10, c);
+  wbytes(o, b + 12, d);
+  wbytes(o, b + 16, e);
+};
+function zipSync(data, opts) {
+  if (!opts)
+    opts = {};
+  var r = /* @__PURE__ */ Object.create(null);
+  var files = [];
+  fltn(data, "", r, opts);
+  var o = 0;
+  var tot = 0;
+  for (var fn in r) {
+    var _a2 = r[fn], file = _a2[0], p = _a2[1];
+    var compression = p.level == 0 ? 0 : 8;
+    var f = strToU8(fn), s = f.length;
+    var com = p.comment, m = com && strToU8(com), ms = m ? m.length : 0;
+    var exl = exfl(p.extra);
+    if (s > 65535)
+      err(11);
+    if (ms > 65535)
+      err(15);
+    var d = compression ? deflateSync(file, p) : file, l = d.length;
+    var c = crc();
+    c.p(file);
+    files.push(mrg(p, {
+      size: file.length,
+      crc: c.d(),
+      c: d,
+      f,
+      m,
+      u: s != fn.length || m && com.length != ms,
+      o,
+      compression
+    }));
+    var linc = 30 + s + exl + z64es(file.length, l, -1) + l;
+    tot += linc + 46 + s + exl + z64es(file.length, l, o) + ms;
+    o += linc;
+  }
+  var out = new u8(tot + zfl(files.length, o)), oe = o, cdl = tot - o;
+  for (var i = 0; i < files.length; ++i) {
+    var f = files[i];
+    out.set(f.c, wzh(out, f.o, f, f.f, f.u, f.c.length, -1));
+    o = wzh(out, o, f, f.f, f.u, f.c.length, f.o, f.m);
+  }
+  wzf(out, o, 0, files.length, cdl, oe);
+  return out;
+}
+function unzipSync(data, opts) {
+  var files = /* @__PURE__ */ Object.create(null);
+  var l = data.length;
+  var e = l - 22;
+  for (; b4(data, e) != 101010256; --e) {
+    if (e < 0 || l - e > 65558)
+      err(13);
+  }
+  ;
+  var c = b2(data, e + 8);
+  var o = b4(data, e + 16);
+  if (b4(data, e - 20) == 117853008) {
+    var ze = b8(data, e - 12);
+    if (b4(data, ze) == 101075792) {
+      c = b4(data, ze + 32);
+      o = b8(data, ze + 48);
+    }
+  }
+  if (!c)
+    return files;
+  var fltr = opts && opts.filter;
+  var fnd = opts && opts.filenameDecoder;
+  for (var i = 0; i < c; ++i) {
+    var _a2 = zh(data, o, fnd), c_1 = _a2[0], mtm = _a2[1], sc = _a2[2], su = _a2[3], fn = _a2[4], no = _a2[5], ea = _a2[6], off = _a2[7], b = slzh(data, off);
+    o = no;
+    if (o > l || b + sc > l || c_1 == 8 && su > sc * 1032)
+      err(13);
+    if (!fltr || fltr({
+      name: fn,
+      compression: c_1,
+      mtime: mtm,
+      attrs: ea,
+      size: sc,
+      originalSize: su
+    })) {
+      if (!c_1)
+        files[fn] = slc(data, b, b + sc);
+      else if (c_1 == 8)
+        files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+      else
+        err(14, "unknown compression type " + c_1);
+    }
+  }
+  return files;
+}
+
+// packages/viewer-core/dist/manifest.js
+var VIEWER_SCHEMA_VERSION = "1.0";
+var DOMAINS = /* @__PURE__ */ new Set(["cad", "cae", "eda", "em", "mixed"]);
+var ROLES = /* @__PURE__ */ new Set(["geometry", "field", "mesh", "board", "schematic", "curve", "drawing", "attachment", "raw"]);
+var FORMATS = /* @__PURE__ */ new Set([
+  "glb",
+  "gltf",
+  "stl",
+  "obj",
+  "step",
+  "iges",
+  "dxf",
+  "vtu",
+  "vtp",
+  "vti",
+  "vtk",
+  "cae-bin",
+  "result-mesh-json",
+  "kicad-pcb",
+  "kicad-sch",
+  "gerber",
+  "excellon",
+  "odbpp",
+  "touchstone",
+  "csv",
+  "json"
+]);
+var ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+function isRecord(value2) {
+  return Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
+}
+function isFiniteTuple(value2, size) {
+  return Array.isArray(value2) && value2.length === size && value2.every((item) => typeof item === "number" && Number.isFinite(item));
+}
+function validateViewerManifest(input) {
+  const errors = [];
+  if (!isRecord(input))
+    return { ok: false, errors: ["Manifest must be an object."] };
+  if (input.schemaVersion !== VIEWER_SCHEMA_VERSION)
+    errors.push('schemaVersion must be "1.0".');
+  if (typeof input.sessionId !== "string" || !ID_PATTERN.test(input.sessionId))
+    errors.push("sessionId is invalid.");
+  if (typeof input.domain !== "string" || !DOMAINS.has(input.domain))
+    errors.push("domain is invalid.");
+  if (typeof input.title !== "string" || !input.title.trim())
+    errors.push("title is required.");
+  if (typeof input.createdAt !== "string" || !Number.isFinite(Date.parse(input.createdAt)))
+    errors.push("createdAt must be an ISO date.");
+  if (!Array.isArray(input.sourceFiles))
+    errors.push("sourceFiles must be an array.");
+  else
+    input.sourceFiles.forEach((file, index) => {
+      if (!isRecord(file) || typeof file.name !== "string" || !file.name.trim())
+        errors.push(`sourceFiles[${index}].name is required.`);
+      if (isRecord(file) && file.sha256 !== void 0 && (typeof file.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(file.sha256)))
+        errors.push(`sourceFiles[${index}].sha256 is invalid.`);
+    });
+  if (!isRecord(input.coordinateSystem) || !["x", "y", "z"].includes(String(input.coordinateSystem.upAxis)) || !["left", "right"].includes(String(input.coordinateSystem.handedness))) {
+    errors.push("coordinateSystem is invalid.");
+  }
+  if (!isRecord(input.provenance) || typeof input.provenance.source !== "string" || typeof input.provenance.validationBoundary !== "string" || !input.provenance.validationBoundary.trim()) {
+    errors.push("provenance.source and provenance.validationBoundary are required.");
+  }
+  if (input.bounds !== void 0 && (!isRecord(input.bounds) || !isFiniteTuple(input.bounds.min, 3) || !isFiniteTuple(input.bounds.max, 3))) {
+    errors.push("bounds must contain finite min/max 3D tuples.");
+  }
+  if (!Array.isArray(input.assets)) {
+    errors.push("assets must be an array.");
+  } else {
+    const ids = /* @__PURE__ */ new Set();
+    for (let index = 0; index < input.assets.length; index += 1) {
+      const asset = input.assets[index];
+      if (!isRecord(asset)) {
+        errors.push(`assets[${index}] must be an object.`);
+        continue;
+      }
+      if (typeof asset.id !== "string" || !ID_PATTERN.test(asset.id))
+        errors.push(`assets[${index}].id is invalid.`);
+      else if (ids.has(asset.id))
+        errors.push(`Duplicate asset id: ${asset.id}.`);
+      else
+        ids.add(asset.id);
+      if (typeof asset.role !== "string" || !ROLES.has(asset.role))
+        errors.push(`assets[${index}].role is invalid.`);
+      if (typeof asset.format !== "string" || !FORMATS.has(asset.format))
+        errors.push(`assets[${index}].format is invalid.`);
+      if (typeof asset.path !== "string" || !asset.path || asset.path.includes("..") || asset.path.startsWith("/") || asset.path.startsWith("\\") || /^[A-Za-z]:[\\/]/.test(asset.path)) {
+        errors.push(`assets[${index}].path must be session-relative and traversal-free.`);
+      }
+      if (typeof asset.mimeType !== "string" || !asset.mimeType.includes("/"))
+        errors.push(`assets[${index}].mimeType is invalid.`);
+      if (asset.byteLength !== void 0 && (typeof asset.byteLength !== "number" || asset.byteLength < 0 || !Number.isSafeInteger(asset.byteLength))) {
+        errors.push(`assets[${index}].byteLength is invalid.`);
+      }
+      if (asset.sha256 !== void 0 && (typeof asset.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(asset.sha256))) {
+        errors.push(`assets[${index}].sha256 is invalid.`);
+      }
+    }
+  }
+  if (input.sceneTree !== void 0) {
+    if (!Array.isArray(input.sceneTree))
+      errors.push("sceneTree must be an array.");
+    else {
+      const ids = /* @__PURE__ */ new Set();
+      const assetIds = new Set(Array.isArray(input.assets) ? input.assets.filter(isRecord).map((asset) => String(asset.id)) : []);
+      for (const [index, node] of input.sceneTree.entries()) {
+        if (!isRecord(node) || typeof node.id !== "string" || !ID_PATTERN.test(node.id))
+          errors.push(`sceneTree[${index}].id is invalid.`);
+        else if (ids.has(node.id))
+          errors.push(`Duplicate scene node id: ${node.id}.`);
+        else
+          ids.add(node.id);
+        if (isRecord(node) && (typeof node.name !== "string" || typeof node.kind !== "string"))
+          errors.push(`sceneTree[${index}] requires name and kind.`);
+        if (isRecord(node) && node.transform !== void 0 && !isFiniteTuple(node.transform, 16))
+          errors.push(`sceneTree[${index}].transform must be a 4x4 matrix.`);
+        if (isRecord(node) && node.assetId !== void 0 && (typeof node.assetId !== "string" || !assetIds.has(node.assetId)))
+          errors.push(`sceneTree[${index}].assetId is unknown.`);
+      }
+      for (const [index, node] of input.sceneTree.entries()) {
+        if (isRecord(node) && node.parentId !== void 0 && (typeof node.parentId !== "string" || !ids.has(node.parentId)))
+          errors.push(`sceneTree[${index}].parentId is unknown.`);
+      }
+    }
+  }
+  if (input.cae !== void 0) {
+    if (!isRecord(input.cae) || typeof input.cae.analysisType !== "string")
+      errors.push("cae.analysisType is required.");
+    else if (input.cae.fields !== void 0) {
+      if (!Array.isArray(input.cae.fields))
+        errors.push("cae.fields must be an array.");
+      else
+        input.cae.fields.forEach((field, index) => {
+          if (!isRecord(field) || typeof field.id !== "string" || typeof field.name !== "string")
+            errors.push(`cae.fields[${index}] requires id and name.`);
+          if (isRecord(field) && !["point", "cell"].includes(String(field.association)))
+            errors.push(`cae.fields[${index}].association is invalid.`);
+          if (isRecord(field) && !["scalar", "vector", "tensor"].includes(String(field.kind)))
+            errors.push(`cae.fields[${index}].kind is invalid.`);
+        });
+    }
+  }
+  if (input.eda !== void 0 && !isRecord(input.eda))
+    errors.push("eda must be an object.");
+  if (input.curves !== void 0 && !Array.isArray(input.curves))
+    errors.push("curves must be an array.");
+  if (input.comparison !== void 0 && (!isRecord(input.comparison) || typeof input.comparison.baselineSessionId !== "string" || typeof input.comparison.targetSessionId !== "string"))
+    errors.push("comparison requires baselineSessionId and targetSessionId.");
+  if (input.annotations !== void 0) {
+    if (!Array.isArray(input.annotations))
+      errors.push("annotations must be an array.");
+    else
+      input.annotations.forEach((annotation, index) => {
+        if (!isRecord(annotation) || typeof annotation.id !== "string" || typeof annotation.text !== "string" || typeof annotation.createdAt !== "string")
+          errors.push(`annotations[${index}] is invalid.`);
+      });
+  }
+  if (input.bookmarks !== void 0) {
+    if (!Array.isArray(input.bookmarks))
+      errors.push("bookmarks must be an array.");
+    else
+      input.bookmarks.forEach((bookmark, index) => {
+        const camera = isRecord(bookmark) ? bookmark.camera : void 0;
+        if (!isRecord(bookmark) || typeof bookmark.id !== "string" || typeof bookmark.name !== "string" || !isRecord(camera) || !isFiniteTuple(camera.position, 3) || !isFiniteTuple(camera.target, 3))
+          errors.push(`bookmarks[${index}] is invalid.`);
+      });
+  }
+  if (errors.length > 0)
+    return { ok: false, errors };
+  return { ok: true, errors: [], value: input };
+}
+function assertViewerManifest(input) {
+  const result = validateViewerManifest(input);
+  if (!result.ok || !result.value)
+    throw new Error(`Invalid ViewerManifestV1: ${result.errors.join(" ")}`);
+  return result.value;
+}
+
+// packages/viewer-core/dist/result-mesh.js
+function record(value2) {
+  return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : void 0;
+}
+function flattenPoints(value2) {
+  if (!Array.isArray(value2))
+    return [];
+  if (value2.every((item) => typeof item === "number"))
+    return value2.filter((item) => typeof item === "number" && Number.isFinite(item));
+  const out = [];
+  for (const item of value2) {
+    if (Array.isArray(item) && item.length >= 2) {
+      out.push(Number(item[0]) || 0, Number(item[1]) || 0, Number(item[2]) || 0);
+    } else {
+      const obj = record(item);
+      if (obj)
+        out.push(Number(obj.x) || 0, Number(obj.y) || 0, Number(obj.z) || 0);
+    }
+  }
+  return out;
+}
+function triangulateCells(value2) {
+  if (!Array.isArray(value2))
+    return [];
+  const cells = value2.every((item) => typeof item === "number") ? [value2] : value2;
+  const out = [];
+  for (const raw of cells) {
+    const item = record(raw);
+    const cell = Array.isArray(raw) ? raw : Array.isArray(item?.indices) ? item.indices : Array.isArray(item?.nodes) ? item.nodes : Array.isArray(item?.connectivity) ? item.connectivity : [];
+    const ids = cell.map(Number).filter(Number.isInteger);
+    if (ids.length === 3)
+      out.push(ids[0], ids[1], ids[2]);
+    else if (ids.length === 4)
+      out.push(ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]);
+    else if (ids.length > 4) {
+      for (let i = 1; i < ids.length - 1; i += 1)
+        out.push(ids[0], ids[i], ids[i + 1]);
+    }
+  }
+  return out;
+}
+function numericArray(value2) {
+  if (!Array.isArray(value2))
+    return void 0;
+  const out = value2.map(Number).filter(Number.isFinite);
+  return out.length === value2.length ? out : void 0;
+}
+function normalizeResultMeshJson(input) {
+  const root = record(input);
+  if (!root)
+    throw new Error("result_mesh.json must contain an object.");
+  const toolModel = record(root.toolModel) ?? record(root.model);
+  const mesh = record(root.mesh) ?? record(root.geometry) ?? toolModel ?? root;
+  const positions = flattenPoints(mesh.positions ?? mesh.vertices ?? mesh.coordinates ?? mesh.nodes ?? mesh.points ?? root.nodes ?? root.coordinates);
+  let indices = triangulateCells(mesh.indices ?? mesh.faces ?? mesh.triangles ?? mesh.elements ?? mesh.cells ?? root.elements);
+  if (positions.length < 3 || positions.length % 3 !== 0)
+    throw new Error("result_mesh.json has no valid 3D vertices.");
+  if (indices.length > 0 && Math.min(...indices) >= 1 && Math.max(...indices) <= positions.length / 3)
+    indices = indices.map((id) => id - 1);
+  if (indices.length % 3 !== 0)
+    throw new Error("result_mesh.json has invalid face/element connectivity.");
+  const fieldContainer = record(root.results) ?? record(root.fields) ?? record(mesh.results) ?? record(mesh.fields);
+  const firstNumericFrame = (value2) => {
+    const direct = numericArray(value2);
+    if (direct)
+      return direct;
+    if (Array.isArray(value2))
+      for (const frame of value2) {
+        const found = numericArray(frame) ?? numericArray(record(frame)?.values ?? record(frame)?.data);
+        if (found)
+          return found;
+      }
+    return void 0;
+  };
+  let values = firstNumericFrame(root.values ?? mesh.values ?? root.displacement ?? mesh.displacement);
+  let valueName = typeof root.valueName === "string" ? root.valueName : void 0;
+  if (!values && fieldContainer) {
+    for (const [name, candidate] of Object.entries(fieldContainer)) {
+      const direct = firstNumericFrame(candidate);
+      const nested = record(candidate);
+      const nestedValues = firstNumericFrame(nested?.values ?? nested?.data ?? nested?.frames);
+      if (direct || nestedValues) {
+        values = direct ?? nestedValues;
+        valueName = name;
+        break;
+      }
+    }
+  }
+  return {
+    positions,
+    indices,
+    ...values ? { values } : {},
+    ...valueName ? { valueName } : {}
+  };
+}
+function boundsOf(positions) {
+  const min = [Infinity, Infinity, Infinity];
+  const max2 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      const value2 = positions[i + axis];
+      min[axis] = Math.min(min[axis], value2);
+      max2[axis] = Math.max(max2[axis], value2);
+    }
+  }
+  return { min, max: max2 };
+}
+function resultMeshJsonToManifest(input, options) {
+  const mesh = normalizeResultMeshJson(input);
+  const bounds = boundsOf(mesh.positions);
+  const fieldId = mesh.values ? "result-value" : void 0;
+  const root = record(input) ?? {};
+  const pointCount = mesh.positions.length / 3;
+  const componentCount = mesh.values && mesh.values.length % pointCount === 0 ? Math.max(1, mesh.values.length / pointCount) : 1;
+  let valueMin = Infinity, valueMax = -Infinity;
+  for (const value2 of mesh.values ?? []) {
+    valueMin = Math.min(valueMin, value2);
+    valueMax = Math.max(valueMax, value2);
+  }
+  const modes = Array.isArray(root.modes) ? root.modes.map(Number).filter(Number.isFinite) : void 0;
+  const timeSteps = Array.isArray(root.timeSteps) ? root.timeSteps.map((item) => typeof item === "number" ? item : Number(record(item)?.time ?? record(item)?.value)).filter(Number.isFinite) : void 0;
+  return {
+    schemaVersion: "1.0",
+    sessionId: options.sessionId,
+    domain: "cae",
+    title: options.title ?? "CAE Result Mesh",
+    createdAt: options.createdAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+    ...options.sourceSoftware ? { sourceSoftware: options.sourceSoftware } : {},
+    sourceFiles: [{
+      name: options.sourceFileName ?? "result_mesh.json",
+      ...options.byteLength !== void 0 ? { byteLength: options.byteLength } : {},
+      ...options.sha256 ? { sha256: options.sha256 } : {}
+    }],
+    units: { length: "model-unit" },
+    coordinateSystem: { upAxis: "z", handedness: "right" },
+    bounds,
+    provenance: {
+      source: options.sourceSoftware ?? "CAE-Agent-Hub result_mesh.json",
+      generatedBy: "EngiAxis Viewer converter",
+      validationBoundary: "\u8BE5\u89C6\u56FE\u7528\u4E8E\u7ED3\u679C\u6D4F\u89C8\u4E0E\u5DE5\u7A0B\u5BA1\u9605\uFF0C\u4E0D\u6784\u6210\u6C42\u89E3\u8BBE\u7F6E\u3001\u7F51\u683C\u8D28\u91CF\u6216\u7ED3\u679C\u6B63\u786E\u6027\u7684\u72EC\u7ACB\u8BC1\u660E\u3002"
+    },
+    assets: [{
+      id: "result-mesh",
+      role: "mesh",
+      format: "result-mesh-json",
+      path: options.assetPath ?? "assets/result_mesh.json",
+      mimeType: "application/json",
+      ...options.byteLength !== void 0 ? { byteLength: options.byteLength } : {},
+      ...options.sha256 ? { sha256: options.sha256 } : {},
+      streaming: false,
+      chunked: false
+    }],
+    sceneTree: [{ id: "result-mesh-node", name: options.title ?? "Result Mesh", kind: "mesh", assetId: "result-mesh", visible: true }],
+    cae: {
+      analysisType: typeof root.analysisType === "string" ? String(root.analysisType) : modes?.length ? "modal" : timeSteps?.length ? "transient" : "unknown",
+      ...modes?.length ? { modes } : {},
+      ...timeSteps?.length ? { timeSteps } : {},
+      fields: fieldId ? [{
+        id: fieldId,
+        name: mesh.valueName ?? "Result",
+        association: componentCount > 1 || mesh.values?.length === pointCount ? "point" : "cell",
+        kind: componentCount === 1 ? "scalar" : componentCount === 3 ? "vector" : "tensor",
+        components: componentCount === 3 ? ["X", "Y", "Z"] : Array.from({ length: componentCount }, (_, i) => componentCount === 1 ? "value" : String(i + 1)),
+        min: Number.isFinite(valueMin) ? valueMin : 0,
+        max: Number.isFinite(valueMax) ? valueMax : 0,
+        assetId: "result-mesh"
+      }] : [],
+      ...fieldId && componentCount === 3 && /^(u|displacement|mode|modeShape)/i.test(mesh.valueName ?? "") ? { deformation: { fieldId, defaultScale: 1, maxScale: 20 } } : {}
+    },
+    annotations: [],
+    bookmarks: []
+  };
+}
+
+// packages/viewer-core/dist/cae-data.js
+function fieldRange(data) {
+  let min = Infinity;
+  let max2 = -Infinity;
+  for (let i = 0; i < data.length; i += 1) {
+    const value2 = Number(data[i]);
+    if (!Number.isFinite(value2))
+      continue;
+    min = Math.min(min, value2);
+    max2 = Math.max(max2, value2);
+  }
+  return Number.isFinite(min) ? [min, max2] : [0, 0];
+}
+
+// packages/viewer-core/dist/vtk-xml.js
+var TYPE_BYTES = { Float32: 4, Float64: 8, Int8: 1, UInt8: 1, Int16: 2, UInt16: 2, Int32: 4, UInt32: 4, Int64: 8, UInt64: 8 };
+function attrs(text) {
+  const out = {};
+  for (const match of text.matchAll(/([\w:.-]+)\s*=\s*["']([^"']*)["']/g))
+    out[match[1]] = match[2];
+  return out;
+}
+function tagAttrs(xml, tag) {
+  return attrs(new RegExp(`<${tag}\\b([^>]*)>`, "i").exec(xml)?.[1] ?? "");
+}
+function section(xml, tag) {
+  return new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i").exec(xml)?.[1] ?? "";
+}
+function arrays(xml) {
+  return [...xml.matchAll(/<DataArray\b([^>]*?)(?:\/>|>([\s\S]*?)<\/DataArray>)/gi)].map((match) => ({ attrs: attrs(match[1] ?? ""), text: (match[2] ?? "").trim() }));
+}
+function decodeBase64(text) {
+  const clean = text.replace(/\s+/g, "");
+  if (typeof Buffer !== "undefined")
+    return new Uint8Array(Buffer.from(clean, "base64"));
+  const binary = atob(clean);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1)
+    out[i] = binary.charCodeAt(i);
+  return out;
+}
+function headerValue(view, offset, headerType, littleEndian) {
+  if (headerType === "UInt64")
+    return Number(view.getBigUint64(offset, littleEndian));
+  return view.getUint32(offset, littleEndian);
+}
+function decompressVtkBlocks(bytes, headerType, littleEndian) {
+  const headerBytes = headerType === "UInt64" ? 8 : 4;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const numberOfBlocks = headerValue(view, 0, headerType, littleEndian);
+  const blockSize = headerValue(view, headerBytes, headerType, littleEndian);
+  const lastBlockSize = headerValue(view, headerBytes * 2, headerType, littleEndian);
+  const sizes = [];
+  for (let i = 0; i < numberOfBlocks; i += 1)
+    sizes.push(headerValue(view, headerBytes * (3 + i), headerType, littleEndian));
+  let cursor = headerBytes * (3 + numberOfBlocks);
+  const total = numberOfBlocks <= 1 ? lastBlockSize : blockSize * (numberOfBlocks - 1) + lastBlockSize;
+  const out = new Uint8Array(total);
+  let target = 0;
+  for (const size of sizes) {
+    const block = unzlibSync(bytes.subarray(cursor, cursor + size));
+    out.set(block, target);
+    target += block.byteLength;
+    cursor += size;
+  }
+  return out;
+}
+function payloadBytes(raw, root, compressed) {
+  const little = root.byte_order !== "BigEndian";
+  const headerType = root.header_type ?? "UInt32";
+  if (compressed)
+    return decompressVtkBlocks(raw, headerType, little);
+  const headerBytes = headerType === "UInt64" ? 8 : 4;
+  if (raw.byteLength < headerBytes)
+    return raw;
+  const length = headerValue(new DataView(raw.buffer, raw.byteOffset, raw.byteLength), 0, headerType, little);
+  return length <= raw.byteLength - headerBytes ? raw.subarray(headerBytes, headerBytes + length) : raw;
+}
+function typed(bytes, vtkType, littleEndian) {
+  const bytesPer = TYPE_BYTES[vtkType] ?? 4;
+  const count = Math.floor(bytes.byteLength / bytesPer);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const out = vtkType.startsWith("Float") ? new (vtkType === "Float64" ? Float64Array : Float32Array)(count) : vtkType.startsWith("UInt") ? new (bytesPer === 1 ? Uint8Array : bytesPer === 2 ? Uint16Array : Uint32Array)(count) : new (bytesPer === 1 ? Int8Array : bytesPer === 2 ? Int16Array : Int32Array)(count);
+  for (let i = 0; i < count; i += 1) {
+    const o = i * bytesPer;
+    let value2;
+    switch (vtkType) {
+      case "Float64":
+        value2 = view.getFloat64(o, littleEndian);
+        break;
+      case "Float32":
+        value2 = view.getFloat32(o, littleEndian);
+        break;
+      case "UInt8":
+        value2 = view.getUint8(o);
+        break;
+      case "Int8":
+        value2 = view.getInt8(o);
+        break;
+      case "UInt16":
+        value2 = view.getUint16(o, littleEndian);
+        break;
+      case "Int16":
+        value2 = view.getInt16(o, littleEndian);
+        break;
+      case "UInt32":
+      case "UInt64":
+        value2 = view.getUint32(o, littleEndian);
+        break;
+      default:
+        value2 = view.getInt32(o, littleEndian);
+    }
+    out[i] = value2;
+  }
+  return out;
+}
+function decodeArray(array, root, appended) {
+  const vtkType = array.attrs.type ?? "Float32";
+  if (array.attrs.format === "ascii" || !array.attrs.format) {
+    const values = array.text.split(/[\s,]+/).filter(Boolean).map(Number);
+    if (vtkType.startsWith("Float"))
+      return vtkType === "Float64" ? new Float64Array(values) : new Float32Array(values);
+    if (vtkType.startsWith("UInt"))
+      return vtkType === "UInt8" ? new Uint8Array(values) : vtkType === "UInt16" ? new Uint16Array(values) : new Uint32Array(values);
+    return vtkType === "Int8" ? new Int8Array(values) : vtkType === "Int16" ? new Int16Array(values) : new Int32Array(values);
+  }
+  const raw = array.attrs.format === "appended" ? appended.subarray(Number(array.attrs.offset ?? 0)) : decodeBase64(array.text);
+  const payload = payloadBytes(raw, root, Boolean(root.compressor?.includes("ZLib")));
+  return typed(payload, vtkType, root.byte_order !== "BigEndian");
+}
+function fieldArrays(xml, association, root, appended) {
+  return arrays(xml).map((array, index) => {
+    const components = Math.max(1, Number(array.attrs.NumberOfComponents ?? 1));
+    const name = array.attrs.Name ?? `${association}-field-${index + 1}`;
+    return {
+      id: `${association}-${name.replace(/[^A-Za-z0-9._-]+/g, "-")}`,
+      name,
+      association,
+      components,
+      componentNames: components === 3 ? ["X", "Y", "Z"] : components === 6 ? ["XX", "YY", "ZZ", "XY", "YZ", "ZX"] : Array.from({ length: components }, (_, i) => String(i + 1)),
+      data: decodeArray(array, root, appended),
+      ...array.attrs.Unit ? { unit: array.attrs.Unit } : {}
+    };
+  });
+}
+function toU32(data) {
+  return data instanceof Uint32Array ? data : Uint32Array.from(data, Number);
+}
+function toU8(data) {
+  return data instanceof Uint8Array ? data : Uint8Array.from(data, Number);
+}
+function cellSlices(cells) {
+  const out = [];
+  let start = 0;
+  for (let i = 0; i < cells.offsets.length; i += 1) {
+    const end = cells.offsets[i];
+    out.push({ type: cells.types[i] ?? 0, ids: Array.from(cells.connectivity.subarray(start, end)) });
+    start = end;
+  }
+  return out;
+}
+var FACE_TEMPLATES = {
+  10: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+  12: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+  13: [[0, 2, 1], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
+  14: [[0, 3, 2, 1], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]
+};
+function extractVtkSurface(cells) {
+  const faces = /* @__PURE__ */ new Map();
+  const direct = [];
+  const lines = [];
+  for (const cell of cellSlices(cells)) {
+    if (cell.type === 3 && cell.ids.length >= 2) {
+      for (let i = 0; i < cell.ids.length - 1; i += 1)
+        lines.push(cell.ids[i], cell.ids[i + 1]);
+      continue;
+    }
+    if (cell.type === 5 && cell.ids.length >= 3) {
+      direct.push(cell.ids[0], cell.ids[1], cell.ids[2]);
+      continue;
+    }
+    if (cell.type === 9 && cell.ids.length >= 4) {
+      direct.push(cell.ids[0], cell.ids[1], cell.ids[2], cell.ids[0], cell.ids[2], cell.ids[3]);
+      continue;
+    }
+    for (const template of FACE_TEMPLATES[cell.type] ?? []) {
+      const face = template.map((index) => cell.ids[index]).filter((id) => id !== void 0);
+      const key = [...face].sort((a, b) => a - b).join(",");
+      faces.set(key, faces.has(key) ? null : face);
+    }
+  }
+  for (const face of faces.values()) {
+    if (!face)
+      continue;
+    for (let i = 1; i < face.length - 1; i += 1)
+      direct.push(face[0], face[i], face[i + 1]);
+  }
+  return { surfaceIndices: new Uint32Array(direct), lineIndices: new Uint32Array(lines) };
+}
+function appendedBytes(xml, source) {
+  const match = /<AppendedData\b([^>]*)>([\s\S]*?)<\/AppendedData>/i.exec(xml);
+  if (!match)
+    return new Uint8Array();
+  const encoding = attrs(match[1] ?? "").encoding ?? "base64";
+  const content = (match[2] ?? "").trim().replace(/^_/, "");
+  if (encoding === "base64")
+    return decodeBase64(content);
+  const open = new TextEncoder().encode("_");
+  const close = new TextEncoder().encode("</AppendedData>");
+  const startHint = xml.indexOf("<AppendedData");
+  let start = Math.max(0, startHint);
+  while (start < source.length && source[start] !== open[0])
+    start += 1;
+  let end = source.length;
+  outer: for (let i = start + 1; i <= source.length - close.length; i += 1) {
+    for (let j = 0; j < close.length; j += 1)
+      if (source[i + j] !== close[j])
+        continue outer;
+    end = i;
+    break;
+  }
+  return source.subarray(Math.min(start + 1, source.length), end);
+}
+function parseCells(xml, root, appended) {
+  const decoded = new Map(arrays(xml).map((array, index) => [array.attrs.Name ?? String(index), decodeArray(array, root, appended)]));
+  return {
+    connectivity: toU32(decoded.get("connectivity") ?? new Uint32Array()),
+    offsets: toU32(decoded.get("offsets") ?? new Uint32Array()),
+    types: toU8(decoded.get("types") ?? new Uint8Array())
+  };
+}
+function parseVtu(xml, root, appended) {
+  const piece = section(xml, "Piece");
+  const pointArray = arrays(section(piece, "Points"))[0];
+  if (!pointArray)
+    throw new Error("VTU Points DataArray is missing.");
+  const points = Float32Array.from(decodeArray(pointArray, root, appended), Number);
+  const cells = parseCells(section(piece, "Cells"), root, appended);
+  const surface = extractVtkSurface(cells);
+  return { kind: "unstructured", points, cells, ...surface, fields: [...fieldArrays(section(piece, "PointData"), "point", root, appended), ...fieldArrays(section(piece, "CellData"), "cell", root, appended)] };
+}
+function parseVtp(xml, root, appended) {
+  const piece = section(xml, "Piece");
+  const pointArray = arrays(section(piece, "Points"))[0];
+  if (!pointArray)
+    throw new Error("VTP Points DataArray is missing.");
+  const points = Float32Array.from(decodeArray(pointArray, root, appended), Number);
+  const indices = [];
+  const lines = [];
+  for (const [tag, target] of [["Polys", indices], ["Strips", indices], ["Lines", lines]]) {
+    const data = arrays(section(piece, tag));
+    if (!data.length)
+      continue;
+    const connectivity = Array.from(decodeArray(data.find((item) => item.attrs.Name === "connectivity") ?? data[0], root, appended), Number);
+    const offsets = Array.from(decodeArray(data.find((item) => item.attrs.Name === "offsets") ?? data[1], root, appended), Number);
+    let start = 0;
+    for (const end of offsets) {
+      const ids = connectivity.slice(start, end);
+      if (tag === "Lines")
+        for (let i = 0; i < ids.length - 1; i += 1)
+          target.push(ids[i], ids[i + 1]);
+      else
+        for (let i = 1; i < ids.length - 1; i += 1)
+          target.push(ids[0], ids[i], ids[i + 1]);
+      start = end;
+    }
+  }
+  return { kind: "polydata", points, surfaceIndices: new Uint32Array(indices), lineIndices: new Uint32Array(lines), fields: [...fieldArrays(section(piece, "PointData"), "point", root, appended), ...fieldArrays(section(piece, "CellData"), "cell", root, appended)] };
+}
+function parseVti(xml, root, appended) {
+  const imageAttrs = tagAttrs(xml, "ImageData");
+  const piece = section(xml, "Piece");
+  const extent = (tagAttrs(xml, "Piece").Extent ?? imageAttrs.WholeExtent ?? "0 -1 0 -1 0 -1").split(/\s+/).map(Number);
+  const origin = (imageAttrs.Origin ?? "0 0 0").split(/\s+/).map(Number);
+  const spacing = (imageAttrs.Spacing ?? "1 1 1").split(/\s+/).map(Number);
+  const dimensions = [extent[1] - extent[0] + 1, extent[3] - extent[2] + 1, extent[5] - extent[4] + 1];
+  const points = new Float32Array(dimensions[0] * dimensions[1] * dimensions[2] * 3);
+  let cursor = 0;
+  for (let z = 0; z < dimensions[2]; z += 1)
+    for (let y = 0; y < dimensions[1]; y += 1)
+      for (let x = 0; x < dimensions[0]; x += 1) {
+        points[cursor++] = origin[0] + (x + extent[0]) * spacing[0];
+        points[cursor++] = origin[1] + (y + extent[2]) * spacing[1];
+        points[cursor++] = origin[2] + (z + extent[4]) * spacing[2];
+      }
+  const connectivity = [];
+  const offsets = [];
+  const types = [];
+  const id = (x, y, z) => z * dimensions[0] * dimensions[1] + y * dimensions[0] + x;
+  for (let z = 0; z < dimensions[2] - 1; z += 1)
+    for (let y = 0; y < dimensions[1] - 1; y += 1)
+      for (let x = 0; x < dimensions[0] - 1; x += 1) {
+        connectivity.push(id(x, y, z), id(x + 1, y, z), id(x + 1, y + 1, z), id(x, y + 1, z), id(x, y, z + 1), id(x + 1, y, z + 1), id(x + 1, y + 1, z + 1), id(x, y + 1, z + 1));
+        offsets.push(connectivity.length);
+        types.push(12);
+      }
+  const cells = { connectivity: new Uint32Array(connectivity), offsets: new Uint32Array(offsets), types: new Uint8Array(types) };
+  return { kind: "image", points, cells, ...extractVtkSurface(cells), fields: [...fieldArrays(section(piece, "PointData"), "point", root, appended), ...fieldArrays(section(piece, "CellData"), "cell", root, appended)], dimensions, origin, spacing };
+}
+function parseVtkXml(input) {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  const xml = new TextDecoder("utf-8").decode(bytes);
+  const root = tagAttrs(xml, "VTKFile");
+  const appended = appendedBytes(xml, bytes);
+  switch ((root.type ?? "").toLowerCase()) {
+    case "unstructuredgrid":
+      return parseVtu(xml, root, appended);
+    case "polydata":
+      return parseVtp(xml, root, appended);
+    case "imagedata":
+      return parseVti(xml, root, appended);
+    default:
+      throw new Error(`Unsupported VTK XML dataset type: ${root.type ?? "unknown"}`);
+  }
+}
+
+// packages/viewer-core/dist/vtk-legacy.js
+function asciiNumbers(text) {
+  return text.trim().split(/\s+/).filter(Boolean).map(Number);
+}
+function parseAscii(text) {
+  const dataset = /DATASET\s+(\w+)/i.exec(text)?.[1]?.toUpperCase();
+  const pointsMatch = /POINTS\s+(\d+)\s+\w+\s+([\s\S]*?)(?=\n(?:CELLS|POLYGONS|LINES|POINT_DATA|CELL_DATA|DIMENSIONS)\b)/i.exec(text);
+  if (dataset === "STRUCTURED_POINTS") {
+    const dimensions = /DIMENSIONS\s+(\d+)\s+(\d+)\s+(\d+)/i.exec(text)?.slice(1).map(Number) ?? [1, 1, 1];
+    const origin = /ORIGIN\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/i.exec(text)?.slice(1).map(Number) ?? [0, 0, 0];
+    const spacing = /(?:SPACING|ASPECT_RATIO)\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/i.exec(text)?.slice(1).map(Number) ?? [1, 1, 1];
+    const points2 = new Float32Array(dimensions[0] * dimensions[1] * dimensions[2] * 3);
+    let cursor2 = 0;
+    for (let z = 0; z < dimensions[2]; z += 1)
+      for (let y = 0; y < dimensions[1]; y += 1)
+        for (let x = 0; x < dimensions[0]; x += 1) {
+          points2[cursor2++] = origin[0] + x * spacing[0];
+          points2[cursor2++] = origin[1] + y * spacing[1];
+          points2[cursor2++] = origin[2] + z * spacing[2];
+        }
+    const conn = [], offsets2 = [], types = [];
+    const id = (x, y, z) => z * dimensions[0] * dimensions[1] + y * dimensions[0] + x;
+    for (let z = 0; z < dimensions[2] - 1; z += 1)
+      for (let y = 0; y < dimensions[1] - 1; y += 1)
+        for (let x = 0; x < dimensions[0] - 1; x += 1) {
+          conn.push(id(x, y, z), id(x + 1, y, z), id(x + 1, y + 1, z), id(x, y + 1, z), id(x, y, z + 1), id(x + 1, y, z + 1), id(x + 1, y + 1, z + 1), id(x, y + 1, z + 1));
+          offsets2.push(conn.length);
+          types.push(12);
+        }
+    const cells2 = { connectivity: new Uint32Array(conn), offsets: new Uint32Array(offsets2), types: new Uint8Array(types) };
+    return { kind: "image", points: points2, cells: cells2, ...extractVtkSurface(cells2), fields: parseAsciiFields(text), dimensions, origin, spacing };
+  }
+  if (!pointsMatch)
+    throw new Error("VTK Legacy POINTS section is missing.");
+  const pointCount = Number(pointsMatch[1]);
+  const points = new Float32Array(asciiNumbers(pointsMatch[2]).slice(0, pointCount * 3));
+  if (dataset === "POLYDATA") {
+    const indices = [], lines = [];
+    for (const [keyword, target] of [["POLYGONS", indices], ["TRIANGLE_STRIPS", indices], ["LINES", lines]]) {
+      const match = new RegExp(`${keyword}\\s+(\\d+)\\s+(\\d+)\\s+([\\s\\S]*?)(?=\\n(?:${keyword === "LINES" ? "POLYGONS|TRIANGLE_STRIPS|" : ""}POINT_DATA|CELL_DATA|$))`, "i").exec(text);
+      if (!match)
+        continue;
+      const values2 = asciiNumbers(match[3]);
+      let cursor2 = 0;
+      for (let cell = 0; cell < Number(match[1]); cell += 1) {
+        const count = values2[cursor2++] ?? 0;
+        const ids = values2.slice(cursor2, cursor2 + count);
+        cursor2 += count;
+        if (keyword === "LINES")
+          for (let i = 0; i < ids.length - 1; i += 1)
+            target.push(ids[i], ids[i + 1]);
+        else
+          for (let i = 1; i < ids.length - 1; i += 1)
+            target.push(ids[0], ids[i], ids[i + 1]);
+      }
+    }
+    return { kind: "polydata", points, surfaceIndices: new Uint32Array(indices), lineIndices: new Uint32Array(lines), fields: parseAsciiFields(text) };
+  }
+  const cellsMatch = /CELLS\s+(\d+)\s+(\d+)\s+([\s\S]*?)(?=\nCELL_TYPES\b)/i.exec(text);
+  const typeMatch = /CELL_TYPES\s+(\d+)\s+([\s\S]*?)(?=\n(?:POINT_DATA|CELL_DATA)\b|$)/i.exec(text);
+  if (!cellsMatch || !typeMatch)
+    throw new Error("VTK Legacy CELLS/CELL_TYPES section is missing.");
+  const values = asciiNumbers(cellsMatch[3]);
+  const connectivity = [], offsets = [];
+  let cursor = 0;
+  for (let i = 0; i < Number(cellsMatch[1]); i += 1) {
+    const count = values[cursor++] ?? 0;
+    connectivity.push(...values.slice(cursor, cursor + count));
+    cursor += count;
+    offsets.push(connectivity.length);
+  }
+  const cells = { connectivity: new Uint32Array(connectivity), offsets: new Uint32Array(offsets), types: new Uint8Array(asciiNumbers(typeMatch[2])) };
+  return { kind: "unstructured", points, cells, ...extractVtkSurface(cells), fields: parseAsciiFields(text) };
+}
+function parseAsciiFields(text) {
+  const out = [];
+  const markers = [...text.matchAll(/(?:^|\n)(POINT_DATA|CELL_DATA)\s+(\d+)/gi)];
+  for (let m = 0; m < markers.length; m += 1) {
+    const marker = markers[m];
+    const association = marker[1].toUpperCase() === "POINT_DATA" ? "point" : "cell";
+    const count = Number(marker[2]);
+    const start = marker.index + marker[0].length;
+    const end = markers[m + 1]?.index ?? text.length;
+    const body = text.slice(start, end);
+    for (const match of body.matchAll(/SCALARS\s+(\S+)\s+\S+(?:\s+(\d+))?\s+LOOKUP_TABLE\s+\S+\s+([\s\S]*?)(?=\n(?:SCALARS|VECTORS|TENSORS|FIELD)\b|$)/gi)) {
+      const components = Number(match[2] ?? 1);
+      out.push({ id: `${association}-${match[1]}`, name: match[1], association, components, componentNames: Array.from({ length: components }, (_, i) => String(i + 1)), data: new Float32Array(asciiNumbers(match[3]).slice(0, count * components)) });
+    }
+    for (const match of body.matchAll(/VECTORS\s+(\S+)\s+\S+\s+([\s\S]*?)(?=\n(?:SCALARS|VECTORS|TENSORS|FIELD)\b|$)/gi))
+      out.push({ id: `${association}-${match[1]}`, name: match[1], association, components: 3, componentNames: ["X", "Y", "Z"], data: new Float32Array(asciiNumbers(match[2]).slice(0, count * 3)) });
+    for (const match of body.matchAll(/TENSORS\s+(\S+)\s+\S+\s+([\s\S]*?)(?=\n(?:SCALARS|VECTORS|TENSORS|FIELD)\b|$)/gi))
+      out.push({ id: `${association}-${match[1]}`, name: match[1], association, components: 9, componentNames: ["XX", "XY", "XZ", "YX", "YY", "YZ", "ZX", "ZY", "ZZ"], data: new Float32Array(asciiNumbers(match[2]).slice(0, count * 9)) });
+  }
+  return out;
+}
+var BinaryReader = class {
+  bytes;
+  offset = 0;
+  constructor(bytes) {
+    this.bytes = bytes;
+  }
+  line() {
+    const start = this.offset;
+    while (this.offset < this.bytes.length && this.bytes[this.offset] !== 10)
+      this.offset += 1;
+    const line = new TextDecoder().decode(this.bytes.subarray(start, this.offset)).replace(/\r$/, "");
+    this.offset += 1;
+    return line;
+  }
+  skipNewline() {
+    while (this.bytes[this.offset] === 10 || this.bytes[this.offset] === 13)
+      this.offset += 1;
+  }
+  floats(count, double = false) {
+    const view = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.offset, count * (double ? 8 : 4));
+    const out = new Float32Array(count);
+    for (let i = 0; i < count; i += 1)
+      out[i] = double ? view.getFloat64(i * 8, false) : view.getFloat32(i * 4, false);
+    this.offset += count * (double ? 8 : 4);
+    this.skipNewline();
+    return out;
+  }
+  ints(count) {
+    const view = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.offset, count * 4);
+    const out = new Int32Array(count);
+    for (let i = 0; i < count; i += 1)
+      out[i] = view.getInt32(i * 4, false);
+    this.offset += count * 4;
+    this.skipNewline();
+    return out;
+  }
+};
+function parseBinary(bytes) {
+  const r = new BinaryReader(bytes);
+  r.line();
+  r.line();
+  r.line();
+  const datasetLine = r.line();
+  const dataset = /DATASET\s+(\w+)/i.exec(datasetLine)?.[1]?.toUpperCase();
+  if (dataset === "STRUCTURED_POINTS")
+    throw new Error("Binary STRUCTURED_POINTS is not supported; use VTI or ASCII Legacy VTK.");
+  let points = new Float32Array();
+  let cells;
+  let surfaceIndices = new Uint32Array();
+  let lineIndices = new Uint32Array();
+  while (r.offset < bytes.length) {
+    const line = r.line().trim();
+    if (!line)
+      continue;
+    let match = /^POINTS\s+(\d+)\s+(\w+)/i.exec(line);
+    if (match) {
+      points = r.floats(Number(match[1]) * 3, match[2].toLowerCase() === "double");
+      continue;
+    }
+    match = /^(CELLS|POLYGONS|LINES)\s+(\d+)\s+(\d+)/i.exec(line);
+    if (match) {
+      const raw = r.ints(Number(match[3]));
+      const connectivity = [], offsets = [];
+      let p = 0;
+      for (let i = 0; i < Number(match[2]); i += 1) {
+        const count = raw[p++] ?? 0;
+        for (let j = 0; j < count; j += 1)
+          connectivity.push(raw[p++]);
+        offsets.push(connectivity.length);
+      }
+      if (match[1].toUpperCase() === "CELLS")
+        cells = { connectivity: new Uint32Array(connectivity), offsets: new Uint32Array(offsets), types: new Uint8Array(offsets.length) };
+      else {
+        const target = [];
+        let start = 0;
+        for (const end of offsets) {
+          const ids = connectivity.slice(start, end);
+          if (match[1].toUpperCase() === "LINES")
+            for (let i = 0; i < ids.length - 1; i += 1)
+              target.push(ids[i], ids[i + 1]);
+          else
+            for (let i = 1; i < ids.length - 1; i += 1)
+              target.push(ids[0], ids[i], ids[i + 1]);
+          start = end;
+        }
+        if (match[1].toUpperCase() === "LINES")
+          lineIndices = new Uint32Array(target);
+        else
+          surfaceIndices = new Uint32Array(target);
+      }
+      continue;
+    }
+    match = /^CELL_TYPES\s+(\d+)/i.exec(line);
+    if (match && cells) {
+      cells = { ...cells, types: new Uint8Array(r.ints(Number(match[1]))) };
+      const surface = extractVtkSurface(cells);
+      surfaceIndices = surface.surfaceIndices;
+      lineIndices = surface.lineIndices;
+      continue;
+    }
+    if (/^(POINT_DATA|CELL_DATA)\b/i.test(line))
+      break;
+  }
+  return { kind: dataset === "POLYDATA" ? "polydata" : "unstructured", points, surfaceIndices, lineIndices, ...cells ? { cells } : {}, fields: [] };
+}
+function parseVtkLegacy(input) {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 512)));
+  if (!/^# vtk DataFile Version/i.test(head))
+    throw new Error("Not a VTK Legacy file.");
+  return /\nBINARY\s*\n/i.test(head) ? parseBinary(bytes) : parseAscii(new TextDecoder().decode(bytes));
+}
+
+// packages/viewer-core/dist/cae-bin.js
+var MAGIC = new Uint8Array([69, 65, 67, 65, 69, 49, 0, 0]);
+function align4(value2) {
+  return value2 + 3 & ~3;
+}
+function encodeCaeBin(mesh, options = {}) {
+  const chunks = [];
+  let offset = 0;
+  const add = (array) => {
+    const aligned = align4(offset);
+    if (aligned > offset)
+      chunks.push(new Uint8Array(aligned - offset));
+    offset = aligned;
+    const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+    chunks.push(bytes);
+    const ref = { offset, byteLength: bytes.byteLength, type: array.constructor.name };
+    offset += bytes.byteLength;
+    return ref;
+  };
+  const points = add(mesh.points);
+  const surfaceIndices = add(mesh.surfaceIndices);
+  const lineIndices = mesh.lineIndices ? add(mesh.lineIndices) : void 0;
+  const cells = mesh.cells ? { connectivity: add(mesh.cells.connectivity), offsets: add(mesh.cells.offsets), types: add(mesh.cells.types) } : void 0;
+  const fields = mesh.fields.map((field) => ({ id: field.id, name: field.name, association: field.association, components: field.components, componentNames: field.componentNames, ...field.unit ? { unit: field.unit } : {}, data: add(field.data) }));
+  const header = { version: 1, kind: mesh.kind, points, surfaceIndices, ...lineIndices ? { lineIndices } : {}, ...cells ? { cells } : {}, fields, ...mesh.dimensions ? { dimensions: mesh.dimensions } : {}, ...mesh.origin ? { origin: mesh.origin } : {}, ...mesh.spacing ? { spacing: mesh.spacing } : {}, ...mesh.metadata ? { metadata: mesh.metadata } : {} };
+  const headerBytes = new TextEncoder().encode(JSON.stringify(header));
+  const payload = new Uint8Array(offset);
+  let cursor = 0;
+  for (const chunk of chunks) {
+    payload.set(chunk, cursor);
+    cursor += chunk.byteLength;
+  }
+  const out = new Uint8Array(12 + headerBytes.byteLength + payload.byteLength);
+  out.set(MAGIC, 0);
+  new DataView(out.buffer).setUint32(8, headerBytes.byteLength, true);
+  out.set(headerBytes, 12);
+  out.set(payload, 12 + headerBytes.byteLength);
+  return options.gzip ? gzipSync(out, { level: 6 }) : out;
+}
+function resultMeshJsonToCaeBin(input, options = {}) {
+  const mesh = normalizeResultMeshJson(input);
+  const pointCount = mesh.positions.length / 3;
+  const inferredComponents = mesh.values && mesh.values.length % pointCount === 0 ? Math.max(1, mesh.values.length / pointCount) : 1;
+  const field = mesh.values ? [{ id: "result-value", name: mesh.valueName ?? "Result", association: mesh.values.length === pointCount || inferredComponents > 1 ? "point" : "cell", components: inferredComponents, componentNames: inferredComponents === 3 ? ["X", "Y", "Z"] : Array.from({ length: inferredComponents }, (_, i) => String(i + 1)), data: new Float32Array(mesh.values) }] : [];
+  return encodeCaeBin({ kind: "polydata", points: new Float32Array(mesh.positions), surfaceIndices: new Uint32Array(mesh.indices), fields: field }, options);
+}
+
+// packages/viewer-core/dist/touchstone.js
+var UNIT_SCALE = { HZ: 1, KHZ: 1e3, MHZ: 1e6, GHZ: 1e9 };
+function complex(a, b, format) {
+  if (format === "RI")
+    return { re: a, im: b };
+  const magnitude = format === "DB" ? 10 ** (a / 20) : a;
+  const angle = b * Math.PI / 180;
+  return { re: magnitude * Math.cos(angle), im: magnitude * Math.sin(angle) };
+}
+function parseTouchstone(text, filename = "") {
+  const lines = text.replace(/\r/g, "").split("\n");
+  let ports = Number(/\.s(\d+)p$/i.exec(filename)?.[1] ?? 0);
+  let unit = "GHz";
+  let format = "MA";
+  let referenceOhms = 50;
+  const tokens = [];
+  for (const raw of lines) {
+    const line = raw.replace(/!.*/, "").trim();
+    if (!line)
+      continue;
+    const portsMatch = /^\[Number of Ports\]\s+(\d+)/i.exec(line);
+    if (portsMatch) {
+      ports = Number(portsMatch[1]);
+      continue;
+    }
+    if (line.startsWith("["))
+      continue;
+    if (line.startsWith("#")) {
+      const opts = line.slice(1).trim().split(/\s+/);
+      const normalized = opts.map((item) => item.toUpperCase());
+      const unitToken = normalized.find((item) => item in UNIT_SCALE);
+      if (unitToken)
+        unit = unitToken === "HZ" ? "Hz" : unitToken === "KHZ" ? "kHz" : unitToken === "MHZ" ? "MHz" : "GHz";
+      const formatToken = normalized.find((item) => item === "RI" || item === "MA" || item === "DB");
+      if (formatToken)
+        format = formatToken;
+      const r = normalized.indexOf("R");
+      if (r >= 0 && Number.isFinite(Number(opts[r + 1])))
+        referenceOhms = Number(opts[r + 1]);
+      continue;
+    }
+    tokens.push(...line.split(/\s+/).map(Number).filter(Number.isFinite));
+  }
+  if (!ports) {
+    for (let n = 1; n <= 32; n += 1)
+      if (tokens.length % (1 + 2 * n * n) === 0) {
+        ports = n;
+        break;
+      }
+  }
+  if (!ports)
+    throw new Error("Unable to determine Touchstone port count.");
+  const stride = 1 + 2 * ports * ports;
+  const scale = UNIT_SCALE[unit.toUpperCase()];
+  const points = [];
+  for (let offset = 0; offset + stride <= tokens.length; offset += stride) {
+    const s = Array.from({ length: ports }, () => Array.from({ length: ports }, () => ({ re: 0, im: 0 })));
+    let cursor = offset + 1;
+    for (let column = 0; column < ports; column += 1)
+      for (let row = 0; row < ports; row += 1) {
+        s[row][column] = complex(tokens[cursor++], tokens[cursor++], format);
+      }
+    points.push({ frequencyHz: tokens[offset] * scale, s });
+  }
+  if (!points.length)
+    throw new Error("Touchstone file contains no complete frequency records.");
+  return { ports, referenceOhms, frequencyUnit: unit, format, points };
+}
+function touchstoneCurves(data) {
+  const curves = [];
+  for (let row = 0; row < data.ports; row += 1)
+    for (let column = 0; column < data.ports; column += 1)
+      curves.push({
+        id: `S${row + 1}${column + 1}`,
+        name: `S${row + 1}${column + 1}`,
+        points: data.points.map((point2) => ({ x: point2.frequencyHz, y: point2.s[row][column].re, imaginary: point2.s[row][column].im }))
+      });
+  return curves;
+}
+
+// packages/viewer-core/dist/em-fields.js
+function parseEmFarFieldJson(input) {
+  if (!input || typeof input !== "object")
+    throw new Error("Far-field JSON must be an object.");
+  const root = input;
+  const raw = Array.isArray(root.samples) ? root.samples : Array.isArray(root.farField) ? root.farField : [];
+  const samples = raw.map((item) => {
+    const row = item;
+    const complex2 = (prefix) => {
+      const re = Number(row[`${prefix}_re`] ?? row[prefix]?.re);
+      const im = Number(row[`${prefix}_im`] ?? row[prefix]?.im);
+      return Number.isFinite(re) && Number.isFinite(im) ? { re, im } : void 0;
+    };
+    return {
+      thetaDeg: Number(row.thetaDeg ?? row.theta ?? 0),
+      phiDeg: Number(row.phiDeg ?? row.phi ?? 0),
+      ...Number.isFinite(Number(row.gainDbi ?? row.gain_dBi)) ? { gainDbi: Number(row.gainDbi ?? row.gain_dBi) } : {},
+      ...complex2("E_theta") ? { eTheta: complex2("E_theta") } : {},
+      ...complex2("E_phi") ? { ePhi: complex2("E_phi") } : {},
+      ...Number.isFinite(Number(row.axialRatioDb ?? row.axial_ratio_db)) ? { axialRatioDb: Number(row.axialRatioDb ?? row.axial_ratio_db) } : {}
+    };
+  });
+  if (!samples.length)
+    throw new Error("Far-field JSON contains no samples.");
+  return { samples, ...Number.isFinite(Number(root.frequencyHz ?? root.frequency)) ? { frequencyHz: Number(root.frequencyHz ?? root.frequency) } : {} };
+}
+function sampleGain(sample) {
+  if (sample.gainDbi !== void 0)
+    return sample.gainDbi;
+  const a = sample.eTheta ? sample.eTheta.re ** 2 + sample.eTheta.im ** 2 : 0;
+  const b = sample.ePhi ? sample.ePhi.re ** 2 + sample.ePhi.im ** 2 : 0;
+  return 10 * Math.log10(Math.max(a + b, 1e-30));
+}
+function buildFarFieldMesh(data) {
+  const thetaValues = [...new Set(data.samples.map((item) => item.thetaDeg))].sort((a, b) => a - b);
+  const phiValues = [...new Set(data.samples.map((item) => item.phiDeg))].sort((a, b) => a - b);
+  const map = new Map(data.samples.map((sample) => [`${sample.thetaDeg}:${sample.phiDeg}`, sample]));
+  const gains = data.samples.map(sampleGain);
+  const min = Math.min(...gains), max2 = Math.max(...gains);
+  const positions = new Float32Array(thetaValues.length * phiValues.length * 3);
+  const values = new Float32Array(thetaValues.length * phiValues.length);
+  let cursor = 0, valueIndex = 0;
+  for (const phi of phiValues)
+    for (const theta of thetaValues) {
+      const sample = map.get(`${theta}:${phi}`);
+      const gain = sample ? sampleGain(sample) : min;
+      const radius = 0.08 + 0.92 * (gain - min) / Math.max(max2 - min, 1e-9);
+      const t = theta * Math.PI / 180, p = phi * Math.PI / 180;
+      positions[cursor++] = radius * Math.sin(t) * Math.cos(p);
+      positions[cursor++] = radius * Math.sin(t) * Math.sin(p);
+      positions[cursor++] = radius * Math.cos(t);
+      values[valueIndex++] = gain;
+    }
+  const indices = [];
+  const width = thetaValues.length;
+  for (let p = 0; p < phiValues.length - 1; p += 1)
+    for (let t = 0; t < thetaValues.length - 1; t += 1) {
+      const a = p * width + t, b = a + 1, c = a + width, d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  return { positions, indices: new Uint32Array(indices), values, thetaValues, phiValues };
+}
+function farFieldCut(data, plane, toleranceDeg = 0.1) {
+  const phi = plane === "E" ? 0 : 90;
+  return data.samples.filter((sample) => Math.abs((sample.phiDeg - phi + 540) % 360 - 180) <= toleranceDeg).sort((a, b) => a.thetaDeg - b.thetaDeg).map((sample) => ({ angleDeg: sample.thetaDeg, gainDbi: sampleGain(sample) }));
+}
+function parseEmNearFieldJson(input) {
+  if (!input || typeof input !== "object")
+    throw new Error("Near-field JSON must be an object.");
+  const root = input;
+  const raw = Array.isArray(root.points) ? root.points : Array.isArray(root.nearField) ? root.nearField : [];
+  const read = (row, key) => {
+    const nested = row[key];
+    const re = Number(row[`${key}Re`] ?? row[`${key}_re`] ?? nested?.re), im = Number(row[`${key}Im`] ?? row[`${key}_im`] ?? nested?.im);
+    return Number.isFinite(re) && Number.isFinite(im) ? { re, im } : void 0;
+  };
+  const points = raw.map((item) => {
+    const row = item;
+    const position = [Number(row.x ?? 0), Number(row.y ?? 0), Number(row.z ?? 0)];
+    return { position, ...read(row, "Ex") ? { ex: read(row, "Ex") } : {}, ...read(row, "Ey") ? { ey: read(row, "Ey") } : {}, ...read(row, "Ez") ? { ez: read(row, "Ez") } : {}, ...read(row, "Hx") ? { hx: read(row, "Hx") } : {}, ...read(row, "Hy") ? { hy: read(row, "Hy") } : {}, ...read(row, "Hz") ? { hz: read(row, "Hz") } : {} };
+  });
+  if (!points.length)
+    throw new Error("Near-field JSON contains no points.");
+  return { points, ...Number.isFinite(Number(root.frequencyHz ?? root.frequency)) ? { frequencyHz: Number(root.frequencyHz ?? root.frequency) } : {} };
+}
+
+// packages/viewer-core/dist/cad.js
+function refs(text) {
+  return [...text.matchAll(/#(\d+)/g)].map((match) => match[1]);
+}
+function strings(text) {
+  return [...text.matchAll(/'((?:''|[^'])*)'/g)].map((match) => match[1].replace(/''/g, "'"));
+}
+function identity() {
+  return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+}
+function sub3(a, b) {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+function scale3(a, s) {
+  return [a[0] * s, a[1] * s, a[2] * s];
+}
+function dot3(a, b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+function cross3(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+function len3(a) {
+  return Math.hypot(a[0], a[1], a[2]);
+}
+function norm3(a, fallback = [0, 0, 1]) {
+  const l = len3(a);
+  return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [fallback[0], fallback[1], fallback[2]];
+}
+function parseStepEntities(text) {
+  const map = /* @__PURE__ */ new Map();
+  const data = /DATA;([\s\S]*?)ENDSEC;/i.exec(text)?.[1] ?? text;
+  for (const match of data.matchAll(/#(\d+)\s*=\s*([A-Z0-9_]+)\s*\(([\s\S]*?)\)\s*;/gi)) {
+    map.set(match[1], { id: match[1], type: match[2].toUpperCase(), args: match[3] });
+  }
+  return map;
+}
+function parseTuple3(args) {
+  const match = /\(([-+\d.eE]+)\s*,\s*([-+\d.eE]+)\s*(?:,\s*([-+\d.eE]+))?\)/.exec(args);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)] : null;
+}
+function coordinateMap(entities) {
+  const out = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "CARTESIAN_POINT") {
+      const tuple = parseTuple3(entity.args);
+      if (tuple)
+        out.set(entity.id, tuple);
+    }
+  }
+  return out;
+}
+function directionMap(entities) {
+  const out = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "DIRECTION") {
+      const tuple = parseTuple3(entity.args);
+      if (tuple)
+        out.set(entity.id, norm3(tuple));
+    }
+  }
+  return out;
+}
+function placementMap(entities, coordinates, directions) {
+  const out = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type !== "AXIS2_PLACEMENT_3D")
+      continue;
+    const r = refs(entity.args);
+    const origin = (r[0] ? coordinates.get(r[0]) : void 0) ?? [0, 0, 0];
+    const zAxis = norm3((r[1] ? directions.get(r[1]) : void 0) ?? [0, 0, 1], [0, 0, 1]);
+    const refDir = (r[2] ? directions.get(r[2]) : void 0) ?? (Math.abs(zAxis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]);
+    const xRaw = sub3(refDir, scale3(zAxis, dot3(refDir, zAxis)));
+    const xAxis = norm3(xRaw, [1, 0, 0]);
+    const yAxis = norm3(cross3(zAxis, xAxis), [0, 1, 0]);
+    out.set(entity.id, [
+      xAxis[0],
+      xAxis[1],
+      xAxis[2],
+      0,
+      yAxis[0],
+      yAxis[1],
+      yAxis[2],
+      0,
+      zAxis[0],
+      zAxis[1],
+      zAxis[2],
+      0,
+      origin[0],
+      origin[1],
+      origin[2],
+      1
+    ]);
+  }
+  return out;
+}
+function transformPoint(m, p) {
+  return [
+    m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+    m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+    m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]
+  ];
+}
+function triangulatePlanarPolygon(ids, positions, out) {
+  const n = ids.length;
+  if (n < 3)
+    return;
+  if (n === 3) {
+    out.push(ids[0], ids[1], ids[2]);
+    return;
+  }
+  const pt = (idx) => [positions[idx * 3], positions[idx * 3 + 1], positions[idx * 3 + 2]];
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < n; i += 1) {
+    const a = pt(ids[i]), b = pt(ids[(i + 1) % n]);
+    nx += (a[1] - b[1]) * (a[2] + b[2]);
+    ny += (a[2] - b[2]) * (a[0] + b[0]);
+    nz += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  const normal = norm3([nx, ny, nz], [0, 0, 1]);
+  const uAxis = norm3(Math.abs(normal[0]) < 0.9 ? cross3(normal, [1, 0, 0]) : cross3(normal, [0, 1, 0]), [1, 0, 0]);
+  const vAxis = cross3(normal, uAxis);
+  const origin = pt(ids[0]);
+  const projected = ids.map((id) => {
+    const d = sub3(pt(id), origin);
+    return [dot3(d, uAxis), dot3(d, vAxis)];
+  });
+  let area2 = 0;
+  for (let i = 0; i < n; i += 1) {
+    const a = projected[i], b = projected[(i + 1) % n];
+    area2 += a[0] * b[1] - b[0] * a[1];
+  }
+  const indices = Array.from({ length: n }, (_, i) => i);
+  if (area2 < 0)
+    indices.reverse();
+  const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const pointInTri = (p, a, b, c) => cross2(a, b, p) >= -1e-9 && cross2(b, c, p) >= -1e-9 && cross2(c, a, p) >= -1e-9;
+  let guard = indices.length * indices.length;
+  while (indices.length > 3 && guard-- > 0) {
+    let clipped = false;
+    for (let i = 0; i < indices.length; i += 1) {
+      const prev = indices[(i + indices.length - 1) % indices.length];
+      const curr = indices[i];
+      const next = indices[(i + 1) % indices.length];
+      const a = projected[prev], b = projected[curr], c = projected[next];
+      if (cross2(a, b, c) <= 1e-9)
+        continue;
+      let containsOther = false;
+      for (let j = 0; j < indices.length; j += 1) {
+        const test = indices[j];
+        if (test === prev || test === curr || test === next)
+          continue;
+        if (pointInTri(projected[test], a, b, c)) {
+          containsOther = true;
+          break;
+        }
+      }
+      if (!containsOther) {
+        out.push(ids[prev], ids[curr], ids[next]);
+        indices.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped)
+      break;
+  }
+  if (indices.length === 3)
+    out.push(ids[indices[0]], ids[indices[1]], ids[indices[2]]);
+  else if (indices.length > 3) {
+    for (let i = 1; i < indices.length - 1; i += 1)
+      out.push(ids[indices[0]], ids[indices[i]], ids[indices[i + 1]]);
+  }
+}
+function addAnalyticSurface(surface, placements, positions, triangleIndices) {
+  const r = refs(surface.args);
+  const placement = (r[0] ? placements.get(r[0]) : void 0) ?? identity();
+  const nums = [...surface.args.replace(/#\d+/g, "").matchAll(/[-+]?(?:\d+\.?\d*|\.\d+)(?:E[-+]?\d+)?/gi)].map((m) => Number(m[0])).filter(Number.isFinite);
+  const addLocal = (x, y, z) => {
+    const p = transformPoint(placement, [x, y, z]);
+    const idx = positions.length / 3;
+    positions.push(p[0], p[1], p[2]);
+    return idx;
+  };
+  if (surface.type === "CYLINDRICAL_SURFACE" && nums.length >= 1) {
+    const radius = Math.max(1e-4, Math.abs(nums[0])), height = radius * 2, segs = 20;
+    const bottom = [], top = [];
+    for (let i = 0; i <= segs; i += 1) {
+      const a = i / segs * Math.PI * 2;
+      bottom.push(addLocal(radius * Math.cos(a), radius * Math.sin(a), 0));
+      top.push(addLocal(radius * Math.cos(a), radius * Math.sin(a), height));
+    }
+    for (let i = 0; i < segs; i += 1) {
+      triangleIndices.push(bottom[i], bottom[i + 1], top[i], top[i], bottom[i + 1], top[i + 1]);
+    }
+  } else if (surface.type === "CONICAL_SURFACE" && nums.length >= 2) {
+    const r0 = Math.max(1e-4, Math.abs(nums[0])), semiAngle = Math.min(Math.PI / 2.2, Math.abs(nums[1]));
+    const height = r0 * 2, r1 = Math.max(1e-4, r0 + height * Math.tan(semiAngle)), segs = 20;
+    const bottom = [], top = [];
+    for (let i = 0; i <= segs; i += 1) {
+      const a = i / segs * Math.PI * 2;
+      bottom.push(addLocal(r0 * Math.cos(a), r0 * Math.sin(a), 0));
+      top.push(addLocal(r1 * Math.cos(a), r1 * Math.sin(a), height));
+    }
+    for (let i = 0; i < segs; i += 1) {
+      triangleIndices.push(bottom[i], bottom[i + 1], top[i], top[i], bottom[i + 1], top[i + 1]);
+    }
+  } else if (surface.type === "SPHERICAL_SURFACE" && nums.length >= 1) {
+    const radius = Math.max(1e-4, Math.abs(nums[0])), rings = 10, segs = 16;
+    const grid = [];
+    for (let rIdx = 0; rIdx <= rings; rIdx += 1) {
+      const phi = rIdx / rings * Math.PI;
+      const row = [];
+      for (let sIdx = 0; sIdx <= segs; sIdx += 1) {
+        const theta = sIdx / segs * Math.PI * 2;
+        row.push(addLocal(radius * Math.sin(phi) * Math.cos(theta), radius * Math.sin(phi) * Math.sin(theta), radius * Math.cos(phi)));
+      }
+      grid.push(row);
+    }
+    for (let rIdx = 0; rIdx < rings; rIdx += 1) {
+      for (let sIdx = 0; sIdx < segs; sIdx += 1) {
+        const a = grid[rIdx][sIdx], b = grid[rIdx][sIdx + 1], c = grid[rIdx + 1][sIdx], d = grid[rIdx + 1][sIdx + 1];
+        triangleIndices.push(a, c, b, b, c, d);
+      }
+    }
+  }
+}
+function parseStep(text) {
+  const entities = parseStepEntities(text);
+  const coordinates = coordinateMap(entities);
+  const directions = directionMap(entities);
+  const placements = placementMap(entities, coordinates, directions);
+  const positions = [];
+  const pointIndex = /* @__PURE__ */ new Map();
+  for (const [id, point2] of coordinates) {
+    pointIndex.set(id, positions.length / 3);
+    positions.push(...point2);
+  }
+  const triangleIndices = [], lineIndices = [], warnings = [];
+  const coordinateLists = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "COORDINATES_LIST") {
+      const local = [];
+      for (const match of entity.args.matchAll(/\(([-+\d.eE]+)\s*,\s*([-+\d.eE]+)\s*,\s*([-+\d.eE]+)\)/g)) {
+        local.push(positions.length / 3);
+        positions.push(Number(match[1]), Number(match[2]), Number(match[3]));
+      }
+      coordinateLists.set(entity.id, local);
+    }
+  }
+  const vertexPoint = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "VERTEX_POINT") {
+      const ptRef = refs(entity.args)[0];
+      const idx = ptRef ? pointIndex.get(ptRef) : void 0;
+      if (idx !== void 0)
+        vertexPoint.set(entity.id, idx);
+    }
+  }
+  const edgeCurveEndpoints = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "EDGE_CURVE") {
+      const r = refs(entity.args);
+      const a = r[0] ? vertexPoint.get(r[0]) : void 0;
+      const b = r[1] ? vertexPoint.get(r[1]) : void 0;
+      if (a !== void 0 && b !== void 0)
+        edgeCurveEndpoints.set(entity.id, [a, b]);
+    }
+  }
+  const collectEdgeLoop = (loopEntity) => {
+    const loopIds = [];
+    for (const orientedRef of refs(loopEntity.args)) {
+      const oriented = entities.get(orientedRef);
+      if (!oriented || oriented.type !== "ORIENTED_EDGE")
+        continue;
+      const edgeRef = refs(oriented.args)[0];
+      const endpoints = edgeRef ? edgeCurveEndpoints.get(edgeRef) : void 0;
+      if (!endpoints)
+        continue;
+      const reversed = /\.F\./i.test(oriented.args);
+      const start = reversed ? endpoints[1] : endpoints[0];
+      if (loopIds.at(-1) !== start)
+        loopIds.push(start);
+    }
+    return loopIds;
+  };
+  const processedAnalyticSurfaces = /* @__PURE__ */ new Set();
+  for (const entity of entities.values()) {
+    if (entity.type === "POLY_LOOP") {
+      const ids = refs(entity.args).map((id) => pointIndex.get(id)).filter((id) => id !== void 0);
+      triangulatePlanarPolygon(ids, positions, triangleIndices);
+      for (let i = 0; i < ids.length; i += 1)
+        lineIndices.push(ids[i], ids[(i + 1) % ids.length]);
+    } else if (entity.type === "TRIANGULATED_FACE" || entity.type === "TESSELLATED_FACE") {
+      const coordinateRef = refs(entity.args).find((id) => coordinateLists.has(id));
+      const list = coordinateRef ? coordinateLists.get(coordinateRef) : [];
+      for (const match of entity.args.matchAll(/\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)\)/g)) {
+        const a = list[Number(match[1]) - 1], b = list[Number(match[2]) - 1], c = list[Number(match[3]) - 1];
+        if (a !== void 0 && b !== void 0 && c !== void 0)
+          triangleIndices.push(a, b, c);
+      }
+    } else if (entity.type === "ADVANCED_FACE") {
+      const r = refs(entity.args);
+      const surfaceRef = r.at(-1);
+      const surface = surfaceRef ? entities.get(surfaceRef) : void 0;
+      let addedFromBounds = false;
+      for (const boundRef of r.slice(0, -1)) {
+        const bound = entities.get(boundRef);
+        if (!bound || bound.type !== "FACE_BOUND" && bound.type !== "FACE_OUTER_BOUND")
+          continue;
+        const loopRef = refs(bound.args)[0];
+        const loop = loopRef ? entities.get(loopRef) : void 0;
+        if (loop?.type === "EDGE_LOOP") {
+          const ids = collectEdgeLoop(loop);
+          if (ids.length >= 3) {
+            triangulatePlanarPolygon(ids, positions, triangleIndices);
+            for (let i = 0; i < ids.length; i += 1)
+              lineIndices.push(ids[i], ids[(i + 1) % ids.length]);
+            addedFromBounds = true;
+          }
+        }
+      }
+      if (!addedFromBounds && surface && (surface.type === "CYLINDRICAL_SURFACE" || surface.type === "CONICAL_SURFACE" || surface.type === "SPHERICAL_SURFACE") && !processedAnalyticSurfaces.has(surface.id)) {
+        processedAnalyticSurfaces.add(surface.id);
+        addAnalyticSurface(surface, placements, positions, triangleIndices);
+      }
+    } else if (entity.type === "POLYLINE") {
+      const ids = refs(entity.args).map((id) => pointIndex.get(id)).filter((id) => id !== void 0);
+      for (let i = 0; i < ids.length - 1; i += 1)
+        lineIndices.push(ids[i], ids[i + 1]);
+    }
+  }
+  const products = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "PRODUCT") {
+      products.set(entity.id, { id: `step-${entity.id}`, name: strings(entity.args)[0] || `Product ${entity.id}`, sourceEntity: `#${entity.id}`, transform: identity() });
+    }
+  }
+  const productDefinitions = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "PRODUCT_DEFINITION_FORMATION" || entity.type === "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE") {
+      const product = refs(entity.args).at(-1);
+      if (product)
+        productDefinitions.set(entity.id, product);
+    }
+  }
+  const definitionToProduct = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "PRODUCT_DEFINITION") {
+      const formation = refs(entity.args)[0];
+      const product = formation ? productDefinitions.get(formation) : void 0;
+      if (product)
+        definitionToProduct.set(entity.id, product);
+    }
+  }
+  const transformById = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "ITEM_DEFINED_TRANSFORMATION") {
+      const r = refs(entity.args);
+      const targetPlacement = r.at(-1) ? placements.get(r.at(-1)) : void 0;
+      if (targetPlacement)
+        transformById.set(entity.id, targetPlacement);
+    }
+  }
+  const parentByProduct = /* @__PURE__ */ new Map();
+  const transformByProduct = /* @__PURE__ */ new Map();
+  const nauoToChild = /* @__PURE__ */ new Map();
+  for (const entity of entities.values()) {
+    if (entity.type === "NEXT_ASSEMBLY_USAGE_OCCURRENCE") {
+      const r = refs(entity.args);
+      const parent = definitionToProduct.get(r.at(-2) ?? "");
+      const child2 = definitionToProduct.get(r.at(-1) ?? "");
+      if (parent && child2) {
+        parentByProduct.set(child2, parent);
+        nauoToChild.set(entity.id, child2);
+      }
+    }
+  }
+  for (const entity of entities.values()) {
+    if (entity.type === "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION") {
+      const r = refs(entity.args);
+      const repRel = r[0] ? entities.get(r[0]) : void 0;
+      const pds = r[1] ? entities.get(r[1]) : void 0;
+      const nauoRef = pds ? refs(pds.args).find((id) => nauoToChild.has(id)) : void 0;
+      const childProduct = nauoRef ? nauoToChild.get(nauoRef) : void 0;
+      const xformRef = repRel ? refs(repRel.args).find((id) => transformById.has(id) || placements.has(id)) : void 0;
+      const matrix = xformRef ? transformById.get(xformRef) ?? placements.get(xformRef) : void 0;
+      if (childProduct && matrix)
+        transformByProduct.set(childProduct, matrix);
+    }
+  }
+  const placementList = [...placements.values()];
+  const assembly = [...products.entries()].map(([productId, node], index) => ({
+    ...node,
+    transform: transformByProduct.get(productId) ?? placementList[index] ?? node.transform ?? identity(),
+    ...parentByProduct.get(productId) ? { parentId: `step-${parentByProduct.get(productId)}` } : {}
+  }));
+  const pmi = [];
+  for (const entity of entities.values()) {
+    const textValue = strings(entity.args).filter(Boolean).join(" \xB7 ") || entity.type.replaceAll("_", " ");
+    const r = refs(entity.args);
+    const ptRef = r.find((id) => coordinates.has(id));
+    const position = ptRef ? coordinates.get(ptRef) : void 0;
+    if (entity.type.includes("DIMENSIONAL_"))
+      pmi.push({ id: `pmi-${entity.id}`, type: "dimension", text: textValue, targetIds: r.map((id) => `step-${id}`), ...position ? { position } : {} });
+    else if (entity.type.includes("GEOMETRIC_TOLERANCE"))
+      pmi.push({ id: `pmi-${entity.id}`, type: "tolerance", text: textValue, targetIds: r.map((id) => `step-${id}`), ...position ? { position } : {} });
+    else if (entity.type === "DATUM" || entity.type === "DATUM_FEATURE")
+      pmi.push({ id: `pmi-${entity.id}`, type: "datum", text: textValue, ...position ? { position } : {} });
+    else if (entity.type.includes("ANNOTATION_TEXT"))
+      pmi.push({ id: `pmi-${entity.id}`, type: "note", text: textValue, ...position ? { position } : {} });
+  }
+  if ([...entities.values()].some((entity) => /B_SPLINE|BEZIER|SURFACE_OF_REVOLUTION/.test(entity.type)) && triangleIndices.length === 0) {
+    warnings.push("\u68C0\u6D4B\u5230\u590D\u6742\u81EA\u7531\u66F2\u9762\uFF08NURBS/B-Spline\uFF09\uFF1B\u6D4F\u89C8\u5668\u7EAF TS \u8F7B\u91CF\u89E3\u6790\u5668\u4EC5\u5C55\u793A\u53EF\u63D0\u53D6\u7684\u62D3\u6251\u4E0E\u7EBF\u6846\u3002\u8BF7\u901A\u8FC7 CAD Bridge \u5BFC\u51FA GLB \u83B7\u53D6\u9AD8\u7CBE\u5EA6\u7F51\u683C\u3002");
+  }
+  return {
+    positions: new Float32Array(positions),
+    triangleIndices: new Uint32Array(triangleIndices.filter(Number.isFinite)),
+    lineIndices: new Uint32Array(lineIndices),
+    assembly,
+    pmi,
+    warnings
+  };
+}
+function igesRecords(text) {
+  const lines = text.replace(/\r/g, "").split("\n").filter((line) => line.length >= 73);
+  const params = /* @__PURE__ */ new Map();
+  for (const line of lines.filter((line2) => line2[72] === "P")) {
+    const seq = Number(line.slice(73, 80));
+    params.set(seq, (params.get(seq) ?? "") + line.slice(0, 64).trim());
+  }
+  const directory = lines.filter((line) => line[72] === "D");
+  const out = [];
+  for (let i = 0; i + 1 < directory.length; i += 2) {
+    const first = directory[i], second = directory[i + 1];
+    const type = Number(first.slice(0, 8));
+    const pointer = Number(first.slice(8, 16));
+    const transformSeq = Number(first.slice(48, 56)) || 0;
+    const count = Number(second.slice(24, 32)) || 1;
+    let parameter = "";
+    for (let p = 0; p < count; p += 1)
+      parameter += params.get(pointer + p) ?? "";
+    out.push({ type, parameter, sequence: Number(first.slice(73, 80)), transformSeq });
+  }
+  return out;
+}
+function applyIgesTransform(m, x, y, z) {
+  if (!m || m.length < 12)
+    return [x, y, z];
+  return [
+    m[0] * x + m[1] * y + m[2] * z + m[3],
+    m[4] * x + m[5] * y + m[6] * z + m[7],
+    m[8] * x + m[9] * y + m[10] * z + m[11]
+  ];
+}
+function parseIges(text) {
+  const records = igesRecords(text);
+  const transforms = /* @__PURE__ */ new Map();
+  for (const record2 of records) {
+    if (record2.type === 124) {
+      const vals = record2.parameter.split(/[;,]/).slice(1, 13).map(Number);
+      if (vals.length >= 12 && vals.every(Number.isFinite))
+        transforms.set(record2.sequence, vals);
+    }
+  }
+  const positions = [], lineIndices = [], triangleIndices = [], pmi = [], assembly = [], warnings = [];
+  const bySeq = new Map(records.map((r) => [r.sequence, r]));
+  const addPoint = (x, y, z, transformSeq = 0) => {
+    const [tx, ty, tz] = applyIgesTransform(transforms.get(transformSeq), x, y, z);
+    const id = positions.length / 3;
+    positions.push(tx, ty, tz);
+    return id;
+  };
+  const emitRecord = (record2, inheritedTransform = 0) => {
+    const xform = record2.transformSeq || inheritedTransform;
+    const values = record2.parameter.split(/[;,]/).map(Number);
+    if (record2.type === 110 && values.length >= 7) {
+      const a = addPoint(values[1], values[2], values[3], xform);
+      const b = addPoint(values[4], values[5], values[6], xform);
+      lineIndices.push(a, b);
+    } else if (record2.type === 116 && values.length >= 4) {
+      addPoint(values[1], values[2], values[3], xform);
+    } else if (record2.type === 106 && values.length >= 5) {
+      const count = values[2] ?? 0;
+      const ids = [];
+      for (let i = 0; i < count; i += 1)
+        ids.push(addPoint(values[3 + i * 3], values[4 + i * 3], values[5 + i * 3], xform));
+      for (let i = 0; i < ids.length - 1; i += 1)
+        lineIndices.push(ids[i], ids[i + 1]);
+    } else if (record2.type === 100 && values.length >= 8) {
+      const z = values[1], cx = values[2], cy = values[3], sx = values[4], sy = values[5], ex = values[6], ey = values[7];
+      const radius = Math.hypot(sx - cx, sy - cy);
+      const a0 = Math.atan2(sy - cy, sx - cx);
+      const a1raw = Math.atan2(ey - cy, ex - cx);
+      const a1 = a1raw <= a0 ? a1raw + Math.PI * 2 : a1raw;
+      let prev = addPoint(sx, sy, z, xform);
+      for (let i = 1; i <= 32; i += 1) {
+        const a = a0 + (a1 - a0) * i / 32;
+        const next = addPoint(cx + radius * Math.cos(a), cy + radius * Math.sin(a), z, xform);
+        lineIndices.push(prev, next);
+        prev = next;
+      }
+    } else if (record2.type === 102) {
+      const count = values[1] ?? 0;
+      for (let i = 0; i < count; i += 1) {
+        const childSeq = values[2 + i];
+        const child2 = childSeq !== void 0 ? bySeq.get(childSeq) : void 0;
+        if (child2 && child2.sequence !== record2.sequence)
+          emitRecord(child2, xform);
+      }
+    } else if (record2.type === 126 || record2.type === 128) {
+      const coords = values.slice(record2.type === 126 ? 7 : 10).filter(Number.isFinite);
+      const ids = [];
+      for (let i = 0; i + 2 < coords.length; i += 3)
+        ids.push(addPoint(coords[i], coords[i + 1], coords[i + 2], xform));
+      for (let i = 0; i < ids.length - 1; i += 1)
+        lineIndices.push(ids[i], ids[i + 1]);
+      warnings.push(`IGES ${record2.type} B-Spline \u4F7F\u7528\u63A7\u5236\u591A\u8FB9\u5F62\u8F7B\u91CF\u9884\u89C8\u3002`);
+    } else if (record2.type === 142) {
+      const modelCurveSeq = values[4];
+      const curve = modelCurveSeq !== void 0 ? bySeq.get(modelCurveSeq) : void 0;
+      if (curve && curve.sequence !== record2.sequence)
+        emitRecord(curve, xform);
+    } else if (record2.type === 144) {
+      const outerSeq = values[4];
+      const outer = outerSeq !== void 0 ? bySeq.get(outerSeq) : void 0;
+      if (outer && outer.sequence !== record2.sequence)
+        emitRecord(outer, xform);
+    } else if (record2.type === 212) {
+      pmi.push({ id: `iges-pmi-${record2.sequence}`, type: "note", text: record2.parameter.replace(/[;,]/g, " ").trim() });
+    } else if (record2.type === 308) {
+      assembly.push({ id: `iges-${record2.sequence}`, name: record2.parameter.split(",")[1] || `Subfigure ${record2.sequence}` });
+    } else if (record2.type === 408) {
+      const subfigSeq = values[1];
+      assembly.push({ id: `iges-${record2.sequence}`, name: `Instance ${record2.sequence}`, ...subfigSeq ? { parentId: `iges-${subfigSeq}` } : {} });
+    }
+  };
+  for (const record2 of records) {
+    if (record2.type === 124)
+      continue;
+    emitRecord(record2);
+  }
+  return {
+    positions: new Float32Array(positions),
+    triangleIndices: new Uint32Array(triangleIndices),
+    lineIndices: new Uint32Array(lineIndices),
+    assembly,
+    pmi,
+    warnings
+  };
+}
+
+// packages/viewer-core/dist/dxf.js
+function pairs(text) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const out = [];
+  for (let i = 0; i + 1 < lines.length; i += 2)
+    out.push({ code: Number(lines[i]?.trim()), value: lines[i + 1]?.trim() ?? "" });
+  return out;
+}
+function num(data, code, fallback = 0) {
+  return Number(data.find((pair) => pair.code === code)?.value ?? fallback);
+}
+function str(data, code, fallback = "") {
+  return data.find((pair) => pair.code === code)?.value ?? fallback;
+}
+function point(data, xCode = 10) {
+  return [num(data, xCode), num(data, xCode + 10), num(data, xCode + 20)];
+}
+function arcPoints(cx, cy, cz, radius, startDeg, endDeg, segments = 48) {
+  let end = endDeg;
+  while (end < startDeg)
+    end += 360;
+  return Array.from({ length: segments + 1 }, (_, i) => {
+    const a = (startDeg + (end - startDeg) * i / segments) * Math.PI / 180;
+    return [cx + radius * Math.cos(a), cy + radius * Math.sin(a), cz];
+  });
+}
+function entityFrom(type, data, id) {
+  const layer = str(data, 8, "0"), base = { id: `dxf-${id}`, type, layer };
+  if (type === "LINE")
+    return { ...base, points: [point(data, 10), point(data, 11)] };
+  if (type === "CIRCLE") {
+    const c = point(data), r = num(data, 40);
+    return { ...base, points: arcPoints(c[0], c[1], c[2], r, 0, 360), closed: true };
+  }
+  if (type === "ARC") {
+    const c = point(data), r = num(data, 40);
+    return { ...base, points: arcPoints(c[0], c[1], c[2], r, num(data, 50), num(data, 51)) };
+  }
+  if (type === "ELLIPSE") {
+    const c = point(data), major = point(data, 11), ratio = num(data, 40, 1), start = num(data, 41), end = num(data, 42, Math.PI * 2);
+    const pts = [];
+    const a = Math.hypot(major[0], major[1]), rotation = Math.atan2(major[1], major[0]);
+    for (let i = 0; i <= 48; i += 1) {
+      const t = start + (end - start) * i / 48, x = a * Math.cos(t), y = a * ratio * Math.sin(t);
+      pts.push([c[0] + x * Math.cos(rotation) - y * Math.sin(rotation), c[1] + x * Math.sin(rotation) + y * Math.cos(rotation), c[2]]);
+    }
+    return { ...base, points: pts, closed: Math.abs(end - start - Math.PI * 2) < 1e-6 };
+  }
+  if (type === "LWPOLYLINE") {
+    const pts = [];
+    let x;
+    for (const pair of data) {
+      if (pair.code === 10) {
+        if (x !== void 0)
+          pts.push([x, 0, num(data, 38)]);
+        x = Number(pair.value);
+      } else if (pair.code === 20 && x !== void 0) {
+        pts.push([x, Number(pair.value), num(data, 38)]);
+        x = void 0;
+      }
+    }
+    if (x !== void 0)
+      pts.push([x, 0, num(data, 38)]);
+    return { ...base, points: pts, closed: (num(data, 70) & 1) !== 0 };
+  }
+  if (type === "POLYLINE" || type === "SPLINE") {
+    const xs = data.filter((pair) => pair.code === 10), ys = data.filter((pair) => pair.code === 20), zs = data.filter((pair) => pair.code === 30);
+    return { ...base, points: xs.map((x, i) => [Number(x.value), Number(ys[i]?.value ?? 0), Number(zs[i]?.value ?? 0)]), closed: (num(data, 70) & 1) !== 0 };
+  }
+  if (type === "TEXT" || type === "MTEXT" || type === "DIMENSION")
+    return { ...base, points: [point(data)], text: str(data, type === "MTEXT" ? 1 : 1, str(data, 3)) };
+  if (type === "INSERT")
+    return { ...base, points: [point(data)], blockName: str(data, 2) };
+  if (type === "POINT")
+    return { ...base, points: [point(data)] };
+  return null;
+}
+function parseDxf(text) {
+  const all = pairs(text), entities = [], blocks = {}, layers = /* @__PURE__ */ new Set();
+  let currentSection = "", currentBlock = "", id = 0;
+  for (let i = 0; i < all.length; ) {
+    const pair = all[i];
+    if (pair.code === 0 && pair.value === "SECTION") {
+      currentSection = all[i + 1]?.value ?? "";
+      i += 2;
+      continue;
+    }
+    if (pair.code === 0 && pair.value === "ENDSEC") {
+      currentSection = "";
+      i += 1;
+      continue;
+    }
+    if (currentSection === "BLOCKS" && pair.code === 0 && pair.value === "BLOCK") {
+      let j = i + 1;
+      const data = [];
+      while (j < all.length && all[j]?.code !== 0)
+        data.push(all[j++]);
+      currentBlock = str(data, 2);
+      blocks[currentBlock] = [];
+      i = j;
+      continue;
+    }
+    if (currentSection === "BLOCKS" && pair.code === 0 && pair.value === "ENDBLK") {
+      currentBlock = "";
+      i += 1;
+      continue;
+    }
+    if ((currentSection === "ENTITIES" || currentSection === "BLOCKS") && pair.code === 0) {
+      let j = i + 1;
+      const data = [];
+      while (j < all.length && all[j]?.code !== 0)
+        data.push(all[j++]);
+      const entity = entityFrom(pair.value, data, ++id);
+      if (entity) {
+        layers.add(entity.layer);
+        if (currentBlock)
+          blocks[currentBlock].push(entity);
+        else
+          entities.push(entity);
+      }
+      i = j;
+      continue;
+    }
+    i += 1;
+  }
+  return { entities, layers: [...layers].sort(), blocks };
+}
+
+// packages/viewer-core/dist/eda.js
+function parseSExpression(text) {
+  const tokens = [...text.matchAll(/\(|\)|"(?:\\.|[^"\\])*"|[^\s()]+/g)].map((match) => match[0]);
+  const root = [], stack = [root];
+  for (const token of tokens) {
+    if (token === "(") {
+      const list = [];
+      stack.at(-1).push(list);
+      stack.push(list);
+    } else if (token === ")") {
+      if (stack.length > 1)
+        stack.pop();
+    } else {
+      const value2 = token.startsWith('"') ? JSON.parse(token) : Number.isFinite(Number(token)) && token !== "" ? Number(token) : token;
+      stack.at(-1).push(value2);
+    }
+  }
+  return root;
+}
+function lists(node, head) {
+  if (!Array.isArray(node))
+    return [];
+  const out = [];
+  if (!head || node[0] === head)
+    out.push(node);
+  for (const child2 of node)
+    if (Array.isArray(child2))
+      out.push(...lists(child2, head));
+  return out;
+}
+function child(node, head) {
+  return node.find((item) => Array.isArray(item) && item[0] === head);
+}
+function value(node, index = 1) {
+  return node?.[index] === void 0 ? "" : String(node[index]);
+}
+function xy(node) {
+  return [Number(node?.[1] ?? 0), Number(node?.[2] ?? 0)];
+}
+function detectDifferentialPairs(netNames) {
+  const set = new Set(netNames.filter(Boolean));
+  const seen = /* @__PURE__ */ new Set();
+  const pairs2 = [];
+  const suffixes = [["_P", "_N"], ["+", "-"], ["_DP", "_DN"], ["_POS", "_NEG"], ["P", "N"]];
+  for (const name of set) {
+    for (const [pos, neg] of suffixes) {
+      if (name.length <= pos.length || !name.endsWith(pos))
+        continue;
+      const base = name.slice(0, -pos.length);
+      if (!base || seen.has(base))
+        continue;
+      const mate = `${base}${neg}`;
+      if (set.has(mate)) {
+        seen.add(base);
+        pairs2.push({ baseName: base, positiveNet: name, negativeNet: mate });
+        break;
+      }
+    }
+  }
+  return pairs2;
+}
+function buildRatsnest(features) {
+  const byNet = /* @__PURE__ */ new Map();
+  for (const f of features) {
+    if ((f.kind === "pad" || f.kind === "via") && f.net && f.points[0]) {
+      const list = byNet.get(f.net) ?? [];
+      list.push([f.points[0][0], f.points[0][1]]);
+      byNet.set(f.net, list);
+    }
+  }
+  const ratsnest = [];
+  let idx = 0;
+  for (const [net, pts] of byNet) {
+    if (pts.length < 2)
+      continue;
+    const remaining = pts.slice(1);
+    let current = pts[0];
+    while (remaining.length > 0) {
+      let bestIdx = 0, bestDist = Infinity;
+      for (let i = 0; i < remaining.length; i += 1) {
+        const d = Math.hypot(remaining[i][0] - current[0], remaining[i][1] - current[1]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      const next = remaining.splice(bestIdx, 1)[0];
+      ratsnest.push({ id: `ratsnest-${++idx}`, kind: "ratsnest", net, points: [current, next], width: 0.1 });
+      current = next;
+    }
+  }
+  return ratsnest;
+}
+function parseKicadPcb(text) {
+  const tree = parseSExpression(text), root = lists(tree).find((item) => item[0] === "kicad_pcb") ?? tree;
+  const nets = lists(root, "net").filter((item) => typeof item[1] === "number").map((item) => ({ id: String(item[1]), name: String(item[2] ?? "") }));
+  const netNames = new Map(nets.map((net) => [net.id, net.name]));
+  const layersBlock = child(root, "layers");
+  const declaredLayers = layersBlock ? layersBlock.slice(1).filter((item) => Array.isArray(item) && item.length >= 2).map((item) => String(item[1])) : [];
+  const usedLayers = lists(root, "layer").map((item) => String(item[2] ?? item[1])).filter((name) => name && name !== "undefined");
+  const layers = [...declaredLayers, ...usedLayers];
+  const features = [];
+  for (const [index, item] of lists(root).entries()) {
+    const head = item[0];
+    if (head === "segment") {
+      const netId = value(child(item, "net"));
+      features.push({ id: `segment-${index}`, kind: "segment", layer: value(child(item, "layer")), net: netNames.get(netId) ?? netId, points: [xy(child(item, "start")), xy(child(item, "end"))], width: Number(value(child(item, "width")) || 0.25) });
+    } else if (head === "arc") {
+      const netId = value(child(item, "net"));
+      features.push({ id: `arc-${index}`, kind: "arc", layer: value(child(item, "layer")), net: netNames.get(netId) ?? netId, points: [xy(child(item, "start")), xy(child(item, "mid")), xy(child(item, "end"))], width: Number(value(child(item, "width")) || 0.25) });
+    } else if (head === "via") {
+      const netId = value(child(item, "net"));
+      features.push({ id: `via-${index}`, kind: "via", net: netNames.get(netId) ?? netId, points: [xy(child(item, "at"))], width: Number(value(child(item, "size")) || 0.8), metadata: { drill: Number(value(child(item, "drill")) || 0.4) } });
+    } else if ((head === "gr_line" || head === "gr_arc") && value(child(item, "layer")) === "Edge.Cuts") {
+      features.push({ id: `outline-${index}`, kind: "outline", layer: "Edge.Cuts", points: [xy(child(item, "start")), ...child(item, "mid") ? [xy(child(item, "mid"))] : [], xy(child(item, "end"))] });
+    } else if (head === "gr_rect" && value(child(item, "layer")) === "Edge.Cuts") {
+      const s = xy(child(item, "start")), e = xy(child(item, "end"));
+      features.push({ id: `outline-${index}`, kind: "outline", layer: "Edge.Cuts", points: [s, [e[0], s[1]], e, [s[0], e[1]], s] });
+    } else if (head === "zone") {
+      const netId = value(child(item, "net"));
+      const polygon = child(item, "polygon");
+      const pts = polygon ? lists(polygon, "xy").map(xy) : [];
+      features.push({ id: `zone-${index}`, kind: "zone", layer: value(child(item, "layer")), net: netNames.get(netId) ?? netId, points: pts });
+    }
+  }
+  const components = lists(root).filter((item) => item[0] === "footprint" || item[0] === "module").map((item, index) => {
+    const props = lists(item, "property");
+    const ref = props.find((prop) => prop[1] === "Reference")?.[2] ?? lists(item, "fp_text").find((row) => row[1] === "reference")?.[2] ?? `U${index + 1}`;
+    const val = props.find((prop) => prop[1] === "Value")?.[2] ?? lists(item, "fp_text").find((row) => row[1] === "value")?.[2] ?? "";
+    const at = xy(child(item, "at")), layer = value(child(item, "layer")) || "F.Cu";
+    for (const [padIndex, pad] of lists(item, "pad").entries()) {
+      const net = child(pad, "net");
+      const p = xy(child(pad, "at"));
+      const sz = child(pad, "size");
+      features.push({
+        id: `pad-${index}-${padIndex}`,
+        kind: "pad",
+        layer,
+        net: net ? String(net[2] ?? net[1]) : void 0,
+        points: [[at[0] + p[0], at[1] + p[1]]],
+        width: Number(sz?.[1] ?? 1.2),
+        height: Number(sz?.[2] ?? sz?.[1] ?? 1.2),
+        refDes: String(ref)
+      });
+    }
+    return { id: `component-${index}`, refDes: String(ref), value: String(val), footprint: String(item[1] ?? ""), position: at, layer };
+  });
+  const ratsnest = buildRatsnest(features);
+  const differentialPairs = detectDifferentialPairs(nets.map((n) => n.name));
+  return { layers: [...new Set(layers)], nets, differentialPairs, components, features, ratsnest };
+}
+function parseKicadSchematic(text) {
+  const tree = parseSExpression(text), root = lists(tree).find((item) => item[0] === "kicad_sch") ?? tree;
+  const symbols = lists(root, "symbol").filter((item) => child(item, "at")).map((item, index) => {
+    const props = lists(item, "property");
+    const pins = lists(item, "pin").map((pin) => String(pin[1] ?? ""));
+    return {
+      id: `symbol-${index}`,
+      refDes: String(props.find((prop) => prop[1] === "Reference")?.[2] ?? `U${index + 1}`),
+      value: String(props.find((prop) => prop[1] === "Value")?.[2] ?? ""),
+      position: xy(child(item, "at")),
+      ...pins.length ? { pins } : {}
+    };
+  });
+  const features = [];
+  for (const [index, wire] of lists(root, "wire").entries()) {
+    const pts = child(wire, "pts");
+    features.push({ id: `wire-${index}`, kind: "wire", points: pts ? lists(pts, "xy").map(xy) : [] });
+  }
+  const labels = [...lists(root, "label"), ...lists(root, "global_label"), ...lists(root, "hierarchical_label")].map((item) => ({ name: String(item[1] ?? ""), position: xy(child(item, "at")) }));
+  labels.forEach((label, index) => features.push({ id: `label-${index}`, kind: "label", points: [label.position], net: label.name }));
+  symbols.forEach((symbol) => features.push({ id: symbol.id, kind: "symbol", points: [symbol.position], refDes: symbol.refDes, value: symbol.value }));
+  return { symbols, features, labels };
+}
+function classifyGerberLayer(filename) {
+  const lower = filename.toLowerCase();
+  if (/\.(drl|xln|exc)$/.test(lower) || /drill|pth|npth/.test(lower))
+    return { type: "drill", side: "all" };
+  if (/\.(gko|gm\d)$/.test(lower) || /edge|outline|profile/.test(lower))
+    return { type: "outline", side: "all" };
+  if (/\.gtl$/.test(lower) || /f[_.-]?cu|top.*copper/.test(lower))
+    return { type: "copper", side: "top" };
+  if (/\.gbl$/.test(lower) || /b[_.-]?cu|bot.*copper/.test(lower))
+    return { type: "copper", side: "bottom" };
+  if (/\.g\d+l?$/.test(lower) || /in\d+[_.-]?cu|inner/.test(lower))
+    return { type: "copper", side: "inner" };
+  if (/\.gts$/.test(lower) || /f[_.-]?mask|top.*mask/.test(lower))
+    return { type: "soldermask", side: "top" };
+  if (/\.gbs$/.test(lower) || /b[_.-]?mask|bot.*mask/.test(lower))
+    return { type: "soldermask", side: "bottom" };
+  if (/\.gto$/.test(lower) || /f[_.-]?silk|top.*silk/.test(lower))
+    return { type: "silkscreen", side: "top" };
+  if (/\.gbo$/.test(lower) || /b[_.-]?silk|bot.*silk/.test(lower))
+    return { type: "silkscreen", side: "bottom" };
+  if (/\.gtp$/.test(lower) || /f[_.-]?paste/.test(lower))
+    return { type: "paste", side: "top" };
+  if (/\.gbp$/.test(lower) || /b[_.-]?paste/.test(lower))
+    return { type: "paste", side: "bottom" };
+  return { type: "other", side: "all" };
+}
+function gerberCoord(raw, decimals = 6) {
+  const numeric = Number(raw);
+  return numeric / 10 ** Math.max(0, decimals);
+}
+function parseGerber(text) {
+  const apertures = {}, features = [];
+  let unit = /%MOIN/i.test(text) ? "inch" : "mm";
+  let polarity = "dark";
+  let currentAperture = "";
+  let current = [0, 0];
+  const decimals = Number(/%FS[^X]*X\d(\d)/i.exec(text)?.[1] ?? 6);
+  let region = false;
+  let regionPoints = [];
+  for (const command of text.replace(/\r|\n/g, "").split("*").map((item) => item.replace(/^%+|%+$/g, "").trim()).filter(Boolean)) {
+    const aperture = /^ADD(\d+)([A-Z]),?(.+)?/i.exec(command);
+    if (aperture) {
+      apertures[aperture[1]] = { shape: aperture[2], parameters: (aperture[3] ?? "").split("X").map(Number).filter(Number.isFinite) };
+      continue;
+    }
+    if (/^LPD/i.test(command)) {
+      polarity = "dark";
+      continue;
+    }
+    if (/^LPC/i.test(command)) {
+      polarity = "clear";
+      continue;
+    }
+    if (/^G36/i.test(command)) {
+      region = true;
+      regionPoints = [];
+      continue;
+    }
+    if (/^G37/i.test(command)) {
+      region = false;
+      features.push({ id: `gerber-region-${features.length}`, kind: "zone", points: regionPoints, metadata: { polarity } });
+      continue;
+    }
+    const select = /^D(\d+)$/i.exec(command);
+    if (select && Number(select[1]) >= 10) {
+      currentAperture = select[1];
+      continue;
+    }
+    const coord = /(?:X([-+]?\d+))?(?:Y([-+]?\d+))?(?:I([-+]?\d+))?(?:J([-+]?\d+))?D0?([123])/i.exec(command);
+    if (!coord)
+      continue;
+    const next = [coord[1] ? gerberCoord(coord[1], decimals) : current[0], coord[2] ? gerberCoord(coord[2], decimals) : current[1]];
+    if (coord[5] === "1") {
+      if (region)
+        regionPoints.push(next);
+      else
+        features.push({ id: `gerber-line-${features.length}`, kind: "segment", points: [current, next], width: apertures[currentAperture]?.parameters[0], metadata: { aperture: currentAperture, polarity } });
+    } else if (coord[5] === "3") {
+      features.push({ id: `gerber-pad-${features.length}`, kind: "pad", points: [next], width: apertures[currentAperture]?.parameters[0], height: apertures[currentAperture]?.parameters[1] ?? apertures[currentAperture]?.parameters[0], metadata: { aperture: currentAperture, polarity } });
+    }
+    current = next;
+  }
+  return { apertures, features, unit, polarity };
+}
+function parseExcellon(text) {
+  const tools = {}, holes = [];
+  let tool = "";
+  const unit = /INCH/i.test(text) ? "inch" : "mm";
+  for (const line of text.replace(/\r/g, "").split("\n").map((item) => item.trim())) {
+    const def = /^T(\d+)C([\d.]+)/i.exec(line);
+    if (def) {
+      tools[def[1]] = Number(def[2]);
+      continue;
+    }
+    const select = /^T(\d+)$/i.exec(line);
+    if (select) {
+      tool = select[1];
+      continue;
+    }
+    const hit = /X([-+]?\d*\.?\d+)Y([-+]?\d*\.?\d+)/i.exec(line);
+    if (hit)
+      holes.push({ id: `hole-${holes.length}`, kind: "hole", points: [[Number(hit[1]), Number(hit[2])]], width: tools[tool], metadata: { tool } });
+  }
+  return { tools, holes, unit };
+}
+function parseOdbFiles(files) {
+  const decoder = new TextDecoder();
+  const entries = Object.entries(files);
+  const layers = /* @__PURE__ */ new Set();
+  const features = [];
+  const components = [];
+  const nets = /* @__PURE__ */ new Set();
+  for (const [path, raw] of entries) {
+    const normalized = path.replaceAll("\\", "/");
+    const text = typeof raw === "string" ? raw : decoder.decode(raw);
+    const layerMatch = /\/layers\/([^/]+)\/features$/i.exec(normalized);
+    if (layerMatch) {
+      const layer = layerMatch[1];
+      layers.add(layer);
+      let surfacePts = null;
+      for (const line of text.split("\n")) {
+        const parts = line.trim().split(/\s+/);
+        if (parts[0] === "L" && parts.length >= 5) {
+          features.push({ id: `odb-line-${features.length}`, kind: "segment", layer, points: [[Number(parts[1]), Number(parts[2])], [Number(parts[3]), Number(parts[4])]] });
+        } else if (parts[0] === "P" && parts.length >= 3) {
+          features.push({ id: `odb-pad-${features.length}`, kind: "pad", layer, points: [[Number(parts[1]), Number(parts[2])]], width: Number(parts[3] ?? 1) });
+        } else if (parts[0] === "OB" && parts.length >= 3) {
+          surfacePts = [[Number(parts[1]), Number(parts[2])]];
+        } else if (parts[0] === "OS" && parts.length >= 3 && surfacePts) {
+          surfacePts.push([Number(parts[1]), Number(parts[2])]);
+        } else if (parts[0] === "OE" && surfacePts) {
+          if (surfacePts.length >= 2)
+            features.push({ id: `odb-surf-${features.length}`, kind: "zone", layer, points: surfacePts });
+          surfacePts = null;
+        }
+      }
+    }
+    if (/\/profile$/i.test(normalized)) {
+      let profilePts = [];
+      for (const line of text.split("\n")) {
+        const parts = line.trim().split(/\s+/);
+        if ((parts[0] === "OB" || parts[0] === "OS") && parts.length >= 3)
+          profilePts.push([Number(parts[1]), Number(parts[2])]);
+        else if (parts[0] === "OE" && profilePts.length >= 2) {
+          features.push({ id: `odb-profile-${features.length}`, kind: "outline", layer: "Edge.Cuts", points: profilePts });
+          profilePts = [];
+        }
+      }
+    }
+    if (/\/components$/i.test(normalized)) {
+      for (const line of text.split("\n")) {
+        const p = line.trim().split(/\s+/);
+        if (p[0] === "CMP" && p.length >= 5)
+          components.push({ refDes: p[1], value: p[2], position: [Number(p[3]), Number(p[4])] });
+      }
+    }
+    if (/\/eda\/data$/i.test(normalized)) {
+      for (const match of text.matchAll(/NET\s+([^\s]+)/g))
+        nets.add(match[1]);
+    }
+    if (/matrix\/matrix$/i.test(normalized)) {
+      for (const match of text.matchAll(/NAME=([^\s]+)/g))
+        layers.add(match[1]);
+    }
+  }
+  return { layers: [...layers], features, components, nets: [...nets] };
+}
+function tarFiles(bytes) {
+  const files = {};
+  let offset = 0;
+  while (offset + 512 <= bytes.length) {
+    const header = bytes.subarray(offset, offset + 512);
+    const name = new TextDecoder().decode(header.subarray(0, 100)).replace(/\0.*$/, "");
+    if (!name)
+      break;
+    const size = Number.parseInt(new TextDecoder().decode(header.subarray(124, 136)).replace(/\0.*$/, "").trim() || "0", 8);
+    const start = offset + 512;
+    files[name] = bytes.slice(start, start + size);
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  return files;
+}
+function parseOdbArchive(bytes, type) {
+  return parseOdbFiles(type === "zip" ? unzipSync(bytes) : tarFiles(gunzipSync(bytes)));
+}
+
+// packages/viewer-core/dist/comparison.js
+function difference(a, b) {
+  const set = new Set(b);
+  return a.filter((item) => !set.has(item));
+}
+function compareViewerManifests(a, b) {
+  const assetA = a.assets.map((item) => item.id), assetB = b.assets.map((item) => item.id);
+  const nodesA = (a.sceneTree ?? []).map((item) => item.id), nodesB = (b.sceneTree ?? []).map((item) => item.id);
+  const fields = /* @__PURE__ */ new Map();
+  for (const field of a.cae?.fields ?? [])
+    fields.set(field.name, { ...fields.get(field.name) ?? {}, a: field });
+  for (const field of b.cae?.fields ?? [])
+    fields.set(field.name, { ...fields.get(field.name) ?? {}, b: field });
+  const bomA = (a.eda?.components ?? []).map((item) => item.refDes), bomB = (b.eda?.components ?? []).map((item) => item.refDes);
+  const netsA = (a.eda?.nets ?? []).map((item) => item.name), netsB = (b.eda?.nets ?? []).map((item) => item.name);
+  return {
+    baselineSessionId: a.sessionId,
+    targetSessionId: b.sessionId,
+    assetsAdded: difference(assetB, assetA),
+    assetsRemoved: difference(assetA, assetB),
+    sceneNodesAdded: difference(nodesB, nodesA),
+    sceneNodesRemoved: difference(nodesA, nodesB),
+    ...a.bounds && b.bounds ? {
+      boundsDelta: [
+        b.bounds.max[0] - b.bounds.min[0] - (a.bounds.max[0] - a.bounds.min[0]),
+        b.bounds.max[1] - b.bounds.min[1] - (a.bounds.max[1] - a.bounds.min[1]),
+        b.bounds.max[2] - b.bounds.min[2] - (a.bounds.max[2] - a.bounds.min[2])
+      ]
+    } : {},
+    fieldChanges: [...fields.entries()].map(([name, pair]) => ({
+      name,
+      ...pair.a?.min !== void 0 ? { baselineMin: pair.a.min } : {},
+      ...pair.a?.max !== void 0 ? { baselineMax: pair.a.max } : {},
+      ...pair.b?.min !== void 0 ? { targetMin: pair.b.min } : {},
+      ...pair.b?.max !== void 0 ? { targetMax: pair.b.max } : {},
+      ...pair.a?.max !== void 0 && pair.b?.max !== void 0 ? { maxDelta: pair.b.max - pair.a.max } : {}
+    })),
+    bomAdded: difference(bomB, bomA),
+    bomRemoved: difference(bomA, bomB),
+    netsAdded: difference(netsB, netsA),
+    netsRemoved: difference(netsA, netsB),
+    drcDelta: (b.eda?.drcFindings?.length ?? 0) - (a.eda?.drcFindings?.length ?? 0)
+  };
+}
+function renderEngineeringReviewMarkdown(manifest, diff) {
+  const lines = [
+    `# ${manifest.title} \u2014 \u5DE5\u7A0B\u5BA1\u9605\u62A5\u544A`,
+    "",
+    `- \u4F1A\u8BDD\uFF1A\`${manifest.sessionId}\``,
+    `- \u9886\u57DF\uFF1A${manifest.domain.toUpperCase()}`,
+    `- \u521B\u5EFA\u65F6\u95F4\uFF1A${manifest.createdAt}`,
+    `- \u6765\u6E90\uFF1A${manifest.provenance.source}`,
+    "",
+    "## \u9A8C\u8BC1\u8FB9\u754C",
+    "",
+    manifest.provenance.validationBoundary,
+    "",
+    "## \u8D44\u4EA7\u6E05\u5355",
+    "",
+    ...manifest.assets.map((asset) => `- \`${asset.id}\` \xB7 ${asset.format} \xB7 ${asset.byteLength ?? "\u672A\u77E5"} bytes \xB7 SHA-256 ${asset.sha256 ?? "\u672A\u8BB0\u5F55"}`),
+    "",
+    "## \u5BA1\u9605\u6279\u6CE8",
+    "",
+    ...manifest.annotations?.length ? manifest.annotations.map((item) => `- ${item.createdAt} \xB7 ${item.author ?? "Reviewer"}\uFF1A${item.text}`) : ["- \u6682\u65E0\u6279\u6CE8"],
+    "",
+    "## \u76F8\u673A\u4E66\u7B7E",
+    "",
+    ...manifest.bookmarks?.length ? manifest.bookmarks.map((item) => `- ${item.name} \xB7 ${item.createdAt}`) : ["- \u6682\u65E0\u4E66\u7B7E"]
+  ];
+  if (diff) {
+    lines.push("", "## A/B \u5DEE\u5F02\u6458\u8981", "", `- \u65B0\u589E\u8D44\u4EA7\uFF1A${diff.assetsAdded.join(", ") || "\u65E0"}`, `- \u5220\u9664\u8D44\u4EA7\uFF1A${diff.assetsRemoved.join(", ") || "\u65E0"}`, `- \u65B0\u589E\u88C5\u914D/\u573A\u666F\u8282\u70B9\uFF1A${diff.sceneNodesAdded.join(", ") || "\u65E0"}`, `- \u5220\u9664\u88C5\u914D/\u573A\u666F\u8282\u70B9\uFF1A${diff.sceneNodesRemoved.join(", ") || "\u65E0"}`, ...diff.boundsDelta ? [`- \u5305\u56F4\u76D2\u5C3A\u5BF8\u53D8\u5316 (\u0394X, \u0394Y, \u0394Z)\uFF1A${diff.boundsDelta.map((v) => v.toFixed(4)).join(", ")}`] : [], ...diff.fieldChanges.length ? diff.fieldChanges.map((f) => `- \u573A \`${f.name}\` \u6700\u5927\u503C\u53D8\u5316\uFF1A${f.maxDelta !== void 0 ? `${f.maxDelta >= 0 ? "+" : ""}${f.maxDelta.toPrecision(4)}` : "N/A"}`) : [], `- \u65B0\u589E BOM\uFF1A${diff.bomAdded.join(", ") || "\u65E0"}`, `- \u5220\u9664 BOM\uFF1A${diff.bomRemoved.join(", ") || "\u65E0"}`, `- \u65B0\u589E\u7F51\u7EDC\uFF1A${diff.netsAdded.join(", ") || "\u65E0"}`, `- \u5220\u9664\u7F51\u7EDC\uFF1A${diff.netsRemoved.join(", ") || "\u65E0"}`, `- DRC \u6570\u91CF\u53D8\u5316\uFF1A${diff.drcDelta >= 0 ? "+" : ""}${diff.drcDelta}`);
+  }
+  return `${lines.join("\n")}
+`;
+}
+
+// packages/mcp-server/src/viewer-service.ts
+var SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+var MAX_JSON_BODY = 512 * 1024;
+var DEFAULT_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
+var DEFAULT_QUOTA_BYTES = 5 * 1024 * 1024 * 1024;
+var DEFAULT_MAX_SESSIONS = 100;
+var FORMAT_BY_EXT = {
+  ".glb": { format: "glb", role: "geometry", domain: "cad", mimeType: "model/gltf-binary" },
+  ".gltf": { format: "gltf", role: "geometry", domain: "cad", mimeType: "model/gltf+json" },
+  ".stl": { format: "stl", role: "geometry", domain: "cad", mimeType: "model/stl" },
+  ".obj": { format: "obj", role: "geometry", domain: "cad", mimeType: "text/plain" },
+  ".step": { format: "step", role: "geometry", domain: "cad", mimeType: "model/step" },
+  ".stp": { format: "step", role: "geometry", domain: "cad", mimeType: "model/step" },
+  ".iges": { format: "iges", role: "geometry", domain: "cad", mimeType: "model/iges" },
+  ".igs": { format: "iges", role: "geometry", domain: "cad", mimeType: "model/iges" },
+  ".dxf": { format: "dxf", role: "drawing", domain: "cad", mimeType: "image/vnd.dxf" },
+  ".vtu": { format: "vtu", role: "field", domain: "cae", mimeType: "application/xml" },
+  ".vtp": { format: "vtp", role: "field", domain: "cae", mimeType: "application/xml" },
+  ".vti": { format: "vti", role: "field", domain: "cae", mimeType: "application/xml" },
+  ".vtk": { format: "vtk", role: "field", domain: "cae", mimeType: "application/octet-stream" },
+  ".kicad_pcb": { format: "kicad-pcb", role: "board", domain: "eda", mimeType: "text/plain" },
+  ".kicad_sch": { format: "kicad-sch", role: "schematic", domain: "eda", mimeType: "text/plain" },
+  ".gbr": { format: "gerber", role: "board", domain: "eda", mimeType: "text/plain" },
+  ".drl": { format: "excellon", role: "board", domain: "eda", mimeType: "text/plain" },
+  ".s1p": { format: "touchstone", role: "curve", domain: "em", mimeType: "text/plain" },
+  ".s2p": { format: "touchstone", role: "curve", domain: "em", mimeType: "text/plain" },
+  ".s4p": { format: "touchstone", role: "curve", domain: "em", mimeType: "text/plain" },
+  ".csv": { format: "csv", role: "curve", domain: "mixed", mimeType: "text/csv" },
+  ".json": { format: "json", role: "raw", domain: "mixed", mimeType: "application/json" }
+};
+function defaultStorageRoot() {
+  return join21(homedir11(), ".engiaxis-connector", "viewer-sessions");
+}
+function safeId(value2) {
+  const cleaned = value2.replace(/[^A-Za-z0-9._:-]+/g, "-").replace(/^-+|-+$/g, "");
+  return cleaned && SESSION_ID_PATTERN.test(cleaned) ? cleaned : randomUUID2();
+}
+function sha256(data) {
+  return createHash7("sha256").update(data).digest("hex");
+}
+function defaultStaticRoot() {
+  const candidates = [
+    resolve9(import.meta.dirname, "../viewer"),
+    resolve9(import.meta.dirname, "../../viewer-app/dist")
+  ];
+  for (const dir of candidates) if (existsSync22(join21(dir, "index.html"))) return dir;
+  return candidates[1];
+}
+function escapeHtml(value2) {
+  return value2.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+function within(root, target) {
+  const rel = relative4(root, target);
+  return rel === "" || !rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute7(rel);
+}
+function resolveContainedFile(root, relPath) {
+  if (!relPath || relPath.startsWith("/") || relPath.startsWith("\\") || /^[A-Za-z]:[\\/]/.test(relPath)) return null;
+  const candidate = resolve9(root, relPath);
+  if (!within(root, candidate) || !existsSync22(candidate)) return null;
+  try {
+    const realRoot = realpathSync(root);
+    const realTarget = realpathSync(candidate);
+    if (!within(realRoot, realTarget) || !statSync9(realTarget).isFile()) return null;
+    return realTarget;
+  } catch {
+    return null;
+  }
+}
+function collectSourceFiles(dir, out = []) {
+  for (const entry of readdirSync10(dir, { withFileTypes: true })) {
+    const full = join21(dir, entry.name);
+    if (entry.isDirectory()) collectSourceFiles(full, out);
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+function directorySize(dir) {
+  if (!existsSync22(dir)) return 0;
+  let total = 0;
+  for (const entry of readdirSync10(dir, { withFileTypes: true })) {
+    const full = join21(dir, entry.name);
+    if (entry.isDirectory()) total += directorySize(full);
+    else if (entry.isFile()) total += statSync9(full).size;
+  }
+  return total;
+}
+function readJson(path) {
+  return JSON.parse(readFileSync19(path, "utf8"));
+}
+function writeJson(path, value2) {
+  mkdirSync18(dirname21(path), { recursive: true, mode: 448 });
+  writeFileSync17(path, `${JSON.stringify(value2, null, 2)}
+`, { encoding: "utf8", mode: 384 });
+}
+function tokensEqual2(a, b) {
+  const aa = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return aa.length === bb.length && timingSafeEqual2(aa, bb);
+}
+function isLoopbackHost(raw) {
+  if (!raw) return false;
+  const host = raw.trim().toLowerCase().replace(/:\d+$/, "");
+  return host === "127.0.0.1" || host === "localhost" || host === "[::1]";
+}
+function assetInfo(path) {
+  const lower = path.toLowerCase();
+  if (basename5(lower) === "result_mesh.json") return { format: "result-mesh-json", role: "mesh", domain: "cae", mimeType: "application/json" };
+  if (/\.s\d+p$/i.test(lower)) return { format: "touchstone", role: "curve", domain: "em", mimeType: "text/plain" };
+  if (/\.(gtl|gbl|gto|gbo|gts|gbs|gko|gm\d|pho)$/i.test(lower)) return { format: "gerber", role: "board", domain: "eda", mimeType: "text/plain" };
+  if (/\.(zip|tgz|tar\.gz)$/i.test(lower)) return { format: "odbpp", role: "board", domain: "eda", mimeType: "application/octet-stream" };
+  return FORMAT_BY_EXT[extname(lower)] ?? { format: "json", role: "raw", domain: "mixed", mimeType: "application/octet-stream" };
+}
+function combinedDomain(domains) {
+  const meaningful = new Set(domains.filter((item) => item !== "mixed"));
+  return meaningful.size === 1 ? [...meaningful][0] : meaningful.size === 0 ? "mixed" : "mixed";
+}
+async function readBody(req) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const buf = chunk;
+    total += buf.byteLength;
+    if (total > MAX_JSON_BODY) throw new Error("Request body is too large.");
+    chunks.push(buf);
+  }
+  const text = Buffer.concat(chunks).toString("utf8").trim();
+  if (!text) return {};
+  const parsed = JSON.parse(text);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Request body must be a JSON object.");
+  return parsed;
+}
+function sendJson2(res, status, value2) {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json; charset=utf-8");
+  res.setHeader("cache-control", "no-store");
+  res.end(JSON.stringify(value2));
+}
+var ViewerService = class {
+  storageRoot;
+  staticRoot;
+  token;
+  ttlMs;
+  quota;
+  maxSessions;
+  now;
+  server;
+  handle;
+  constructor(options = {}) {
+    this.storageRoot = resolve9(options.storageRoot ?? process.env.ENGIAXIS_VIEWER_STORAGE_ROOT ?? defaultStorageRoot());
+    this.staticRoot = resolve9(options.staticRoot ?? process.env.ENGIAXIS_VIEWER_STATIC_ROOT ?? defaultStaticRoot());
+    this.ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
+    this.quota = options.diskQuotaBytes ?? DEFAULT_QUOTA_BYTES;
+    this.maxSessions = options.maxSessions ?? DEFAULT_MAX_SESSIONS;
+    this.now = options.now ?? Date.now;
+    mkdirSync18(this.storageRoot, { recursive: true, mode: 448 });
+    const tokenPath = options.tokenFilePath ?? join21(dirname21(this.storageRoot), "viewer-token");
+    this.token = options.token ?? this.resolveToken(tokenPath);
+  }
+  resolveToken(path) {
+    if (existsSync22(path)) {
+      const existing = readFileSync19(path, "utf8").trim();
+      if (/^[a-f0-9]{48,128}$/i.test(existing)) return existing;
+    }
+    const generated = randomBytes3(32).toString("hex");
+    mkdirSync18(dirname21(path), { recursive: true, mode: 448 });
+    writeFileSync17(path, `${generated}
+`, { encoding: "utf8", mode: 384 });
+    return generated;
+  }
+  sessionDir(sessionId) {
+    if (!SESSION_ID_PATTERN.test(sessionId)) throw new Error("Invalid viewer session id.");
+    return join21(this.storageRoot, sessionId);
+  }
+  touch(sessionId) {
+    const dir = this.sessionDir(sessionId);
+    const metaPath = join21(dir, "session.json");
+    if (!existsSync22(metaPath)) return;
+    const old = readJson(metaPath);
+    writeJson(metaPath, { ...old, accessedAt: new Date(this.now()).toISOString(), byteLength: directorySize(dir) });
+  }
+  getManifest(sessionId) {
+    const path = join21(this.sessionDir(sessionId), "manifest.json");
+    if (!existsSync22(path)) throw new Error(`Viewer session not found: ${sessionId}`);
+    const manifest = assertViewerManifest(readJson(path));
+    this.touch(sessionId);
+    return manifest;
+  }
+  listSessions() {
+    if (!existsSync22(this.storageRoot)) return [];
+    const out = [];
+    for (const entry of readdirSync10(this.storageRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !SESSION_ID_PATTERN.test(entry.name)) continue;
+      try {
+        const dir = join21(this.storageRoot, entry.name);
+        const manifest = assertViewerManifest(readJson(join21(dir, "manifest.json")));
+        const meta = readJson(join21(dir, "session.json"));
+        out.push({ sessionId: entry.name, title: manifest.title, domain: manifest.domain, createdAt: meta.createdAt, accessedAt: meta.accessedAt, byteLength: meta.byteLength });
+      } catch {
+      }
+    }
+    return out.sort((a, b) => Date.parse(b.accessedAt) - Date.parse(a.accessedAt));
+  }
+  deleteSession(sessionId) {
+    const dir = this.sessionDir(sessionId);
+    if (!existsSync22(dir)) return false;
+    rmSync6(dir, { recursive: true, force: true });
+    return true;
+  }
+  cleanup() {
+    const removed = [];
+    const cutoff = this.now() - this.ttlMs;
+    let sessions = this.listSessions();
+    for (const item of sessions) {
+      if (Date.parse(item.accessedAt) < cutoff) {
+        this.deleteSession(item.sessionId);
+        removed.push(item.sessionId);
+      }
+    }
+    sessions = this.listSessions().sort((a, b) => Date.parse(a.accessedAt) - Date.parse(b.accessedAt));
+    let total = sessions.reduce((sum, item) => sum + item.byteLength, 0);
+    while (sessions.length > this.maxSessions || total > this.quota) {
+      const oldest = sessions.shift();
+      if (!oldest) break;
+      this.deleteSession(oldest.sessionId);
+      total -= oldest.byteLength;
+      removed.push(oldest.sessionId);
+    }
+    return { removed, remainingBytes: Math.max(0, total) };
+  }
+  createSession(input) {
+    const sessionId = safeId(input.sessionId ?? randomUUID2());
+    const dir = this.sessionDir(sessionId);
+    if (existsSync22(dir)) throw new Error(`Viewer session already exists: ${sessionId}`);
+    mkdirSync18(join21(dir, "assets"), { recursive: true, mode: 448 });
+    let manifest;
+    if (input.manifest) {
+      manifest = assertViewerManifest({ ...input.manifest, sessionId });
+    } else {
+      const paths = [...input.paths ?? []];
+      if (paths.length === 0) throw new Error("At least one local file path or a manifest is required.");
+      const expanded = [];
+      for (const [pathIndex, path] of paths.entries()) {
+        const absolute = resolve9(path);
+        if (!existsSync22(absolute)) throw new Error(`Viewer source does not exist: ${path}`);
+        const stat = statSync9(absolute);
+        if (stat.isDirectory()) {
+          const files = collectSourceFiles(absolute);
+          if (files.some((file) => /[\\/]matrix[\\/]matrix$/i.test(file))) {
+            const archiveEntries = {};
+            for (const file of files) archiveEntries[relative4(absolute, file).replaceAll("\\", "/")] = new Uint8Array(readFileSync19(file));
+            const archive = join21(dir, `odbpp-${pathIndex}.zip`);
+            writeFileSync17(archive, Buffer.from(zipSync(archiveEntries, { level: 6 })));
+            expanded.push(archive);
+          } else expanded.push(...files);
+        } else if (stat.isFile()) expanded.push(absolute);
+      }
+      if (expanded.length === 0) throw new Error("No viewer-compatible files were found.");
+      if (expanded.length === 1 && basename5(expanded[0]).toLowerCase() === "result_mesh.json") {
+        const data = readFileSync19(expanded[0]);
+        const parsed = JSON.parse(data.toString("utf8"));
+        copyFileSync4(expanded[0], join21(dir, "assets", "result_mesh.json"));
+        const binary = Buffer.from(resultMeshJsonToCaeBin(parsed, { gzip: true }));
+        writeFileSync17(join21(dir, "assets", "result_mesh.cae-bin.gz"), binary);
+        const base = resultMeshJsonToManifest(parsed, {
+          sessionId,
+          assetPath: "assets/result_mesh.json",
+          title: input.title,
+          sourceSoftware: input.sourceSoftware,
+          createdAt: new Date(this.now()).toISOString(),
+          sourceFileName: basename5(expanded[0]),
+          byteLength: data.byteLength,
+          sha256: sha256(data)
+        });
+        const binAsset = { id: "result-mesh-bin", role: "mesh", format: "cae-bin", path: "assets/result_mesh.cae-bin.gz", mimeType: "application/octet-stream", byteLength: binary.byteLength, sha256: sha256(binary), streaming: binary.byteLength > 8 * 1024 * 1024, chunked: binary.byteLength > 32 * 1024 * 1024 };
+        manifest = { ...base, assets: [{ ...base.assets[0], role: "raw" }, binAsset], sceneTree: [{ id: "result-mesh-node", name: input.title ?? "Result Mesh", kind: "mesh", assetId: binAsset.id, visible: true }] };
+      } else {
+        const assets = [];
+        const domains = [];
+        const sourceFiles = [];
+        const usedNames = /* @__PURE__ */ new Set();
+        const caeFields = [];
+        const curves = [];
+        const cadNodes = [];
+        const pmi = [];
+        const edaLayers = [];
+        const edaNets = [];
+        const edaComponents = [];
+        const provenanceNotes = [];
+        let bounds;
+        let emMetadata;
+        let deformationFieldId;
+        for (const [index, source] of expanded.entries()) {
+          const data = readFileSync19(source);
+          let info = assetInfo(source);
+          let targetName = basename5(source).replace(/[^A-Za-z0-9._-]+/g, "_") || `asset-${index}`;
+          while (usedNames.has(targetName)) targetName = `${index}-${targetName}`;
+          usedNames.add(targetName);
+          const relPath = `assets/${targetName}`;
+          copyFileSync4(source, join21(dir, relPath));
+          const digest = sha256(data);
+          const assetId = `asset-${index + 1}`;
+          try {
+            if (["vtu", "vtp", "vti"].includes(info.format) || info.format === "vtk") {
+              const mesh = info.format === "vtk" ? parseVtkLegacy(data) : parseVtkXml(data);
+              if (mesh.points.length >= 3) {
+                const xs = [], ys = [], zs = [];
+                for (let p = 0; p < mesh.points.length; p += 3) {
+                  xs.push(mesh.points[p]);
+                  ys.push(mesh.points[p + 1]);
+                  zs.push(mesh.points[p + 2]);
+                }
+                bounds = { min: [Math.min(...xs), Math.min(...ys), Math.min(...zs)], max: [Math.max(...xs), Math.max(...ys), Math.max(...zs)] };
+              }
+              for (const field of mesh.fields) {
+                const [min, max2] = fieldRange(field.data);
+                const kind = field.components === 1 ? "scalar" : field.components === 3 ? "vector" : "tensor";
+                const id = `${assetId}-${field.id}`;
+                caeFields.push({ id, name: field.name, association: field.association, kind, components: field.componentNames, ...field.unit ? { unit: field.unit } : {}, min, max: max2, assetId });
+                if (kind === "vector" && /^(u|displacement|deformation)$/i.test(field.name)) deformationFieldId = id;
+              }
+            } else if (info.format === "step" || info.format === "iges") {
+              const cad = info.format === "step" ? parseStep(data.toString("utf8")) : parseIges(data.toString("utf8"));
+              for (const node of cad.assembly) cadNodes.push({ id: `${assetId}-${node.id}`, name: node.name, kind: "part", ...node.parentId ? { parentId: `${assetId}-${node.parentId}` } : {}, assetId, ...node.transform ? { transform: node.transform } : {}, visible: true });
+              for (const item of cad.pmi) pmi.push({ ...item, id: `${assetId}-${item.id}`, ...item.targetIds ? { targetIds: item.targetIds.map((id) => `${assetId}-${id}`) } : {} });
+              provenanceNotes.push(...cad.warnings);
+              if (cad.positions.length >= 3) {
+                const xs = [], ys = [], zs = [];
+                for (let p = 0; p < cad.positions.length; p += 3) {
+                  xs.push(cad.positions[p]);
+                  ys.push(cad.positions[p + 1]);
+                  zs.push(cad.positions[p + 2]);
+                }
+                ;
+                bounds = { min: [Math.min(...xs), Math.min(...ys), Math.min(...zs)], max: [Math.max(...xs), Math.max(...ys), Math.max(...zs)] };
+              }
+            } else if (info.format === "dxf") {
+              const drawing = parseDxf(data.toString("utf8"));
+              for (const layer of drawing.layers) if (!edaLayers.some((item) => item.id === layer)) edaLayers.push({ id: layer, name: layer, type: "drawing", visible: true });
+            } else if (info.format === "kicad-pcb") {
+              const board = parseKicadPcb(data.toString("utf8"));
+              for (const layer of board.layers) if (!edaLayers.some((item) => item.id === layer)) edaLayers.push({ id: layer, name: layer, type: /Cu$/.test(layer) ? "copper" : "technical", visible: true });
+              for (const net of board.nets) if (!edaNets.some((item) => item.name === net.name)) edaNets.push(net);
+              edaComponents.push(...board.components);
+            } else if (info.format === "kicad-sch") {
+              const schematic = parseKicadSchematic(data.toString("utf8"));
+              edaComponents.push(...schematic.symbols.map((symbol) => ({ id: symbol.id, refDes: symbol.refDes, value: symbol.value, position: symbol.position })));
+            } else if (info.format === "gerber") {
+              parseGerber(data.toString("utf8"));
+              const layer = basename5(source);
+              const cls = classifyGerberLayer(layer);
+              edaLayers.push({ id: layer, name: layer, type: cls.type, side: cls.side, visible: true });
+            } else if (info.format === "excellon") {
+              parseExcellon(data.toString("utf8"));
+              edaLayers.push({ id: basename5(source), name: basename5(source), type: "drill", side: "all", visible: true });
+            } else if (info.format === "odbpp") {
+              const odb = parseOdbArchive(new Uint8Array(data), source.toLowerCase().endsWith(".tgz") || source.toLowerCase().endsWith(".tar.gz") ? "tgz" : "zip");
+              for (const layer of odb.layers) edaLayers.push({ id: layer, name: layer, type: "odb", visible: true });
+              for (const net of odb.nets) edaNets.push({ id: net, name: net });
+              edaComponents.push(...odb.components.map((component, componentIndex) => ({ id: `odb-${componentIndex}`, refDes: component.refDes, value: component.value, position: component.position })));
+            } else if (info.format === "touchstone") {
+              const touchstone = parseTouchstone(data.toString("utf8"), basename5(source));
+              emMetadata = { frequencyList: touchstone.points.map((point2) => point2.frequencyHz) };
+              for (const curve of touchstoneCurves(touchstone)) {
+                curves.push({ id: `${assetId}-${curve.id}-db`, name: `${curve.name} dB`, kind: "s-parameter", xLabel: "Frequency", yLabel: "dB", unit: "dB", points: curve.points.map((point2) => ({ x: point2.x, y: 20 * Math.log10(Math.max(Math.hypot(point2.y, point2.imaginary), 1e-30)) })) });
+                curves.push({ id: `${assetId}-${curve.id}-smith`, name: `${curve.name} Smith`, kind: "smith", xLabel: "Re(\u0393)", yLabel: "Im(\u0393)", points: curve.points });
+              }
+            } else if (info.format === "json") {
+              const json = JSON.parse(data.toString("utf8"));
+              try {
+                const far = parseEmFarFieldJson(json);
+                const built = buildFarFieldMesh(far);
+                info = { ...info, role: "field", domain: "em" };
+                emMetadata = { farField: true, ...far.frequencyHz ? { frequencyList: [far.frequencyHz] } : {} };
+                bounds = { min: [-1, -1, -1], max: [1, 1, 1] };
+                const [min, max2] = fieldRange(built.values);
+                caeFields.push({ id: `${assetId}-gain`, name: "Gain", association: "point", kind: "scalar", components: ["dBi"], unit: "dBi", min, max: max2, assetId });
+                const eCut = farFieldCut(far, "E"), hCut = farFieldCut(far, "H");
+                if (eCut.length > 0) curves.push({ id: `${assetId}-e-plane`, name: "E \u9762\u65B9\u5411\u56FE (\u03C6=0\xB0)", kind: "polar", xLabel: "\u03B8 (\xB0)", yLabel: "Gain (dBi)", unit: "dBi", points: eCut.map((p) => ({ x: p.angleDeg, y: p.gainDbi })) });
+                if (hCut.length > 0) curves.push({ id: `${assetId}-h-plane`, name: "H \u9762\u65B9\u5411\u56FE (\u03C6=90\xB0)", kind: "polar", xLabel: "\u03B8 (\xB0)", yLabel: "Gain (dBi)", unit: "dBi", points: hCut.map((p) => ({ x: p.angleDeg, y: p.gainDbi })) });
+              } catch {
+                const near = parseEmNearFieldJson(json);
+                info = { ...info, role: "field", domain: "em" };
+                emMetadata = { nearField: true, ...near.frequencyHz ? { frequencyList: [near.frequencyHz] } : {} };
+              }
+            }
+          } catch {
+          }
+          domains.push(info.domain);
+          assets.push({ id: assetId, role: info.role, format: info.format, path: relPath, mimeType: info.mimeType, byteLength: data.byteLength, sha256: digest, streaming: data.byteLength > 8 * 1024 * 1024, chunked: data.byteLength > 32 * 1024 * 1024 });
+          sourceFiles.push({ name: basename5(source), path: source, sha256: digest, byteLength: data.byteLength });
+        }
+        const domain = input.domain ?? combinedDomain(domains);
+        manifest = {
+          schemaVersion: "1.0",
+          sessionId,
+          domain,
+          title: input.title ?? basename5(expanded[0]),
+          createdAt: new Date(this.now()).toISOString(),
+          ...input.sourceSoftware ? { sourceSoftware: input.sourceSoftware } : {},
+          sourceFiles,
+          units: { length: "model-unit", frequency: "Hz", angle: "deg" },
+          coordinateSystem: { upAxis: "z", handedness: "right" },
+          ...bounds ? { bounds } : {},
+          provenance: { source: input.sourceSoftware ?? "\u672C\u5730\u5DE5\u7A0B\u6587\u4EF6", generatedBy: "EngiAxis Viewer Service", validationBoundary: "\u8BE5\u89C6\u56FE\u7528\u4E8E\u5DE5\u7A0B\u6587\u4EF6\u6D4F\u89C8\u4E0E\u5BA1\u9605\uFF0C\u4E0D\u6784\u6210\u6E90\u6A21\u578B\u3001\u6C42\u89E3\u8BBE\u7F6E\u6216\u5236\u9020\u6570\u636E\u6B63\u786E\u6027\u7684\u72EC\u7ACB\u8BC1\u660E\u3002", ...provenanceNotes.length ? { notes: provenanceNotes } : {} },
+          assets,
+          sceneTree: [...assets.filter((asset) => asset.role !== "curve").map((asset, index) => ({ id: `node-${index + 1}`, name: sourceFiles.find((file) => `assets/${basename5(file.path)}` === asset.path)?.name ?? asset.id, kind: asset.role, assetId: asset.id, visible: true })), ...cadNodes],
+          ...pmi.length ? { pmi } : {},
+          ...caeFields.length || emMetadata ? { cae: { analysisType: domain === "em" ? "electromagnetic" : "post-processing", fields: caeFields, ...deformationFieldId ? { deformation: { fieldId: deformationFieldId, defaultScale: 1, maxScale: 20 } } : {}, ...emMetadata ? { emMetadata } : {} } } : {},
+          ...edaLayers.length || edaNets.length || edaComponents.length ? { eda: { layers: edaLayers, nets: edaNets, components: edaComponents } } : {},
+          ...curves.length ? { curves } : {},
+          annotations: [],
+          bookmarks: []
+        };
+      }
+    }
+    assertViewerManifest(manifest);
+    writeJson(join21(dir, "manifest.json"), manifest);
+    writeJson(join21(dir, "session.json"), { createdAt: manifest.createdAt, accessedAt: manifest.createdAt, byteLength: directorySize(dir) });
+    this.cleanup();
+    return manifest;
+  }
+  appendAnnotation(sessionId, annotation) {
+    const manifest = this.getManifest(sessionId);
+    const next = assertViewerManifest({ ...manifest, annotations: [...manifest.annotations ?? [], annotation] });
+    writeJson(join21(this.sessionDir(sessionId), "manifest.json"), next);
+    this.touch(sessionId);
+    return next;
+  }
+  appendBookmark(sessionId, bookmark) {
+    const manifest = this.getManifest(sessionId);
+    const next = assertViewerManifest({ ...manifest, bookmarks: [...manifest.bookmarks ?? [], bookmark] });
+    writeJson(join21(this.sessionDir(sessionId), "manifest.json"), next);
+    this.touch(sessionId);
+    return next;
+  }
+  reviewMarkdown(manifest) {
+    const comparison = manifest.comparison;
+    if (!comparison) return renderEngineeringReviewMarkdown(manifest);
+    try {
+      const baseline = this.getManifest(comparison.baselineSessionId);
+      const target = this.getManifest(comparison.targetSessionId);
+      return renderEngineeringReviewMarkdown(manifest, compareViewerManifests(baseline, target));
+    } catch {
+      return renderEngineeringReviewMarkdown(manifest);
+    }
+  }
+  exportReviewReport(sessionId, outputDir) {
+    const manifest = this.getManifest(sessionId);
+    const markdown = this.reviewMarkdown(manifest);
+    const dir = resolve9(outputDir ?? this.sessionDir(sessionId));
+    mkdirSync18(dir, { recursive: true });
+    const markdownPath = join21(dir, `${sessionId}-review.md`);
+    const htmlPath = join21(dir, `${sessionId}-review.html`);
+    writeFileSync17(markdownPath, markdown, "utf8");
+    const escaped = markdown.replace(/[&<>]/g, (value2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[value2]);
+    writeFileSync17(htmlPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(manifest.title)} \u5BA1\u9605\u62A5\u544A</title><style>body{max-width:960px;margin:40px auto;padding:0 24px;font:15px/1.65 system-ui,sans-serif;color:#182334}pre{white-space:pre-wrap}</style></head><body><pre>${escaped}</pre></body></html>`, "utf8");
+    return { markdownPath, htmlPath };
+  }
+  exportOfflineHtml(sessionId, outputPath) {
+    const manifest = this.getManifest(sessionId);
+    const jsPath = join21(this.staticRoot, "offline.js");
+    const cssPath = join21(this.staticRoot, "offline.css");
+    if (!existsSync22(jsPath)) throw new Error("Viewer offline runtime is not built. Run pnpm build first.");
+    const dir = this.sessionDir(sessionId);
+    const assets = {};
+    for (const asset of manifest.assets) {
+      const file = resolveContainedFile(dir, asset.path);
+      if (!file) throw new Error(`Viewer asset is missing or outside session directory: ${asset.path}`);
+      assets[asset.path] = readFileSync19(file).toString("base64");
+    }
+    const payload = JSON.stringify({ manifest, assets }).replace(/</g, "\\u003c");
+    const html = [
+      '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>',
+      escapeHtml(manifest.title),
+      "</title><style>",
+      existsSync22(cssPath) ? readFileSync19(cssPath, "utf8") : "",
+      '</style></head><body><div id="root"></div><script>window.__ENGIAXIS_OFFLINE_DATA__=',
+      payload,
+      ";</script><script>",
+      readFileSync19(jsPath, "utf8"),
+      "</script></body></html>"
+    ].join("");
+    const target = resolve9(outputPath ?? join21(dir, `${sessionId}-offline.html`));
+    mkdirSync18(dirname21(target), { recursive: true });
+    writeFileSync17(target, html, "utf8");
+    return target;
+  }
+  exportAuditPackage(sessionId, outputPath) {
+    const manifest = this.getManifest(sessionId);
+    const offlinePath = this.exportOfflineHtml(sessionId);
+    const checksums = {};
+    const report = this.exportReviewReport(sessionId);
+    const dir = this.sessionDir(sessionId);
+    const files = {
+      "index.html": new Uint8Array(readFileSync19(offlinePath)),
+      "review.md": new Uint8Array(readFileSync19(report.markdownPath)),
+      "review.html": new Uint8Array(readFileSync19(report.htmlPath)),
+      "manifest.json": strToU8(`${JSON.stringify(manifest, null, 2)}
+`),
+      "annotations.json": strToU8(`${JSON.stringify(manifest.annotations ?? [], null, 2)}
+`),
+      "bookmarks.json": strToU8(`${JSON.stringify(manifest.bookmarks ?? [], null, 2)}
+`)
+    };
+    for (const asset of manifest.assets) {
+      const file = resolveContainedFile(dir, asset.path);
+      if (!file) throw new Error(`Viewer asset is missing or outside session directory: ${asset.path}`);
+      const data = readFileSync19(file);
+      files[asset.path] = new Uint8Array(data);
+      checksums[asset.path] = sha256(data);
+    }
+    files["SHA256SUMS.json"] = strToU8(`${JSON.stringify(checksums, null, 2)}
+`);
+    const target = resolve9(outputPath ?? join21(dir, `${sessionId}-audit.zip`));
+    mkdirSync18(dirname21(target), { recursive: true });
+    writeFileSync17(target, Buffer.from(zipSync(files, { level: 6 })));
+    return target;
+  }
+  authorized(req, url) {
+    const auth = req.headers.authorization?.replace(/^Bearer\s+/i, "") ?? "";
+    const header = Array.isArray(req.headers["x-connector-token"]) ? req.headers["x-connector-token"][0] : req.headers["x-connector-token"];
+    const cookie = req.headers.cookie?.split(";").map((value2) => value2.trim()).find((value2) => value2.startsWith("engiaxis_viewer_token="))?.split("=")[1];
+    const staticTokenMatch = /^\/viewer-static\/t\/([^/]+)\//.exec(url.pathname);
+    const pathToken = staticTokenMatch ? decodeURIComponent(staticTokenMatch[1]) : "";
+    const supplied = auth || header || url.searchParams.get("token") || pathToken || cookie || "";
+    return tokensEqual2(supplied, this.token);
+  }
+  requestAllowed(req, port) {
+    if (!isLoopbackHost(req.headers.host)) return false;
+    const origin = req.headers.origin;
+    if (!origin || origin === "null") return true;
+    try {
+      const parsed = new URL(origin);
+      return parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost" || parsed.hostname === "[::1]") && Number.parseInt(parsed.port || "80", 10) === port;
+    } catch {
+      return false;
+    }
+  }
+  viewerHtml(sessionId, origin) {
+    const indexPath = join21(this.staticRoot, "index.html");
+    if (!existsSync22(indexPath)) return '<!doctype html><meta charset="utf-8"><title>Viewer \u672A\u6784\u5EFA</title><p>Viewer \u9759\u6001\u8D44\u6E90\u5C1A\u672A\u6784\u5EFA\u3002</p>';
+    const config = JSON.stringify({ sessionId, token: this.token, apiBase: origin, assetBase: origin }).replace(/</g, "\\u003c");
+    return readFileSync19(indexPath, "utf8").replace("<head>", `<head><base href="/viewer-static/t/${encodeURIComponent(this.token)}/">`).replace("<body>", `<body><script>window.__ENGIAXIS_VIEWER_CONFIG__=${config};</script>`);
+  }
+  async handleRequest(req, res, port) {
+    const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
+    if (!this.requestAllowed(req, port)) {
+      sendJson2(res, 403, { error: "forbidden_origin" });
+      return;
+    }
+    if (!this.authorized(req, url)) {
+      sendJson2(res, 401, { error: "unauthorized" });
+      return;
+    }
+    res.setHeader("x-content-type-options", "nosniff");
+    res.setHeader("referrer-policy", "no-referrer");
+    const viewerMatch = /^\/viewer\/([^/]+)$/.exec(url.pathname);
+    if (req.method === "GET" && viewerMatch) {
+      const sessionId = decodeURIComponent(viewerMatch[1]);
+      this.getManifest(sessionId);
+      res.statusCode = 200;
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      res.setHeader("cache-control", "no-store");
+      res.setHeader("set-cookie", `engiaxis_viewer_token=${this.token}; HttpOnly; SameSite=Strict; Path=/`);
+      res.end(this.viewerHtml(sessionId, `http://127.0.0.1:${port}`));
+      return;
+    }
+    const manifestMatch = /^\/api\/viewer\/([^/]+)\/manifest$/.exec(url.pathname);
+    if (req.method === "GET" && manifestMatch) {
+      sendJson2(res, 200, this.getManifest(decodeURIComponent(manifestMatch[1])));
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/api/viewer/sessions") {
+      sendJson2(res, 200, { sessions: this.listSessions() });
+      return;
+    }
+    const mutationMatch = /^\/api\/viewer\/([^/]+)\/(annotations|bookmarks)$/.exec(url.pathname);
+    if (req.method === "POST" && mutationMatch) {
+      const sessionId = decodeURIComponent(mutationMatch[1]);
+      const body = await readBody(req);
+      const result = mutationMatch[2] === "annotations" ? this.appendAnnotation(sessionId, body) : this.appendBookmark(sessionId, body);
+      sendJson2(res, 200, result);
+      return;
+    }
+    const assetMatch = /^\/assets\/([^/]+)\/(.+)$/.exec(url.pathname);
+    if (req.method === "GET" && assetMatch) {
+      const sessionId = decodeURIComponent(assetMatch[1]);
+      const rawAsset = decodeURIComponent(assetMatch[2]);
+      const dir = this.sessionDir(sessionId);
+      const file = resolveContainedFile(dir, rawAsset);
+      if (!file) {
+        sendJson2(res, 404, { error: "asset_not_found" });
+        return;
+      }
+      const manifest = this.getManifest(sessionId);
+      const asset = manifest.assets.find((item) => item.path === rawAsset);
+      if (!asset) {
+        sendJson2(res, 404, { error: "asset_not_registered" });
+        return;
+      }
+      this.serveFile(req, res, file, asset.mimeType, asset.sha256);
+      return;
+    }
+    if (req.method === "GET" && url.pathname.startsWith("/viewer-static/")) {
+      const tokenScoped = /^\/viewer-static\/t\/[^/]+\/(.+)$/.exec(url.pathname);
+      const raw = decodeURIComponent(tokenScoped ? tokenScoped[1] : url.pathname.slice("/viewer-static/".length));
+      const file = resolveContainedFile(this.staticRoot, raw);
+      if (!file) {
+        sendJson2(res, 404, { error: "static_not_found" });
+        return;
+      }
+      const types = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml" };
+      this.serveFile(req, res, file, types[extname(file)] ?? "application/octet-stream");
+      return;
+    }
+    sendJson2(res, 404, { error: "not_found" });
+  }
+  serveFile(req, res, file, mimeType, knownHash) {
+    const stat = statSync9(file);
+    const etag = `"${knownHash ?? `${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}`}"`;
+    if (req.headers["if-none-match"] === etag) {
+      res.statusCode = 304;
+      res.end();
+      return;
+    }
+    const range = req.headers.range;
+    if (stat.size === 0) {
+      if (range) {
+        res.statusCode = 416;
+        res.setHeader("content-range", "bytes */0");
+        res.end();
+        return;
+      }
+      res.statusCode = 200;
+      res.setHeader("accept-ranges", "bytes");
+      res.setHeader("content-length", "0");
+      res.setHeader("content-type", mimeType);
+      res.setHeader("etag", etag);
+      res.setHeader("cache-control", "private, max-age=3600");
+      res.end();
+      return;
+    }
+    let start = 0;
+    let end = stat.size - 1;
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match) {
+        res.statusCode = 416;
+        res.setHeader("content-range", `bytes */${stat.size}`);
+        res.end();
+        return;
+      }
+      if (match[1]) start = Number.parseInt(match[1], 10);
+      if (match[2]) end = Number.parseInt(match[2], 10);
+      if (!match[1] && match[2]) {
+        const suffix = Number.parseInt(match[2], 10);
+        start = Math.max(0, stat.size - suffix);
+        end = stat.size - 1;
+      }
+      if (start > end || start >= stat.size) {
+        res.statusCode = 416;
+        res.setHeader("content-range", `bytes */${stat.size}`);
+        res.end();
+        return;
+      }
+      end = Math.min(end, stat.size - 1);
+      res.statusCode = 206;
+      res.setHeader("content-range", `bytes ${start}-${end}/${stat.size}`);
+    } else res.statusCode = 200;
+    res.setHeader("accept-ranges", "bytes");
+    res.setHeader("content-length", String(end - start + 1));
+    res.setHeader("content-type", mimeType);
+    res.setHeader("etag", etag);
+    res.setHeader("cache-control", "private, max-age=3600");
+    createReadStream2(file, { start, end }).pipe(res);
+  }
+  async start(options = {}) {
+    if (this.handle) return this.handle;
+    const host = options.host ?? "127.0.0.1";
+    if (host !== "127.0.0.1" && host !== "localhost" && host !== "::1") throw new Error("ViewerService only listens on loopback interfaces.");
+    const server = createServer2((req, res) => {
+      void this.handleRequest(req, res, server.address()?.port ?? 0).catch((error) => sendJson2(res, 500, { error: error instanceof Error ? error.message : String(error) }));
+    });
+    await new Promise((resolvePromise, reject) => {
+      server.once("error", reject);
+      server.listen(options.port ?? 0, host, resolvePromise);
+    });
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    this.server = server;
+    this.handle = {
+      host,
+      port,
+      origin: `http://127.0.0.1:${port}`,
+      token: this.token,
+      close: async () => {
+        await new Promise((resolvePromise, reject) => server.close((error) => error ? reject(error) : resolvePromise()));
+        this.server = void 0;
+        this.handle = void 0;
+      }
+    };
+    return this.handle;
+  }
+};
+
 // packages/mcp-server/src/mcp-server.ts
 var SOFTWARE_MENTION_SCHEME = "engiaxis-software:";
 var SOFTWARE_RESOURCE_URI_PREFIX = "engiaxis://software/";
+var VIEWER_RESOURCE_URI = "ui://engiaxis-connector/viewer";
 function defaultSkillForCategory(category) {
   if (category === "cad") return "cad-connector";
   if (category === "cae") return "cae-connector";
@@ -32334,7 +37131,7 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   solidworks: ["sw", "solid", "solidworks", "\u4E09\u7EF4", "\u673A\u68B0", "\u5DE5\u7A0B\u56FE", "\u51FA\u56FE", "slddrw", "bom"],
   catia: ["catia", "\u8FBE\u7D22", "dassault"],
   nx: ["nx", "ug", "siemens", "\u897F\u95E8\u5B50", "cam", "\u5200\u8DEF", "\u6570\u63A7", "\u540E\u5904\u7406", "gcode", "\u7206\u70B8\u56FE", "\u88C5\u914D\u5DE5\u7A0B\u56FE", "\u7403\u6807"],
-  creo: ["creo", "ptc", "proe", "pro/e", "proengineer"],
+  creo: ["creo", "ptc", "proe", "pro/e", "proengineer", "\u5DE5\u7A0B\u56FE", "\u51FA\u56FE", "\u5BA1\u56FE", "\u67E5\u56FE", "drw"],
   inventor: ["inventor", "autodesk"],
   autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4"],
   fusion: ["fusion", "fusion360", "autodesk"],
@@ -32437,6 +37234,7 @@ var ConnectorMcpServer = class {
     this.provisioner = new ConnectorProvisioner(config);
     this.dshBridge = options.dshBridge;
     this.onToolsListChanged = options.onToolsListChanged;
+    this.viewerService = options.viewerService;
     this.skillPathOptions = {
       primaryHost: this.resolvePrimaryHost(),
       ...options.dshHome ? { dshHome: options.dshHome } : {},
@@ -32472,11 +37270,14 @@ var ConnectorMcpServer = class {
   watchedDoubaoFiles = [];
   stdioActive = false;
   workbuddyLoopback;
+  viewerService;
+  viewerHandle;
+  activeViewerSessionId;
   resolvePrimaryHost() {
     return this.config.primaryHost ?? "chatgpt";
   }
   resolvePluginRoot() {
-    return this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname21(this.config.bundledMcpDir) : void 0);
+    return this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname22(this.config.bundledMcpDir) : void 0);
   }
   isCategoryLicensed(category) {
     const state = this.resolveLicenseState();
@@ -32495,9 +37296,9 @@ var ConnectorMcpServer = class {
   ensureWorkBuddyLoopback() {
     if (!this.workbuddyLoopback) {
       const pluginRoot = this.resolvePluginRoot();
-      const connectorJsPath = pluginRoot ? join21(pluginRoot, "runtime", "connector.mjs") : void 0;
+      const connectorJsPath = pluginRoot ? join22(pluginRoot, "runtime", "connector.mjs") : void 0;
       const canAutoSpawnDaemon = Boolean(
-        this.isDoubaoPrimary() && this.stdioActive && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1" && pluginRoot && connectorJsPath && existsSync22(connectorJsPath)
+        this.isDoubaoPrimary() && this.stdioActive && process.env.ENGIAXIS_DISABLE_UI_DAEMON !== "1" && pluginRoot && connectorJsPath && existsSync23(connectorJsPath)
       );
       this.workbuddyLoopback = startWorkBuddyLoopbackServer(this.config.edition, this, {
         host: this.isDoubaoPrimary() ? "doubao" : "workbuddy",
@@ -32507,11 +37308,34 @@ var ConnectorMcpServer = class {
     }
     return this.workbuddyLoopback;
   }
+  resolveViewerStaticRoot() {
+    const pluginRoot = this.resolvePluginRoot();
+    if (!pluginRoot) return void 0;
+    const packaged = join22(pluginRoot, "viewer");
+    return existsSync23(join22(packaged, "index.html")) ? packaged : void 0;
+  }
+  ensureViewerService() {
+    if (!this.viewerService) {
+      const staticRoot = this.resolveViewerStaticRoot();
+      this.viewerService = new ViewerService({
+        ...staticRoot ? { staticRoot } : {}
+      });
+    }
+    if (!this.viewerHandle) this.viewerHandle = this.viewerService.start();
+    return this.viewerHandle;
+  }
+  getViewerService() {
+    if (!this.viewerService) {
+      const staticRoot = this.resolveViewerStaticRoot();
+      this.viewerService = new ViewerService({ ...staticRoot ? { staticRoot } : {} });
+    }
+    return this.viewerService;
+  }
   startDoubaoHubFileWatchers() {
     if (!this.isDoubaoPrimary() || this.watchedDoubaoFiles.length > 0) return;
     const paths = [
       this.resolveTargetDoubaoHubConfigPath(),
-      join21(this.config.homeDir, "provisioned.json")
+      join22(this.config.homeDir, "provisioned.json")
     ];
     for (const filePath of paths) {
       this.watchedDoubaoFiles.push(filePath);
@@ -32535,6 +37359,11 @@ var ConnectorMcpServer = class {
     if (this.workbuddyLoopback) {
       const handle = await this.workbuddyLoopback.catch(() => void 0);
       this.workbuddyLoopback = void 0;
+      if (handle) await handle.close();
+    }
+    if (this.viewerHandle) {
+      const handle = await this.viewerHandle.catch(() => void 0);
+      this.viewerHandle = void 0;
       if (handle) await handle.close();
     }
   }
@@ -32626,6 +37455,56 @@ var ConnectorMcpServer = class {
             resourceUri: uris.widget
           }
         }
+      },
+      {
+        name: "connector_open_viewer",
+        title: "Open Unified Engineering Viewer",
+        description: "Create or open a local CAD, CAE, EDA, EM, or mixed Viewer session from local files, an existing session, or a structured ViewerManifestV1 artifact.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            path: { type: "string", description: "One local file or directory path." },
+            paths: { type: "array", items: { type: "string" }, description: "Multiple local file or directory paths." },
+            session_id: { type: "string", description: "Existing Viewer session id." },
+            viewer_artifact: { type: "object", description: "Structured ViewerManifestV1 artifact." },
+            title: { type: "string" },
+            source_software: { type: "string" },
+            export_offline_html: { type: "boolean" }
+          },
+          additionalProperties: false
+        },
+        annotations: readOnlyAnnotations,
+        _meta: { ui: { resourceUri: VIEWER_RESOURCE_URI, visibility: ["model", "app"] } }
+      },
+      {
+        name: "connector_export_viewer_html",
+        title: "Export Viewer Review File",
+        description: "Export a Viewer session as a self-contained offline HTML file or a checksum-bearing audit ZIP package.",
+        inputSchema: {
+          type: "object",
+          required: ["session_id"],
+          properties: { session_id: { type: "string" }, mode: { type: "string", enum: ["html", "audit", "report"] }, output_path: { type: "string" } },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "connector_list_viewer_sessions",
+        title: "List Viewer Sessions",
+        description: "List local Viewer sessions and optionally apply TTL, LRU, and disk quota cleanup.",
+        inputSchema: { type: "object", properties: { cleanup: { type: "boolean" }, delete_session_id: { type: "string" } }, additionalProperties: false },
+        annotations: readOnlyAnnotations
+      },
+      {
+        name: "connector_compare_viewer_sessions",
+        title: "Compare Viewer Sessions",
+        description: "Create an auditable A/B comparison session linking a baseline and target Viewer session.",
+        inputSchema: {
+          type: "object",
+          required: ["baseline_session_id", "target_session_id"],
+          properties: { baseline_session_id: { type: "string" }, target_session_id: { type: "string" }, title: { type: "string" }, diff_metrics: { type: "object" } },
+          additionalProperties: false
+        },
+        _meta: { ui: { resourceUri: VIEWER_RESOURCE_URI, visibility: ["model", "app"] } }
       },
       {
         name: "connector_detect",
@@ -32803,6 +37682,21 @@ var ConnectorMcpServer = class {
               type: "string",
               enum: ["auto", "zh", "en"],
               description: 'Preferred UI language ("auto" follows the computer OS locale, "zh" for Simplified Chinese, "en" for English).'
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      {
+        name: "connector_mark_whats_new_seen",
+        title: "Mark Release Notes Seen",
+        description: "Persist the latest EngiAxis Connector version whose What\u2019s New release highlights the user has seen, preventing duplicate popups across all desktop hosts on this PC.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            version: {
+              type: "string",
+              description: "Optional version tag to mark as seen (defaults to the current running Connector version)."
             }
           },
           additionalProperties: false
@@ -33324,7 +38218,7 @@ var ConnectorMcpServer = class {
     for (const adapter of editionAdapters) {
       const aliases = resolveAdapterHostServerNames(adapter.id);
       for (const alias of aliases) claimedServerNames.add(alias);
-      const record = registry[adapter.id];
+      const record2 = registry[adapter.id];
       const probe = probeCache[adapter.id];
       if (this.dshBridge) {
         const matchedRows = aliases.map((alias) => managedByName.get(alias)).filter((r) => r !== void 0);
@@ -33335,7 +38229,7 @@ var ConnectorMcpServer = class {
         const hostConfigured = Boolean(cfg || row?.configured);
         const hostConnected = row?.status.state === "connected";
         if (explicitlyDisabled) continue;
-        if (!hostConnected && !hostConfigured && !record) continue;
+        if (!hostConnected && !hostConfigured && !record2) continue;
         const mcpServerName = row?.name ?? configuredAlias ?? adapter.id;
         const cachedTools = probe?.toolNames ?? [];
         const toolCount = hostConnected && typeof row?.status.toolCount === "number" ? row.status.toolCount : cachedTools.length > 0 ? cachedTools.length : null;
@@ -33364,7 +38258,7 @@ var ConnectorMcpServer = class {
           keywords
         });
       } else {
-        if (!record) continue;
+        if (!record2) continue;
         const cachedTools = probe?.toolNames ?? [];
         const keywords = [.../* @__PURE__ */ new Set([
           adapter.id,
@@ -33519,6 +38413,13 @@ var ConnectorMcpServer = class {
     }));
     return [
       {
+        uri: VIEWER_RESOURCE_URI,
+        name: "engiaxis-connector-viewer",
+        title: "EngiAxis Unified Engineering Viewer",
+        description: "Local browser-embedded CAD, CAE, EDA, EM, and mixed-domain Viewer surface.",
+        mimeType: MCP_APP_MIME_TYPE
+      },
+      {
         uri: uris.global,
         name: `engiaxis-connector-${this.config.edition}-global`,
         title,
@@ -33545,6 +38446,13 @@ var ConnectorMcpServer = class {
   async readResourceAsync(uri) {
     const softwareResource = this.readSoftwareMentionResource(uri);
     if (softwareResource) return softwareResource;
+    if (uri === VIEWER_RESOURCE_URI) {
+      const handle = await this.ensureViewerService();
+      const sessionId = this.activeViewerSessionId ?? this.getViewerService().listSessions()[0]?.sessionId;
+      const viewerUrl = sessionId ? `${handle.origin}/viewer/${encodeURIComponent(sessionId)}?token=${encodeURIComponent(handle.token)}` : `${handle.origin}/api/viewer/sessions?token=${encodeURIComponent(handle.token)}`;
+      const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#111827}body{overflow:hidden}</style></head><body><iframe src="${viewerUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" title="EngiAxis Viewer"></iframe></body></html>`;
+      return { contents: [{ uri, mimeType: MCP_APP_MIME_TYPE, text: html, _meta: { ui: { prefersBorder: false, csp: { frameDomains: [handle.origin, "http://127.0.0.1:*"], connectDomains: [handle.origin, "http://127.0.0.1:*"], resourceDomains: [handle.origin, "http://127.0.0.1:*"] }, permissions: {} } } }] };
+    }
     if (!this.isWorkBuddyPrimary()) {
       return this.readResource(uri);
     }
@@ -33576,6 +38484,7 @@ var ConnectorMcpServer = class {
   readResource(uri) {
     const softwareResource = this.readSoftwareMentionResource(uri);
     if (softwareResource) return softwareResource;
+    if (uri === VIEWER_RESOURCE_URI) return null;
     const uris = mcpAppUrisForEdition(this.config.edition);
     const entries = [
       ["global", uris.global],
@@ -33873,16 +38782,22 @@ var ConnectorMcpServer = class {
     const dshSkills = this.buildDshSkillsPayload();
     const primaryHost = this.resolvePrimaryHost();
     const pluginRoot = this.resolvePluginRoot();
-    const autoUpdateSupported = (primaryHost === "antigravity" || primaryHost === "workbuddy") && Boolean(pluginRoot && existsSync22(join21(pluginRoot, "runtime", "connector.mjs")));
+    const autoUpdateSupported = (primaryHost === "antigravity" || primaryHost === "workbuddy" || primaryHost === "doubao") && Boolean(pluginRoot && existsSync23(join22(pluginRoot, "runtime", "connector.mjs")));
     const cachedUpdate = getCachedPluginUpdate(this.config.edition, primaryHost, CONNECTOR_VERSION);
     const uiLanguage = resolveUiLanguageState(this.config.homeDir);
+    const whatsNew = buildWhatsNewState(
+      CONNECTOR_VERSION,
+      readLastSeenVersion(this.config.homeDir),
+      this.config.edition
+    );
     return {
       version: CONNECTOR_VERSION,
       edition: EDITION_SPECS[this.config.edition],
       primaryHost,
       homeDir: this.config.homeDir,
-      defaultProjectsRoot: join21(homedir11(), "EngiAxis-Projects"),
+      defaultProjectsRoot: join22(homedir12(), "EngiAxis-Projects"),
       uiLanguage,
+      whatsNew,
       autoUpdateSupported,
       ...cachedUpdate ? { update: cachedUpdate } : {},
       license,
@@ -33895,24 +38810,24 @@ var ConnectorMcpServer = class {
     };
   }
   async buildCasePromptContext(adapters) {
-    const pluginRoot = this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname21(this.config.bundledMcpDir) : void 0);
+    const pluginRoot = this.config.pluginRoot ?? (this.config.bundledMcpDir ? dirname22(this.config.bundledMcpDir) : void 0);
     const detectedExecutables = {};
     const fluentAdapter = adapters?.find((a) => a.id === "ansys-fluent");
-    if (fluentAdapter?.appInstalled && fluentAdapter.appDetail && existsSync22(fluentAdapter.appDetail)) {
+    if (fluentAdapter?.appInstalled && fluentAdapter.appDetail && existsSync23(fluentAdapter.appDetail)) {
       detectedExecutables["ansys-fluent"] = fluentAdapter.appDetail;
     } else if (!adapters) {
       const probe = await detectSoftwareExecutable("ansys-fluent", this.config.executablePaths?.["ansys-fluent"]);
-      if (probe.installed && probe.detail && existsSync22(probe.detail)) {
+      if (probe.installed && probe.detail && existsSync23(probe.detail)) {
         detectedExecutables["ansys-fluent"] = probe.detail;
       }
     }
     const runtimePythons = {};
     const regFluent = this.provisioner.readRegistry()["ansys-fluent"];
-    if (regFluent?.command && existsSync22(regFluent.command)) {
+    if (regFluent?.command && existsSync23(regFluent.command)) {
       runtimePythons["ansys-fluent"] = regFluent.command;
     } else {
-      const candidatePy = runtimePythonPath(join21(this.config.homeDir, "runtimes"), "ansys-fluent");
-      if (existsSync22(candidatePy)) runtimePythons["ansys-fluent"] = candidatePy;
+      const candidatePy = runtimePythonPath(join22(this.config.homeDir, "runtimes"), "ansys-fluent");
+      if (existsSync23(candidatePy)) runtimePythons["ansys-fluent"] = candidatePy;
     }
     return {
       homeDir: this.config.homeDir,
@@ -33956,40 +38871,40 @@ var ConnectorMcpServer = class {
     if (this.isDshPrimary()) {
       const managedByName = this.dshBridge ? new Map(this.dshBridge.listManagedServers().map((row) => [row.name, row])) : null;
       const out = [];
-      for (const record of Object.values(registry)) {
-        if (!allowed.has(record.id) || !existsSync22(record.command)) continue;
-        const row = managedByName ? resolveAdapterHostServerNames(record.id).map((alias) => managedByName.get(alias)).find(Boolean) : void 0;
+      for (const record2 of Object.values(registry)) {
+        if (!allowed.has(record2.id) || !existsSync23(record2.command)) continue;
+        const row = managedByName ? resolveAdapterHostServerNames(record2.id).map((alias) => managedByName.get(alias)).find(Boolean) : void 0;
         const enabled = row ? row.configured && row.status.state !== "disabled" : true;
         if (!includeDisabled && !enabled) continue;
         out.push({
-          name: row?.name ?? record.id,
+          name: row?.name ?? record2.id,
           transport: "stdio",
-          command: record.command,
-          args: record.args,
-          cwd: record.cwd,
-          env: record.env,
+          command: record2.command,
+          args: record2.args,
+          cwd: record2.cwd,
+          env: record2.env,
           enabled
         });
       }
       return out;
     }
-    const hostRead = this.isAntigravityPrimary() ? existsSync22(this.resolveTargetAntigravityConfigPath()) ? readAntigravityMcpServers(this.resolveTargetAntigravityConfigPath()) : null : this.isWorkBuddyPrimary() ? existsSync22(this.resolveTargetWorkBuddyConfigPath()) ? readWorkBuddyMcpServers(this.resolveTargetWorkBuddyConfigPath()) : null : this.isDoubaoPrimary() ? existsSync22(this.resolveTargetDoubaoHubConfigPath()) ? readDoubaoHubMcpServers(this.resolveTargetDoubaoHubConfigPath()) : null : existsSync22(this.resolveTargetCodexConfigPath()) ? readChatGptDesktopMcpServers(this.resolveTargetCodexConfigPath()) : null;
+    const hostRead = this.isAntigravityPrimary() ? existsSync23(this.resolveTargetAntigravityConfigPath()) ? readAntigravityMcpServers(this.resolveTargetAntigravityConfigPath()) : null : this.isWorkBuddyPrimary() ? existsSync23(this.resolveTargetWorkBuddyConfigPath()) ? readWorkBuddyMcpServers(this.resolveTargetWorkBuddyConfigPath()) : null : this.isDoubaoPrimary() ? existsSync23(this.resolveTargetDoubaoHubConfigPath()) ? readDoubaoHubMcpServers(this.resolveTargetDoubaoHubConfigPath()) : null : existsSync23(this.resolveTargetCodexConfigPath()) ? readChatGptDesktopMcpServers(this.resolveTargetCodexConfigPath()) : null;
     const existingHost = hostRead && hostRead.exists ? new Map(hostRead.servers.map((s) => [s.name, s])) : null;
     const byCanonicalId = /* @__PURE__ */ new Map();
-    for (const record of Object.values(registry)) {
-      if (!allowed.has(record.id) || !existsSync22(record.command)) continue;
-      const aliases = resolveAdapterHostServerNames(record.id);
+    for (const record2 of Object.values(registry)) {
+      if (!allowed.has(record2.id) || !existsSync23(record2.command)) continue;
+      const aliases = resolveAdapterHostServerNames(record2.id);
       const existingEntry = existingHost ? aliases.map((alias) => existingHost.get(alias)).find(Boolean) : void 0;
       if (existingHost && !existingEntry) continue;
       const enabled = existingEntry ? existingEntry.enabled : true;
       if (!includeDisabled && !enabled) continue;
-      byCanonicalId.set(record.id, {
-        name: existingEntry?.name ?? record.id,
+      byCanonicalId.set(record2.id, {
+        name: existingEntry?.name ?? record2.id,
         transport: "stdio",
-        command: record.command,
-        args: record.args,
-        cwd: record.cwd,
-        env: record.env,
+        command: record2.command,
+        args: record2.args,
+        cwd: record2.cwd,
+        env: record2.env,
         enabled
       });
     }
@@ -34021,21 +38936,21 @@ var ConnectorMcpServer = class {
     }
     return [...byCanonicalId.values()];
   }
-  syncSingleHostServer(record, host, dshProfile = "desktop") {
+  syncSingleHostServer(record2, host, dshProfile = "desktop") {
     const server = {
-      name: record.id,
-      command: record.command,
-      args: record.args,
-      cwd: record.cwd,
-      env: record.env,
+      name: record2.id,
+      command: record2.command,
+      args: record2.args,
+      cwd: record2.cwd,
+      env: record2.env,
       enabled: true
     };
     const results = {};
     const codexPath = this.resolveTargetCodexConfigPath();
     const syncTo = (hostId) => {
       if (hostId === "chatgpt") {
-        const nonCanonicalAliases = resolveAdapterHostServerNames(record.id).filter((alias) => alias !== record.id);
-        if (nonCanonicalAliases.length > 0 && existsSync22(codexPath)) {
+        const nonCanonicalAliases = resolveAdapterHostServerNames(record2.id).filter((alias) => alias !== record2.id);
+        if (nonCanonicalAliases.length > 0 && existsSync23(codexPath)) {
           removeChatGptDesktopServers(nonCanonicalAliases, codexPath);
         }
         results.chatgpt = syncChatGptDesktopConfig([server], codexPath);
@@ -34047,7 +38962,7 @@ var ConnectorMcpServer = class {
     if (isAgentHostId(host)) {
       syncTo(host);
     } else if (host === "detected") {
-      const detected = detectAgentHosts([record.id], { dshProfile, codexConfigPath: codexPath }).filter((h) => h.detected);
+      const detected = detectAgentHosts([record2.id], { dshProfile, codexConfigPath: codexPath }).filter((h) => h.detected);
       for (const h of detected) syncTo(h.id);
     } else if (host === "all") {
       for (const h of ["chatgpt", "workbuddy", "dsh"]) syncTo(h);
@@ -34074,8 +38989,8 @@ var ConnectorMcpServer = class {
           targets: { custom: customResult },
           hosts: detectAgentHosts(adapterIds, { dshProfile, codexConfigPath: codexPath })
         };
-      } catch (err) {
-        return { synced: false, message: err instanceof Error ? err.message : String(err) };
+      } catch (err2) {
+        return { synced: false, message: err2 instanceof Error ? err2.message : String(err2) };
       }
     }
     const activeServers = this.collectSyncableHostServers({ includeDisabled: false });
@@ -34107,8 +39022,8 @@ var ConnectorMcpServer = class {
         const res = syncAgentHost(hostId, serversToWrite, { dshProfile, codexConfigPath: codexPath });
         results[hostId] = res;
         if (res.updatedServers.length > maxUpdated) maxUpdated = res.updatedServers.length;
-      } catch (err) {
-        errors[hostId] = err instanceof Error ? err.message : String(err);
+      } catch (err2) {
+        errors[hostId] = err2 instanceof Error ? err2.message : String(err2);
       }
     }
     const syncedAny = Object.keys(results).length > 0;
@@ -34143,6 +39058,115 @@ var ConnectorMcpServer = class {
         });
       }
       return jsonText(statusPayload);
+    }
+    if (name === "connector_open_viewer") {
+      const service = this.getViewerService();
+      const existingSessionId = typeof rawArgs.session_id === "string" ? rawArgs.session_id.trim() : "";
+      let manifest;
+      if (existingSessionId) {
+        manifest = service.getManifest(existingSessionId);
+      } else {
+        const singlePath = typeof rawArgs.path === "string" && rawArgs.path.trim() ? [rawArgs.path.trim()] : [];
+        const multiplePaths = Array.isArray(rawArgs.paths) ? rawArgs.paths.filter((item) => typeof item === "string" && Boolean(item.trim())).map((item) => item.trim()) : [];
+        const artifact = rawArgs.viewer_artifact && typeof rawArgs.viewer_artifact === "object" && !Array.isArray(rawArgs.viewer_artifact) ? rawArgs.viewer_artifact : void 0;
+        manifest = service.createSession({
+          paths: [...singlePath, ...multiplePaths],
+          ...artifact ? { manifest: artifact } : {},
+          ...typeof rawArgs.title === "string" && rawArgs.title.trim() ? { title: rawArgs.title.trim() } : {},
+          ...typeof rawArgs.source_software === "string" && rawArgs.source_software.trim() ? { sourceSoftware: rawArgs.source_software.trim() } : {}
+        });
+      }
+      this.activeViewerSessionId = manifest.sessionId;
+      const handle = await this.ensureViewerService();
+      const viewerUrl = `${handle.origin}/viewer/${encodeURIComponent(manifest.sessionId)}?token=${encodeURIComponent(handle.token)}`;
+      let offlineHtmlPath;
+      if (rawArgs.export_offline_html === true) offlineHtmlPath = service.exportOfflineHtml(manifest.sessionId);
+      const supportedNow = /* @__PURE__ */ new Set([
+        "glb",
+        "gltf",
+        "stl",
+        "obj",
+        "step",
+        "iges",
+        "dxf",
+        "vtu",
+        "vtp",
+        "vti",
+        "vtk",
+        "cae-bin",
+        "result-mesh-json",
+        "kicad-pcb",
+        "kicad-sch",
+        "gerber",
+        "excellon",
+        "odbpp",
+        "touchstone",
+        "csv",
+        "json"
+      ]);
+      const deferred = manifest.assets.filter((asset) => !supportedNow.has(asset.format)).map((asset) => asset.format);
+      return jsonText({
+        sessionId: manifest.sessionId,
+        domain: manifest.domain,
+        viewerUrl,
+        uiResourceUri: VIEWER_RESOURCE_URI,
+        ...offlineHtmlPath ? { offlineHtmlPath } : {},
+        warnings: [
+          ...manifest.provenance.notes ?? [],
+          ...deferred.length > 0 ? [`Unsupported preview formats stored as raw assets: ${[...new Set(deferred)].join(", ")}.`] : []
+        ]
+      });
+    }
+    if (name === "connector_export_viewer_html") {
+      const sessionId = typeof rawArgs.session_id === "string" ? rawArgs.session_id.trim() : "";
+      if (!sessionId) return jsonText({ error: "session_id is required." }, true);
+      const outputPath = typeof rawArgs.output_path === "string" && rawArgs.output_path.trim() ? rawArgs.output_path.trim() : void 0;
+      const mode = rawArgs.mode === "audit" ? "audit" : rawArgs.mode === "report" ? "report" : "html";
+      const exported = mode === "audit" ? this.getViewerService().exportAuditPackage(sessionId, outputPath) : mode === "report" ? this.getViewerService().exportReviewReport(sessionId, outputPath) : this.getViewerService().exportOfflineHtml(sessionId, outputPath);
+      return jsonText({ ok: true, sessionId, mode, ...typeof exported === "string" ? { path: exported } : exported });
+    }
+    if (name === "connector_list_viewer_sessions") {
+      const service = this.getViewerService();
+      const deleted = typeof rawArgs.delete_session_id === "string" && rawArgs.delete_session_id.trim() ? service.deleteSession(rawArgs.delete_session_id.trim()) : void 0;
+      const cleanup = rawArgs.cleanup === true ? service.cleanup() : void 0;
+      return jsonText({ sessions: service.listSessions(), ...deleted !== void 0 ? { deleted } : {}, ...cleanup ? { cleanup } : {} });
+    }
+    if (name === "connector_compare_viewer_sessions") {
+      const baselineId = typeof rawArgs.baseline_session_id === "string" ? rawArgs.baseline_session_id.trim() : "";
+      const targetId = typeof rawArgs.target_session_id === "string" ? rawArgs.target_session_id.trim() : "";
+      if (!baselineId || !targetId) return jsonText({ error: "baseline_session_id and target_session_id are required." }, true);
+      const service = this.getViewerService();
+      const baseline = service.getManifest(baselineId);
+      const target = service.getManifest(targetId);
+      const diff = compareViewerManifests(baseline, target);
+      const automaticMetrics = {
+        assetsAdded: diff.assetsAdded.length,
+        assetsRemoved: diff.assetsRemoved.length,
+        sceneNodesAdded: diff.sceneNodesAdded.length,
+        sceneNodesRemoved: diff.sceneNodesRemoved.length,
+        bomAdded: diff.bomAdded.length,
+        bomRemoved: diff.bomRemoved.length,
+        netsAdded: diff.netsAdded.length,
+        netsRemoved: diff.netsRemoved.length,
+        drcDelta: diff.drcDelta
+      };
+      const manifest = service.createSession({ manifest: {
+        schemaVersion: "1.0",
+        sessionId: "comparison",
+        domain: "mixed",
+        title: typeof rawArgs.title === "string" && rawArgs.title.trim() ? rawArgs.title.trim() : `${baseline.title} \u2194 ${target.title}`,
+        createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+        sourceFiles: [...baseline.sourceFiles, ...target.sourceFiles],
+        coordinateSystem: target.coordinateSystem,
+        provenance: { source: "Viewer A/B comparison", generatedBy: "EngiAxis Viewer Service", validationBoundary: "\u5BF9\u6BD4\u89C6\u56FE\u7528\u4E8E\u53EF\u89C6\u5316\u5BA1\u9605\uFF1B\u5DEE\u5F02\u6307\u6807\u9700\u7ED3\u5408\u6E90\u8F6F\u4EF6\u4E0E\u5DE5\u7A0B\u9A8C\u6536\u89C4\u5219\u590D\u6838\u3002" },
+        assets: [],
+        comparison: { baselineSessionId: baselineId, targetSessionId: targetId, diffMetrics: { ...automaticMetrics, ...rawArgs.diff_metrics && typeof rawArgs.diff_metrics === "object" && !Array.isArray(rawArgs.diff_metrics) ? rawArgs.diff_metrics : {} } },
+        annotations: [],
+        bookmarks: []
+      } });
+      this.activeViewerSessionId = manifest.sessionId;
+      const handle = await this.ensureViewerService();
+      return jsonText({ sessionId: manifest.sessionId, domain: manifest.domain, viewerUrl: `${handle.origin}/viewer/${encodeURIComponent(manifest.sessionId)}?token=${encodeURIComponent(handle.token)}`, uiResourceUri: VIEWER_RESOURCE_URI, warnings: [] });
     }
     if (name === "connector_detect") {
       clearWindowsDiscoveryCache();
@@ -34225,10 +39249,10 @@ var ConnectorMcpServer = class {
           env: outcome.record.env,
           enabled: true
         }];
-        if (!existsSync22(dbPath)) {
+        if (!existsSync23(dbPath)) {
           const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
           for (const rec of Object.values(this.provisioner.readRegistry())) {
-            if (rec.id === outcome.record.id || !allowedIds.has(rec.id) || !existsSync22(rec.command)) continue;
+            if (rec.id === outcome.record.id || !allowedIds.has(rec.id) || !existsSync23(rec.command)) continue;
             toSync.push({
               name: rec.id,
               command: rec.command,
@@ -34293,11 +39317,11 @@ var ConnectorMcpServer = class {
             await this.dshBridge.restartAnyServer?.(id);
           }
         } else if (enabled) {
-          const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync22(record.command)) {
+          const record2 = this.provisioner.readRegistry()[id];
+          if (!record2 || !existsSync23(record2.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
-          const upserted = await this.dshBridge.upsertServer(record);
+          const upserted = await this.dshBridge.upsertServer(record2);
           if (!upserted.ok) {
             return jsonText({ ok: false, error: upserted.error ?? `Failed to register "${id}" in DeepSeek Harness.` }, true);
           }
@@ -34308,10 +39332,10 @@ var ConnectorMcpServer = class {
         }
       } else if (this.isDoubaoPrimary()) {
         const dbPath = this.resolveTargetDoubaoHubConfigPath();
-        if (!existsSync22(dbPath)) {
+        if (!existsSync23(dbPath)) {
           const registry = this.provisioner.readRegistry();
           const allowedIds = new Set(adaptersForEdition(this.config.edition).map((a) => a.id));
-          const seeded = Object.values(registry).filter((r) => allowedIds.has(r.id) && existsSync22(r.command)).map((r) => ({
+          const seeded = Object.values(registry).filter((r) => allowedIds.has(r.id) && existsSync23(r.command)).map((r) => ({
             name: r.id,
             command: r.command,
             args: r.args,
@@ -34327,16 +39351,16 @@ var ConnectorMcpServer = class {
         } else if (current.hostConfigured && current.hostServerName) {
           toggleDoubaoHubMcpServer(current.hostServerName, enabled, dbPath);
         } else if (enabled) {
-          const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync22(record.command)) {
+          const record2 = this.provisioner.readRegistry()[id];
+          if (!record2 || !existsSync23(record2.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncDoubaoHubConfig([{
-            name: record.id,
-            command: record.command,
-            args: record.args,
-            cwd: record.cwd,
-            env: record.env,
+            name: record2.id,
+            command: record2.command,
+            args: record2.args,
+            cwd: record2.cwd,
+            env: record2.env,
             enabled: true
           }], dbPath);
         }
@@ -34349,16 +39373,16 @@ var ConnectorMcpServer = class {
         if (current.hostConfigured && current.hostServerName) {
           toggleWorkBuddyMcpServer(current.hostServerName, enabled, wbPath);
         } else if (enabled) {
-          const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync22(record.command)) {
+          const record2 = this.provisioner.readRegistry()[id];
+          if (!record2 || !existsSync23(record2.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncWorkBuddyDesktopConfig([{
-            name: record.id,
-            command: record.command,
-            args: record.args,
-            cwd: record.cwd,
-            env: record.env,
+            name: record2.id,
+            command: record2.command,
+            args: record2.args,
+            cwd: record2.cwd,
+            env: record2.env,
             enabled: true
           }], wbPath);
         }
@@ -34367,17 +39391,17 @@ var ConnectorMcpServer = class {
         if (current.hostConfigured && current.hostServerName) {
           toggleAntigravityMcpServer(current.hostServerName, enabled, explicitAgPath);
         } else if (enabled) {
-          const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync22(record.command)) {
+          const record2 = this.provisioner.readRegistry()[id];
+          if (!record2 || !existsSync23(record2.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncAgentHost("antigravity", [{
-            name: record.id,
+            name: record2.id,
             transport: "stdio",
-            command: record.command,
-            args: record.args,
-            cwd: record.cwd,
-            env: record.env,
+            command: record2.command,
+            args: record2.args,
+            cwd: record2.cwd,
+            env: record2.env,
             enabled: true
           }], { ...explicitAgPath ? { configPath: explicitAgPath } : {} });
         }
@@ -34386,16 +39410,16 @@ var ConnectorMcpServer = class {
         if (current.hostConfigured && current.hostServerName) {
           toggleChatGptDesktopServer(current.hostServerName, enabled, targetConfigPath);
         } else if (enabled) {
-          const record = this.provisioner.readRegistry()[id];
-          if (!record || !existsSync22(record.command)) {
+          const record2 = this.provisioner.readRegistry()[id];
+          if (!record2 || !existsSync23(record2.command)) {
             return jsonText({ ok: false, error: `Software "${softwareId}" is not configured yet. Run connector_setup first.` }, true);
           }
           syncChatGptDesktopConfig([{
-            name: record.id,
-            command: record.command,
-            args: record.args,
-            cwd: record.cwd,
-            env: record.env,
+            name: record2.id,
+            command: record2.command,
+            args: record2.args,
+            cwd: record2.cwd,
+            env: record2.env,
             enabled: true
           }], targetConfigPath);
         }
@@ -34434,7 +39458,7 @@ var ConnectorMcpServer = class {
         }
       } else if (this.config.codexConfigPath !== null) {
         const targetConfigPath = this.resolveTargetCodexConfigPath();
-        if (existsSync22(targetConfigPath)) {
+        if (existsSync23(targetConfigPath)) {
           removeChatGptDesktopServers(resolveAdapterHostServerNames(id), targetConfigPath);
         }
       }
@@ -34506,55 +39530,61 @@ var ConnectorMcpServer = class {
       const uiLanguage = saveUiLanguagePreference(this.config.homeDir, normalized);
       return jsonText({ ok: true, uiLanguage });
     }
+    if (name === "connector_mark_whats_new_seen") {
+      const targetVersion = typeof rawArgs.version === "string" && rawArgs.version.trim() ? rawArgs.version.trim() : CONNECTOR_VERSION;
+      const savedVersion = saveLastSeenVersion(this.config.homeDir, targetVersion);
+      const whatsNew = buildWhatsNewState(CONNECTOR_VERSION, savedVersion, this.config.edition);
+      return jsonText({ ok: true, lastSeenVersion: savedVersion, whatsNew });
+    }
     if (name === "connector_pick_directory") {
       const title = typeof rawArgs.title === "string" && rawArgs.title.trim() ? rawArgs.title.trim().slice(0, 120) : "\u9009\u62E9\u5DE5\u7A0B\u9879\u76EE\u6587\u4EF6\u5939";
-      const initialDir = typeof rawArgs.initial_dir === "string" && rawArgs.initial_dir.trim() ? rawArgs.initial_dir.trim().replace(/^"+|"+$/g, "") : join21(homedir11(), "EngiAxis-Projects");
+      const initialDir = typeof rawArgs.initial_dir === "string" && rawArgs.initial_dir.trim() ? rawArgs.initial_dir.trim().replace(/^"+|"+$/g, "") : join22(homedir12(), "EngiAxis-Projects");
       const picked = await pickNativeDirectory(title, initialDir);
       return jsonText(picked, !picked.ok);
     }
     if (name === "connector_prepare_project_dir") {
       const mode = rawArgs.mode === "existing" ? "existing" : "new";
-      const defaultRoot = join21(homedir11(), "EngiAxis-Projects");
+      const defaultRoot = join22(homedir12(), "EngiAxis-Projects");
       if (mode === "existing") {
         const rawPath = typeof rawArgs.path === "string" ? rawArgs.path.trim().replace(/^"+|"+$/g, "") : "";
         if (!rawPath) {
           return jsonText({ ok: false, error: "\u8BF7\u9009\u62E9\u6216\u8F93\u5165\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u8DEF\u5F84\u3002" }, true);
         }
-        const target2 = isAbsolute7(rawPath) ? resolve9(rawPath) : resolve9(defaultRoot, rawPath);
-        if (!existsSync22(target2)) {
+        const target2 = isAbsolute8(rawPath) ? resolve10(rawPath) : resolve10(defaultRoot, rawPath);
+        if (!existsSync23(target2)) {
           if (rawArgs.create_if_missing === true) {
             try {
-              mkdirSync18(target2, { recursive: true });
+              mkdirSync19(target2, { recursive: true });
               return jsonText({ ok: true, path: target2, created: true });
-            } catch (err) {
-              return jsonText({ ok: false, error: `\u65E0\u6CD5\u521B\u5EFA\u76EE\u5F55 ${target2}\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+            } catch (err2) {
+              return jsonText({ ok: false, error: `\u65E0\u6CD5\u521B\u5EFA\u76EE\u5F55 ${target2}\uFF1A${err2 instanceof Error ? err2.message : String(err2)}` }, true);
             }
           }
           return jsonText({ ok: false, error: `\u76EE\u5F55\u4E0D\u5B58\u5728\uFF1A${target2}\uFF08\u8BF7\u5148\u901A\u8FC7\u300C\u6D4F\u89C8\u300D\u9009\u62E9\u6709\u6548\u6587\u4EF6\u5939\uFF0C\u6216\u5207\u6362\u4E3A\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF09\u3002` }, true);
         }
         try {
-          if (!statSync9(target2).isDirectory()) {
+          if (!statSync10(target2).isDirectory()) {
             return jsonText({ ok: false, error: `\u6240\u9009\u8DEF\u5F84\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A${target2}` }, true);
           }
-        } catch (err) {
-          return jsonText({ ok: false, error: `\u65E0\u6CD5\u8BBF\u95EE\u76EE\u5F55 ${target2}\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+        } catch (err2) {
+          return jsonText({ ok: false, error: `\u65E0\u6CD5\u8BBF\u95EE\u76EE\u5F55 ${target2}\uFF1A${err2 instanceof Error ? err2.message : String(err2)}` }, true);
         }
         return jsonText({ ok: true, path: target2, created: false });
       }
       const rawBase = typeof rawArgs.base_dir === "string" && rawArgs.base_dir.trim() ? rawArgs.base_dir.trim().replace(/^"+|"+$/g, "") : defaultRoot;
-      const baseDir = isAbsolute7(rawBase) ? resolve9(rawBase) : resolve9(defaultRoot, rawBase);
+      const baseDir = isAbsolute8(rawBase) ? resolve10(rawBase) : resolve10(defaultRoot, rawBase);
       const softwareSlug = typeof rawArgs.software_id === "string" ? rawArgs.software_id.replace(/[^a-zA-Z0-9_-]+/gu, "-").replace(/^-+|-+$/gu, "") || "project" : "project";
       const now = /* @__PURE__ */ new Date();
       const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
       const rawName = typeof rawArgs.folder_name === "string" ? rawArgs.folder_name.trim() : "";
       const sanitizedName = rawName.replace(/[<>:"/\\|?*\x00-\x1f]+/gu, "-").replace(/^\.+|\.+$/gu, "").trim() || `${softwareSlug}-${stamp}`;
-      const target = join21(baseDir, sanitizedName);
+      const target = join22(baseDir, sanitizedName);
       try {
-        const existed = existsSync22(target);
-        mkdirSync18(target, { recursive: true });
+        const existed = existsSync23(target);
+        mkdirSync19(target, { recursive: true });
         return jsonText({ ok: true, path: target, created: !existed });
-      } catch (err) {
-        return jsonText({ ok: false, error: `\u521B\u5EFA\u9879\u76EE\u76EE\u5F55\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}` }, true);
+      } catch (err2) {
+        return jsonText({ ok: false, error: `\u521B\u5EFA\u9879\u76EE\u76EE\u5F55\u5931\u8D25\uFF1A${err2 instanceof Error ? err2.message : String(err2)}` }, true);
       }
     }
     if (name === "connector_start_bridge") {
@@ -34837,8 +39867,8 @@ var ConnectorMcpServer = class {
       let doc;
       try {
         doc = JSON.parse(rawJson);
-      } catch (err) {
-        return jsonText({ ok: false, error: `Invalid JSON: ${err instanceof Error ? err.message : String(err)}` }, true);
+      } catch (err2) {
+        return jsonText({ ok: false, error: `Invalid JSON: ${err2 instanceof Error ? err2.message : String(err2)}` }, true);
       }
       if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
         return jsonText({ ok: false, error: 'JSON root must be an object (e.g. { "mcpServers": { ... } }).' }, true);
@@ -35377,8 +40407,8 @@ var ConnectorMcpServer = class {
             process.stdout.write(`${JSON.stringify(response)}
 `);
           }
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
+        } catch (err2) {
+          const msg = err2 instanceof Error ? err2.message : String(err2);
           process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: msg } })}
 `);
         } finally {
@@ -35452,21 +40482,21 @@ async function pickNativeDirectory(title, initialDir) {
     }
     for (const [cmd, args] of [
       ["zenity", ["--file-selection", "--directory", `--title=${title}`]],
-      ["kdialog", ["--getexistingdirectory", existsSync22(initialDir) ? initialDir : homedir11(), "--title", title]]
+      ["kdialog", ["--getexistingdirectory", existsSync23(initialDir) ? initialDir : homedir12(), "--title", title]]
     ]) {
       try {
         const { stdout } = await execFileAsync5(cmd, [...args], { timeout: 18e4 });
         const picked = stdout.trim();
         if (!picked) return { ok: true, cancelled: true };
         return { ok: true, cancelled: false, path: picked };
-      } catch (err) {
-        const code = err?.code;
+      } catch (err2) {
+        const code = err2?.code;
         if (code === 1) return { ok: true, cancelled: true };
       }
     }
     return { ok: false, error: "\u5F53\u524D\u73AF\u5883\u4E0D\u652F\u6301\u7CFB\u7EDF\u6587\u4EF6\u5939\u9009\u62E9\u5F39\u7A97\uFF0C\u8BF7\u76F4\u63A5\u7C98\u8D34\u76EE\u5F55\u8DEF\u5F84\u3002" };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
     if (/User canceled|-128/i.test(msg)) return { ok: true, cancelled: true };
     return { ok: false, error: `\u6253\u5F00\u6587\u4EF6\u5939\u9009\u62E9\u5668\u5931\u8D25\uFF1A${msg}` };
   }
@@ -35474,11 +40504,11 @@ async function pickNativeDirectory(title, initialDir) {
 
 // packages/mcp-server/src/sidecar-server.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-import { existsSync as existsSync23, readFileSync as readFileSync19 } from "node:fs";
-import { createServer as createServer2 } from "node:http";
-import { homedir as homedir12 } from "node:os";
-import { join as join22 } from "node:path";
+import { timingSafeEqual as timingSafeEqual3 } from "node:crypto";
+import { existsSync as existsSync24, readFileSync as readFileSync20 } from "node:fs";
+import { createServer as createServer3 } from "node:http";
+import { homedir as homedir13 } from "node:os";
+import { join as join23 } from "node:path";
 var MAX_BODY_BYTES2 = 128 * 1024;
 var FALLBACK_PRELOAD_JS = [
   "(function(){",
@@ -35496,20 +40526,20 @@ var FALLBACK_PRELOAD_JS = [
 ].join("\n");
 function loadOfficialPreloadJs(env) {
   const candidates = [
-    env.ANTIGRAVITY_APP_DATA_DIR ? join22(env.ANTIGRAVITY_APP_DATA_DIR, "lib", "node_modules", "sidecar_sdk", "preload.js") : "",
-    join22(homedir12(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
+    env.ANTIGRAVITY_APP_DATA_DIR ? join23(env.ANTIGRAVITY_APP_DATA_DIR, "lib", "node_modules", "sidecar_sdk", "preload.js") : "",
+    join23(homedir13(), ".gemini", "antigravity", "lib", "node_modules", "sidecar_sdk", "preload.js")
   ].filter(Boolean);
   for (const candidate of candidates) {
-    if (existsSync23(candidate)) {
+    if (existsSync24(candidate)) {
       try {
-        return readFileSync19(candidate, "utf8");
+        return readFileSync20(candidate, "utf8");
       } catch {
       }
     }
   }
   return FALLBACK_PRELOAD_JS;
 }
-function sendJson2(res, status, payload) {
+function sendJson3(res, status, payload) {
   res.statusCode = status;
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "no-store");
@@ -35571,9 +40601,9 @@ async function startSidecarServer(config, options = {}) {
     const providedBuf = Buffer.from(provided, "utf8");
     const expectedBuf = Buffer.from(cleanToken, "utf8");
     if (providedBuf.length !== expectedBuf.length) return false;
-    return timingSafeEqual2(providedBuf, expectedBuf);
+    return timingSafeEqual3(providedBuf, expectedBuf);
   };
-  const server = createServer2((req, res) => {
+  const server = createServer3((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? "/", `http://${host}`);
       try {
@@ -35592,12 +40622,24 @@ async function startSidecarServer(config, options = {}) {
           return;
         }
         if (!isAuthorized(req, url)) {
-          sendJson2(res, 401, { error: "unauthorized" });
+          sendJson3(res, 401, { error: "unauthorized" });
+          return;
+        }
+        if (req.method === "GET" && (url.pathname.startsWith("/connector/viewer/") || url.pathname.startsWith("/connector/viewer-api/") || url.pathname.startsWith("/connector/viewer-static/"))) {
+          const viewer = mcpServer.getViewerService();
+          const handle = await viewer.start();
+          const targetPath = url.pathname.startsWith("/connector/viewer/") ? url.pathname.replace("/connector/viewer/", "/viewer/") : url.pathname.startsWith("/connector/viewer-api/") ? url.pathname.replace("/connector/viewer-api/", "/api/viewer/") : url.pathname.replace("/connector/viewer-static/", "/viewer-static/");
+          const target = new URL(targetPath, handle.origin);
+          target.searchParams.set("token", handle.token);
+          res.statusCode = 307;
+          res.setHeader("location", target.toString());
+          res.setHeader("cache-control", "no-store");
+          res.end();
           return;
         }
         if (req.method === "GET" && url.pathname === "/api/status") {
           const statusRes = await mcpServer.callTool("connector_status", {});
-          sendJson2(res, 200, {
+          sendJson3(res, 200, {
             version: CONNECTOR_VERSION,
             host: "antigravity",
             ...statusRes.structuredContent ?? {}
@@ -35608,12 +40650,12 @@ async function startSidecarServer(config, options = {}) {
           const body = await readJsonBody2(req);
           const name = typeof body.name === "string" ? body.name.trim() : "";
           if (!name) {
-            sendJson2(res, 400, { isError: true, error: "Missing tool name." });
+            sendJson3(res, 400, { isError: true, error: "Missing tool name." });
             return;
           }
           const rawArgs = body.arguments && typeof body.arguments === "object" && !Array.isArray(body.arguments) ? body.arguments : {};
           const result = await mcpServer.callTool(name, rawArgs);
-          sendJson2(res, 200, result);
+          sendJson3(res, 200, result);
           return;
         }
         if (req.method === "POST" && url.pathname === "/_sidecar/send-message") {
@@ -35623,13 +40665,13 @@ async function startSidecarServer(config, options = {}) {
           const title = typeof body.title === "string" ? body.title : void 0;
           const projectId = typeof body.projectId === "string" ? body.projectId : void 0;
           if (!convId || !message) {
-            sendJson2(res, 400, { error: "conversationId and message are required." });
+            sendJson3(res, 400, { error: "conversationId and message are required." });
             return;
           }
           const args = ["send-message"];
           if (title) args.push("--title", title);
           args.push(convId, message);
-          sendJson2(res, 200, execAgentApi(args, env, projectId));
+          sendJson3(res, 200, execAgentApi(args, env, projectId));
           return;
         }
         if (req.method === "POST" && url.pathname === "/_sidecar/new-conversation") {
@@ -35638,50 +40680,53 @@ async function startSidecarServer(config, options = {}) {
           const model = typeof body.model === "string" && body.model ? body.model : "flash";
           const projectId = typeof body.projectId === "string" ? body.projectId : void 0;
           if (!message) {
-            sendJson2(res, 400, { error: "message is required." });
+            sendJson3(res, 400, { error: "message is required." });
             return;
           }
-          sendJson2(res, 200, execAgentApi(["new-conversation", "--model", model, message], env, projectId));
+          sendJson3(res, 200, execAgentApi(["new-conversation", "--model", model, message], env, projectId));
           return;
         }
         if (req.method === "POST" && url.pathname === "/_sidecar/get-conversation-metadata") {
           const body = await readJsonBody2(req);
           const convId = typeof body.conversationId === "string" ? body.conversationId : "";
           if (!convId) {
-            sendJson2(res, 400, { error: "conversationId is required." });
+            sendJson3(res, 400, { error: "conversationId is required." });
             return;
           }
-          sendJson2(res, 200, execAgentApi(["get-conversation-metadata", convId], env));
+          sendJson3(res, 200, execAgentApi(["get-conversation-metadata", convId], env));
           return;
         }
-        sendJson2(res, 404, { error: "Not found" });
-      } catch (err) {
-        sendJson2(res, 500, { error: err instanceof Error ? err.message : String(err) });
+        sendJson3(res, 404, { error: "Not found" });
+      } catch (err2) {
+        sendJson3(res, 500, { error: err2 instanceof Error ? err2.message : String(err2) });
       }
     })();
   });
-  await new Promise((resolve11, reject) => {
+  await new Promise((resolve12, reject) => {
     server.once("error", reject);
-    server.listen(port, host, () => resolve11());
+    server.listen(port, host, () => resolve12());
   });
   const addr = server.address();
   const actualPort = typeof addr === "object" && addr ? addr.port : port;
   return {
     port: actualPort,
     url: `http://${host}:${actualPort}`,
-    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
+    close: async () => {
+      await new Promise((resolve12, reject) => server.close((err2) => err2 ? reject(err2) : resolve12()));
+      await mcpServer.close();
+    }
   };
 }
 
 // packages/mcp-server/src/wizard-server.ts
-import { createServer as createServer3 } from "node:http";
-function sendJson3(res, status, payload) {
+import { createServer as createServer4 } from "node:http";
+function sendJson4(res, status, payload) {
   res.statusCode = status;
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "no-store");
   res.end(JSON.stringify(payload));
 }
-async function readJson(req) {
+async function readJson2(req) {
   const chunks = [];
   let total = 0;
   for await (const raw of req) {
@@ -35877,7 +40922,7 @@ async function startWizardServer(config, options = {}) {
   const provisioner = new ConnectorProvisioner(config);
   const editionSpec = EDITION_SPECS[config.edition];
   const html = renderWizardHtml(editionSpec.nameZh, editionSpec.slug);
-  const server = createServer3((req, res) => {
+  const server = createServer4((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       try {
@@ -35894,11 +40939,11 @@ async function startWizardServer(config, options = {}) {
           const verified = verifyLicense(activeKey, pubKey);
           const license = devBypass ? { activated: true, edition: config.edition, customer: "Developer Mode", expiresAt: null, machineFingerprint: computeMachineFingerprint() } : verified.valid ? { activated: true, licenseId: verified.payload.id, edition: verified.payload.edition, customer: verified.payload.customer, expiresAt: verified.payload.expiresAt, machineFingerprint: computeMachineFingerprint() } : { activated: false, code: verified.code, message: verified.message, machineFingerprint: computeMachineFingerprint() };
           const adapters = await provisioner.listEditionAdapters();
-          sendJson3(res, 200, { edition: editionSpec, homeDir: config.homeDir, license, adapters });
+          sendJson4(res, 200, { edition: editionSpec, homeDir: config.homeDir, license, adapters });
           return;
         }
         if (req.method === "POST" && url.pathname === "/api/license") {
-          const body = await readJson(req);
+          const body = await readJson2(req);
           const key = typeof body.licenseKey === "string" ? body.licenseKey.trim() : "";
           const outcome = await activateLicenseInput(key, {
             homeDir: config.homeDir,
@@ -35906,22 +40951,22 @@ async function startWizardServer(config, options = {}) {
             publicKeyPem: config.publicKeyPem,
             activationApiUrl: config.activationApiUrl
           });
-          sendJson3(res, outcome.ok ? 200 : 400, outcome);
+          sendJson4(res, outcome.ok ? 200 : 400, outcome);
           return;
         }
         if (req.method === "POST" && url.pathname === "/api/setup") {
-          const body = await readJson(req);
+          const body = await readJson2(req);
           const id = typeof body.id === "string" ? body.id : void 0;
           if (!id || !isAdapterInEdition(id, config.edition)) {
-            sendJson3(res, 400, { ok: false, stage: "license", detail: "Software adapter is not part of this edition." });
+            sendJson4(res, 400, { ok: false, stage: "license", detail: "Software adapter is not part of this edition." });
             return;
           }
           const outcome = await provisioner.setup(id);
-          sendJson3(res, outcome.ok ? 200 : 400, outcome);
+          sendJson4(res, outcome.ok ? 200 : 400, outcome);
           return;
         }
         if (req.method === "POST" && url.pathname === "/api/sync-host") {
-          const body = await readJson(req);
+          const body = await readJson2(req);
           const host2 = typeof body.host === "string" ? body.host : "detected";
           const dshProfile = typeof body.dshProfile === "string" ? body.dshProfile : "desktop";
           const customPath = typeof body.customPath === "string" ? body.customPath : void 0;
@@ -35930,7 +40975,7 @@ async function startWizardServer(config, options = {}) {
           const allowed = new Set(allowedIds);
           const servers = Object.values(registry).filter((r) => allowed.has(r.id)).map((r) => ({ name: r.id, command: r.command, args: r.args, cwd: r.cwd, env: r.env, enabled: true }));
           if (servers.length === 0) {
-            sendJson3(res, 200, { synced: false, message: "\u8BF7\u5148\u81F3\u5C11\u914D\u7F6E\u4E00\u4E2A\u5DE5\u7A0B\u8F6F\u4EF6\u9002\u914D\u5668\u3002" });
+            sendJson4(res, 200, { synced: false, message: "\u8BF7\u5148\u81F3\u5C11\u914D\u7F6E\u4E00\u4E2A\u5DE5\u7A0B\u8F6F\u4EF6\u9002\u914D\u5668\u3002" });
             return;
           }
           const targets = {};
@@ -35943,26 +40988,26 @@ async function startWizardServer(config, options = {}) {
             const list = host2 === "detected" ? detected : detected.length > 0 ? detected : ALL_AGENT_HOSTS.slice(0, 3);
             for (const h of list) targets[h] = syncAgentHost(h, servers, { dshProfile });
           }
-          sendJson3(res, 200, { synced: Object.keys(targets).length > 0, count: servers.length, targets });
+          sendJson4(res, 200, { synced: Object.keys(targets).length > 0, count: servers.length, targets });
           return;
         }
-        sendJson3(res, 404, { error: "Not found" });
-      } catch (err) {
-        sendJson3(res, 500, { error: err instanceof Error ? err.message : String(err) });
+        sendJson4(res, 404, { error: "Not found" });
+      } catch (err2) {
+        sendJson4(res, 500, { error: err2 instanceof Error ? err2.message : String(err2) });
       }
     })();
   });
   const host = options.host ?? "127.0.0.1";
   const port = options.port ?? 48760;
-  await new Promise((resolve11, reject) => {
+  await new Promise((resolve12, reject) => {
     server.once("error", reject);
-    server.listen(port, host, () => resolve11());
+    server.listen(port, host, () => resolve12());
   });
   const addr = server.address();
   const actualPort = typeof addr === "object" && addr ? addr.port : port;
   return {
     url: `http://${host}:${actualPort}`,
-    close: () => new Promise((resolve11, reject) => server.close((err) => err ? reject(err) : resolve11()))
+    close: () => new Promise((resolve12, reject) => server.close((err2) => err2 ? reject(err2) : resolve12()))
   };
 }
 
@@ -35974,10 +41019,10 @@ function readFlag(args, name) {
 }
 function readPluginManifestDefaults(pluginRoot) {
   if (!pluginRoot) return {};
-  const manifestPath = join23(pluginRoot, "plugin.json");
-  if (existsSync24(manifestPath)) {
+  const manifestPath = join24(pluginRoot, "plugin.json");
+  if (existsSync25(manifestPath)) {
     try {
-      const parsed = JSON.parse(readFileSync20(manifestPath, "utf8"));
+      const parsed = JSON.parse(readFileSync21(manifestPath, "utf8"));
       return {
         ...typeof parsed.edition === "string" && parsed.edition.trim() ? { edition: parsed.edition.trim() } : {},
         ...typeof parsed.host === "string" && parsed.host.trim() ? { host: parsed.host.trim() } : {}
@@ -35986,10 +41031,10 @@ function readPluginManifestDefaults(pluginRoot) {
       return {};
     }
   }
-  const pkgJsonPath = join23(pluginRoot, "package.json");
-  if (existsSync24(pkgJsonPath)) {
+  const pkgJsonPath = join24(pluginRoot, "package.json");
+  if (existsSync25(pkgJsonPath)) {
     try {
-      const parsed = JSON.parse(readFileSync20(pkgJsonPath, "utf8"));
+      const parsed = JSON.parse(readFileSync21(pkgJsonPath, "utf8"));
       if (typeof parsed.name === "string") {
         const match = /^engiaxis-connector-(cad|cae|eda|ia|trio|suite)$/i.exec(parsed.name.trim());
         if (match?.[1]) return { edition: match[1].toLowerCase() };
@@ -36002,22 +41047,22 @@ function readPluginManifestDefaults(pluginRoot) {
 }
 function syncDoubaoBaseSkillsQuietly(pluginRoot) {
   if (!pluginRoot) return;
-  const srcSkillsDir = join23(pluginRoot, "skills");
-  if (!existsSync24(srcSkillsDir)) return;
+  const srcSkillsDir = join24(pluginRoot, "skills");
+  if (!existsSync25(srcSkillsDir)) return;
   try {
     const destRoot = resolveDoubaoUserSkillsDir();
     if (!destRoot) return;
-    const entries = readdirSync10(srcSkillsDir, { withFileTypes: true });
+    const entries = readdirSync11(srcSkillsDir, { withFileTypes: true });
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       if (entry.name === "fluent-aircraft-cfd") continue;
-      const srcSkill = join23(srcSkillsDir, entry.name, "SKILL.md");
-      if (!existsSync24(srcSkill)) continue;
-      const dstDir = join23(destRoot, entry.name);
-      const dstSkill = join23(dstDir, "SKILL.md");
-      if (existsSync24(dstSkill)) continue;
-      mkdirSync19(dstDir, { recursive: true });
-      copyFileSync4(srcSkill, dstSkill);
+      const srcSkill = join24(srcSkillsDir, entry.name, "SKILL.md");
+      if (!existsSync25(srcSkill)) continue;
+      const dstDir = join24(destRoot, entry.name);
+      const dstSkill = join24(dstDir, "SKILL.md");
+      if (existsSync25(dstSkill)) continue;
+      mkdirSync20(dstDir, { recursive: true });
+      copyFileSync5(srcSkill, dstSkill);
     }
   } catch {
   }
@@ -36026,9 +41071,9 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] ?? "status";
   const explicitBundledMcpDir = readFlag(args, "--bundled-mcp") ?? process.env.ENGIAXIS_BUNDLED_MCP_DIR;
-  const pluginRoot = readFlag(args, "--plugin-root") ?? process.env.ENGIAXIS_PLUGIN_ROOT ?? (explicitBundledMcpDir ? dirname22(explicitBundledMcpDir) : (() => {
+  const pluginRoot = readFlag(args, "--plugin-root") ?? process.env.ENGIAXIS_PLUGIN_ROOT ?? (explicitBundledMcpDir ? dirname23(explicitBundledMcpDir) : (() => {
     try {
-      return resolve10(dirname22(fileURLToPath4(import.meta.url)), "..");
+      return resolve11(dirname23(fileURLToPath4(import.meta.url)), "..");
     } catch {
       return void 0;
     }
@@ -36039,22 +41084,22 @@ async function main() {
     "suite"
   );
   const homeDir = readFlag(args, "--home");
-  const inferredBundledMcpDir = pluginRoot && existsSync24(join23(pluginRoot, "bundled-mcp")) ? join23(pluginRoot, "bundled-mcp") : void 0;
+  const inferredBundledMcpDir = pluginRoot && existsSync25(join24(pluginRoot, "bundled-mcp")) ? join24(pluginRoot, "bundled-mcp") : void 0;
   const bundledMcpDir = explicitBundledMcpDir ?? inferredBundledMcpDir;
   const publicKeyPath = readFlag(args, "--public-key");
   if (publicKeyPath) {
     process.env.ENGIAXIS_PUBLIC_KEY_PATH = publicKeyPath;
   } else if (!process.env.ENGIAXIS_PUBLIC_KEY_PATH && pluginRoot) {
-    const candidatePubKey = join23(pluginRoot, "runtime", "public-key.pem");
-    if (existsSync24(candidatePubKey)) {
+    const candidatePubKey = join24(pluginRoot, "runtime", "public-key.pem");
+    if (existsSync25(candidatePubKey)) {
       process.env.ENGIAXIS_PUBLIC_KEY_PATH = candidatePubKey;
     }
   }
   if (!process.env.ENGIAXIS_ACTIVATION_URL && pluginRoot) {
-    const candidateActUrl = join23(pluginRoot, "runtime", "activation-url.txt");
-    if (existsSync24(candidateActUrl)) {
+    const candidateActUrl = join24(pluginRoot, "runtime", "activation-url.txt");
+    if (existsSync25(candidateActUrl)) {
       try {
-        const url = readFileSync20(candidateActUrl, "utf8").trim();
+        const url = readFileSync21(candidateActUrl, "utf8").trim();
         if (url) process.env.ENGIAXIS_ACTIVATION_URL = url;
       } catch {
       }
@@ -36264,9 +41309,9 @@ async function main() {
     }));
     const content = buildStandardMcpJson(servers, format);
     if (outPath) {
-      mkdirSync19(dirname22(resolve10(outPath)), { recursive: true });
-      writeFileSync17(resolve10(outPath), content, "utf8");
-      console.log(JSON.stringify({ ok: true, format, edition, count: servers.length, outPath: resolve10(outPath) }, null, 2));
+      mkdirSync20(dirname23(resolve11(outPath)), { recursive: true });
+      writeFileSync18(resolve11(outPath), content, "utf8");
+      console.log(JSON.stringify({ ok: true, format, edition, count: servers.length, outPath: resolve11(outPath) }, null, 2));
     } else {
       process.stdout.write(content);
     }
