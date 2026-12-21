@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Industrial Automation Edition
 EngiAxis 工程连接器 · 工业自动化版
-SKU: EA-CONN-IA | Version: v1.8.2 | Target: chatgpt-desktop
+SKU: EA-CONN-IA | Version: v1.9.0 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:

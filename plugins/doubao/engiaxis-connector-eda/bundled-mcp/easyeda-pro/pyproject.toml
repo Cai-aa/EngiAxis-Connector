@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engiaxis-easyeda-pro-mcp"
+version = "1.0.0"
+description = "EngiAxis Connector closed-source autonomous AI-PCB automation engine for EasyEDA Pro / JLCEDA Pro 4.1+."
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.10,<3",
+    "pydantic>=2.0,<3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

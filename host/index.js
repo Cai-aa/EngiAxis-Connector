@@ -939,27 +939,28 @@ var SOFTWARE_CATALOG = [
     minPythonMinor: 11,
     platformWindowsOnly: false,
     sourceUrl: `${EDA_REPO}/EasyEDA`,
-    prerequisitesEn: "Installed JLCEDA Pro / EasyEDA Pro (4.1.128+ recommended for native CLI/MCP live schematic & PCB inspection, controlled writes, routing/pour, and verified fabrication export; offline .eprj3 review and optional V2 Gateway read-only track also supported). One-click setup auto-provisions an isolated Python 3.11+ environment.",
-    prerequisitesZh: "\u9700\u5B89\u88C5\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 / EasyEDA Pro\uFF08\u5B9E\u65F6\u539F\u751F\u539F\u7406\u56FE/PCB \u5BA1\u67E5\u3001\u53D7\u63A7\u5199\u5165\u3001\u5E03\u7EBF\u94FA\u94DC\u4E0E\u5236\u9020\u5305\u5BFC\u51FA\u63A8\u8350 4.1.128+\uFF1B\u540C\u65F6\u652F\u6301\u672C\u5730 .eprj3 \u79BB\u7EBF\u5BA1\u67E5\u53CA\u53EF\u9009 V2 Gateway \u53EA\u8BFB\u517C\u5BB9\u8F68\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Python 3.11+ \u9694\u79BB\u73AF\u5883\u4E0E\u4F9D\u8D56\u3002",
-    supportedVersionsEn: "4.1.128+ (native CLI/MCP full live workflow; offline .eprj3 & optional V2 Gateway read-only)",
-    supportedVersionsZh: "4.1.128+\uFF08\u539F\u751F CLI/MCP \u5168\u6D41\u7A0B\uFF1B\u652F\u6301 .eprj3 \u79BB\u7EBF\u5BA1\u67E5\u53CA\u53EF\u9009 V2 Gateway \u53EA\u8BFB\u8F68\uFF09",
+    prerequisitesEn: "Installed JLCEDA Pro / EasyEDA Pro (4.1.70+ / 4.1.128+ recommended for zero-click autonomous project creation, declarative schematic compilation, physics-aware PCB layout, hybrid 3-engine routing, copper pour, visual QA & verified JLCPCB manufacturing pack). One-click setup auto-provisions an isolated Python 3.11+ environment.",
+    prerequisitesZh: "\u9700\u5B89\u88C5\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 / EasyEDA Pro\uFF08\u63A8\u8350 4.1.70+ / 4.1.128+\uFF1A\u96F6\u70B9\u51FB\u81EA\u52A8\u5EFA\u5DE5\u7A0B\u4E0E\u5207\u9875\u3001\u58F0\u660E\u5F0F\u6279\u91CF\u539F\u7406\u56FE\u7F16\u8BD1\u3001\u7269\u7406\u7EA6\u675F PCB \u5E03\u5C40\u3001\u539F\u751F\u6781\u901F+FreeRouting+\u5C40\u90E8 A* \u6DF7\u5408\u5E03\u7EBF\u3001\u53CC\u9762\u94FA\u94DC\u4E0E\u7F1D\u5408\u5B54\u3001\u753B\u5E03\u622A\u56FE\u81EA\u68C0\u53CA\u5609\u7ACB\u521B\u6253\u6837\u4EA4\u4ED8\u5305\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u81EA\u52A8\u51C6\u5907 Python 3.11+ \u9694\u79BB\u73AF\u5883\u3002",
+    supportedVersionsEn: "4.1.70+ / 4.1.128+ (capability-probed adaptive native CLI/MCP full autonomous workflow)",
+    supportedVersionsZh: "4.1.70+ / 4.1.128+\uFF08\u80FD\u529B\u63A2\u9488\u81EA\u9002\u5E94\u539F\u751F CLI/MCP \u5168\u81EA\u52A8\u7AEF\u5230\u7AEF\u5DE5\u4F5C\u6D41\uFF09",
     capabilities: [
-      "EasyEDA Pro MCP v0.1.0 (23 tools: native schematic/PCB inspection, authoritative eda.sch_Netlist & DRC Delta)",
-      "Preview-confirmed controlled writes (properties, move, place, connect, PCB layout & schematic-to-PCB sync)",
-      "Deterministic 2-layer A* PCB routing, copper pour, Stuck Report & immutable session rollback",
-      "Zero-mutation verified fabrication export (RS-274X Gerber, Excellon drill, BOM, CPL, 3D STEP & SHA-256 manifest)"
+      "EasyEDA Pro Autonomous MCP v1.0.0 (24 tools: zero-click project/board/page lifecycle, single-window reuse & visual canvas capture)",
+      "Declarative Schematic Compiler (batch LCSC/basic-library resolution, zoned layout, orthogonal net stubs, POWER/GROUND flags & authoritative eda.sch_Netlist/ERC audit)",
+      "Constraint-aware PCB engine (force schematic sync, Layer 11 outline & M3 holes, JLCPCB DFM/power rules, power-flow auto-place & Layout Lint)",
+      "Hybrid 3-engine routing (Native ULTRA_FAST + optional FreeRouting DSN/SES + deterministic 2-layer A*), GND pour/stitching vias & verified JLCPCB Gerber/BOM/CPL/STEP pack"
     ],
     iconFile: "easyeda-pro.png",
     source: {
       repo: "EDA-Agent-Hub",
       repoSubpath: "MCP/EasyEDA",
       bundledDir: "easyeda-pro",
-      minSourceVersion: "0.1.0",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
         "src/easyeda_agent_mcp/server.py",
-        "src/easyeda_agent_mcp/routing.py",
-        "src/easyeda_agent_mcp/fabrication.py",
-        "bridge/server.mjs"
+        "src/easyeda_agent_mcp/bridge.py",
+        "src/easyeda_agent_mcp/schematic.py",
+        "src/easyeda_agent_mcp/pcb_routing.py",
+        "src/easyeda_agent_mcp/fabrication.py"
       ]
     },
     launch: {
@@ -971,7 +972,7 @@ var SOFTWARE_CATALOG = [
     buildEnv: ({ homeDir, discoveredExecutable }) => ({
       EASYEDA_MCP_WORKSPACE: join(homeDir, "workspaces", "easyeda-pro"),
       EASYEDA_MCP_ARTIFACT_ROOT: join(homeDir, "workspaces", "easyeda-pro", "artifacts"),
-      EASYEDA_MCP_MODE: "controlled_write",
+      EASYEDA_MCP_MODE: "autonomous",
       EASYEDA_MCP_TRANSPORT: "auto",
       EASYEDA_MCP_NATIVE_MCP: "1",
       ...executableEnv("EASYEDA_MCP_CLI", discoveredExecutable),
@@ -16723,6 +16724,56 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.9.0",
+    date: "2026-12-21",
+    headlineZh: "\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248\u5168\u81EA\u52A8\u95ED\u6E90\u5F15\u64CE v1.0.0\uFF0824 \u5DE5\u5177 \xB7 \u96F6\u624B\u52A8\u70B9\u51FB\u4E00\u952E\u51FA\u677F\uFF09",
+    headlineEn: "Autonomous EasyEDA Pro Engine v1.0.0 (24 Tools \xB7 Zero-Click Full PCB Flow)",
+    summaryZh: "\u5168\u65B0\u81EA\u7814\u95ED\u6E90\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248 MCP v1.0.0 \u6B63\u5F0F\u5185\u7F6E\u4E0A\u7EBF\uFF1A\u5F7B\u5E95\u544A\u522B\u624B\u52A8\u5EFA\u5DE5\u7A0B\u3001\u624B\u52A8\u5207\u9875\u4E0E\u91CD\u590D\u5F39\u7A97\uFF0C90 \u79D2\u96F6\u624B\u52A8\u70B9\u51FB\u8DD1\u901A\u539F\u7406\u56FE\u7F16\u8BD1\u3001\u7269\u7406\u6D41\u5E03\u5C40\u3001\u4E09\u5F15\u64CE\u6DF7\u5408\u5E03\u7EBF\u3001\u53CC\u9762\u94FA\u94DC\u30010 DRC \u6821\u9A8C\u4E0E 6 \u4EF6\u5957\u5236\u9020\u6587\u4EF6\u76F4\u5199\u5BFC\u51FA\u3002",
+    summaryEn: "Ships our all-new closed-source EasyEDA Pro MCP v1.0.0: eliminates manual project/tab setup and duplicate windows, completing declarative schematic compilation, physics-aware placement, hybrid 3-engine routing, dual-layer copper pour, 0-DRC verification, and 6-artifact manufacturing export with zero manual clicks.",
+    highlights: [
+      {
+        tagZh: "\u96F6\u70B9\u51FB\u7F16\u6392",
+        tagEn: "Zero-Click Flow",
+        tone: "accent",
+        titleZh: "\u5355\u7A97\u53E3\u81EA\u52A8\u590D\u7528 + \u81EA\u52A8\u5EFA .eprj3 \u5DE5\u7A0B\u4E0E\u9875\u7B7E\u5207\u6362",
+        titleEn: "Single-Window Reuse + Automatic .eprj3 Project & Tab Orchestration",
+        detailZh: "\u57FA\u4E8E\u7248\u672C\u80FD\u529B\u63A2\u6D4B\u517C\u5BB9\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248 4.1.70+\uFF08\u4E0D\u9501\u6B7B\u5355\u7248\u672C\u53F7\uFF09\uFF0C\u81EA\u52A8\u590D\u7528\u5DF2\u5F00\u7A97\u53E3\u9632\u91CD\u5F00\uFF0C\u4E00\u952E\u81EA\u52A8\u521B\u5EFA .eprj3 \u5DE5\u7A0B\u3001\u5173\u8054\u539F\u7406\u56FE\u4E0E PCB \u5E76\u6FC0\u6D3B\u76EE\u6807\u753B\u5E03\uFF0C\u652F\u6301\u4F1A\u8BDD\u53BB\u91CD\u4E0E\u753B\u5E03\u89C6\u89C9\u622A\u56FE\u6838\u9A8C\u3002",
+        detailEn: "Capability-probes JLCEDA/EasyEDA Pro 4.1.70+ without hardcoded version locks, reuses existing windows to prevent duplicates, automatically creates .eprj3 projects with linked schematic/PCB tabs, and supports session deduplication and canvas snapshots.",
+        editions: ["eda", "trio", "suite"]
+      },
+      {
+        tagZh: "\u539F\u7406\u56FE\u7F16\u8BD1",
+        tagEn: "Schematic Compiler",
+        tone: "ok",
+        titleZh: "\u6279\u91CF\u7ACB\u521B\u641C\u5E93\u9009\u578B + \u58F0\u660E\u5F0F\u539F\u7406\u56FE\u81EA\u52A8\u5E03\u56FE\u8FDE\u7EBF\u4E0E\u7F51\u8868\u5BF9\u8D26",
+        titleEn: "Batch LCSC Part Resolution + Declarative Schematic Compilation & Netlist Parity",
+        detailZh: "\u652F\u6301\u5B98\u65B9\u7ACB\u521B\u7F16\u53F7\uFF08getByLcscIds\uFF09\u4E0E\u5173\u952E\u8BCD\u6279\u91CF\u641C\u5E93\uFF08batchSearchDevices\uFF09\u4F18\u9009\uFF0C\u4E00\u952E\u5B8C\u6210 A4 \u5206\u533A\u6846\u56FE\u5E03\u5C40\u3001\u57FA\u4E8E\u771F\u5B9E\u5F15\u811A\u51E0\u4F55\u5750\u6807\u7684\u6B63\u4EA4\u7F51\u7EDC\u6807\u7B7E\u8FDE\u7EBF\u3001\u6301\u4E45\u5316\u7B49\u5F85\u4EE5\u53CA\u6743\u5A01\u7F51\u8868 100% \u4E00\u81F4\u6027\u4E0E ERC \u5BA1\u8BA1\u3002",
+        detailEn: "Batch-resolves official LCSC IDs and keyword queries with symbol+footprint ranking, compiles zoned A4 schematic frames with real pin-geometry orthogonal wiring, waits for persistence, and verifies authoritative netlist parity and ERC.",
+        editions: ["eda", "trio", "suite"]
+      },
+      {
+        tagZh: "\u4E09\u5F15\u64CE\u5E03\u7EBF",
+        tagEn: "Hybrid 3-Engine",
+        tone: "accent",
+        titleZh: "\u975E\u5BF9\u79F0\u5C01\u88C5\u907F\u78B0\u5E03\u5C40 + \u539F\u751F ULTRA_FAST / FreeRouting / A* \u6DF7\u5408\u5E03\u7EBF",
+        titleEn: "Asymmetric Footprint Placement + Native ULTRA_FAST / FreeRouting / A* Routing",
+        detailZh: "\u81EA\u52A8\u540C\u6B65\u7F51\u8868\u5E76\u751F\u6210\u5706\u89D2\u677F\u6846\u4E0E M3 \u5B89\u88C5\u5B54\uFF1B\u7ED3\u5408\u771F\u5B9E\u975E\u5BF9\u79F0\u710A\u76D8\u8FB9\u754C\u4E0E 0\xB0/90\xB0 \u81EA\u52A8\u65CB\u8F6C\u5B8C\u6210\u529F\u7387\u6D41\u907F\u78B0\u5E03\u5C40\uFF1B\u878D\u5408\u539F\u751F ULTRA_FAST \u5F02\u6B65\u5E03\u7EBF\u3001\u53EF\u9009 FreeRouting DSN/SES \u4E0E\u53CC\u5C42 A* \u8865\u7EBF\uFF0C\u914D\u5408\u9876/\u5E95\u5C42 GND \u94FA\u94DC\u4E0E\u8FC7\u5B54\u7F1D\u5408\uFF0C\u5DF2\u5728\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248 4.1.128 \u5B9E\u673A\u901A\u8FC7 0 DRC / 0 \u98DE\u7EBF\u9A8C\u6536\u3002",
+        detailEn: "Syncs schematic netlist, generates rounded board outlines and corner M3 holes, runs power-flow asymmetric courtyard placement with 0\xB0/90\xB0 rotation, combines native ULTRA_FAST async routing, optional FreeRouting DSN/SES, and 2-layer A* refinement with top/bottom GND pour and stitching vias (live-verified 0 DRC / 0 ratlines on JLCEDA Pro 4.1.128).",
+        editions: ["eda", "trio", "suite"]
+      },
+      {
+        tagZh: "\u76F4\u5199\u5236\u9020\u5305",
+        tagEn: "Direct Export",
+        tone: "info",
+        titleZh: "\u7A81\u7834 8 MB \u4F20\u8F93\u9650\u5236\uFF1A\u4E00\u952E\u5BFC\u51FA Gerber / BOM / CPL / iBOM / PDF / 3D STEP",
+        titleEn: "Bypass 8 MB RPC Cap: One-Click Gerber / BOM / CPL / iBOM / PDF / 3D STEP",
+        detailZh: "\u4F18\u5148\u8C03\u7528\u539F\u751F\u6587\u4EF6\u76F4\u5199\u63A5\u53E3\u5C06 50MB+ \u4EA4\u4E92\u5F0F iBOM \u4E0E 3D STEP \u76F4\u63A5\u843D\u5730\u78C1\u76D8\uFF0C\u5185\u7F6E RS-274X/Excellon \u538B\u7F29\u5305\u5B8C\u6574\u6027\u6821\u9A8C\u5E76\u81EA\u52A8\u751F\u6210 SHA256SUMS.txt \u4E0E manifest.json\uFF1B\u540C\u6B65\u5347\u7EA7 EDA \u6280\u80FD\u624B\u518C\u4E0E\u5FEB\u6377\u5BF9\u8BDD\u6A21\u677F\u3002",
+        detailEn: "Writes large artifacts (50 MB+ interactive iBOM, 3D STEP) directly to disk via native filesystem export, validates RS-274X/Excellon Gerber archives, generates SHA256SUMS.txt & manifest.json, and updates EDA skills and quick-start prompt templates.",
+        editions: ["eda", "trio", "suite"]
+      }
+    ]
+  },
+  {
     version: "1.8.2",
     date: "2026-12-21",
     headlineZh: "\u6388\u6743\u9762\u677F\u81EA\u52A9\u6362\u673A\u63D0\u793A\u4F18\u5316",
@@ -18001,7 +18052,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.8.2";
+var CONNECTOR_VERSION = "1.9.0";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -26312,32 +26363,32 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (a.id === 'easyeda-pro') {
           return [
             {
-              titleZh: '\u{1F680} \u539F\u751F\u539F\u7406\u56FE / PCB DRC \u4E0E\u4E00\u81F4\u6027\u5BA1\u67E5',
-              descZh: '\u7ED1\u5B9A\u5DF2\u6253\u5F00\u7684\u5609\u7ACB\u521BEDA \u5DE5\u7A0B\uFF0C\u62C9\u53D6\u6743\u5A01\u7F51\u8868\u3001PCB DRC \u4E0E\u539F\u7406\u56FE-PCB \u4E00\u81F4\u6027\u62A5\u544A',
-              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u5148\u8C03\u7528 easyeda_detect_environment \u4E0E easyeda_list_sessions \u7ED1\u5B9A\u5F53\u524D\u5DE5\u7A0B\uFF0C\u8BFB\u53D6\u6743\u5A01\u7F51\u8868\uFF08eda.sch_Netlist\uFF09\u3001PCB \u8BE6\u7EC6 DRC \u4E0E\u539F\u7406\u56FE-PCB \u4E00\u81F4\u6027\u6838\u5BF9\uFF0C\u6309\u4E25\u91CD\u7A0B\u5EA6\u6C47\u603B\u95EE\u9898\u5E76\u628A\u5BA1\u67E5\u62A5\u544A\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'Native Schematic / PCB DRC & Parity Audit',
-              descEn: 'Bind the active EasyEDA Pro project, audit authoritative netlist, PCB DRC & parity',
-              promptEn: 'Use EasyEDA Pro MCP to call easyeda_detect_environment and easyeda_list_sessions, bind the active project, inspect authoritative eda.sch_Netlist, detailed PCB DRC, and schematic-to-PCB parity, and save the audit report into the project directory.',
+              titleZh: '\u26A1 \u4E00\u53E5\u8BDD\u5168\u81EA\u52A8\u753B\u677F\uFF0812V\u21925V/2A Buck \u964D\u538B PCB\uFF09',
+              descZh: '\u96F6\u70B9\u51FB\u81EA\u52A8\u5EFA .eprj3 \u5DE5\u7A0B\u3001\u9009\u7ACB\u521B\u57FA\u7840\u5E93\u3001\u6279\u91CF\u753B\u539F\u7406\u56FE\u3001\u81EA\u52A8\u5E03\u5C40\u5E03\u7EBF\u94FA\u94DC\u5E76\u5BFC\u51FA\u6253\u6837\u5305',
+              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u5728\u96F6\u4EBA\u5DE5\u5E72\u9884\u4E0B\u5168\u81EA\u52A8\u8BBE\u8BA1\u4E00\u5757 12V \u8F93\u5165\u30015V/2A \u8F93\u51FA\u7684 Buck \u964D\u538B\u53CC\u5C42 PCB\uFF0850\xD735mm\uFF0C\u56DB\u89D2 M3 \u5B89\u88C5\u5B54\uFF0C\u914D\u8F93\u5165\u8F93\u51FA\u87BA\u4E1D\u7AEF\u5B50\uFF09\uFF1A\u5148\u8C03\u7528 easyeda_ensure_workspace \u81EA\u52A8\u5EFA\u5DE5\u7A0B\u5E76\u6FC0\u6D3B\u539F\u7406\u56FE\u9875\uFF0C\u901A\u8FC7 easyeda_lib_resolve_parts \u9009\u914D\u7ACB\u521B\u57FA\u7840\u5E93\u5668\u4EF6\uFF0C\u7528 easyeda_sch_build_circuit \u4E00\u6B21\u6027\u5B8C\u6210\u539F\u7406\u56FE\u5EFA\u56FE\u4E0E ERC \u6821\u9A8C\uFF0C\u518D\u4F9D\u6B21\u6267\u884C easyeda_pcb_initialize\u3001easyeda_pcb_apply_rules\uFF08\u529F\u7387\u7EBF\u5BBD 1.2mm\uFF09\u3001easyeda_pcb_place(auto_place=true)\u3001easyeda_pcb_route(engine="hybrid")\u3001easyeda_pcb_power_pour(GND\u53CC\u9762+\u7F1D\u5408\u5B54)\u3001easyeda_pcb_drc_and_parity\u3001easyeda_capture_canvas \u4E0E easyeda_export_manufacturing_pack \u4EA4\u4ED8\u5168\u5957\u6253\u6837\u8D44\u6599\u3002',
+              titleEn: 'Zero-Click Autonomous PCB (12V\u21925V/2A Buck)',
+              descEn: 'Auto-create .eprj3 project, resolve LCSC parts, compile schematic, place/route/pour & export',
+              promptEn: 'Use EasyEDA Pro MCP autonomously (zero manual clicks) to design a 12V-to-5V/2A 2-layer Buck PCB (50x35mm, M3 corner holes, screw terminals): call easyeda_ensure_workspace, resolve LCSC parts via easyeda_lib_resolve_parts, build & audit the schematic via easyeda_sch_build_circuit, initialize PCB + JLCPCB rules (1.2mm power traces), run easyeda_pcb_place(auto_place=true), easyeda_pcb_route(engine="hybrid"), easyeda_pcb_power_pour(GND bottom+top with stitching vias), easyeda_pcb_drc_and_parity, easyeda_capture_canvas, and easyeda_export_manufacturing_pack.',
             },
             {
-              titleZh: '\u{1F6E3}\uFE0F \u53D7\u63A7 2 \u5C42 A* \u5E03\u7EBF\u4E0E\u94FA\u94DC\uFF08\u9884\u89C8\u786E\u8BA4\uFF09',
-              descZh: '\u68C0\u67E5\u672A\u8FDE\u98DE\u7EBF\u4E0E\u5C40\u90E8\u710A\u76D8\u90BB\u57DF\uFF0C\u751F\u6210\u53D7\u63A7\u5E03\u7EBF/\u94FA\u94DC\u9884\u89C8\u5E76\u5728\u786E\u8BA4\u540E\u5199\u5165\u56DE\u8BFB',
-              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u7ED1\u5B9A\u5F53\u524D PCB \u6587\u6863\uFF0C\u8C03\u7528 easyeda_inspect_pcb_open_connections \u5217\u51FA\u672A\u8FDE\u98DE\u7EBF\uFF0C\u5BF9\u5173\u952E\u7F51\u7EDC\u5148\u8D70 easyeda_preview_change \u9884\u89C8 2 \u5C42 A* \u53D7\u63A7\u5E03\u7EBF\u6216 GND \u94FA\u94DC\u65B9\u6848\uFF0C\u786E\u8BA4\u540E\u5E94\u7528\u5E76\u6267\u884C easyeda_save_and_verify \u56DE\u8BFB\u6821\u9A8C\u3002',
-              titleEn: 'Preview-Confirmed 2-Layer A* Routing & Pour',
-              descEn: 'Inspect unrouted ratsnest, preview A* routing or copper pour, confirm and verify',
-              promptEn: 'Use EasyEDA Pro MCP to bind the active PCB, inspect open connections with easyeda_inspect_pcb_open_connections, preview controlled 2-layer A* routing or GND copper pour via easyeda_preview_change, and run easyeda_save_and_verify after confirmation.',
+              titleZh: '\u{1F50D} \u5F53\u524D\u5DE5\u7A0B ERC / \u8BE6\u7EC6 PCB DRC \u4E0E\u7F51\u8868\u4E00\u81F4\u6027\u4F53\u68C0',
+              descZh: '\u81EA\u52A8\u590D\u7528\u5DF2\u6253\u5F00\u7A97\u53E3\uFF0C\u5BA1\u67E5\u6743\u5A01\u7F51\u8868\u3001PCB DRC \u4E0E\u539F\u7406\u56FE-PCB \u4E00\u81F4\u6027\u5E76\u6293\u56FE\u6C47\u62A5',
+              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u8C03\u7528 easyeda_health \u4E0E easyeda_ensure_workspace \u8FDE\u63A5\u5F53\u524D\u5DE5\u7A0B\uFF0C\u5206\u522B\u6267\u884C easyeda_sch_audit \u4E0E easyeda_pcb_drc_and_parity \u68C0\u67E5\u6743\u5A01\u7F51\u8868\u3001ERC/DRC \u4E0E\u98DE\u7EBF\u72B6\u6001\uFF0C\u5E76\u901A\u8FC7 easyeda_capture_canvas \u622A\u53D6\u5F53\u524D\u753B\u5E03\u6C47\u603B\u95EE\u9898\u4E0E\u4FEE\u590D\u5EFA\u8BAE\u3002',
+              titleEn: 'ERC / Detailed PCB DRC & Netlist Parity Audit',
+              descEn: 'Reuse the active window to audit authoritative netlist, ERC/DRC, ratlines & visual snapshot',
+              promptEn: 'Use EasyEDA Pro MCP to call easyeda_health and easyeda_ensure_workspace on the active project, run easyeda_sch_audit and easyeda_pcb_drc_and_parity, capture a visual snapshot via easyeda_capture_canvas, and summarize actionable fixes.',
             },
             {
-              titleZh: '\u{1F4E6} \u96F6\u6539\u52A8\u5BFC\u51FA\u5236\u9020\u5305\uFF08Gerber / \u94BB\u5B54 / BOM / \u5750\u6807\uFF09',
-              descZh: '\u6821\u9A8C DRC \u4E0E\u4E00\u81F4\u6027\u540E\u65E0\u5934\u5BFC\u51FA\u5236\u9020\u8D44\u6599\u5E76\u751F\u6210 SHA-256 \u6E05\u5355',
-              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u8C03\u7528 easyeda_build_fabrication_package\uFF0C\u5728\u4E0D\u6539\u52A8\u6E90\u5DE5\u7A0B\u7684\u524D\u63D0\u4E0B\u6821\u9A8C DRC \u4E0E\u539F\u7406\u56FE-PCB \u4E00\u81F4\u6027\uFF0C\u65E0\u5934\u5BFC\u51FA RS-274X Gerber\u3001Excellon \u94BB\u5B54\u3001BOM\u3001\u8D34\u7247\u5750\u6807\uFF08CPL\uFF09\u4E0E SHA-256 \u6821\u9A8C\u6E05\u5355\u5E76\u6C47\u603B\u7ED3\u679C\u3002',
-              titleEn: 'Zero-Mutation Fabrication Pack Export',
-              descEn: 'Export verified Gerber, Excellon drill, BOM, CPL & SHA-256 manifest',
-              promptEn: 'Use EasyEDA Pro MCP to run easyeda_build_fabrication_package to gate on clean PCB DRC and parity, export verified RS-274X Gerber, Excellon drill, BOM, CPL, and SHA-256 manifest without mutating the source project.',
+              titleZh: '\u{1F4E6} \u5BFC\u51FA\u5609\u7ACB\u521B\u6253\u6837/SMT \u5168\u5957\u8D44\u6599\u5305\u5E76\u79BB\u7EBF\u9884\u89C8',
+              descZh: '\u6821\u9A8C DRC \u540E\u4E00\u952E\u5BFC\u51FA Gerber\u3001\u94BB\u5B54\u3001BOM\u3001\u8D34\u7247\u5750\u6807\u30013D STEP \u4E0E\u4EA4\u4E92\u5F0F iBOM',
+              promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u5148\u6267\u884C easyeda_pcb_drc_and_parity \u786E\u8BA4 DRC \u4E0E\u98DE\u7EBF\u72B6\u6001\uFF0C\u518D\u8C03\u7528 easyeda_export_manufacturing_pack \u5BFC\u51FA\u5B8C\u6574\u5609\u7ACB\u521B\u6253\u6837\u5305\uFF08Gerber/\u94BB\u5B54/BOM/CPL/3D STEP/iBOM + SHA-256 \u6E05\u5355\uFF09\uFF0C\u5E76\u8C03\u7528 easyeda_open_in_viewer \u51C6\u5907\u79BB\u7EBF\u89C6\u56FE\u5668\u9884\u89C8\u3002',
+              titleEn: 'Export JLCPCB Manufacturing Pack & Offline Preview',
+              descEn: 'Export verified Gerber, Drill, BOM, CPL, 3D STEP, iBOM & open in Unified Viewer',
+              promptEn: 'Use EasyEDA Pro MCP to verify DRC/parity via easyeda_pcb_drc_and_parity, export Gerber, drill, BOM, CPL, 3D STEP, iBOM, and SHA-256 manifest via easyeda_export_manufacturing_pack, and prepare files for offline viewer preview via easyeda_open_in_viewer.',
             },
             {
               titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5609\u7ACB\u521BEDA \u8BBE\u8BA1\u9700\u6C42',
-              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684\u539F\u7406\u56FE\u3001PCB \u6216\u79BB\u7EBF .eprj3 \u5BA1\u67E5\u9700\u6C42',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684\u539F\u7406\u56FE\u3001PCB \u81EA\u52A8\u5E03\u5C40\u5E03\u7EBF\u6216\u6253\u6837\u5BFC\u51FA\u9700\u6C42',
               promptZh: '',
               titleEn: 'Custom EasyEDA Pro Task',
               descEn: 'Start with a blank prompt and describe your circuit or PCB task',
@@ -26937,10 +26988,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             adapterId: 'easyeda-pro',
             cat: 'eda',
             tag: 'EasyEDA Pro',
-            titleZh: '\u5609\u7ACB\u521BEDA \u6743\u5A01\u7F51\u8868\u3001PCB DRC \u5BA1\u67E5\u4E0E\u5236\u9020\u5305\u5BFC\u51FA',
-            titleEn: 'EasyEDA Pro Netlist / PCB DRC Audit & Fabrication Export',
-            promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u7ED1\u5B9A\u5F53\u524D\u5DE5\u7A0B\uFF0C\u8BFB\u53D6\u6743\u5A01\u7F51\u8868\u4E0E PCB DRC \u5E76\u6838\u5BF9\u539F\u7406\u56FE-PCB \u4E00\u81F4\u6027\uFF0C\u65E0\u9519\u8BEF\u540E\u6267\u884C easyeda_build_fabrication_package \u5BFC\u51FA Gerber\u3001\u94BB\u5B54\u3001BOM \u4E0E\u8D34\u7247\u5750\u6807\u6E05\u5355\u3002',
-            promptEn: 'Use EasyEDA Pro MCP to bind the active project, run authoritative netlist + PCB DRC + schematic-PCB parity review, and export verified Gerber, drill, BOM, and CPL artifacts via easyeda_build_fabrication_package.',
+            titleZh: '\u5609\u7ACB\u521BEDA \u96F6\u70B9\u51FB\u5168\u81EA\u52A8\u753B\u677F\uFF08\u539F\u7406\u56FE\u2192\u5E03\u5C40\u5E03\u7EBF\u2192\u6253\u6837\u5305\uFF09',
+            titleEn: 'EasyEDA Pro Zero-Click Autonomous PCB Design & Manufacturing Export',
+            promptZh: '\u8BF7\u4F7F\u7528\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 MCP \u8C03\u7528 easyeda_ensure_workspace \u81EA\u52A8\u521B\u5EFA\u5DE5\u7A0B\uFF0C\u4F7F\u7528 easyeda_lib_resolve_parts + easyeda_sch_build_circuit \u5B8C\u6210 12V\u21925V/2A Buck \u964D\u538B\u539F\u7406\u56FE\uFF0C\u518D\u81EA\u52A8\u540C\u6B65 PCB\u3001\u5E03\u5C40\u3001\u6DF7\u5408\u81EA\u52A8\u5E03\u7EBF\u3001GND \u94FA\u94DC\u5E76\u8C03\u7528 easyeda_export_manufacturing_pack \u5BFC\u51FA\u6253\u6837\u8D44\u6599\u5305\u3002',
+            promptEn: 'Use EasyEDA Pro MCP to call easyeda_ensure_workspace, build a 12V-to-5V/2A Buck schematic via easyeda_lib_resolve_parts + easyeda_sch_build_circuit, initialize/place/route/pour the PCB, verify DRC/parity, and export the JLCPCB manufacturing pack via easyeda_export_manufacturing_pack.',
           },
           {
             adapterId: 'kicad',

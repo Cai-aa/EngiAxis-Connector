@@ -7,7 +7,7 @@
     "url": "https://github.com/Cai-aa/EngiAxis-Connector"
   },
   "metadata": {
-    "version": "1.8.2"
+    "version": "1.9.0"
   },
   "plugins": [
     {
@@ -15,7 +15,7 @@
       "description": "覆盖 SolidWorks、CATIA V5、UG / Siemens NX、Creo Parametric、AutoCAD、EPLAN 及规划中的 Inventor、Fusion 等 8 款 CAD 工程软件。",
       "description_en": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
       "source": "./plugins/workbuddy/engiaxis-connector-cad",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -30,7 +30,7 @@
       "description": "覆盖 Abaqus、Ansys（Workbench / Fluent / ICEM CFD / AEDT）、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX 及规划中的 STAR-CCM+、FloTHERM、FLAC3D 等 14 款 CAE 仿真软件。",
       "description_en": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
       "source": "./plugins/workbuddy/engiaxis-connector-cae",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -45,7 +45,7 @@
       "description": "覆盖嘉立创EDA（EasyEDA Pro）、KiCad、Keysight ADS 及规划中的 Altium Designer 等 4 款 EDA 电路软件。",
       "description_en": "Connect EasyEDA Pro (JLC EDA), KiCad, Keysight ADS, and planned EDA tools (Altium Designer) to AI desktop clients.",
       "source": "./plugins/workbuddy/engiaxis-connector-eda",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -60,7 +60,7 @@
       "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）与 CAXA 电子图板（2D 交换）等 5 款工业自动化软件。",
       "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
       "source": "./plugins/workbuddy/engiaxis-connector-ia",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -75,7 +75,7 @@
       "description": "研发设计三合一版本，完整覆盖全部 26 款 CAD、CAE 与 EDA 工程软件列表。",
       "description_en": "Three-in-one R&D engineering connector bundle covering all 26 CAD, CAE, and EDA desktop software entries.",
       "source": "./plugins/workbuddy/engiaxis-connector-trio",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
@@ -90,7 +90,7 @@
       "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 30 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
       "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
       "source": "./plugins/workbuddy/engiaxis-connector-suite",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "category": "mcp-app",
       "author": {
         "name": "EngiAxis",
