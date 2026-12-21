@@ -16725,6 +16725,25 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.8.2",
+    date: "2026-12-21",
+    headlineZh: "\u6388\u6743\u9762\u677F\u81EA\u52A9\u6362\u673A\u63D0\u793A\u4F18\u5316",
+    headlineEn: "Self-Service Unbind Copy Clarity",
+    summaryZh: "\u6E05\u7406\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E \u2192 \u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A\u300D\u4E2D\u8FC7\u65F6\u7684\u672A\u5F00\u542F\u670D\u52A1\u7AEF\u515C\u5E95\u63D0\u793A\uFF0C\u907F\u514D\u8BEF\u5BFC\u5DF2\u6B63\u5F0F\u5F00\u542F\u81EA\u52A9\u6362\u673A\u7684\u7528\u6237\u3002",
+    summaryEn: "Removes the outdated server-not-enabled fallback sentence from the Self-Service Unbind section now that cloud self-service transfer is live.",
+    highlights: [
+      {
+        tagZh: "\u4F53\u9A8C\u4F18\u5316",
+        tagEn: "UX Polish",
+        tone: "info",
+        titleZh: "\u4F18\u5316\u81EA\u52A9\u89E3\u7ED1\u9762\u677F\u8BF4\u660E\u6587\u6848",
+        titleEn: "Clarified Self-Service Unbind Panel Copy",
+        detailZh: "\u7CBE\u7B80\u4E2D\u82F1\u6587\u754C\u9762\u4E2D\u300C\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A\u300D\u7684\u8BF4\u660E\u6587\u6848\uFF0C\u79FB\u9664\u8FC7\u65F6\u7684\u515C\u5E95\u8BED\u53E5\uFF0C\u6E05\u6670\u5C55\u793A\u5F53\u524D\u4E91\u7AEF\u81EA\u52A9\u6362\u673A\u89C4\u5219\uFF08\u539F\u7ED1\u5B9A\u7535\u8111 + \u539F\u59CB\u5728\u7EBF\u5361\u5BC6 + \u9ED8\u8BA4 30 \u5929\u51B7\u5374\u671F\uFF09\u3002",
+        detailEn: "Streamlined the ZH/EN instructions in the Self-Service Unbind section by removing outdated fallback wording, keeping the active transfer rules clear and concise."
+      }
+    ]
+  },
+  {
     version: "1.8.1",
     date: "2026-04-20",
     headlineZh: "Creo \u6DF1\u5EA6\u95ED\u6E90 v1.0.0\uFF08200 \u5DE5\u5177\uFF09\xB7 \u7EDF\u4E00\u79BB\u7EBF\u5DE5\u7A0B\u89C6\u56FE\u5668 \xB7 \u65B0\u7248\u66F4\u65B0\u63D0\u793A",
@@ -17985,7 +18004,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.8.1";
+var CONNECTOR_VERSION = "1.8.2";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -23906,7 +23925,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               <details class="unbind-disclosure" id="settingsUnbindDisclosure">
                 <summary id="settingsUnbindSummary">\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A</summary>
                 <div class="unbind-body">
-                  <p class="unbind-desc" id="settingsUnbindDesc">\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002\u82E5\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u6682\u672A\u5F00\u542F\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002</p>
+                  <p class="unbind-desc" id="settingsUnbindDesc">\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002</p>
                   <div class="lic-form">
                     <input id="settingsUnbindInput" class="text-input" type="text" placeholder="\u8F93\u5165\u539F\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09" />
                     <button type="button" class="btn danger" id="btnUnbindSettings">\u91CA\u653E\u672C\u673A\u7ED1\u5B9A</button>
@@ -24384,7 +24403,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           versionDiagCopied: '\u5DF2\u590D\u5236\u63D2\u4EF6\u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F',
           versionTagTitle: '\u70B9\u51FB\u590D\u5236 EngiAxis Connector \u7248\u672C\u4E0E\u8BCA\u65AD\u4FE1\u606F',
           unbindSummary: '\u6362\u7535\u8111 / \u79BB\u804C\u8FC1\u79FB\uFF1A\u81EA\u52A9\u89E3\u7ED1\u672C\u673A',
-          unbindDesc: '\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002\u82E5\u5F53\u524D\u6FC0\u6D3B\u670D\u52A1\u5668\u6682\u672A\u5F00\u542F\u81EA\u52A9\u6362\u673A\uFF0C\u8BF7\u8054\u7CFB\u5356\u5BB6\u4EBA\u5DE5\u89E3\u7ED1\u3002',
+          unbindDesc: '\u4EC5\u652F\u6301\u5728\u5F53\u524D\u5DF2\u7ED1\u5B9A\u7535\u8111\u4E0A\u4F7F\u7528\u539F\u59CB\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-...\uFF09\u91CA\u653E\u672C\u673A\u7ED1\u5B9A\uFF0C\u91CA\u653E\u540E\u53EF\u5728\u65B0\u7535\u8111\u91CD\u65B0\u6FC0\u6D3B\uFF1B\u53D7\u670D\u52A1\u7AEF\u51B7\u5374\u671F\u9650\u5236\uFF08\u9ED8\u8BA4 30 \u5929\uFF09\u3002',
           unbindPlaceholder: '\u8F93\u5165\u539F\u5728\u7EBF\u6FC0\u6D3B\u5361\u5BC6\uFF08EA-CAD-XXXX-XXXX-XXXX\uFF09',
           unbindBtn: '\u91CA\u653E\u672C\u673A\u7ED1\u5B9A',
           unbindBusy: '\u6B63\u5728\u91CA\u653E...',
@@ -24574,7 +24593,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           versionDiagCopied: 'Connector version & diagnostics copied',
           versionTagTitle: 'Click to copy EngiAxis Connector version & diagnostics',
           unbindSummary: 'Switch PC / Offboarding: Self-Service Unbind',
-          unbindDesc: 'Requires the original online redeem code (EA-...) on the currently bound PC. Subject to server cooldown (default 30 days). If the activation server has not enabled self-service transfer yet, contact the seller for manual unbind.',
+          unbindDesc: 'Requires the original online redeem code (EA-...) on the currently bound PC. Subject to server cooldown (default 30 days).',
           unbindPlaceholder: 'Enter original online redeem code (EA-CAD-XXXX-XXXX-XXXX)',
           unbindBtn: 'Release This PC',
           unbindBusy: 'Releasing...',
