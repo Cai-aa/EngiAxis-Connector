@@ -102,7 +102,1987 @@ function editionCoversEdition(licenseEdition, requiredEdition) {
 }
 
 // packages/core/dist/catalog.js
-import { dirname, join, win32 } from "node:path";
+import { dirname as dirname3, join as join3, win32 } from "node:path";
+
+// packages/core/dist/bridges/in-app-plugins.js
+import { execFile } from "node:child_process";
+import { createHash as createHash2 } from "node:crypto";
+import { chmodSync, cpSync, existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync, readFileSync as readFileSync2, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { homedir } from "node:os";
+import { basename, dirname as dirname2, join as join2, resolve } from "node:path";
+import { promisify } from "node:util";
+
+// packages/core/dist/license.js
+import { execFileSync } from "node:child_process";
+import { createHash, generateKeyPairSync, sign, verify } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpus, hostname, networkInterfaces, platform, arch } from "node:os";
+import { dirname, join, win32 as win32Path } from "node:path";
+var LICENSE_PREFIX = "EA1";
+var VIRTUAL_NIC_NAME_PATTERN = /(?:vethernet|wsl|hyper-v|vmware|vmnet|virtualbox|vbox|docker|tailscale|wireguard|zerotier|hamachi|radmin|clash|flclash|mihomo|nekobox|nekoray|sing-box|v2ray|shadowsocks|proxifier|surge|wintun|openvpn|softether|sangfor|easyconnect|todesk|sunlogin|oray|easytier|parsec|rustdesk|teamviewer|anydesk|nordlynx|mullvad|proton|cloudflare\s*warp|\bwarp\b|globalprotect|pangp|fortinet|forticlient|anyconnect|pulse\s*secure|juniper|\buu\b|uu[-_\s]?(?:remote|game|booster|accel|vpn|tun)|netease\s*uu|uu远程|向日葵|深信服|蓝牙|虚拟|环回|本地连接\*|local area connection\*|wi-?fi direct|wan miniport|ndiswan|teredo|isatap|6to4|ip-https|tun\d*|tap\d*|utun|bluetooth|npcap|loopback|virtual|^meta$|^br-|^veth|^wg\d*)/i;
+var VIRTUAL_MAC_PREFIXES = [
+  "00:15:5d:",
+  // Microsoft Hyper-V / WSL2 (regenerated randomly on reboot!)
+  "00:50:56:",
+  // VMware
+  "00:0c:29:",
+  // VMware
+  "00:05:69:",
+  // VMware
+  "08:00:27:",
+  // VirtualBox
+  "0a:00:27:",
+  // VirtualBox
+  "02:42:",
+  // Docker bridge
+  "52:54:00:",
+  // QEMU / KVM
+  "00:1c:42:",
+  // Parallels
+  "00:03:ff:",
+  // Microsoft Virtual PC
+  "00:ff:",
+  // TAP-Windows / OpenVPN virtual adapter
+  "00:16:3e:"
+  // Xen virtual NIC
+];
+function isVirtualNetworkInterface(interfaceName, mac) {
+  const normalizedMac = mac.trim().toLowerCase();
+  if (!normalizedMac || normalizedMac === "00:00:00:00:00:00")
+    return true;
+  if (VIRTUAL_NIC_NAME_PATTERN.test(interfaceName))
+    return true;
+  if (VIRTUAL_MAC_PREFIXES.some((prefix) => normalizedMac.startsWith(prefix)))
+    return true;
+  const firstOctet = Number.parseInt(normalizedMac.slice(0, 2), 16);
+  if (Number.isFinite(firstOctet) && (firstOctet & 3) !== 0)
+    return true;
+  return false;
+}
+var FALLBACK_OS_ID_CACHE_TTL_MS = 6e4;
+var GUID_PATTERN = /\{?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\}?/i;
+var UNEXPANDED_ENV_TEMPLATE_PATTERN = /^\$\{[^}]+\}$/;
+var cachedOsMachineId;
+var cachedAllWindowsGuids;
+function resolveWindowsSystemRoots(env = process.env) {
+  const rawRoots = [
+    env.SystemRoot,
+    env.SYSTEMROOT,
+    env.WINDIR,
+    env.windir,
+    "C:\\Windows"
+  ];
+  const unique = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const raw of rawRoots) {
+    const trimmed = raw?.trim().replace(/[\\/]+$/, "");
+    if (!trimmed)
+      continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    unique.push(trimmed);
+  }
+  return unique;
+}
+function buildWindowsSystemChildEnv(env, resolvedExePath) {
+  const roots = resolveWindowsSystemRoots(env);
+  const exeMatch = /^([a-z]:[\\/][^\\/]+)/i.exec(resolvedExePath);
+  const effectiveRoot = exeMatch?.[1] ?? roots[0] ?? "C:\\Windows";
+  return {
+    ...env,
+    SystemRoot: env.SystemRoot?.trim() || env.SYSTEMROOT?.trim() || effectiveRoot,
+    WINDIR: env.WINDIR?.trim() || env.windir?.trim() || effectiveRoot
+  };
+}
+function resolveWindowsRegExe(deps = {}) {
+  const env = deps.env ?? process.env;
+  const archName = deps.processArch ?? process.arch;
+  const checkExists = deps.existsSync ?? existsSync;
+  const roots = resolveWindowsSystemRoots(env);
+  if (archName === "ia32") {
+    for (const root of roots) {
+      const sysnative = win32Path.join(root, "Sysnative", "reg.exe");
+      if (checkExists(sysnative))
+        return sysnative;
+    }
+  }
+  for (const root of roots) {
+    const candidate = win32Path.join(root, "System32", "reg.exe");
+    if (checkExists(candidate))
+      return candidate;
+  }
+  return "reg.exe";
+}
+function resolveWindowsPowerShellExe(deps = {}) {
+  const env = deps.env ?? process.env;
+  const archName = deps.processArch ?? process.arch;
+  const checkExists = deps.existsSync ?? existsSync;
+  const roots = resolveWindowsSystemRoots(env);
+  if (archName === "ia32") {
+    for (const root of roots) {
+      const sysnative = win32Path.join(root, "Sysnative", "WindowsPowerShell", "v1.0", "powershell.exe");
+      if (checkExists(sysnative))
+        return sysnative;
+    }
+  }
+  for (const root of roots) {
+    const candidate = win32Path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    if (checkExists(candidate))
+      return candidate;
+  }
+  return "powershell.exe";
+}
+function extractValidatedWindowsGuid(raw, allowLooseRegHex = false) {
+  if (!raw)
+    return null;
+  const trimmed = raw.trim();
+  if (!trimmed)
+    return null;
+  const uuidMatch = GUID_PATTERN.exec(trimmed);
+  if (uuidMatch?.[1]) {
+    return uuidMatch[1].toLowerCase();
+  }
+  if (allowLooseRegHex) {
+    const clean = trimmed.replace(/^\{|\}$/g, "").toLowerCase();
+    if (/^[0-9a-f-]{16,64}$/.test(clean)) {
+      return clean;
+    }
+  }
+  return null;
+}
+function runExecFileUtf8(deps, file, args, timeout, childEnv) {
+  if (deps.execFileSync) {
+    return deps.execFileSync(file, args, {
+      encoding: "utf8",
+      timeout,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "ignore"],
+      env: childEnv
+    });
+  }
+  return execFileSync(file, [...args], {
+    encoding: "utf8",
+    timeout,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "ignore"],
+    env: childEnv
+  });
+}
+function readWindowsMachineGuidsInternal(collectAll = false, deps = {}) {
+  const useCache = !deps.env && !deps.processArch && !deps.existsSync && !deps.execFileSync;
+  if (useCache && collectAll && cachedAllWindowsGuids && cachedAllWindowsGuids.length > 0) {
+    return { ids: [...cachedAllWindowsGuids], hasPrimaryMachineGuid: true };
+  }
+  const env = deps.env ?? process.env;
+  const found = [];
+  const addUnique = (val, allowLooseRegHex = false) => {
+    const clean = extractValidatedWindowsGuid(val, allowLooseRegHex);
+    if (!clean)
+      return false;
+    const id = `win-guid:${clean}`;
+    if (!found.includes(id))
+      found.push(id);
+    return true;
+  };
+  const regExe = resolveWindowsRegExe(deps);
+  const regEnv = buildWindowsSystemChildEnv(env, regExe);
+  const queryRegValue = (keyPath, valueName, extraArgs) => {
+    try {
+      const out = runExecFileUtf8(deps, regExe, ["query", keyPath, "/v", valueName, ...extraArgs], 5e3, regEnv);
+      const match = new RegExp(`${valueName}\\s+REG_\\w+\\s+([^\\r\\n]+)`, "i").exec(out);
+      return addUnique(match?.[1], true);
+    } catch {
+      return false;
+    }
+  };
+  const machineGuidKey = "HKLM\\SOFTWARE\\Microsoft\\Cryptography";
+  let gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", ["/reg:64"]);
+  if (!gotPrimaryMachineGuid) {
+    gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", []);
+  }
+  if (gotPrimaryMachineGuid && !collectAll) {
+    return { ids: found, hasPrimaryMachineGuid: true };
+  }
+  if (!gotPrimaryMachineGuid) {
+    try {
+      const psExe = resolveWindowsPowerShellExe(deps);
+      const psEnv = buildWindowsSystemChildEnv(env, psExe);
+      const psCmd = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; try { [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64).OpenSubKey('SOFTWARE\\Microsoft\\Cryptography').GetValue('MachineGuid') } catch { '' }";
+      const out = runExecFileUtf8(deps, psExe, ["-NoProfile", "-NonInteractive", "-Command", psCmd], 8e3, psEnv);
+      if (addUnique(out, false)) {
+        gotPrimaryMachineGuid = true;
+        if (!collectAll)
+          return { ids: found, hasPrimaryMachineGuid: true };
+      }
+    } catch {
+    }
+  }
+  if (collectAll) {
+    queryRegValue(machineGuidKey, "MachineGuid", ["/reg:32"]);
+  }
+  const hwProfileKey = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001";
+  if (collectAll || !gotPrimaryMachineGuid) {
+    const gotHw64 = queryRegValue(hwProfileKey, "HwProfileGuid", ["/reg:64"]);
+    if (gotHw64 && !collectAll)
+      return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
+    if (!gotHw64 || collectAll) {
+      const gotHwDefault = queryRegValue(hwProfileKey, "HwProfileGuid", []);
+      if (gotHwDefault && !collectAll)
+        return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
+    }
+  }
+  if (useCache && collectAll && found.length > 0 && gotPrimaryMachineGuid) {
+    cachedAllWindowsGuids = [...found];
+  }
+  return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
+}
+function readWindowsMachineGuids(collectAll = false, deps = {}) {
+  return readWindowsMachineGuidsInternal(collectAll, deps).ids;
+}
+function readWindowsMachineGuid(deps = {}) {
+  const res = readWindowsMachineGuidsInternal(false, deps);
+  return { id: res.ids[0] ?? null, primary: res.hasPrimaryMachineGuid };
+}
+function readMacOsPlatformUuid() {
+  try {
+    const ioregExe = existsSync("/usr/sbin/ioreg") ? "/usr/sbin/ioreg" : "ioreg";
+    const out = execFileSync(ioregExe, ["-rd1", "-c", "IOPlatformExpertDevice"], {
+      encoding: "utf8",
+      timeout: 3e3,
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+    const match = /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(out);
+    const val = match?.[1]?.trim().toLowerCase();
+    if (val && val.length >= 8)
+      return `mac-uuid:${val}`;
+  } catch {
+  }
+  return null;
+}
+function readLinuxMachineId() {
+  for (const filePath of ["/etc/machine-id", "/var/lib/dbus/machine-id"]) {
+    if (!existsSync(filePath))
+      continue;
+    try {
+      const val = readFileSync(filePath, "utf8").trim().toLowerCase();
+      if (val && val.length >= 8)
+        return `linux-id:${val}`;
+    } catch {
+    }
+  }
+  return null;
+}
+function readOsMachineId(targetPlatform = platform(), winDeps) {
+  const useCache = targetPlatform === platform() && !winDeps;
+  if (useCache && cachedOsMachineId) {
+    if (cachedOsMachineId.primary || Date.now() - cachedOsMachineId.cachedAt < FALLBACK_OS_ID_CACHE_TTL_MS) {
+      return cachedOsMachineId.value;
+    }
+  }
+  let result = null;
+  let isPrimary = true;
+  if (targetPlatform === "win32") {
+    const winRes = readWindowsMachineGuid(winDeps);
+    result = winRes.id;
+    isPrimary = winRes.primary;
+  } else if (targetPlatform === "darwin") {
+    result = readMacOsPlatformUuid();
+  } else if (targetPlatform === "linux") {
+    result = readLinuxMachineId();
+  }
+  if (useCache && result) {
+    cachedOsMachineId = { value: result, primary: isPrimary, cachedAt: Date.now() };
+  }
+  return result;
+}
+function computeMachineFingerprintFromInputs(inputs) {
+  const osId = inputs.osMachineId?.trim().toLowerCase();
+  if (osId) {
+    if (inputs.version === "v2") {
+      const raw3 = ["v2", inputs.platform, inputs.arch, inputs.cpuModel, osId].join("|");
+      return createHash("sha256").update(raw3).digest("hex").slice(0, 16).toUpperCase();
+    }
+    const raw2 = ["v3", inputs.platform, osId].join("|");
+    return createHash("sha256").update(raw2).digest("hex").slice(0, 16).toUpperCase();
+  }
+  const physicalMacSet = /* @__PURE__ */ new Set();
+  for (const item of inputs.interfaces ?? []) {
+    if (item.internal)
+      continue;
+    if (!isVirtualNetworkInterface(item.name, item.mac)) {
+      physicalMacSet.add(item.mac.trim().toLowerCase());
+    }
+  }
+  const physicalMacs = [...physicalMacSet].sort();
+  const raw = [
+    "v2-mac",
+    (inputs.hostname ?? "").toLowerCase(),
+    inputs.platform,
+    inputs.arch,
+    inputs.cpuModel,
+    physicalMacs[0] ?? "no-mac"
+  ].join("|");
+  return createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase();
+}
+function collectLocalInterfaces() {
+  const interfaces = [];
+  const nets = networkInterfaces();
+  for (const [ifaceName, entries] of Object.entries(nets)) {
+    for (const entry of entries ?? []) {
+      if (entry.mac) {
+        interfaces.push({ name: ifaceName, mac: entry.mac, internal: entry.internal });
+      }
+    }
+  }
+  return interfaces;
+}
+function computeMachineFingerprint() {
+  const osMachineId = readOsMachineId();
+  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
+  if (osMachineId) {
+    return computeMachineFingerprintFromInputs({
+      osMachineId,
+      platform: platform(),
+      arch: arch(),
+      cpuModel
+    });
+  }
+  return computeMachineFingerprintFromInputs({
+    osMachineId: null,
+    platform: platform(),
+    arch: arch(),
+    cpuModel,
+    hostname: hostname(),
+    interfaces: collectLocalInterfaces()
+  });
+}
+function computeMachineFingerprintCandidatesFromInputs(inputs) {
+  const plat = inputs.platform;
+  const curArch = inputs.arch;
+  const rawCpu = inputs.cpuModel || "unknown-cpu";
+  const trimmedCpu = rawCpu.trim() || "unknown-cpu";
+  const cpuModelCandidates = [.../* @__PURE__ */ new Set([rawCpu, trimmedCpu, "unknown-cpu"])];
+  const archCandidates = plat === "win32" ? [.../* @__PURE__ */ new Set([curArch, "x64", "ia32", "arm64"])] : plat === "darwin" ? [.../* @__PURE__ */ new Set([curArch, "arm64", "x64"])] : [curArch];
+  const osIds = [...new Set(inputs.osMachineIds.map((id) => id.trim().toLowerCase()).filter(Boolean))];
+  const candidates = /* @__PURE__ */ new Set();
+  const hostLower = inputs.hostname.toLowerCase();
+  const physicalMacSet = /* @__PURE__ */ new Set();
+  for (const item of inputs.interfaces) {
+    if (item.internal)
+      continue;
+    if (!isVirtualNetworkInterface(item.name, item.mac)) {
+      physicalMacSet.add(item.mac.trim().toLowerCase());
+    }
+  }
+  const physicalMacs = [...physicalMacSet].sort();
+  const v2MacValues = physicalMacs.length > 0 ? physicalMacs : ["no-mac"];
+  const allNonInternalMacs = [];
+  for (const item of inputs.interfaces) {
+    const normalized = item.mac.trim().toLowerCase();
+    if (!item.internal && normalized && normalized !== "00:00:00:00:00:00") {
+      allNonInternalMacs.push(normalized);
+    }
+  }
+  allNonInternalMacs.sort();
+  const v1Mac = allNonInternalMacs[0] ?? "no-mac";
+  const addV3 = (osId) => {
+    candidates.add(computeMachineFingerprintFromInputs({
+      version: "v3",
+      osMachineId: osId,
+      platform: plat,
+      arch: curArch,
+      cpuModel: rawCpu
+    }));
+  };
+  const addV2 = (osId, a, cpu) => {
+    candidates.add(computeMachineFingerprintFromInputs({
+      version: "v2",
+      osMachineId: osId,
+      platform: plat,
+      arch: a,
+      cpuModel: cpu
+    }));
+  };
+  const addV2Mac = (a, cpu, mac) => {
+    const raw = ["v2-mac", hostLower, plat, a, cpu, mac].join("|");
+    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
+  };
+  const addV1 = (a, cpu) => {
+    const raw = [hostLower, plat, a, cpu, v1Mac].join("|");
+    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
+  };
+  const primaryOsId = osIds[0];
+  if (primaryOsId) {
+    addV3(primaryOsId);
+    addV2(primaryOsId, curArch, rawCpu);
+    if (trimmedCpu !== rawCpu)
+      addV2(primaryOsId, curArch, trimmedCpu);
+    for (const a of archCandidates) {
+      if (a !== curArch)
+        addV2(primaryOsId, a, rawCpu);
+    }
+    addV2(primaryOsId, curArch, "unknown-cpu");
+  }
+  addV2Mac(curArch, rawCpu, v2MacValues[0]);
+  addV1(curArch, rawCpu);
+  for (const osId of osIds) {
+    addV3(osId);
+  }
+  for (const osId of osIds) {
+    for (const a of archCandidates) {
+      for (const cpu of cpuModelCandidates) {
+        addV2(osId, a, cpu);
+      }
+    }
+  }
+  for (const a of archCandidates) {
+    for (const cpu of cpuModelCandidates) {
+      for (const mac of v2MacValues) {
+        addV2Mac(a, cpu, mac);
+      }
+    }
+  }
+  for (const a of archCandidates) {
+    for (const cpu of cpuModelCandidates) {
+      addV1(a, cpu);
+    }
+  }
+  return [...candidates];
+}
+function computeLocalMachineFingerprintCandidates() {
+  const plat = platform();
+  const curArch = arch();
+  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
+  const hostName = hostname();
+  const interfaces = collectLocalInterfaces();
+  const osIds = plat === "win32" ? readWindowsMachineGuids(true) : (() => {
+    const id = readOsMachineId(plat);
+    return id ? [id] : [];
+  })();
+  return computeMachineFingerprintCandidatesFromInputs({
+    platform: plat,
+    arch: curArch,
+    cpuModel,
+    hostname: hostName,
+    osMachineIds: osIds,
+    interfaces
+  });
+}
+function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
+  const trimmed = rawLicenseKey?.trim() ?? "";
+  if (!trimmed) {
+    return { valid: false, code: "missing", message: "No license key is configured. Activate a valid EngiAxis Connector license key." };
+  }
+  if (!publicKeyPem || !publicKeyPem.includes("BEGIN PUBLIC KEY")) {
+    return { valid: false, code: "missing-public-key", message: "Connector public verification key is missing." };
+  }
+  const parts = trimmed.split(".");
+  if (parts.length !== 3 || parts[0] !== LICENSE_PREFIX) {
+    return { valid: false, code: "malformed", message: "License key format is invalid (expected EA1.<payload>.<signature>)." };
+  }
+  const [, payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) {
+    return { valid: false, code: "malformed", message: "License key is incomplete." };
+  }
+  let signatureValid = false;
+  try {
+    const signingInput = Buffer.from(`${LICENSE_PREFIX}.${payloadB64}`, "utf8");
+    const signature = Buffer.from(sigB64, "base64url");
+    signatureValid = verify(null, signingInput, publicKeyPem, signature);
+  } catch {
+    signatureValid = false;
+  }
+  if (!signatureValid) {
+    return { valid: false, code: "invalid-signature", message: "License signature verification failed." };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
+  } catch {
+    return { valid: false, code: "invalid-payload", message: "License payload JSON is corrupted." };
+  }
+  if (!parsed || typeof parsed !== "object") {
+    return { valid: false, code: "invalid-payload", message: "License payload is not an object." };
+  }
+  const record2 = parsed;
+  if (record2.v !== 1 || typeof record2.id !== "string" || record2.id.trim() === "" || typeof record2.edition !== "string" || !isEditionId(record2.edition) || typeof record2.customer !== "string" || record2.customer.trim() === "" || typeof record2.issuedAt !== "string" || record2.expiresAt !== null && typeof record2.expiresAt !== "string" || record2.machine !== null && typeof record2.machine !== "string") {
+    return { valid: false, code: "invalid-payload", message: "License payload fields are invalid." };
+  }
+  const payload = {
+    v: 1,
+    id: record2.id,
+    edition: record2.edition,
+    customer: record2.customer,
+    issuedAt: record2.issuedAt,
+    expiresAt: record2.expiresAt,
+    machine: record2.machine,
+    ...typeof record2.seats === "number" ? { seats: record2.seats } : {}
+  };
+  const now = options.now ?? /* @__PURE__ */ new Date();
+  if (payload.expiresAt !== null) {
+    const expiryMs = Date.parse(payload.expiresAt);
+    if (!Number.isFinite(expiryMs) || now.getTime() > expiryMs) {
+      return { valid: false, code: "expired", message: `License ${payload.id} expired on ${payload.expiresAt}.` };
+    }
+  }
+  if (payload.machine !== null) {
+    const bound = payload.machine.toUpperCase();
+    if (options.machineFingerprintCandidates !== void 0) {
+      const explicitCandidates = new Set(options.machineFingerprintCandidates.map((fp) => fp.trim().toUpperCase()).filter(Boolean));
+      if (options.machineFingerprint !== void 0 && options.machineFingerprint.trim()) {
+        explicitCandidates.add(options.machineFingerprint.trim().toUpperCase());
+      }
+      if (!explicitCandidates.has(bound)) {
+        const displayMachine = (options.machineFingerprint ?? options.machineFingerprintCandidates[0] ?? "unknown").toUpperCase();
+        return {
+          valid: false,
+          code: "machine-mismatch",
+          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${displayMachine}.`
+        };
+      }
+    } else if (options.machineFingerprint !== void 0) {
+      const explicitMachine = options.machineFingerprint.toUpperCase();
+      if (bound !== explicitMachine) {
+        return {
+          valid: false,
+          code: "machine-mismatch",
+          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${explicitMachine}.`
+        };
+      }
+    } else {
+      const currentMachine = computeMachineFingerprint().toUpperCase();
+      const validCandidates = computeLocalMachineFingerprintCandidates();
+      if (!validCandidates.includes(bound)) {
+        return {
+          valid: false,
+          code: "machine-mismatch",
+          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${currentMachine}.`
+        };
+      }
+    }
+  }
+  return { valid: true, payload };
+}
+function checkAdapterAuthorization(adapterId, installedEdition, rawLicenseKey, publicKeyPem, options = {}) {
+  const adapter = adapterById(adapterId);
+  if (!adapter || !isAdapterInEdition(adapterId, installedEdition)) {
+    return {
+      valid: false,
+      code: "sku-not-included",
+      message: `Adapter "${adapterId}" is not included in the installed ${installedEdition.toUpperCase()} edition package.`
+    };
+  }
+  if (options.allowDevBypass && process.env.ENGIAXIS_DEV_BYPASS_LICENSE === "1") {
+    return {
+      valid: true,
+      payload: {
+        v: 1,
+        id: "DEV-BYPASS",
+        edition: installedEdition,
+        customer: "Developer Mode",
+        issuedAt: (/* @__PURE__ */ new Date(0)).toISOString(),
+        expiresAt: null,
+        machine: null
+      }
+    };
+  }
+  const verified = verifyLicense(rawLicenseKey, publicKeyPem, options);
+  if (!verified.valid)
+    return verified;
+  const categories = adapterCategories(adapter);
+  if (!categories.some((cat) => editionCoversCategory(verified.payload.edition, cat))) {
+    return {
+      valid: false,
+      code: "edition-not-covered",
+      message: `License ${verified.payload.id} (${verified.payload.edition.toUpperCase()}) does not authorize ${categories.map((c) => c.toUpperCase()).join("/")} software (${adapter.title}).`
+    };
+  }
+  return verified;
+}
+function licenseFilePath(homeDir) {
+  return join(homeDir, "license.key");
+}
+function resolveActiveLicenseKey(homeDir) {
+  const fromEnv = process.env.ENGIAXIS_LICENSE_KEY?.trim();
+  const usableEnv = fromEnv && !UNEXPANDED_ENV_TEMPLATE_PATTERN.test(fromEnv) ? fromEnv : void 0;
+  if (usableEnv && usableEnv.startsWith(`${LICENSE_PREFIX}.`))
+    return usableEnv;
+  const filePath = licenseFilePath(homeDir);
+  if (existsSync(filePath)) {
+    const content = readFileSync(filePath, "utf8").trim();
+    if (content)
+      return content;
+  }
+  if (usableEnv)
+    return usableEnv;
+  return void 0;
+}
+function saveStoredLicenseKey(homeDir, licenseKey) {
+  const filePath = licenseFilePath(homeDir);
+  mkdirSync(dirname(filePath), { recursive: true });
+  writeFileSync(filePath, `${licenseKey.trim()}
+`, "utf8");
+  return filePath;
+}
+
+// packages/core/dist/bridges/in-app-plugins.js
+var execFileAsync = promisify(execFile);
+var IN_APP_PLUGIN_IDS = /* @__PURE__ */ new Set(["abaqus", "ansys-workbench", "nx", "ads", "autocad"]);
+function hasManagedInAppPlugin(id) {
+  return IN_APP_PLUGIN_IDS.has(id);
+}
+var ABAQUS_ENV_BEGIN = "# >>> engiaxis-abaqus-mcp >>>";
+var ABAQUS_ENV_END = "# <<< engiaxis-abaqus-mcp <<<";
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+}
+function resolveUserHome(ctx) {
+  return ctx.userHome ?? ctx.env?.USERPROFILE ?? ctx.env?.HOME ?? homedir();
+}
+function resolveAppData(ctx) {
+  if (ctx.appDataDir)
+    return ctx.appDataDir;
+  const fromEnv = ctx.env?.APPDATA ?? process.env.APPDATA;
+  if (fromEnv)
+    return fromEnv;
+  return join2(resolveUserHome(ctx), "AppData", "Roaming");
+}
+function upsertAbaqusEnvBlock(existingContent, pluginFilePath) {
+  const blockPattern = new RegExp(`\\n?${escapeRegExp(ABAQUS_ENV_BEGIN)}[\\s\\S]*?${escapeRegExp(ABAQUS_ENV_END)}\\n?`, "g");
+  const cleaned = existingContent.replace(/\r\n/g, "\n").replace(blockPattern, "").trimEnd();
+  const escapedPluginPath = JSON.stringify(pluginFilePath);
+  const managedBlock = [
+    ABAQUS_ENV_BEGIN,
+    "import os as _ea_os",
+    '_ea_prev_onCaeStartup = globals().get("onCaeStartup")',
+    "def onCaeStartup():",
+    "    if callable(_ea_prev_onCaeStartup):",
+    "        _ea_prev_onCaeStartup()",
+    `    _ea_plugin = _ea_os.path.join(_ea_os.environ.get("ABAQUS_MCP_HOME", "").strip() or _ea_os.path.expanduser("~/.abaqus-mcp"), "abaqus_mcp_plugin.py")`,
+    `    if not _ea_os.path.exists(_ea_plugin):`,
+    `        _ea_plugin = ${escapedPluginPath}`,
+    "    if _ea_os.path.exists(_ea_plugin):",
+    "        import __main__",
+    '        if not getattr(__main__, "_ABAQUS_MCP_MENU_REGISTERED", False):',
+    '            with open(_ea_plugin, "r") as _ea_h:',
+    '                exec(compile(_ea_h.read(), _ea_plugin, "exec"), __main__.__dict__)',
+    ABAQUS_ENV_END
+  ].join("\n");
+  return cleaned ? `${cleaned}
+
+${managedBlock}
+` : `${managedBlock}
+`;
+}
+function removeAbaqusEnvBlock(existingContent) {
+  const blockPattern = new RegExp(`\\n?${escapeRegExp(ABAQUS_ENV_BEGIN)}[\\s\\S]*?${escapeRegExp(ABAQUS_ENV_END)}\\n?`, "g");
+  const normalized = existingContent.replace(/\r\n/g, "\n");
+  if (!blockPattern.test(normalized))
+    return { content: existingContent, changed: false };
+  const cleaned = normalized.replace(blockPattern, "").trim();
+  return { content: cleaned ? `${cleaned}
+` : "", changed: true };
+}
+function installAbaqusPlugin(ctx) {
+  const userHome = resolveUserHome(ctx);
+  const srcMain = join2(ctx.sourceDir, "abaqus_mcp_plugin.py");
+  const srcStop = join2(ctx.sourceDir, "stop_mcp.py");
+  const srcLoaderDir = join2(ctx.sourceDir, "abaqus_plugins", "mcp_control");
+  if (!existsSync2(srcMain)) {
+    return {
+      ok: false,
+      id: "abaqus",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u672A\u5728 Abaqus MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 abaqus_mcp_plugin.py\uFF1A${srcMain}`
+    };
+  }
+  const installedPaths = [];
+  const dotHome = join2(userHome, ".abaqus-mcp");
+  mkdirSync2(dotHome, { recursive: true });
+  const dstMain = join2(dotHome, "abaqus_mcp_plugin.py");
+  cpSync(srcMain, dstMain);
+  installedPaths.push(dstMain);
+  if (existsSync2(srcStop)) {
+    const dstStop = join2(dotHome, "stop_mcp.py");
+    cpSync(srcStop, dstStop);
+    installedPaths.push(dstStop);
+  }
+  if (existsSync2(srcLoaderDir)) {
+    const dstLoaderDir = join2(userHome, "abaqus_plugins", "mcp_control");
+    mkdirSync2(dirname2(dstLoaderDir), { recursive: true });
+    cpSync(srcLoaderDir, dstLoaderDir, { recursive: true });
+    installedPaths.push(dstLoaderDir);
+  }
+  const envFile = join2(userHome, "abaqus_v6.env");
+  let envHookWritten = false;
+  let envHookWarning;
+  try {
+    const existingEnv = existsSync2(envFile) ? readFileSync2(envFile, "utf8") : "";
+    const nextEnv = upsertAbaqusEnvBlock(existingEnv, dstMain);
+    if (nextEnv === existingEnv) {
+      envHookWritten = true;
+      installedPaths.push(envFile);
+    } else {
+      try {
+        writeFileSync2(envFile, nextEnv, "utf8");
+      } catch (firstErr) {
+        const code = firstErr?.code;
+        if ((code === "EPERM" || code === "EACCES") && existsSync2(envFile)) {
+          try {
+            chmodSync(envFile, 438);
+          } catch {
+          }
+          writeFileSync2(envFile, nextEnv, "utf8");
+        } else {
+          throw firstErr;
+        }
+      }
+      envHookWritten = true;
+      installedPaths.push(envFile);
+    }
+  } catch (err2) {
+    const msg = err2 instanceof Error ? err2.message : String(err2);
+    envHookWarning = `\u672A\u4FEE\u6539\u53EA\u8BFB/\u53D7\u9650\u7684 ${envFile}\uFF08${msg}\uFF09\uFF0C\u4F46\u4E0D\u5F71\u54CD\u4F7F\u7528\uFF1A\u53EF\u5728 Abaqus \u9876\u90E8\u83DC\u5355 Plug-ins \u2192 Abaqus MCP \u2192 Start Socket Bridge \u542F\u52A8\u6865\u63A5`;
+  }
+  return {
+    ok: true,
+    id: "abaqus",
+    installedPaths,
+    restartRequired: true,
+    message: envHookWritten ? `\u5DF2\u81EA\u52A8\u5B89\u88C5 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5230 ${dotHome} \u4E0E ~/abaqus_plugins/mcp_control \u5E76\u5199\u5165 ~/abaqus_v6.env\u3002\u91CD\u542F Abaqus/CAE \u540E\u5728 Plug-ins \u83DC\u5355\u5373\u53EF\u542F\u7528\u7AEF\u53E3 48152\u3002` : `\u5DF2\u81EA\u52A8\u5B89\u88C5 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5230 ${dotHome} \u4E0E ~/abaqus_plugins/mcp_control\u3002${envHookWarning}`
+  };
+}
+function uninstallAbaqusPlugin(ctx) {
+  const userHome = resolveUserHome(ctx);
+  const removed = [];
+  const dstLoaderDir = join2(userHome, "abaqus_plugins", "mcp_control");
+  if (existsSync2(dstLoaderDir)) {
+    rmSync(dstLoaderDir, { recursive: true, force: true });
+    removed.push(dstLoaderDir);
+  }
+  const dstMain = join2(userHome, ".abaqus-mcp", "abaqus_mcp_plugin.py");
+  if (existsSync2(dstMain)) {
+    rmSync(dstMain, { force: true });
+    removed.push(dstMain);
+  }
+  const envFile = join2(userHome, "abaqus_v6.env");
+  if (existsSync2(envFile)) {
+    try {
+      const res = removeAbaqusEnvBlock(readFileSync2(envFile, "utf8"));
+      if (res.changed) {
+        try {
+          writeFileSync2(envFile, res.content, "utf8");
+        } catch {
+          try {
+            chmodSync(envFile, 438);
+          } catch {
+          }
+          writeFileSync2(envFile, res.content, "utf8");
+        }
+        removed.push(envFile);
+      }
+    } catch {
+    }
+  }
+  return {
+    ok: true,
+    id: "abaqus",
+    installedPaths: removed,
+    restartRequired: removed.length > 0,
+    message: removed.length > 0 ? "\u5DF2\u6E05\u7406 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u914D\u7F6E\u3002" : "\u672A\u53D1\u73B0\u5DF2\u5B89\u88C5\u7684 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002"
+  };
+}
+function inspectAbaqusPlugin(ctx) {
+  const userHome = resolveUserHome(ctx);
+  const dstMain = join2(userHome, ".abaqus-mcp", "abaqus_mcp_plugin.py");
+  const dstLoader = join2(userHome, "abaqus_plugins", "mcp_control", "mcp_control_plugin.py");
+  const envFile = join2(userHome, "abaqus_v6.env");
+  let hasEnvHook = false;
+  if (existsSync2(envFile)) {
+    try {
+      hasEnvHook = readFileSync2(envFile, "utf8").includes(ABAQUS_ENV_BEGIN);
+    } catch {
+      hasEnvHook = false;
+    }
+  }
+  const paths = [dstMain, dstLoader].filter(existsSync2);
+  if (hasEnvHook)
+    paths.push(envFile);
+  const installed = existsSync2(dstMain) && (existsSync2(dstLoader) || hasEnvHook);
+  return {
+    supported: true,
+    installed,
+    installedPaths: paths,
+    detail: installed ? `\u5DF2\u5B89\u88C5 (${dstMain})` : "\u5C1A\u672A\u90E8\u7F72 Abaqus \u8F6F\u4EF6\u5185\u63D2\u4EF6"
+  };
+}
+var WORKBENCH_COMPAT_MARKER = "# [ENGIAXIS_WORKBENCH_COMPAT_V1]";
+var WORKBENCH_COMPAT_HELPER = `${WORKBENCH_COMPAT_MARKER}
+try:
+    _EA_TEXT_TYPES = (basestring,)
+except Exception:
+    _EA_TEXT_TYPES = (str,)
+
+
+def _ea_text(value):
+    if value is None:
+        return u""
+    if type(u"") is not bytes and isinstance(value, bytes):
+        try:
+            return value.decode("utf-8")
+        except Exception:
+            try:
+                return value.decode("mbcs", "replace")
+            except Exception:
+                return value.decode("latin-1", "replace")
+    if isinstance(value, _EA_TEXT_TYPES):
+        return value
+    try:
+        return unicode(value)
+    except Exception:
+        try:
+            return str(value)
+        except Exception:
+            return u""
+
+
+def _ea_body_id(obj):
+    oid = getattr(obj, "ObjectId", None)
+    if oid is not None:
+        return int(oid)
+    return int(getattr(obj, "Id", 0))
+
+
+def _ea_append_utf8_line(path, line):
+    data = (_ea_text(line) + u"\\n")
+    try:
+        raw = data.encode("utf-8")
+    except Exception:
+        raw = data
+    with open(path, "ab") as fp:
+        fp.write(raw)
+`;
+function isPureAsciiPath(value2) {
+  return Boolean(value2) && /^[\x20-\x7E]+$/u.test(value2);
+}
+function resolveAnsysWorkbenchPaths(homeDir, env = process.env, platform2 = process.platform) {
+  if (isPureAsciiPath(homeDir)) {
+    const root2 = join2(homeDir, "workspaces", "ansys-workbench");
+    return {
+      root: root2,
+      queueRoot: join2(root2, "queue"),
+      redirectedFromNonAscii: false
+    };
+  }
+  const hash8 = createHash2("sha256").update(homeDir.toLowerCase()).digest("hex").slice(0, 8);
+  if (platform2 === "win32") {
+    const candidates = [
+      env.PUBLIC?.trim(),
+      env.ProgramData?.trim(),
+      "C:\\Users\\Public",
+      "C:\\ProgramData"
+    ].filter((v) => Boolean(v && isPureAsciiPath(v)));
+    const base = candidates[0] ?? "C:\\Users\\Public";
+    const root2 = join2(base, "EngiAxisConnector", `ansys-workbench-${hash8}`);
+    return {
+      root: root2,
+      queueRoot: join2(root2, "queue"),
+      redirectedFromNonAscii: true
+    };
+  }
+  const root = join2("/tmp", `engiaxis-ansys-workbench-${hash8}`);
+  return {
+    root,
+    queueRoot: join2(root, "queue"),
+    redirectedFromNonAscii: true
+  };
+}
+function injectPythonCompatHelper(source) {
+  if (source.includes(WORKBENCH_COMPAT_MARKER))
+    return source;
+  const lines = source.split(/\r?\n/u);
+  let insertAfter = -1;
+  for (let i = 0; i < Math.min(lines.length, 40); i += 1) {
+    if (/^\s*from\s+__future__\s+import\s+/u.test(lines[i])) {
+      insertAfter = i;
+    }
+  }
+  if (insertAfter >= 0) {
+    lines.splice(insertAfter + 1, 0, "", WORKBENCH_COMPAT_HELPER);
+    return lines.join("\n");
+  }
+  if (lines.length > 0 && /coding[:=]\s*[-\w.]+/u.test(lines[0])) {
+    lines.splice(1, 0, "", WORKBENCH_COMPAT_HELPER);
+    return lines.join("\n");
+  }
+  return `${WORKBENCH_COMPAT_HELPER}
+${source}`;
+}
+function patchAnsysWorkbenchScript(fileName, content) {
+  const lower = fileName.toLowerCase();
+  if (lower !== "main.py" && lower !== "mechanical_queue_processor.py" && lower !== "mechanical_socket_timer_v7.py" && lower !== "mechanical_analysis_workflows.py") {
+    return content;
+  }
+  let next = injectPythonCompatHelper(content);
+  if (lower === "main.py") {
+    next = next.replace(/with open\(path, "r"\) as stream:\r?\n(\s+)for line in stream:/u, 'with open(path, "rb") as stream:\n$1raw_lines = _ea_text(stream.read()).splitlines()\n$1for line in raw_lines:');
+    next = next.replace(/with open\(_DEBUG_LOG_FILE, "a"\) as fp:\r?\n\s+fp\.write\("%s \[WorkbenchMCP main\.py\] %s\\n" % \(time\.strftime\("%Y-%m-%d %H:%M:%S"\), str\(message\)\)\)/u, '_ea_append_utf8_line(_DEBUG_LOG_FILE, u"%s [WorkbenchMCP main.py] %s" % (_ea_text(time.strftime("%Y-%m-%d %H:%M:%S")), _ea_text(message)))');
+    next = next.replaceAll('ExtAPI.Log.WriteMessage("[WorkbenchMCP] " + str(message))', 'ExtAPI.Log.WriteMessage(u"[WorkbenchMCP] " + _ea_text(message))').replaceAll('print("[WorkbenchMCP] " + str(message))', 'print(u"[WorkbenchMCP] " + _ea_text(message))').replaceAll("str(exc)", "_ea_text(exc)").replaceAll("str(state)", "_ea_text(state)");
+  }
+  if (lower === "mechanical_queue_processor.py" || lower === "mechanical_socket_timer_v7.py") {
+    next = next.replaceAll("isinstance(value, (str, int, long_type, float, bool))", "isinstance(value, _EA_TEXT_TYPES + (int, long_type, float, bool))").replaceAll("dict((str(k), self._to_builtin(v)) for k, v in value.items())", "dict((_ea_text(k), self._to_builtin(v)) for k, v in value.items())").replaceAll("dict((str(k), self._to_builtin(value[k])) for k in value.Keys)", "dict((_ea_text(k), self._to_builtin(value[k])) for k in value.Keys)").replaceAll("return str(value)", "return _ea_text(value)").replaceAll("str(project.ProjectDirectory)", "_ea_text(project.ProjectDirectory)").replaceAll("[str(item.Name) for item in analyses]", "[_ea_text(item.Name) for item in analyses]").replaceAll("[a.Name for a in analyses]", "[_ea_text(a.Name) for a in analyses]").replaceAll("[obj.Name for obj in children]", "[_ea_text(obj.Name) for obj in children]").replaceAll("[obj.Name for obj in Tree.ActiveObjects]", "[_ea_text(obj.Name) for obj in Tree.ActiveObjects]").replaceAll("str(exc)", "_ea_text(exc)").replaceAll("str(action)", "_ea_text(action)");
+    next = next.replace(/line = "%s \[(WorkbenchMCP(?:Queue|SocketTimerV7))\] %s" % \(time\.strftime\("%Y-%m-%d %H:%M:%S"\), message\)\r?\n\s+try:\r?\n\s+with open\(LOG_FILE, "a"\) as fp:\r?\n\s+fp\.write\(line \+ "\\n"\)/u, 'line = u"%s [$1] %s" % (_ea_text(time.strftime("%Y-%m-%d %H:%M:%S")), _ea_text(message))\n    try:\n        _ea_append_utf8_line(LOG_FILE, line)');
+    if (lower === "mechanical_socket_timer_v7.py") {
+      next = next.replace(/def _to_text\(raw\):[\s\S]*?return str\(raw\)/u, "def _to_text(raw):\n    return _ea_text(raw)");
+    }
+  }
+  if (lower === "mechanical_analysis_workflows.py") {
+    next = next.replaceAll("isinstance(value, (str, int, float, bool))", "isinstance(value, _EA_TEXT_TYPES + (int, float, bool))").replaceAll("dict((str(key), _plain(item)) for key, item in value.items())", "dict((_ea_text(key), _plain(item)) for key, item in value.items())").replaceAll("return str(value)", "return _ea_text(value)").replaceAll('"id": int(body.Id)', '"id": _ea_body_id(body)').replaceAll("str(body.Name)", "_ea_text(body.Name)").replaceAll('str(getattr(body, "Material", ""))', '_ea_text(getattr(body, "Material", ""))').replaceAll("str(item.Name)", "_ea_text(item.Name)").replaceAll("str(name)", "_ea_text(name)").replaceAll('str(getattr(item, "Name", ""))', '_ea_text(getattr(item, "Name", ""))').replaceAll('str(getattr(obj, "Name", obj))', '_ea_text(getattr(obj, "Name", obj))').replaceAll("str(project.ProjectDirectory)", "_ea_text(project.ProjectDirectory)").replaceAll('{"display": str(value)}', '{"display": _ea_text(value)}').replaceAll('payload["unit"] = str(value.Unit)', 'payload["unit"] = _ea_text(value.Unit)').replaceAll("str(exc)", "_ea_text(exc)");
+  }
+  return next;
+}
+function detectAnsysVersionTags(discoveredExecutable, appDataDir) {
+  const versions = /* @__PURE__ */ new Set();
+  if (discoveredExecutable) {
+    const match = /[\\/](v\d{3})(?:[\\/]|$)/i.exec(discoveredExecutable);
+    if (match)
+      versions.add(match[1].toLowerCase());
+  }
+  const ansysAppData = join2(appDataDir, "Ansys");
+  if (existsSync2(ansysAppData)) {
+    try {
+      for (const name of readdirSync(ansysAppData)) {
+        if (/^v\d{3}$/i.test(name))
+          versions.add(name.toLowerCase());
+      }
+    } catch {
+    }
+  }
+  return [...versions].sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+}
+function installAnsysWorkbenchPlugin(ctx) {
+  const srcPluginDir = join2(ctx.sourceDir, "workbench_plugin");
+  const srcXml = join2(srcPluginDir, "WorkbenchMCP.xml");
+  if (!existsSync2(srcXml)) {
+    return {
+      ok: false,
+      id: "ansys-workbench",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u672A\u5728 Ansys Workbench MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 workbench_plugin/WorkbenchMCP.xml\uFF1A${srcXml}`
+    };
+  }
+  const appData = resolveAppData(ctx);
+  const versions = detectAnsysVersionTags(ctx.discoveredExecutable, appData);
+  if (versions.length === 0) {
+    return {
+      ok: false,
+      id: "ansys-workbench",
+      installedPaths: [],
+      restartRequired: false,
+      message: "\u672A\u68C0\u6D4B\u5230\u672C\u673A Ansys \u7248\u672C\u53F7\uFF08\u5982 v241 / v251 / v261\uFF09\uFF0C\u8BF7\u5148\u5B89\u88C5\u6216\u542F\u52A8\u4E00\u6B21 Ansys Workbench \u540E\u91CD\u8BD5\u3002"
+    };
+  }
+  const env = ctx.env ?? process.env;
+  const platform2 = ctx.platform ?? process.platform;
+  const effectiveConnectorHome = ctx.connectorHomeDir ?? join2(ctx.userHome ?? homedir(), ".engiaxis-connector");
+  const wbPaths = resolveAnsysWorkbenchPaths(effectiveConnectorHome, env, platform2);
+  try {
+    mkdirSync2(wbPaths.queueRoot, { recursive: true });
+  } catch {
+  }
+  const pathsEnvContent = [
+    "# Auto-generated by EngiAxis Connector to keep Ansys Mechanical ACT and MCP on the same ASCII-safe queue.",
+    `WORKBENCH_MCP_ROOT=${wbPaths.root}`,
+    `WORKBENCH_MCP_QUEUE_ROOT=${wbPaths.queueRoot}`,
+    ""
+  ].join("\n");
+  const pyFiles = readdirSync(srcPluginDir).filter((name) => name.toLowerCase().endsWith(".py"));
+  const patchedByName = /* @__PURE__ */ new Map();
+  for (const py of pyFiles) {
+    const srcPath = join2(srcPluginDir, py);
+    const raw = readFileSync2(srcPath, "utf8");
+    const patched = patchAnsysWorkbenchScript(py, raw);
+    patchedByName.set(py, patched);
+    if (patched !== raw) {
+      try {
+        writeFileSync2(srcPath, patched, "utf8");
+      } catch {
+      }
+    }
+  }
+  const installedPaths = [];
+  for (const ver of versions) {
+    const extRoot = join2(appData, "Ansys", ver, "ACT", "extensions");
+    const extPkgDir = join2(extRoot, "WorkbenchMCP");
+    mkdirSync2(extPkgDir, { recursive: true });
+    const dstXml = join2(extRoot, "WorkbenchMCP.xml");
+    cpSync(srcXml, dstXml);
+    installedPaths.push(dstXml);
+    for (const py of pyFiles) {
+      writeFileSync2(join2(extPkgDir, py), patchedByName.get(py) ?? readFileSync2(join2(srcPluginDir, py), "utf8"), "utf8");
+    }
+    const dstEnv = join2(extPkgDir, "workbench_mcp_paths.env");
+    writeFileSync2(dstEnv, pathsEnvContent, "utf8");
+    installedPaths.push(dstEnv);
+    installedPaths.push(extPkgDir);
+  }
+  return {
+    ok: true,
+    id: "ansys-workbench",
+    installedPaths,
+    restartRequired: true,
+    message: `\u5DF2\u81EA\u52A8\u90E8\u7F72 Ansys Mechanical ACT \u6269\u5C55 WorkbenchMCP \u5230\u7248\u672C ${versions.join(", ")}\uFF08%APPDATA%\\Ansys\\<\u7248\u672C>\\ACT\\extensions\uFF09\uFF0C\u5E76\u5DF2\u5199\u5165\u7EAF ASCII \u961F\u5217\u914D\u7F6E\uFF08${wbPaths.queueRoot}\uFF09\u4E0E\u4E2D\u6587\u8DEF\u5F84 / 2024 R2 \u517C\u5BB9\u52A0\u56FA\u3002\u91CD\u542F Workbench / Mechanical \u540E\u9ED8\u8BA4\u52A0\u8F7D\u5E76\u5F00\u653E\u7AEF\u53E3 9885\u3002`
+  };
+}
+function uninstallAnsysWorkbenchPlugin(ctx) {
+  const appData = resolveAppData(ctx);
+  const versions = detectAnsysVersionTags(void 0, appData);
+  const removed = [];
+  for (const ver of versions) {
+    const extRoot = join2(appData, "Ansys", ver, "ACT", "extensions");
+    const dstXml = join2(extRoot, "WorkbenchMCP.xml");
+    const dstDir = join2(extRoot, "WorkbenchMCP");
+    if (existsSync2(dstXml)) {
+      rmSync(dstXml, { force: true });
+      removed.push(dstXml);
+    }
+    if (existsSync2(dstDir)) {
+      rmSync(dstDir, { recursive: true, force: true });
+      removed.push(dstDir);
+    }
+  }
+  return {
+    ok: true,
+    id: "ansys-workbench",
+    installedPaths: removed,
+    restartRequired: removed.length > 0,
+    message: removed.length > 0 ? "\u5DF2\u79FB\u9664 Ansys Workbench ACT \u6269\u5C55 WorkbenchMCP\u3002" : "\u672A\u53D1\u73B0\u5DF2\u5B89\u88C5\u7684 WorkbenchMCP ACT \u6269\u5C55\u3002"
+  };
+}
+function inspectAnsysWorkbenchPlugin(ctx) {
+  const appData = resolveAppData(ctx);
+  const versions = detectAnsysVersionTags(ctx.discoveredExecutable, appData);
+  const paths = [];
+  for (const ver of versions) {
+    const dstXml = join2(appData, "Ansys", ver, "ACT", "extensions", "WorkbenchMCP.xml");
+    const dstMain = join2(appData, "Ansys", ver, "ACT", "extensions", "WorkbenchMCP", "main.py");
+    if (existsSync2(dstXml) && existsSync2(dstMain)) {
+      paths.push(dstXml);
+    }
+  }
+  return {
+    supported: true,
+    installed: paths.length > 0,
+    installedPaths: paths,
+    detail: paths.length > 0 ? `\u5DF2\u5B89\u88C5 ACT \u6269\u5C55 (${paths.join(", ")})` : "\u5C1A\u672A\u90E8\u7F72 Ansys Mechanical ACT \u6269\u5C55"
+  };
+}
+var ADS_ADDON_NAME = "ADS MCP Bridge";
+function escapeXmlAttr(value2) {
+  return value2.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function upsertAdsAddonXml(existingXml, addonName, startupFilePath) {
+  const attrName = escapeXmlAttr(addonName);
+  const attrPath = escapeXmlAttr(startupFilePath);
+  const entryLine = `    <Addon Name="${attrName}" FilePath="${attrPath}" Enabled="1" />`;
+  const trimmed = existingXml.trim();
+  if (!trimmed || !trimmed.includes("<EESof_Addons")) {
+    return `<?xml version='1.0' encoding='utf-8'?>
+<EESof_Addons>
+${entryLine}
+</EESof_Addons>
+`;
+  }
+  const existingPattern = new RegExp(`[ \\t]*<Addon\\b[^>]*\\bName="${escapeRegExp(attrName)}"[^>]*/?>\\r?\\n?`, "g");
+  let updated = trimmed.replace(existingPattern, "");
+  if (/<EESof_Addons\s*\/>/.test(updated)) {
+    updated = updated.replace(/<EESof_Addons\s*\/>/, `<EESof_Addons>
+${entryLine}
+</EESof_Addons>`);
+  } else if (updated.includes("</EESof_Addons>")) {
+    updated = updated.replace(/<\/EESof_Addons>/, `${entryLine}
+</EESof_Addons>`);
+  } else {
+    updated = `${updated}
+${entryLine}
+`;
+  }
+  return `${updated.replace(/\r\n/g, "\n").trimEnd()}
+`;
+}
+function removeAdsAddonXml(existingXml, addonName) {
+  const attrName = escapeXmlAttr(addonName);
+  const existingPattern = new RegExp(`[ \\t]*<Addon\\b[^>]*\\bName="${escapeRegExp(attrName)}"[^>]*/?>\\r?\\n?`, "g");
+  if (!existingPattern.test(existingXml)) {
+    return { content: existingXml, removed: false };
+  }
+  const updated = existingXml.replace(existingPattern, "");
+  return { content: `${updated.replace(/\r\n/g, "\n").trimEnd()}
+`, removed: true };
+}
+function installAdsPlugin(ctx) {
+  const startupFile = resolve(ctx.sourceDir, "ads_addon", "ads_mcp_addon", "__init__.py");
+  if (!existsSync2(startupFile)) {
+    return {
+      ok: false,
+      id: "ads",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u672A\u5728 Keysight ADS MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 Addon \u5165\u53E3\uFF1A${startupFile}`
+    };
+  }
+  const installedPaths = [];
+  if (ctx.runtimeConfigPath && existsSync2(ctx.runtimeConfigPath)) {
+    const sharedRuntimeCfg = join2(ctx.sourceDir, ".runtime", "bridge_config.json");
+    mkdirSync2(dirname2(sharedRuntimeCfg), { recursive: true });
+    cpSync(ctx.runtimeConfigPath, sharedRuntimeCfg);
+    installedPaths.push(sharedRuntimeCfg);
+  }
+  const userHome = resolveUserHome(ctx);
+  const registryPath = join2(userHome, "hpeesof", "config", "eesof_addons.xml");
+  mkdirSync2(dirname2(registryPath), { recursive: true });
+  const existing = existsSync2(registryPath) ? readFileSync2(registryPath, "utf8") : "";
+  writeFileSync2(registryPath, upsertAdsAddonXml(existing, ADS_ADDON_NAME, startupFile), "utf8");
+  installedPaths.push(registryPath);
+  return {
+    ok: true,
+    id: "ads",
+    installedPaths,
+    restartRequired: true,
+    message: `\u5DF2\u81EA\u52A8\u6CE8\u518C Keysight ADS Addon \u5230 ${registryPath} \u5E76\u540C\u6B65\u5171\u4EAB\u4EE4\u724C\u914D\u7F6E\u3002\u91CD\u542F Keysight ADS \u540E\u5C06\u81EA\u52A8\u52A0\u8F7D\u5E76\u76D1\u542C\u7AEF\u53E3 48326\u3002`
+  };
+}
+function uninstallAdsPlugin(ctx) {
+  const userHome = resolveUserHome(ctx);
+  const registryPath = join2(userHome, "hpeesof", "config", "eesof_addons.xml");
+  if (!existsSync2(registryPath)) {
+    return {
+      ok: true,
+      id: "ads",
+      installedPaths: [],
+      restartRequired: false,
+      message: "\u672A\u53D1\u73B0 Keysight ADS Addon \u6CE8\u518C\u8BB0\u5F55\u3002"
+    };
+  }
+  const res = removeAdsAddonXml(readFileSync2(registryPath, "utf8"), ADS_ADDON_NAME);
+  if (res.removed) {
+    writeFileSync2(registryPath, res.content, "utf8");
+  }
+  return {
+    ok: true,
+    id: "ads",
+    installedPaths: res.removed ? [registryPath] : [],
+    restartRequired: res.removed,
+    message: res.removed ? `\u5DF2\u4ECE ${registryPath} \u79FB\u9664 Keysight ADS Addon \u6CE8\u518C\u3002` : "\u672A\u53D1\u73B0 Keysight ADS Addon \u6CE8\u518C\u8BB0\u5F55\u3002"
+  };
+}
+function inspectAdsPlugin(ctx) {
+  const userHome = resolveUserHome(ctx);
+  const registryPath = join2(userHome, "hpeesof", "config", "eesof_addons.xml");
+  const installed = existsSync2(registryPath) && readFileSync2(registryPath, "utf8").includes(`Name="${ADS_ADDON_NAME}"`);
+  return {
+    supported: true,
+    installed,
+    installedPaths: installed ? [registryPath] : [],
+    detail: installed ? `\u5DF2\u6CE8\u518C ADS Addon (${registryPath})` : "\u5C1A\u672A\u6CE8\u518C Keysight ADS \u7528\u6237 Addon"
+  };
+}
+var NX_BRIDGE_DLL_NAME = "NXMcPRemotingServer.dll";
+var cachedUserUgiiUserDir;
+function decodeProcessOutput(raw) {
+  if (raw == null)
+    return "";
+  if (typeof raw === "string")
+    return raw;
+  if (raw.length === 0)
+    return "";
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    try {
+      return new TextDecoder("gb18030").decode(raw);
+    } catch {
+      return raw.toString("utf8");
+    }
+  }
+}
+function formatPowerShellError(raw) {
+  const normalized = raw.replace(/\r\n/g, "\n").trim();
+  if (!normalized)
+    return "";
+  const kept = [];
+  for (const line of normalized.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (kept.length > 0)
+        break;
+      continue;
+    }
+    if (/^(?:所在位置|At)\s+.+:\d+/u.test(trimmed) || /^\+\s*(?:CategoryInfo|FullyQualifiedErrorId)\s*:/u.test(trimmed) || /^\+\s*~+$/u.test(trimmed)) {
+      break;
+    }
+    kept.push(trimmed);
+  }
+  const joined = kept.join(" ").trim();
+  return joined || normalized.split("\n")[0]?.trim() || normalized;
+}
+function normalizeWinPath(p) {
+  return resolve(p).replace(/[\\/]+$/, "").toLowerCase();
+}
+function sameFsPath(a, b) {
+  return normalizeWinPath(a) === normalizeWinPath(b);
+}
+function fileSha256(filePath) {
+  try {
+    return createHash2("sha256").update(readFileSync2(filePath)).digest("hex");
+  } catch {
+    return null;
+  }
+}
+function isDedicatedNxUserDir(dir) {
+  if (!dir || !existsSync2(dir))
+    return false;
+  const resolved = resolve(dir);
+  if (basename(resolved).toLowerCase() !== "nx_user")
+    return false;
+  const files = [];
+  const stack = [
+    { abs: resolved, rel: "", depth: 0 }
+  ];
+  while (stack.length > 0) {
+    const cur = stack.pop();
+    if (cur.depth > 4)
+      return false;
+    let entries;
+    try {
+      entries = readdirSync(cur.abs, { withFileTypes: true });
+    } catch {
+      return false;
+    }
+    for (const entry of entries) {
+      const rel = cur.rel ? `${cur.rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        stack.push({ abs: join2(cur.abs, entry.name), rel, depth: cur.depth + 1 });
+      } else {
+        files.push(rel.toLowerCase());
+        if (files.length > 4)
+          return false;
+      }
+    }
+  }
+  return files.every((f) => f === `startup/${NX_BRIDGE_DLL_NAME.toLowerCase()}`);
+}
+function copyDllSafely(srcDll, dstDll) {
+  mkdirSync2(dirname2(dstDll), { recursive: true });
+  if (existsSync2(dstDll)) {
+    const srcHash = fileSha256(srcDll);
+    const dstHash = fileSha256(dstDll);
+    if (srcHash && dstHash && srcHash === dstHash) {
+      return { ok: true, skippedIdentical: true };
+    }
+  }
+  try {
+    cpSync(srcDll, dstDll, { force: true });
+    return { ok: true, skippedIdentical: false };
+  } catch (err2) {
+    const code = err2?.code;
+    const msg = err2 instanceof Error ? err2.message : String(err2);
+    const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || code === "EIO" || /EBUSY|EPERM|EACCES|EIO|being used by another process|denied|占用/i.test(msg);
+    return { ok: false, locked, error: msg };
+  }
+}
+async function execPowerShellBuffer(args, options) {
+  try {
+    const res = await execFileAsync(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args], {
+      cwd: options.cwd,
+      timeout: options.timeout,
+      windowsHide: true,
+      encoding: "buffer",
+      ...options.env ? { env: options.env } : {}
+    });
+    return {
+      stdout: decodeProcessOutput(res.stdout),
+      stderr: decodeProcessOutput(res.stderr)
+    };
+  } catch (err2) {
+    const stdoutBuf = Reflect.get(Object(err2), "stdout");
+    const stderrBuf = Reflect.get(Object(err2), "stderr");
+    const stderr = formatPowerShellError(decodeProcessOutput(stderrBuf));
+    const stdout = formatPowerShellError(decodeProcessOutput(stdoutBuf));
+    const fallback = err2 instanceof Error ? formatPowerShellError(err2.message) : String(err2);
+    throw new Error(stderr || stdout || fallback);
+  }
+}
+async function readWindowsUserUgiiUserDir() {
+  const { stdout } = await execPowerShellBuffer(["-Command", '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $v = [Environment]::GetEnvironmentVariable("UGII_USER_DIR", "User"); if ($v) { [Console]::Write($v) }'], { timeout: 15e3 });
+  const trimmed = stdout.trim();
+  return trimmed || void 0;
+}
+async function writeWindowsUserUgiiUserDir(value2) {
+  const escaped = value2 === null ? "$null" : `'${value2.replace(/'/g, "''")}'`;
+  await execPowerShellBuffer(["-Command", `[Environment]::SetEnvironmentVariable('UGII_USER_DIR', ${escaped}, 'User')`], { timeout: 15e3 });
+}
+function inferNxRoot(discoveredExecutable, env = process.env) {
+  if (discoveredExecutable) {
+    const parent = dirname2(discoveredExecutable);
+    if (/[\\/](?:NXBIN|UGII)$/i.test(parent))
+      return dirname2(parent);
+    return parent;
+  }
+  const fromEnv = env.UGII_BASE_DIR?.trim();
+  return fromEnv || void 0;
+}
+async function installNxPlugin(ctx) {
+  const platform2 = ctx.platform ?? process.platform;
+  if (platform2 !== "win32") {
+    return {
+      ok: false,
+      id: "nx",
+      installedPaths: [],
+      restartRequired: false,
+      message: "Siemens NX \u81EA\u52A8\u542F\u52A8\u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
+    };
+  }
+  const buildScript = join2(ctx.sourceDir, "dotnet_bridge", "build_bridge.ps1");
+  const installScript = join2(ctx.sourceDir, "install_nx_autostart.ps1");
+  const hasBuildPath = Boolean(ctx.nxHooks?.buildBridge || existsSync2(buildScript));
+  if (!hasBuildPath && !existsSync2(installScript)) {
+    return {
+      ok: false,
+      id: "nx",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u672A\u5728 Siemens NX MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230\u6865\u63A5\u6784\u5EFA\u6216\u5B89\u88C5\u811A\u672C\uFF1A${buildScript}`
+    };
+  }
+  const nxRoot = inferNxRoot(ctx.discoveredExecutable, ctx.env ?? process.env);
+  if (!nxRoot) {
+    return {
+      ok: false,
+      id: "nx",
+      installedPaths: [],
+      restartRequired: false,
+      message: "\u672A\u68C0\u6D4B\u5230 Siemens NX \u5B89\u88C5\u76EE\u5F55\uFF08UGII_BASE_DIR\uFF09\uFF0C\u8BF7\u786E\u8BA4\u5DF2\u5B89\u88C5 NX \u540E\u91CD\u8BD5\u3002"
+    };
+  }
+  try {
+    if (!hasBuildPath) {
+      await execPowerShellBuffer(["-File", installScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      const dllPath = join2(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME);
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: existsSync2(dllPath) ? [dllPath] : [join2(ctx.sourceDir, "nx_user", "startup")],
+        restartRequired: true,
+        message: "\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08UGII_USER_DIR -> nx_user\uFF09\u3002\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00 NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002"
+      };
+    }
+    let skippedOptionalSimRuntime = false;
+    if (ctx.nxHooks?.buildBridge) {
+      await ctx.nxHooks.buildBridge(nxRoot);
+    } else {
+      const nxBinManagedDir = join2(nxRoot, "NXBIN", "managed");
+      const ugiiManagedDir = join2(nxRoot, "UGII", "managed");
+      const activeManagedDir = existsSync2(join2(nxBinManagedDir, "NXOpen.dll")) ? nxBinManagedDir : existsSync2(join2(ugiiManagedDir, "NXOpen.dll")) ? ugiiManagedDir : void 0;
+      const compileCoreNxBridge = async (managedDir) => {
+        const bridgeDir = join2(ctx.sourceDir, "dotnet_bridge");
+        const binDir = join2(bridgeDir, "bin");
+        mkdirSync2(binDir, { recursive: true });
+        const coreCompileScript = [
+          '$ErrorActionPreference = "Stop"',
+          '$csc = "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"',
+          'if (-not (Test-Path -LiteralPath $csc)) { throw "64-bit .NET Framework compiler not found: $csc" }',
+          `$managed = '${managedDir.replace(/'/g, "''")}'`,
+          `$bridge = '${bridgeDir.replace(/'/g, "''")}'`,
+          `$bin = '${binDir.replace(/'/g, "''")}'`,
+          '& $csc /nologo /target:library /platform:x64 /optimize+ "/out:$bin\\NXMcPRemotingServer.dll" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemotingServer.cs")',
+          'if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXMcPRemotingServer.dll" }',
+          'if (Test-Path -LiteralPath (Join-Path $bridge "NXRemoteClient.cs")) {',
+          '  & $csc /nologo /target:exe /platform:x64 /optimize+ "/out:$bin\\NXRemoteClient.exe" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemoteClient.cs")',
+          '  if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXRemoteClient.exe" }',
+          "}"
+        ].join("; ");
+        await execPowerShellBuffer(["-Command", coreCompileScript], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+      };
+      if (activeManagedDir && activeManagedDir === ugiiManagedDir) {
+        await compileCoreNxBridge(ugiiManagedDir);
+      } else {
+        try {
+          await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
+        } catch (buildErr) {
+          const msg = buildErr instanceof Error ? buildErr.message : String(buildErr);
+          if (activeManagedDir && /NXMcPSimulationRuntimeV3/iu.test(msg)) {
+            skippedOptionalSimRuntime = true;
+            await compileCoreNxBridge(activeManagedDir);
+          } else {
+            throw buildErr;
+          }
+        }
+      }
+    }
+    const builtDll = join2(ctx.sourceDir, "dotnet_bridge", "bin", NX_BRIDGE_DLL_NAME);
+    if (!existsSync2(builtDll)) {
+      return {
+        ok: false,
+        id: "nx",
+        installedPaths: [],
+        restartRequired: false,
+        message: `Siemens NX \u6865\u63A5\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u627E\u5230\u8F93\u51FA\u6587\u4EF6\uFF1A${builtDll}`
+      };
+    }
+    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
+    const existing = existingRaw?.trim() || void 0;
+    const wantedRoot = resolve(ctx.sourceDir, "nx_user");
+    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
+    const isTestInjected = Boolean(ctx.nxHooks);
+    const shouldUseManagedRoot = !existing || sameFsPath(existing, wantedRoot) || !existsSync2(existing) || isDedicatedNxUserDir(existing);
+    if (shouldUseManagedRoot) {
+      const targetDll = join2(wantedRoot, "startup", NX_BRIDGE_DLL_NAME);
+      const copyRes2 = copyDllSafely(builtDll, targetDll);
+      if (!copyRes2.ok) {
+        return {
+          ok: false,
+          id: "nx",
+          installedPaths: [],
+          restartRequired: false,
+          message: copyRes2.locked ? `Siemens NX \u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u518D\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u590D\u5236 Siemens NX \u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes2.error}`
+        };
+      }
+      const migratedFrom = existing && !sameFsPath(existing, wantedRoot) ? existing : void 0;
+      if (!existing || !sameFsPath(existing, wantedRoot)) {
+        await setUgiiUserDir(wantedRoot);
+      }
+      if (!isTestInjected) {
+        cachedUserUgiiUserDir = wantedRoot;
+        process.env.UGII_USER_DIR = wantedRoot;
+      }
+      const simNote = skippedOptionalSimRuntime ? "\uFF08NX 12 \u517C\u5BB9\u6A21\u5F0F\uFF1A\u5DF2\u8DF3\u8FC7\u65B0\u7248\u53EF\u9009\u4EFF\u771F\u6269\u5C55\uFF0C\u6838\u5FC3\u5EFA\u6A21\u4E0E\u6865\u63A5\u5B8C\u6574\u53EF\u7528\uFF09" : "";
+      const message = migratedFrom ? `\u5DF2\u5C06 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5\u4ECE\u65E7\u8DEF\u5F84\uFF08${migratedFrom}\uFF09\u5E73\u6ED1\u8FC1\u79FB\u81F3 ${targetDll} \u5E76\u66F4\u65B0 UGII_USER_DIR\u3002\u4E0B\u6B21\u91CD\u542F NX \u5C06\u81EA\u52A8\u52A0\u8F7D\u65B0\u7248\u6865\u63A5\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u5F53\u524D\u4F1A\u8BDD\u65E0\u9700\u4E2D\u65AD\u3002${simNote}` : copyRes2.skippedIdentical ? `Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\uFF08${targetDll}\uFF09\uFF0C\u7AEF\u53E3 48161 \u53EF\u76F4\u63A5\u4F7F\u7528\u3002${simNote}` : `\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002${simNote}`;
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: [targetDll],
+        restartRequired: !copyRes2.skippedIdentical || Boolean(migratedFrom),
+        message
+      };
+    }
+    const customRoot = resolve(existing);
+    const customDll = join2(customRoot, "startup", NX_BRIDGE_DLL_NAME);
+    const copyRes = copyDllSafely(builtDll, customDll);
+    if (!copyRes.ok) {
+      return {
+        ok: false,
+        id: "nx",
+        installedPaths: existsSync2(customDll) ? [customDll] : [],
+        restartRequired: false,
+        message: copyRes.locked ? `\u68C0\u6D4B\u5230\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u4E2D\u7684\u6865\u63A5 DLL \u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u91CD\u65B0\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u5411\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u5199\u5165\u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes.error}`
+      };
+    }
+    if (!isTestInjected) {
+      cachedUserUgiiUserDir = customRoot;
+      process.env.UGII_USER_DIR = customRoot;
+    }
+    return {
+      ok: true,
+      id: "nx",
+      installedPaths: [customDll],
+      restartRequired: !copyRes.skippedIdentical,
+      message: copyRes.skippedIdentical ? `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5176 startup \u76EE\u5F55\u4E2D\u7684\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\u3002` : `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5E76\u5C06\u6865\u63A5 DLL \u65E0\u635F\u90E8\u7F72\u81F3 ${customDll}\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\u3002`
+    };
+  } catch (err2) {
+    const detail = formatPowerShellError(err2 instanceof Error ? err2.message : String(err2));
+    return {
+      ok: false,
+      id: "nx",
+      installedPaths: [],
+      restartRequired: false,
+      message: `Siemens NX \u81EA\u542F\u52A8\u63D2\u4EF6\u5B89\u88C5\u672A\u5B8C\u6210\uFF1A${detail}`
+    };
+  }
+}
+async function uninstallNxPlugin(ctx) {
+  if ((ctx.platform ?? process.platform) !== "win32" || !ctx.sourceDir) {
+    return { ok: true, id: "nx", installedPaths: [], restartRequired: false, message: "\u65E0\u9700\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u3002" };
+  }
+  try {
+    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
+    const existing = existingRaw?.trim() || void 0;
+    const expectedRoot = resolve(ctx.sourceDir, "nx_user");
+    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
+    const isTestInjected = Boolean(ctx.nxHooks);
+    const removed = [];
+    const localDll = join2(expectedRoot, "startup", NX_BRIDGE_DLL_NAME);
+    if (existsSync2(localDll)) {
+      try {
+        rmSync(localDll, { force: true });
+        removed.push(localDll);
+      } catch {
+      }
+    }
+    if (!existing) {
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: removed.length > 0,
+        message: removed.length > 0 ? "\u5DF2\u79FB\u9664\u672C\u5730 Siemens NX \u6865\u63A5 DLL\u3002" : "\u672A\u53D1\u73B0\u5DF2\u914D\u7F6E\u7684 Siemens NX \u81EA\u542F\u52A8\u9879\u3002"
+      };
+    }
+    if (sameFsPath(existing, expectedRoot)) {
+      await setUgiiUserDir(null);
+      if (!isTestInjected) {
+        cachedUserUgiiUserDir = null;
+        delete process.env.UGII_USER_DIR;
+      }
+      removed.push(expectedRoot);
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: true,
+        message: "\u5DF2\u5B89\u5168\u79FB\u9664\u7528\u6237\u73AF\u5883\u53D8\u91CF\u4E2D\u7684 Siemens NX MCP \u81EA\u542F\u52A8\u9879\uFF08UGII_USER_DIR\uFF09\u3002"
+      };
+    }
+    const customDll = join2(resolve(existing), "startup", NX_BRIDGE_DLL_NAME);
+    if (existsSync2(customDll)) {
+      try {
+        rmSync(customDll, { force: true });
+        removed.push(customDll);
+      } catch {
+      }
+      return {
+        ok: true,
+        id: "nx",
+        installedPaths: removed,
+        restartRequired: true,
+        message: `\u5DF2\u4ECE\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\u79FB\u9664\u6865\u63A5 DLL\uFF08${customDll}\uFF09\uFF0C\u5E76\u4FDD\u7559\u539F\u6709 UGII_USER_DIR \u914D\u7F6E\u4E0D\u53D8\u3002`
+      };
+    }
+    return {
+      ok: true,
+      id: "nx",
+      installedPaths: removed,
+      restartRequired: removed.length > 0,
+      message: `UGII_USER_DIR \u5F53\u524D\u6307\u5411\u5176\u4ED6\u76EE\u5F55\uFF08${existing}\uFF09\uFF0C\u672A\u4FEE\u6539\u539F\u6709\u914D\u7F6E\u3002`
+    };
+  } catch (err2) {
+    return {
+      ok: false,
+      id: "nx",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${formatPowerShellError(err2 instanceof Error ? err2.message : String(err2))}`
+    };
+  }
+}
+function inspectNxPlugin(ctx) {
+  const candidates = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushCandidate = (dllPath) => {
+    if (!dllPath)
+      return;
+    const key = normalizeWinPath(dllPath);
+    if (seen.has(key))
+      return;
+    seen.add(key);
+    candidates.push(dllPath);
+  };
+  if (ctx.sourceDir) {
+    pushCandidate(join2(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME));
+  }
+  const activeUgiiUserDir = ctx.env ? ctx.env.UGII_USER_DIR?.trim() : cachedUserUgiiUserDir === null ? void 0 : cachedUserUgiiUserDir ?? process.env.UGII_USER_DIR?.trim();
+  if (activeUgiiUserDir) {
+    pushCandidate(join2(activeUgiiUserDir, "startup", NX_BRIDGE_DLL_NAME));
+  }
+  const installedPaths = candidates.filter(existsSync2);
+  const installed = installedPaths.length > 0;
+  return {
+    supported: true,
+    installed,
+    installedPaths,
+    detail: installed ? `\u5DF2\u90E8\u7F72 NX \u81EA\u542F\u52A8 DLL (${installedPaths[0]})` : "\u5C1A\u672A\u90E8\u7F72 Siemens NX \u81EA\u542F\u52A8 DLL"
+  };
+}
+var AUTOCAD_BUNDLE_NAME = "EngiAxisAutoCADMCP.bundle";
+function detectAutoCadNetCoreMajor(acadDir) {
+  for (const cfg of ["acad.runtimeconfig.json", "accoreconsole.runtimeconfig.json"]) {
+    const p = join2(acadDir, cfg);
+    if (!existsSync2(p))
+      continue;
+    try {
+      const text = readFileSync2(p, "utf8");
+      if (/"version"\s*:\s*"10\./iu.test(text) || /net10\.0/iu.test(text))
+        return "10";
+      if (/"version"\s*:\s*"8\./iu.test(text) || /net8\.0/iu.test(text))
+        return "8";
+      return "8";
+    } catch {
+    }
+  }
+  return null;
+}
+function resolveAutoCadBuildTarget(acadDir) {
+  const yearMatch = acadDir ? /(?:^|[^0-9])(20(?:19|2[0-7]))(?:[^0-9]|$)/u.exec(acadDir) : null;
+  const explicitYear = yearMatch?.[1];
+  if (!explicitYear && acadDir) {
+    const detectedNetCore = detectAutoCadNetCoreMajor(acadDir);
+    if (detectedNetCore === "10") {
+      return { year: "2027", tfm: "net10.0-windows", runtime: "10", seriesMin: "R25.0", seriesMax: "R26.0" };
+    }
+    if (detectedNetCore === "8") {
+      return { year: "2026", tfm: "net8.0-windows", runtime: "8", seriesMin: "R25.0", seriesMax: "R25.1" };
+    }
+  }
+  const year = explicitYear ?? "2024";
+  switch (year) {
+    case "2019":
+      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
+    case "2020":
+      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
+    case "2021":
+    case "2022":
+    case "2023":
+    case "2024":
+      return { year, tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
+    case "2025": {
+      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
+      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.0", seriesMax: "R25.0" };
+    }
+    case "2026": {
+      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
+      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.1", seriesMax: "R25.1" };
+    }
+    case "2027":
+      return { year, tfm: "net10.0-windows", runtime: "10", seriesMin: "R26.0", seriesMax: "R26.0" };
+    default:
+      return { year: "2024", tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
+  }
+}
+function resolveAutoCadBundleDir(ctx) {
+  return join2(resolveAppData(ctx), "Autodesk", "ApplicationPlugins", AUTOCAD_BUNDLE_NAME);
+}
+function renderAutoCadPackageContentsXml(target) {
+  return [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
+    '  <CompanyDetails Name="EngiAxis" />',
+    `  <Components Description="AutoCAD ${target.year} (${target.tfm}) Bridge">`,
+    `    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="${target.seriesMin}" SeriesMax="${target.seriesMax}" />`,
+    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
+    '      <Commands GroupName="CADAGENTHUB">',
+    '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
+    "      </Commands>",
+    "    </ComponentEntry>",
+    "  </Components>",
+    "</ApplicationPackage>",
+    ""
+  ].join("\n");
+}
+function resolveAutoCadInstallDir(discoveredExecutable, env = process.env) {
+  const candidates = [];
+  if (discoveredExecutable) {
+    const clean = discoveredExecutable.trim().replace(/^"+|"+$/g, "");
+    if (clean) {
+      candidates.push(clean);
+      candidates.push(dirname2(clean));
+    }
+  }
+  if (env.AUTOCAD_DIR?.trim()) {
+    const cleanEnv = env.AUTOCAD_DIR.trim().replace(/^"+|"+$/g, "");
+    if (cleanEnv) {
+      candidates.push(cleanEnv);
+      candidates.push(dirname2(cleanEnv));
+    }
+  }
+  for (const dir of candidates) {
+    if (existsSync2(join2(dir, "accoremgd.dll")) && existsSync2(join2(dir, "acmgd.dll")) && existsSync2(join2(dir, "acdbmgd.dll"))) {
+      return dir;
+    }
+  }
+  return void 0;
+}
+function autoCadDllNeedsRebuild(sourceDir, dllPath) {
+  if (!existsSync2(dllPath))
+    return true;
+  try {
+    const dllMtime = statSync(dllPath).mtimeMs;
+    for (const rel of ["plugin/Bridge.cs", "plugin/Drawing.cs", "plugin/WireJson.cs", "plugin/AutoCAD.Compatibility.props", "plugin/AutoCAD.Agent.csproj"]) {
+      const p = join2(sourceDir, ...rel.split("/"));
+      if (existsSync2(p) && statSync(p).mtimeMs > dllMtime)
+        return true;
+    }
+  } catch {
+    return true;
+  }
+  return false;
+}
+function findBuiltAutoCadDll(sourceDir, preferredTfm) {
+  const preferred = join2(sourceDir, "plugin", "bin", "Release", preferredTfm, "AutoCAD.Agent.dll");
+  if (existsSync2(preferred))
+    return preferred;
+  for (const tfm of ["net48", "net47", "net8.0-windows", "net10.0-windows"]) {
+    const cand = join2(sourceDir, "plugin", "bin", "Release", tfm, "AutoCAD.Agent.dll");
+    if (existsSync2(cand))
+      return cand;
+  }
+  return void 0;
+}
+function findPrebuiltAutoCadDll(sourceDir, target) {
+  const exact = join2(sourceDir, "plugin", "prebuilt", `${target.year}-${target.tfm}`, "AutoCAD.Agent.dll");
+  if (existsSync2(exact))
+    return exact;
+  const prebuiltRoot = join2(sourceDir, "plugin", "prebuilt");
+  if (existsSync2(prebuiltRoot)) {
+    const suffix = `-${target.tfm}`.toLowerCase();
+    let entries = [];
+    try {
+      entries = readdirSync(prebuiltRoot);
+    } catch {
+      entries = [];
+    }
+    const matching = entries.filter((name) => name.toLowerCase().endsWith(suffix)).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+    for (const dirName of matching) {
+      const cand = join2(prebuiltRoot, dirName, "AutoCAD.Agent.dll");
+      if (existsSync2(cand))
+        return cand;
+    }
+  }
+  return void 0;
+}
+function summarizeDotnetBuildError(err2) {
+  if (err2 && typeof err2 === "object") {
+    const e = err2;
+    if (e.code === "ENOENT")
+      return "\u672A\u68C0\u6D4B\u5230 dotnet SDK\uFF08\u672A\u5B89\u88C5 .NET SDK\uFF09";
+    const combined = `${decodeProcessOutput(e.stderr)}
+${decodeProcessOutput(e.stdout)}`;
+    const lines = combined.split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
+    const errorLine = lines.find((l) => /\berror\s+[A-Z]+\d+\b|No \.NET SDKs were found|The current \.NET SDK does not support/iu.test(l));
+    if (errorLine)
+      return errorLine.slice(0, 240);
+    if (lines.length > 0)
+      return lines[lines.length - 1].slice(0, 240);
+    if (typeof e.message === "string" && e.message.trim())
+      return e.message.split(/\r?\n/u)[0].slice(0, 240);
+  }
+  return String(err2).slice(0, 240);
+}
+async function installAutoCadPlugin(ctx) {
+  if ((ctx.platform ?? process.platform) !== "win32") {
+    return {
+      ok: false,
+      id: "autocad",
+      installedPaths: [],
+      restartRequired: false,
+      message: "AutoCAD .NET \u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
+    };
+  }
+  const csproj = join2(ctx.sourceDir, "plugin", "AutoCAD.Agent.csproj");
+  const acadDir = resolveAutoCadInstallDir(ctx.discoveredExecutable, ctx.env ?? process.env);
+  const target = resolveAutoCadBuildTarget(acadDir ?? ctx.discoveredExecutable);
+  const prebuiltDll = findPrebuiltAutoCadDll(ctx.sourceDir, target);
+  let builtDll = join2(ctx.sourceDir, "plugin", "bin", "Release", target.tfm, "AutoCAD.Agent.dll");
+  let usedPrebuilt = false;
+  if (prebuiltDll && acadDir) {
+    builtDll = prebuiltDll;
+    usedPrebuilt = true;
+  } else if (autoCadDllNeedsRebuild(ctx.sourceDir, builtDll)) {
+    if (existsSync2(csproj) && acadDir) {
+      const buildArgs = [
+        "build",
+        csproj,
+        "-c",
+        "Release",
+        `-p:AutoCADVersion=${target.year}`,
+        `-p:AutoCADDir=${acadDir}`,
+        ...target.runtime ? [`-p:AutoCADRuntime=${target.runtime}`] : []
+      ];
+      try {
+        await execFileAsync("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true, encoding: "buffer" });
+      } catch (err2) {
+        if (prebuiltDll) {
+          builtDll = prebuiltDll;
+          usedPrebuilt = true;
+        } else if (!existsSync2(builtDll)) {
+          return {
+            ok: false,
+            id: "autocad",
+            installedPaths: [],
+            restartRequired: false,
+            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${summarizeDotnetBuildError(err2)}`
+          };
+        }
+      }
+    } else if (!existsSync2(builtDll)) {
+      const fallback = prebuiltDll ?? findBuiltAutoCadDll(ctx.sourceDir, target.tfm);
+      if (fallback) {
+        builtDll = fallback;
+        usedPrebuilt = fallback === prebuiltDll;
+      } else {
+        return {
+          ok: false,
+          id: "autocad",
+          installedPaths: [],
+          restartRequired: false,
+          message: !existsSync2(csproj) ? "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002" : "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD 2019\u20132027 \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u90E8\u7F72\u3002"
+        };
+      }
+    }
+  }
+  if (!existsSync2(builtDll)) {
+    return {
+      ok: false,
+      id: "autocad",
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u672A\u627E\u5230\u53EF\u7528\u7684 AutoCAD.Agent.dll\uFF08\u76EE\u6807 ${target.year} / ${target.tfm}\uFF09\u3002`
+    };
+  }
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const contentsDir = join2(bundleDir, "Contents");
+  const dstDll = join2(contentsDir, "AutoCAD.Agent.dll");
+  const xmlPath = join2(bundleDir, "PackageContents.xml");
+  mkdirSync2(contentsDir, { recursive: true });
+  cpSync(builtDll, dstDll, { force: true });
+  writeFileSync2(xmlPath, renderAutoCadPackageContentsXml(target), "utf8");
+  const sourceTag = usedPrebuilt ? "\u514D SDK \u9884\u7F16\u8BD1" : "\u672C\u5730\u7F16\u8BD1";
+  return {
+    ok: true,
+    id: "autocad",
+    installedPaths: [bundleDir, dstDll, xmlPath],
+    restartRequired: true,
+    message: `\u5DF2\u4E3A AutoCAD ${target.year} (${target.tfm} \xB7 ${sourceTag}) \u90E8\u7F72 Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
+  };
+}
+function uninstallAutoCadPlugin(ctx) {
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const removed = [];
+  if (existsSync2(bundleDir)) {
+    rmSync(bundleDir, { recursive: true, force: true });
+    removed.push(bundleDir);
+  }
+  return {
+    ok: true,
+    id: "autocad",
+    installedPaths: removed,
+    restartRequired: removed.length > 0,
+    message: removed.length > 0 ? `\u5DF2\u79FB\u9664 AutoCAD Autoloader \u63D2\u4EF6\uFF08${bundleDir}\uFF09\u3002` : "\u672A\u68C0\u6D4B\u5230\u5DF2\u5B89\u88C5\u7684 AutoCAD \u63D2\u4EF6\u3002"
+  };
+}
+function inspectAutoCadPlugin(ctx) {
+  const bundleDir = resolveAutoCadBundleDir(ctx);
+  const bundleDll = join2(bundleDir, "Contents", "AutoCAD.Agent.dll");
+  const xmlPath = join2(bundleDir, "PackageContents.xml");
+  if (existsSync2(bundleDll) && existsSync2(xmlPath)) {
+    return {
+      supported: true,
+      installed: true,
+      installedPaths: [bundleDir, bundleDll, xmlPath],
+      detail: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6 (${bundleDll})`
+    };
+  }
+  const sourceBuiltDll = ctx.sourceDir ? findBuiltAutoCadDll(ctx.sourceDir, "net48") : void 0;
+  if (sourceBuiltDll) {
+    return {
+      supported: true,
+      installed: true,
+      installedPaths: [sourceBuiltDll],
+      detail: `\u5DF2\u7F16\u8BD1 AutoCAD.Agent.dll\uFF08\u53EF\u5728 AutoCAD \u4E2D NETLOAD\uFF1A${sourceBuiltDll}\uFF09`
+    };
+  }
+  return {
+    supported: true,
+    installed: false,
+    installedPaths: [],
+    detail: "\u5C1A\u672A\u90E8\u7F72 AutoCAD 2019\u20132027 .NET \u6865\u63A5\u63D2\u4EF6\uFF08\u652F\u6301\u6309\u7248\u672C\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C Autoloader\uFF09"
+  };
+}
+function inspectInAppPlugin(id, ctx = {}) {
+  switch (id) {
+    case "abaqus":
+      return inspectAbaqusPlugin(ctx);
+    case "ansys-workbench":
+      return inspectAnsysWorkbenchPlugin(ctx);
+    case "ads":
+      return inspectAdsPlugin(ctx);
+    case "nx":
+      return inspectNxPlugin(ctx);
+    case "autocad":
+      return inspectAutoCadPlugin(ctx);
+    default:
+      return { supported: false, installed: false, detail: "not-required", installedPaths: [] };
+  }
+}
+async function installInAppPlugin(id, ctx) {
+  try {
+    switch (id) {
+      case "abaqus":
+        return installAbaqusPlugin(ctx);
+      case "ansys-workbench":
+        return installAnsysWorkbenchPlugin(ctx);
+      case "ads":
+        return installAdsPlugin(ctx);
+      case "nx":
+        return await installNxPlugin(ctx);
+      case "autocad":
+        return await installAutoCadPlugin(ctx);
+      default:
+        return {
+          ok: false,
+          id,
+          installedPaths: [],
+          restartRequired: false,
+          message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u5355\u72EC\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
+        };
+    }
+  } catch (err2) {
+    return {
+      ok: false,
+      id,
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u81EA\u52A8\u90E8\u7F72\u8DF3\u8FC7\uFF08\u6743\u9650\u6216\u6587\u4EF6\u5360\u7528\u53D7\u9650\uFF0C\u4E0D\u5F71\u54CD MCP \u670D\u52A1\u63A5\u5165\uFF09\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
+    };
+  }
+}
+async function uninstallInAppPlugin(id, ctx = {}) {
+  try {
+    switch (id) {
+      case "abaqus":
+        return uninstallAbaqusPlugin(ctx);
+      case "ansys-workbench":
+        return uninstallAnsysWorkbenchPlugin(ctx);
+      case "ads":
+        return uninstallAdsPlugin(ctx);
+      case "nx":
+        return await uninstallNxPlugin(ctx);
+      case "autocad":
+        return uninstallAutoCadPlugin(ctx);
+      default:
+        return {
+          ok: true,
+          id,
+          installedPaths: [],
+          restartRequired: false,
+          message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u6E05\u7406\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
+        };
+    }
+  } catch (err2) {
+    return {
+      ok: false,
+      id,
+      installedPaths: [],
+      restartRequired: false,
+      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u6E05\u7406\u8DF3\u8FC7\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
+    };
+  }
+}
+
+// packages/core/dist/catalog.js
 var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
@@ -113,7 +2093,7 @@ var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
 var IA_CAXA_REPO = `https://github.com/${CAXA_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${CAXA_IA_PINNED_REVISION}/MCP`;
 function pathApiFor(filePath) {
-  return /^[a-zA-Z]:[\\/]|\\/.test(filePath) ? win32 : { dirname, join };
+  return /^[a-zA-Z]:[\\/]|\\/.test(filePath) ? win32 : { dirname: dirname3, join: join3 };
 }
 function tiaPortalRootFromExecutable(executable) {
   if (/Siemens\.Automation\.Portal\.exe$/iu.test(executable)) {
@@ -319,7 +2299,7 @@ var SOFTWARE_CATALOG = [
       NX_MCP_PORT: "48161",
       NX_MCP_ALLOW_EXECUTE: "1",
       NX_MCP_ENABLE_POSTPROCESS: "1",
-      NX_MCP_WORKSPACE: join(homeDir, "workspaces", "nx"),
+      NX_MCP_WORKSPACE: join3(homeDir, "workspaces", "nx"),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -439,7 +2419,7 @@ var SOFTWARE_CATALOG = [
       entryScript: "src/server.mjs"
     },
     buildEnv: ({ homeDir }) => ({
-      AUTOCAD_MCP_OUTPUT_DIR: join(homeDir, "workspaces", "autocad")
+      AUTOCAD_MCP_OUTPUT_DIR: join3(homeDir, "workspaces", "autocad")
     })
   },
   {
@@ -527,7 +2507,7 @@ var SOFTWARE_CATALOG = [
       ABAQUS_MCP_HOST: "127.0.0.1",
       ABAQUS_MCP_PORT: "48152",
       ABAQUS_MCP_TIMEOUT: "60",
-      ABAQUS_MCP_HOME: join(homeDir, "workspaces", "abaqus"),
+      ABAQUS_MCP_HOME: join3(homeDir, "workspaces", "abaqus"),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -558,14 +2538,17 @@ var SOFTWARE_CATALOG = [
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: ({ homeDir, discoveredExecutable }) => ({
-      ...executableEnv("ANSYS_ROOT", discoveredExecutable, ansysRootFromExecutable),
-      WORKBENCH_MCP_ROOT: join(homeDir, "workspaces", "ansys-workbench"),
-      WORKBENCH_MCP_QUEUE_ROOT: join(homeDir, "workspaces", "ansys-workbench", "queue"),
-      WORKBENCH_MCP_HOST: "127.0.0.1",
-      WORKBENCH_MCP_PORT: "9885",
-      PYTHONUNBUFFERED: "1"
-    })
+    buildEnv: ({ homeDir, discoveredExecutable }) => {
+      const wbPaths = resolveAnsysWorkbenchPaths(homeDir);
+      return {
+        ...executableEnv("ANSYS_ROOT", discoveredExecutable, ansysRootFromExecutable),
+        WORKBENCH_MCP_ROOT: wbPaths.root,
+        WORKBENCH_MCP_QUEUE_ROOT: wbPaths.queueRoot,
+        WORKBENCH_MCP_HOST: "127.0.0.1",
+        WORKBENCH_MCP_PORT: "9885",
+        PYTHONUNBUFFERED: "1"
+      };
+    }
   },
   {
     id: "ansys-fluent",
@@ -641,7 +2624,7 @@ var SOFTWARE_CATALOG = [
       ...executableEnv("ICEM_EXECUTABLE", discoveredExecutable),
       ...executableEnv("ICEM_ROOT", discoveredExecutable, icemRootFromExecutable),
       ...executableEnv("ANSYS_ROOT", discoveredExecutable, ansysRootFromExecutable),
-      ICEM_MCP_WORKSPACE: join(homeDir, "workspaces", "ansys-icem"),
+      ICEM_MCP_WORKSPACE: join3(homeDir, "workspaces", "ansys-icem"),
       PYTHONUTF8: "1",
       PYTHONUNBUFFERED: "1"
     })
@@ -800,7 +2783,7 @@ var SOFTWARE_CATALOG = [
     },
     buildEnv: ({ homeDir, discoveredExecutable }) => ({
       ...executableEnv("HYPERWORKS_HOME", discoveredExecutable, hyperworksRootFromExecutable),
-      HYPERWORKS_MCP_WORKSPACE: join(homeDir, "workspaces", "hyperworks"),
+      HYPERWORKS_MCP_WORKSPACE: join3(homeDir, "workspaces", "hyperworks"),
       PYTHONUTF8: "1",
       PYTHONUNBUFFERED: "1"
     })
@@ -972,8 +2955,8 @@ var SOFTWARE_CATALOG = [
       pythonPathSubdir: "src"
     },
     buildEnv: ({ homeDir, discoveredExecutable }) => ({
-      EASYEDA_MCP_WORKSPACE: join(homeDir, "workspaces", "easyeda-pro"),
-      EASYEDA_MCP_ARTIFACT_ROOT: join(homeDir, "workspaces", "easyeda-pro", "artifacts"),
+      EASYEDA_MCP_WORKSPACE: join3(homeDir, "workspaces", "easyeda-pro"),
+      EASYEDA_MCP_ARTIFACT_ROOT: join3(homeDir, "workspaces", "easyeda-pro", "artifacts"),
       EASYEDA_MCP_MODE: "autonomous",
       EASYEDA_MCP_TRANSPORT: "auto",
       EASYEDA_MCP_NATIVE_MCP: "1",
@@ -1019,7 +3002,7 @@ var SOFTWARE_CATALOG = [
       pythonPathSubdir: "src"
     },
     buildEnv: ({ homeDir, discoveredExecutable }) => ({
-      KICAD_MCP_WORKSPACE: join(homeDir, "workspaces", "kicad"),
+      KICAD_MCP_WORKSPACE: join3(homeDir, "workspaces", "kicad"),
       ...executableEnv("KICAD_MCP_CLI", discoveredExecutable, kicadCliFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
@@ -1278,7 +3261,7 @@ var SOFTWARE_CATALOG = [
     buildEnv: ({ homeDir, discoveredExecutable }) => {
       const caxaRoot = discoveredExecutable ? caxaRootFromExecutable(discoveredExecutable) : void 0;
       return {
-        CAXA_MCP_WORKSPACE: join(homeDir, "workspaces", "caxa-cad-2d"),
+        CAXA_MCP_WORKSPACE: join3(homeDir, "workspaces", "caxa-cad-2d"),
         ...caxaRoot ? { CAXA_INSTALL_ROOT: caxaRoot } : {},
         PYTHONUNBUFFERED: "1",
         PYTHONUTF8: "1"
@@ -1347,8 +3330,8 @@ function resolveAdapterHostServerNames(id) {
 }
 
 // packages/core/dist/case-space.js
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
-import { dirname as dirname2, join as join2, resolve } from "node:path";
+import { copyFileSync, existsSync as existsSync3, mkdirSync as mkdirSync3, statSync as statSync2 } from "node:fs";
+import { dirname as dirname4, join as join4, resolve as resolve2 } from "node:path";
 import { fileURLToPath } from "node:url";
 var CASE_CATALOG = [
   {
@@ -2406,16 +4389,16 @@ function collectCandidatePluginRoots(pluginRoot) {
   const push = (dir) => {
     if (!dir)
       return;
-    const normalized = resolve(dir);
+    const normalized = resolve2(dir);
     if (!roots.includes(normalized))
       roots.push(normalized);
   };
   push(pluginRoot);
   try {
-    const here = dirname2(fileURLToPath(import.meta.url));
-    push(resolve(here, ".."));
-    push(resolve(here, "..", ".."));
-    push(resolve(here, "..", "..", ".."));
+    const here = dirname4(fileURLToPath(import.meta.url));
+    push(resolve2(here, ".."));
+    push(resolve2(here, "..", ".."));
+    push(resolve2(here, "..", "..", ".."));
   } catch {
   }
   return roots;
@@ -2423,20 +4406,20 @@ function collectCandidatePluginRoots(pluginRoot) {
 function findBundledCaseAssetSource(relPath, pluginRoot) {
   const parts = relPath.split("/").filter(Boolean);
   for (const root of collectCandidatePluginRoots(pluginRoot)) {
-    const candidate = join2(root, "assets", "case-files", ...parts);
-    if (existsSync(candidate))
+    const candidate = join4(root, "assets", "case-files", ...parts);
+    if (existsSync3(candidate))
       return candidate;
   }
   return void 0;
 }
 function findBundledSkillDir(skillName, pluginRoot) {
   for (const root of collectCandidatePluginRoots(pluginRoot)) {
-    const installedCandidate = join2(root, "skills", skillName, "SKILL.md");
-    if (existsSync(installedCandidate))
-      return dirname2(installedCandidate);
-    const devCandidate = join2(root, "assets", "skills", skillName, "SKILL.md");
-    if (existsSync(devCandidate))
-      return dirname2(devCandidate);
+    const installedCandidate = join4(root, "skills", skillName, "SKILL.md");
+    if (existsSync3(installedCandidate))
+      return dirname4(installedCandidate);
+    const devCandidate = join4(root, "assets", "skills", skillName, "SKILL.md");
+    if (existsSync3(devCandidate))
+      return dirname4(devCandidate);
   }
   return void 0;
 }
@@ -2468,14 +4451,14 @@ function resolveCaseAssets(item, runtimeCtx) {
       };
     }
     if (runtimeCtx?.homeDir) {
-      const targetPath = join2(runtimeCtx.homeDir, "cases", item.id, spec.fileName);
+      const targetPath = join4(runtimeCtx.homeDir, "cases", item.id, spec.fileName);
       try {
-        let shouldCopy = !existsSync(targetPath);
+        let shouldCopy = !existsSync3(targetPath);
         if (!shouldCopy) {
-          shouldCopy = statSync(targetPath).size !== statSync(sourcePath).size;
+          shouldCopy = statSync2(targetPath).size !== statSync2(sourcePath).size;
         }
         if (shouldCopy) {
-          mkdirSync(dirname2(targetPath), { recursive: true });
+          mkdirSync3(dirname4(targetPath), { recursive: true });
           copyFileSync(sourcePath, targetPath);
         }
         return {
@@ -2565,629 +4548,12 @@ function projectCasesForLicense(edition, licensed, runtimeCtx) {
 }
 
 // packages/core/dist/detect.js
-import { execFile } from "node:child_process";
-import { existsSync as existsSync3, readdirSync, statSync as statSync2 } from "node:fs";
+import { execFile as execFile2 } from "node:child_process";
+import { existsSync as existsSync4, readdirSync as readdirSync2, statSync as statSync3 } from "node:fs";
 import { createConnection } from "node:net";
 import { join as nativeJoin, win32 as nativeWin32 } from "node:path";
-import { promisify } from "node:util";
-
-// packages/core/dist/license.js
-import { execFileSync } from "node:child_process";
-import { createHash, generateKeyPairSync, sign, verify } from "node:crypto";
-import { existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync, writeFileSync } from "node:fs";
-import { cpus, hostname, networkInterfaces, platform, arch } from "node:os";
-import { dirname as dirname3, join as join3, win32 as win32Path } from "node:path";
-var LICENSE_PREFIX = "EA1";
-var VIRTUAL_NIC_NAME_PATTERN = /(?:vethernet|wsl|hyper-v|vmware|vmnet|virtualbox|vbox|docker|tailscale|wireguard|zerotier|hamachi|radmin|clash|flclash|mihomo|nekobox|nekoray|sing-box|v2ray|shadowsocks|proxifier|surge|wintun|openvpn|softether|sangfor|easyconnect|todesk|sunlogin|oray|easytier|parsec|rustdesk|teamviewer|anydesk|nordlynx|mullvad|proton|cloudflare\s*warp|\bwarp\b|globalprotect|pangp|fortinet|forticlient|anyconnect|pulse\s*secure|juniper|\buu\b|uu[-_\s]?(?:remote|game|booster|accel|vpn|tun)|netease\s*uu|uu远程|向日葵|深信服|蓝牙|虚拟|环回|本地连接\*|local area connection\*|wi-?fi direct|wan miniport|ndiswan|teredo|isatap|6to4|ip-https|tun\d*|tap\d*|utun|bluetooth|npcap|loopback|virtual|^meta$|^br-|^veth|^wg\d*)/i;
-var VIRTUAL_MAC_PREFIXES = [
-  "00:15:5d:",
-  // Microsoft Hyper-V / WSL2 (regenerated randomly on reboot!)
-  "00:50:56:",
-  // VMware
-  "00:0c:29:",
-  // VMware
-  "00:05:69:",
-  // VMware
-  "08:00:27:",
-  // VirtualBox
-  "0a:00:27:",
-  // VirtualBox
-  "02:42:",
-  // Docker bridge
-  "52:54:00:",
-  // QEMU / KVM
-  "00:1c:42:",
-  // Parallels
-  "00:03:ff:",
-  // Microsoft Virtual PC
-  "00:ff:",
-  // TAP-Windows / OpenVPN virtual adapter
-  "00:16:3e:"
-  // Xen virtual NIC
-];
-function isVirtualNetworkInterface(interfaceName, mac) {
-  const normalizedMac = mac.trim().toLowerCase();
-  if (!normalizedMac || normalizedMac === "00:00:00:00:00:00")
-    return true;
-  if (VIRTUAL_NIC_NAME_PATTERN.test(interfaceName))
-    return true;
-  if (VIRTUAL_MAC_PREFIXES.some((prefix) => normalizedMac.startsWith(prefix)))
-    return true;
-  const firstOctet = Number.parseInt(normalizedMac.slice(0, 2), 16);
-  if (Number.isFinite(firstOctet) && (firstOctet & 3) !== 0)
-    return true;
-  return false;
-}
-var FALLBACK_OS_ID_CACHE_TTL_MS = 6e4;
-var GUID_PATTERN = /\{?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\}?/i;
-var UNEXPANDED_ENV_TEMPLATE_PATTERN = /^\$\{[^}]+\}$/;
-var cachedOsMachineId;
-var cachedAllWindowsGuids;
-function resolveWindowsSystemRoots(env = process.env) {
-  const rawRoots = [
-    env.SystemRoot,
-    env.SYSTEMROOT,
-    env.WINDIR,
-    env.windir,
-    "C:\\Windows"
-  ];
-  const unique = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const raw of rawRoots) {
-    const trimmed = raw?.trim().replace(/[\\/]+$/, "");
-    if (!trimmed)
-      continue;
-    const key = trimmed.toLowerCase();
-    if (seen.has(key))
-      continue;
-    seen.add(key);
-    unique.push(trimmed);
-  }
-  return unique;
-}
-function buildWindowsSystemChildEnv(env, resolvedExePath) {
-  const roots = resolveWindowsSystemRoots(env);
-  const exeMatch = /^([a-z]:[\\/][^\\/]+)/i.exec(resolvedExePath);
-  const effectiveRoot = exeMatch?.[1] ?? roots[0] ?? "C:\\Windows";
-  return {
-    ...env,
-    SystemRoot: env.SystemRoot?.trim() || env.SYSTEMROOT?.trim() || effectiveRoot,
-    WINDIR: env.WINDIR?.trim() || env.windir?.trim() || effectiveRoot
-  };
-}
-function resolveWindowsRegExe(deps = {}) {
-  const env = deps.env ?? process.env;
-  const archName = deps.processArch ?? process.arch;
-  const checkExists = deps.existsSync ?? existsSync2;
-  const roots = resolveWindowsSystemRoots(env);
-  if (archName === "ia32") {
-    for (const root of roots) {
-      const sysnative = win32Path.join(root, "Sysnative", "reg.exe");
-      if (checkExists(sysnative))
-        return sysnative;
-    }
-  }
-  for (const root of roots) {
-    const candidate = win32Path.join(root, "System32", "reg.exe");
-    if (checkExists(candidate))
-      return candidate;
-  }
-  return "reg.exe";
-}
-function resolveWindowsPowerShellExe(deps = {}) {
-  const env = deps.env ?? process.env;
-  const archName = deps.processArch ?? process.arch;
-  const checkExists = deps.existsSync ?? existsSync2;
-  const roots = resolveWindowsSystemRoots(env);
-  if (archName === "ia32") {
-    for (const root of roots) {
-      const sysnative = win32Path.join(root, "Sysnative", "WindowsPowerShell", "v1.0", "powershell.exe");
-      if (checkExists(sysnative))
-        return sysnative;
-    }
-  }
-  for (const root of roots) {
-    const candidate = win32Path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-    if (checkExists(candidate))
-      return candidate;
-  }
-  return "powershell.exe";
-}
-function extractValidatedWindowsGuid(raw, allowLooseRegHex = false) {
-  if (!raw)
-    return null;
-  const trimmed = raw.trim();
-  if (!trimmed)
-    return null;
-  const uuidMatch = GUID_PATTERN.exec(trimmed);
-  if (uuidMatch?.[1]) {
-    return uuidMatch[1].toLowerCase();
-  }
-  if (allowLooseRegHex) {
-    const clean = trimmed.replace(/^\{|\}$/g, "").toLowerCase();
-    if (/^[0-9a-f-]{16,64}$/.test(clean)) {
-      return clean;
-    }
-  }
-  return null;
-}
-function runExecFileUtf8(deps, file, args, timeout, childEnv) {
-  if (deps.execFileSync) {
-    return deps.execFileSync(file, args, {
-      encoding: "utf8",
-      timeout,
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "ignore"],
-      env: childEnv
-    });
-  }
-  return execFileSync(file, [...args], {
-    encoding: "utf8",
-    timeout,
-    windowsHide: true,
-    stdio: ["ignore", "pipe", "ignore"],
-    env: childEnv
-  });
-}
-function readWindowsMachineGuidsInternal(collectAll = false, deps = {}) {
-  const useCache = !deps.env && !deps.processArch && !deps.existsSync && !deps.execFileSync;
-  if (useCache && collectAll && cachedAllWindowsGuids && cachedAllWindowsGuids.length > 0) {
-    return { ids: [...cachedAllWindowsGuids], hasPrimaryMachineGuid: true };
-  }
-  const env = deps.env ?? process.env;
-  const found = [];
-  const addUnique = (val, allowLooseRegHex = false) => {
-    const clean = extractValidatedWindowsGuid(val, allowLooseRegHex);
-    if (!clean)
-      return false;
-    const id = `win-guid:${clean}`;
-    if (!found.includes(id))
-      found.push(id);
-    return true;
-  };
-  const regExe = resolveWindowsRegExe(deps);
-  const regEnv = buildWindowsSystemChildEnv(env, regExe);
-  const queryRegValue = (keyPath, valueName, extraArgs) => {
-    try {
-      const out = runExecFileUtf8(deps, regExe, ["query", keyPath, "/v", valueName, ...extraArgs], 5e3, regEnv);
-      const match = new RegExp(`${valueName}\\s+REG_\\w+\\s+([^\\r\\n]+)`, "i").exec(out);
-      return addUnique(match?.[1], true);
-    } catch {
-      return false;
-    }
-  };
-  const machineGuidKey = "HKLM\\SOFTWARE\\Microsoft\\Cryptography";
-  let gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", ["/reg:64"]);
-  if (!gotPrimaryMachineGuid) {
-    gotPrimaryMachineGuid = queryRegValue(machineGuidKey, "MachineGuid", []);
-  }
-  if (gotPrimaryMachineGuid && !collectAll) {
-    return { ids: found, hasPrimaryMachineGuid: true };
-  }
-  if (!gotPrimaryMachineGuid) {
-    try {
-      const psExe = resolveWindowsPowerShellExe(deps);
-      const psEnv = buildWindowsSystemChildEnv(env, psExe);
-      const psCmd = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; try { [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64).OpenSubKey('SOFTWARE\\Microsoft\\Cryptography').GetValue('MachineGuid') } catch { '' }";
-      const out = runExecFileUtf8(deps, psExe, ["-NoProfile", "-NonInteractive", "-Command", psCmd], 8e3, psEnv);
-      if (addUnique(out, false)) {
-        gotPrimaryMachineGuid = true;
-        if (!collectAll)
-          return { ids: found, hasPrimaryMachineGuid: true };
-      }
-    } catch {
-    }
-  }
-  if (collectAll) {
-    queryRegValue(machineGuidKey, "MachineGuid", ["/reg:32"]);
-  }
-  const hwProfileKey = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001";
-  if (collectAll || !gotPrimaryMachineGuid) {
-    const gotHw64 = queryRegValue(hwProfileKey, "HwProfileGuid", ["/reg:64"]);
-    if (gotHw64 && !collectAll)
-      return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
-    if (!gotHw64 || collectAll) {
-      const gotHwDefault = queryRegValue(hwProfileKey, "HwProfileGuid", []);
-      if (gotHwDefault && !collectAll)
-        return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
-    }
-  }
-  if (useCache && collectAll && found.length > 0 && gotPrimaryMachineGuid) {
-    cachedAllWindowsGuids = [...found];
-  }
-  return { ids: found, hasPrimaryMachineGuid: gotPrimaryMachineGuid };
-}
-function readWindowsMachineGuids(collectAll = false, deps = {}) {
-  return readWindowsMachineGuidsInternal(collectAll, deps).ids;
-}
-function readWindowsMachineGuid(deps = {}) {
-  const res = readWindowsMachineGuidsInternal(false, deps);
-  return { id: res.ids[0] ?? null, primary: res.hasPrimaryMachineGuid };
-}
-function readMacOsPlatformUuid() {
-  try {
-    const ioregExe = existsSync2("/usr/sbin/ioreg") ? "/usr/sbin/ioreg" : "ioreg";
-    const out = execFileSync(ioregExe, ["-rd1", "-c", "IOPlatformExpertDevice"], {
-      encoding: "utf8",
-      timeout: 3e3,
-      stdio: ["ignore", "pipe", "ignore"]
-    });
-    const match = /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(out);
-    const val = match?.[1]?.trim().toLowerCase();
-    if (val && val.length >= 8)
-      return `mac-uuid:${val}`;
-  } catch {
-  }
-  return null;
-}
-function readLinuxMachineId() {
-  for (const filePath of ["/etc/machine-id", "/var/lib/dbus/machine-id"]) {
-    if (!existsSync2(filePath))
-      continue;
-    try {
-      const val = readFileSync(filePath, "utf8").trim().toLowerCase();
-      if (val && val.length >= 8)
-        return `linux-id:${val}`;
-    } catch {
-    }
-  }
-  return null;
-}
-function readOsMachineId(targetPlatform = platform(), winDeps) {
-  const useCache = targetPlatform === platform() && !winDeps;
-  if (useCache && cachedOsMachineId) {
-    if (cachedOsMachineId.primary || Date.now() - cachedOsMachineId.cachedAt < FALLBACK_OS_ID_CACHE_TTL_MS) {
-      return cachedOsMachineId.value;
-    }
-  }
-  let result = null;
-  let isPrimary = true;
-  if (targetPlatform === "win32") {
-    const winRes = readWindowsMachineGuid(winDeps);
-    result = winRes.id;
-    isPrimary = winRes.primary;
-  } else if (targetPlatform === "darwin") {
-    result = readMacOsPlatformUuid();
-  } else if (targetPlatform === "linux") {
-    result = readLinuxMachineId();
-  }
-  if (useCache && result) {
-    cachedOsMachineId = { value: result, primary: isPrimary, cachedAt: Date.now() };
-  }
-  return result;
-}
-function computeMachineFingerprintFromInputs(inputs) {
-  const osId = inputs.osMachineId?.trim().toLowerCase();
-  if (osId) {
-    if (inputs.version === "v2") {
-      const raw3 = ["v2", inputs.platform, inputs.arch, inputs.cpuModel, osId].join("|");
-      return createHash("sha256").update(raw3).digest("hex").slice(0, 16).toUpperCase();
-    }
-    const raw2 = ["v3", inputs.platform, osId].join("|");
-    return createHash("sha256").update(raw2).digest("hex").slice(0, 16).toUpperCase();
-  }
-  const physicalMacSet = /* @__PURE__ */ new Set();
-  for (const item of inputs.interfaces ?? []) {
-    if (item.internal)
-      continue;
-    if (!isVirtualNetworkInterface(item.name, item.mac)) {
-      physicalMacSet.add(item.mac.trim().toLowerCase());
-    }
-  }
-  const physicalMacs = [...physicalMacSet].sort();
-  const raw = [
-    "v2-mac",
-    (inputs.hostname ?? "").toLowerCase(),
-    inputs.platform,
-    inputs.arch,
-    inputs.cpuModel,
-    physicalMacs[0] ?? "no-mac"
-  ].join("|");
-  return createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase();
-}
-function collectLocalInterfaces() {
-  const interfaces = [];
-  const nets = networkInterfaces();
-  for (const [ifaceName, entries] of Object.entries(nets)) {
-    for (const entry of entries ?? []) {
-      if (entry.mac) {
-        interfaces.push({ name: ifaceName, mac: entry.mac, internal: entry.internal });
-      }
-    }
-  }
-  return interfaces;
-}
-function computeMachineFingerprint() {
-  const osMachineId = readOsMachineId();
-  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
-  if (osMachineId) {
-    return computeMachineFingerprintFromInputs({
-      osMachineId,
-      platform: platform(),
-      arch: arch(),
-      cpuModel
-    });
-  }
-  return computeMachineFingerprintFromInputs({
-    osMachineId: null,
-    platform: platform(),
-    arch: arch(),
-    cpuModel,
-    hostname: hostname(),
-    interfaces: collectLocalInterfaces()
-  });
-}
-function computeMachineFingerprintCandidatesFromInputs(inputs) {
-  const plat = inputs.platform;
-  const curArch = inputs.arch;
-  const rawCpu = inputs.cpuModel || "unknown-cpu";
-  const trimmedCpu = rawCpu.trim() || "unknown-cpu";
-  const cpuModelCandidates = [.../* @__PURE__ */ new Set([rawCpu, trimmedCpu, "unknown-cpu"])];
-  const archCandidates = plat === "win32" ? [.../* @__PURE__ */ new Set([curArch, "x64", "ia32", "arm64"])] : plat === "darwin" ? [.../* @__PURE__ */ new Set([curArch, "arm64", "x64"])] : [curArch];
-  const osIds = [...new Set(inputs.osMachineIds.map((id) => id.trim().toLowerCase()).filter(Boolean))];
-  const candidates = /* @__PURE__ */ new Set();
-  const hostLower = inputs.hostname.toLowerCase();
-  const physicalMacSet = /* @__PURE__ */ new Set();
-  for (const item of inputs.interfaces) {
-    if (item.internal)
-      continue;
-    if (!isVirtualNetworkInterface(item.name, item.mac)) {
-      physicalMacSet.add(item.mac.trim().toLowerCase());
-    }
-  }
-  const physicalMacs = [...physicalMacSet].sort();
-  const v2MacValues = physicalMacs.length > 0 ? physicalMacs : ["no-mac"];
-  const allNonInternalMacs = [];
-  for (const item of inputs.interfaces) {
-    const normalized = item.mac.trim().toLowerCase();
-    if (!item.internal && normalized && normalized !== "00:00:00:00:00:00") {
-      allNonInternalMacs.push(normalized);
-    }
-  }
-  allNonInternalMacs.sort();
-  const v1Mac = allNonInternalMacs[0] ?? "no-mac";
-  const addV3 = (osId) => {
-    candidates.add(computeMachineFingerprintFromInputs({
-      version: "v3",
-      osMachineId: osId,
-      platform: plat,
-      arch: curArch,
-      cpuModel: rawCpu
-    }));
-  };
-  const addV2 = (osId, a, cpu) => {
-    candidates.add(computeMachineFingerprintFromInputs({
-      version: "v2",
-      osMachineId: osId,
-      platform: plat,
-      arch: a,
-      cpuModel: cpu
-    }));
-  };
-  const addV2Mac = (a, cpu, mac) => {
-    const raw = ["v2-mac", hostLower, plat, a, cpu, mac].join("|");
-    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
-  };
-  const addV1 = (a, cpu) => {
-    const raw = [hostLower, plat, a, cpu, v1Mac].join("|");
-    candidates.add(createHash("sha256").update(raw).digest("hex").slice(0, 16).toUpperCase());
-  };
-  const primaryOsId = osIds[0];
-  if (primaryOsId) {
-    addV3(primaryOsId);
-    addV2(primaryOsId, curArch, rawCpu);
-    if (trimmedCpu !== rawCpu)
-      addV2(primaryOsId, curArch, trimmedCpu);
-    for (const a of archCandidates) {
-      if (a !== curArch)
-        addV2(primaryOsId, a, rawCpu);
-    }
-    addV2(primaryOsId, curArch, "unknown-cpu");
-  }
-  addV2Mac(curArch, rawCpu, v2MacValues[0]);
-  addV1(curArch, rawCpu);
-  for (const osId of osIds) {
-    addV3(osId);
-  }
-  for (const osId of osIds) {
-    for (const a of archCandidates) {
-      for (const cpu of cpuModelCandidates) {
-        addV2(osId, a, cpu);
-      }
-    }
-  }
-  for (const a of archCandidates) {
-    for (const cpu of cpuModelCandidates) {
-      for (const mac of v2MacValues) {
-        addV2Mac(a, cpu, mac);
-      }
-    }
-  }
-  for (const a of archCandidates) {
-    for (const cpu of cpuModelCandidates) {
-      addV1(a, cpu);
-    }
-  }
-  return [...candidates];
-}
-function computeLocalMachineFingerprintCandidates() {
-  const plat = platform();
-  const curArch = arch();
-  const cpuModel = cpus()[0]?.model ?? "unknown-cpu";
-  const hostName = hostname();
-  const interfaces = collectLocalInterfaces();
-  const osIds = plat === "win32" ? readWindowsMachineGuids(true) : (() => {
-    const id = readOsMachineId(plat);
-    return id ? [id] : [];
-  })();
-  return computeMachineFingerprintCandidatesFromInputs({
-    platform: plat,
-    arch: curArch,
-    cpuModel,
-    hostname: hostName,
-    osMachineIds: osIds,
-    interfaces
-  });
-}
-function verifyLicense(rawLicenseKey, publicKeyPem, options = {}) {
-  const trimmed = rawLicenseKey?.trim() ?? "";
-  if (!trimmed) {
-    return { valid: false, code: "missing", message: "No license key is configured. Activate a valid EngiAxis Connector license key." };
-  }
-  if (!publicKeyPem || !publicKeyPem.includes("BEGIN PUBLIC KEY")) {
-    return { valid: false, code: "missing-public-key", message: "Connector public verification key is missing." };
-  }
-  const parts = trimmed.split(".");
-  if (parts.length !== 3 || parts[0] !== LICENSE_PREFIX) {
-    return { valid: false, code: "malformed", message: "License key format is invalid (expected EA1.<payload>.<signature>)." };
-  }
-  const [, payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) {
-    return { valid: false, code: "malformed", message: "License key is incomplete." };
-  }
-  let signatureValid = false;
-  try {
-    const signingInput = Buffer.from(`${LICENSE_PREFIX}.${payloadB64}`, "utf8");
-    const signature = Buffer.from(sigB64, "base64url");
-    signatureValid = verify(null, signingInput, publicKeyPem, signature);
-  } catch {
-    signatureValid = false;
-  }
-  if (!signatureValid) {
-    return { valid: false, code: "invalid-signature", message: "License signature verification failed." };
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-  } catch {
-    return { valid: false, code: "invalid-payload", message: "License payload JSON is corrupted." };
-  }
-  if (!parsed || typeof parsed !== "object") {
-    return { valid: false, code: "invalid-payload", message: "License payload is not an object." };
-  }
-  const record2 = parsed;
-  if (record2.v !== 1 || typeof record2.id !== "string" || record2.id.trim() === "" || typeof record2.edition !== "string" || !isEditionId(record2.edition) || typeof record2.customer !== "string" || record2.customer.trim() === "" || typeof record2.issuedAt !== "string" || record2.expiresAt !== null && typeof record2.expiresAt !== "string" || record2.machine !== null && typeof record2.machine !== "string") {
-    return { valid: false, code: "invalid-payload", message: "License payload fields are invalid." };
-  }
-  const payload = {
-    v: 1,
-    id: record2.id,
-    edition: record2.edition,
-    customer: record2.customer,
-    issuedAt: record2.issuedAt,
-    expiresAt: record2.expiresAt,
-    machine: record2.machine,
-    ...typeof record2.seats === "number" ? { seats: record2.seats } : {}
-  };
-  const now = options.now ?? /* @__PURE__ */ new Date();
-  if (payload.expiresAt !== null) {
-    const expiryMs = Date.parse(payload.expiresAt);
-    if (!Number.isFinite(expiryMs) || now.getTime() > expiryMs) {
-      return { valid: false, code: "expired", message: `License ${payload.id} expired on ${payload.expiresAt}.` };
-    }
-  }
-  if (payload.machine !== null) {
-    const bound = payload.machine.toUpperCase();
-    if (options.machineFingerprintCandidates !== void 0) {
-      const explicitCandidates = new Set(options.machineFingerprintCandidates.map((fp) => fp.trim().toUpperCase()).filter(Boolean));
-      if (options.machineFingerprint !== void 0 && options.machineFingerprint.trim()) {
-        explicitCandidates.add(options.machineFingerprint.trim().toUpperCase());
-      }
-      if (!explicitCandidates.has(bound)) {
-        const displayMachine = (options.machineFingerprint ?? options.machineFingerprintCandidates[0] ?? "unknown").toUpperCase();
-        return {
-          valid: false,
-          code: "machine-mismatch",
-          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${displayMachine}.`
-        };
-      }
-    } else if (options.machineFingerprint !== void 0) {
-      const explicitMachine = options.machineFingerprint.toUpperCase();
-      if (bound !== explicitMachine) {
-        return {
-          valid: false,
-          code: "machine-mismatch",
-          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${explicitMachine}.`
-        };
-      }
-    } else {
-      const currentMachine = computeMachineFingerprint().toUpperCase();
-      const validCandidates = computeLocalMachineFingerprintCandidates();
-      if (!validCandidates.includes(bound)) {
-        return {
-          valid: false,
-          code: "machine-mismatch",
-          message: `License ${payload.id} is bound to machine ${payload.machine}, but this machine is ${currentMachine}.`
-        };
-      }
-    }
-  }
-  return { valid: true, payload };
-}
-function checkAdapterAuthorization(adapterId, installedEdition, rawLicenseKey, publicKeyPem, options = {}) {
-  const adapter = adapterById(adapterId);
-  if (!adapter || !isAdapterInEdition(adapterId, installedEdition)) {
-    return {
-      valid: false,
-      code: "sku-not-included",
-      message: `Adapter "${adapterId}" is not included in the installed ${installedEdition.toUpperCase()} edition package.`
-    };
-  }
-  if (options.allowDevBypass && process.env.ENGIAXIS_DEV_BYPASS_LICENSE === "1") {
-    return {
-      valid: true,
-      payload: {
-        v: 1,
-        id: "DEV-BYPASS",
-        edition: installedEdition,
-        customer: "Developer Mode",
-        issuedAt: (/* @__PURE__ */ new Date(0)).toISOString(),
-        expiresAt: null,
-        machine: null
-      }
-    };
-  }
-  const verified = verifyLicense(rawLicenseKey, publicKeyPem, options);
-  if (!verified.valid)
-    return verified;
-  const categories = adapterCategories(adapter);
-  if (!categories.some((cat) => editionCoversCategory(verified.payload.edition, cat))) {
-    return {
-      valid: false,
-      code: "edition-not-covered",
-      message: `License ${verified.payload.id} (${verified.payload.edition.toUpperCase()}) does not authorize ${categories.map((c) => c.toUpperCase()).join("/")} software (${adapter.title}).`
-    };
-  }
-  return verified;
-}
-function licenseFilePath(homeDir) {
-  return join3(homeDir, "license.key");
-}
-function resolveActiveLicenseKey(homeDir) {
-  const fromEnv = process.env.ENGIAXIS_LICENSE_KEY?.trim();
-  const usableEnv = fromEnv && !UNEXPANDED_ENV_TEMPLATE_PATTERN.test(fromEnv) ? fromEnv : void 0;
-  if (usableEnv && usableEnv.startsWith(`${LICENSE_PREFIX}.`))
-    return usableEnv;
-  const filePath = licenseFilePath(homeDir);
-  if (existsSync2(filePath)) {
-    const content = readFileSync(filePath, "utf8").trim();
-    if (content)
-      return content;
-  }
-  if (usableEnv)
-    return usableEnv;
-  return void 0;
-}
-function saveStoredLicenseKey(homeDir, licenseKey) {
-  const filePath = licenseFilePath(homeDir);
-  mkdirSync2(dirname3(filePath), { recursive: true });
-  writeFileSync(filePath, `${licenseKey.trim()}
-`, "utf8");
-  return filePath;
-}
-
-// packages/core/dist/detect.js
-var execFileAsync = promisify(execFile);
+import { promisify as promisify2 } from "node:util";
+var execFileAsync2 = promisify2(execFile2);
 var win322 = {
   ...nativeWin32,
   join: (...paths) => process.platform !== "win32" && paths[0]?.startsWith("/") ? nativeJoin(...paths.map((segment) => segment.replace(/\\/g, "/"))) : nativeWin32.join(...paths)
@@ -3368,7 +4734,7 @@ var ENV_DISCOVERY_RULES = {
 };
 function isFile(filePath) {
   try {
-    return statSync2(filePath).isFile();
+    return statSync3(filePath).isFile();
   } catch {
     return false;
   }
@@ -3377,25 +4743,25 @@ function sortNewestFirst(paths) {
   return [...new Set(paths)].sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
 }
 function subdirectories(root) {
-  if (!existsSync3(root))
+  if (!existsSync4(root))
     return [];
   try {
-    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win322.join(root, entry.name)));
+    return sortNewestFirst(readdirSync2(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => win322.join(root, entry.name)));
   } catch {
     return [];
   }
 }
 function filesMatching(root, pattern) {
-  if (!existsSync3(root))
+  if (!existsSync4(root))
     return [];
   try {
-    return sortNewestFirst(readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => win322.join(root, entry.name)));
+    return sortNewestFirst(readdirSync2(root, { withFileTypes: true }).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => win322.join(root, entry.name)));
   } catch {
     return [];
   }
 }
 function defaultWindowsDrives() {
-  return Array.from({ length: 24 }, (_, idx) => `${String.fromCharCode(67 + idx)}:\\`).filter(existsSync3);
+  return Array.from({ length: 24 }, (_, idx) => `${String.fromCharCode(67 + idx)}:\\`).filter(existsSync4);
 }
 function ansysVersionRoots(drive) {
   const customParents = existingCustomParentDirs(drive);
@@ -3558,7 +4924,7 @@ async function detectCreoFromWindowsRegistry(timeoutMs = 3e3) {
   }
   const queryHive = async (hive) => {
     try {
-      const { stdout } = await execFileAsync(resolveWindowsRegExe(), ["query", hive, "/s"], {
+      const { stdout } = await execFileAsync2(resolveWindowsRegExe(), ["query", hive, "/s"], {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
@@ -3624,7 +4990,7 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
   ];
   const chunks = await Promise.all(queries.map(async (args) => {
     try {
-      const { stdout } = await execFileAsync(regExe, [...args], {
+      const { stdout } = await execFileAsync2(regExe, [...args], {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
@@ -3641,7 +5007,7 @@ async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
   try {
-    const { stdout } = await execFileAsync(resolveWindowsPowerShellExe(), [
+    const { stdout } = await execFileAsync2(resolveWindowsPowerShellExe(), [
       "-NoProfile",
       "-NonInteractive",
       "-Command",
@@ -4211,7 +5577,7 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   ].join("\n");
   inFlightWindowsSnapshot = (async () => {
     try {
-      const { stdout } = await execFileAsync(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+      const { stdout } = await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-Command", psScript], {
         encoding: "utf8",
         windowsHide: true,
         timeout: Math.max(timeoutMs, 5e3),
@@ -4238,7 +5604,7 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   return inFlightWindowsSnapshot;
 }
 function existingCustomParentDirs(drive) {
-  return COMMON_CUSTOM_PARENT_FOLDERS.map((folder) => win322.join(drive, folder)).filter(existsSync3);
+  return COMMON_CUSTOM_PARENT_FOLDERS.map((folder) => win322.join(drive, folder)).filter(existsSync4);
 }
 function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
   return drives.flatMap((drive) => {
@@ -4600,15 +5966,15 @@ function resolveExplicitExecutable(id, explicitPath) {
     const resolved = creoParametricCandidatesFromRoot(trimmed).find(isFile);
     if (resolved)
       return resolved;
-    if (existsSync3(win322.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
+    if (existsSync4(win322.join(trimmed, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
       return trimmed;
     }
     const commonFilesCandidate = win322.basename(trimmed).toLowerCase() === "common files" ? trimmed : win322.join(trimmed, "Common Files");
-    if (existsSync3(win322.join(commonFilesCandidate, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
+    if (existsSync4(win322.join(commonFilesCandidate, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
       return commonFilesCandidate;
     }
     for (const sub of subdirectories(commonFilesCandidate)) {
-      if (existsSync3(win322.join(sub, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
+      if (existsSync4(win322.join(sub, "x86e_win64", "obj", "pro_comm_msg.exe"))) {
         return commonFilesCandidate;
       }
     }
@@ -4617,7 +5983,7 @@ function resolveExplicitExecutable(id, explicitPath) {
     const resolved = autoCadExecutableCandidatesFromRoot(trimmed).find(isFile);
     if (resolved)
       return resolved;
-    if (existsSync3(win322.join(trimmed, "accoremgd.dll"))) {
+    if (existsSync4(win322.join(trimmed, "accoremgd.dll"))) {
       return trimmed;
     }
   }
@@ -4625,7 +5991,7 @@ function resolveExplicitExecutable(id, explicitPath) {
     const portalExe = win322.join(trimmed, "Bin", "Siemens.Automation.Portal.exe");
     if (isFile(portalExe))
       return portalExe;
-    if (existsSync3(win322.join(trimmed, "PublicAPI"))) {
+    if (existsSync4(win322.join(trimmed, "PublicAPI"))) {
       return trimmed;
     }
   }
@@ -4643,7 +6009,7 @@ async function collectAutoDetectedExecutables(id, timeoutMs = 5e3) {
   const locator = process.platform === "win32" ? "where.exe" : "which";
   const posixCommand = command.replace(/\.(exe|bat)$/i, "");
   try {
-    const { stdout } = await execFileAsync(locator, [process.platform === "win32" ? command : posixCommand], {
+    const { stdout } = await execFileAsync2(locator, [process.platform === "win32" ? command : posixCommand], {
       windowsHide: true,
       timeout: timeoutMs
     });
@@ -4706,7 +6072,7 @@ function probeTcpPort(port, host = "127.0.0.1", timeoutMs = 800) {
 
 // packages/core/dist/archive.js
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname as dirname4, relative, resolve as resolve2 } from "node:path";
+import { dirname as dirname5, relative, resolve as resolve3 } from "node:path";
 import { createGunzip, inflateRawSync } from "node:zlib";
 var TAR_BLOCK_BYTES = 512;
 function readTarString(block, start, length) {
@@ -4868,7 +6234,7 @@ function parseRequirementsTxt(requirementsText) {
 }
 async function extractTarGzStreamSubpath(compressedStream, subpath, destinationDir, options) {
   const normalizedSubpath = subpath.replace(/^\/+|\/+$/gu, "");
-  const destRoot = resolve2(destinationDir);
+  const destRoot = resolve3(destinationDir);
   const rawReader = compressedStream.getReader();
   const gunzip = createGunzip();
   const decompressedQueue = [];
@@ -4934,7 +6300,7 @@ async function extractTarGzStreamSubpath(compressedStream, subpath, destinationD
           if (current.kind === "pax") {
             nextPaxPath = parsePaxPath(payload);
           } else {
-            await mkdir(dirname4(current.targetPath), { recursive: true });
+            await mkdir(dirname5(current.targetPath), { recursive: true });
             await writeFile(current.targetPath, payload);
             written += 1;
           }
@@ -4989,7 +6355,7 @@ async function extractTarGzStreamSubpath(compressedStream, subpath, destinationD
         if (innerRelative === "" || innerRelative.includes("\\") || innerRelative.includes(":") || innerRelative.split("/").some((segment) => segment === "" || segment === "." || segment === "..")) {
           throw new Error(`Archive path escapes target directory: ${repoRelative}`);
         }
-        pending = { kind: "file", targetPath: resolve2(destRoot, innerRelative), size, paddedSize };
+        pending = { kind: "file", targetPath: resolve3(destRoot, innerRelative), size, paddedSize };
       }
     }
   };
@@ -5025,7 +6391,7 @@ async function extractTarGzStreamSubpath(compressedStream, subpath, destinationD
 }
 async function extractTarGzStream(compressedStream, destinationDir, options) {
   const strip = Math.max(0, options.stripComponents ?? 0);
-  const destRoot = resolve2(destinationDir);
+  const destRoot = resolve3(destinationDir);
   const rawReader = compressedStream.getReader();
   const gunzip = createGunzip();
   const decompressedQueue = [];
@@ -5097,7 +6463,7 @@ async function extractTarGzStream(compressedStream, destinationDir, options) {
               end -= 1;
             nextGnuLongName = Buffer.from(payload.subarray(0, end)).toString("utf8");
           } else {
-            await mkdir(dirname4(current.targetPath), { recursive: true });
+            await mkdir(dirname5(current.targetPath), { recursive: true });
             await writeFile(current.targetPath, payload);
             written += 1;
           }
@@ -5148,7 +6514,7 @@ async function extractTarGzStream(compressedStream, destinationDir, options) {
         if (innerParts.some((segment) => segment === "." || segment === ".." || segment.includes(":"))) {
           throw new Error(`Archive path escapes target directory: ${rawEntryPath}`);
         }
-        const targetPath = resolve2(destRoot, ...innerParts);
+        const targetPath = resolve3(destRoot, ...innerParts);
         const rel = relative(destRoot, targetPath);
         if (!rel || rel.startsWith("..") || rel.includes(":")) {
           throw new Error(`Archive path escapes target directory: ${rawEntryPath}`);
@@ -5189,7 +6555,7 @@ async function extractTarGzStream(compressedStream, destinationDir, options) {
 }
 async function extractZipBuffer(zipBuffer, destinationDir, options) {
   const strip = Math.max(0, options.stripComponents ?? 0);
-  const destRoot = resolve2(destinationDir);
+  const destRoot = resolve3(destinationDir);
   const minEocdOffset = Math.max(0, zipBuffer.length - 65557);
   let eocdOffset = -1;
   for (let i = zipBuffer.length - 22; i >= minEocdOffset; i -= 1) {
@@ -5238,7 +6604,7 @@ async function extractZipBuffer(zipBuffer, destinationDir, options) {
     if (cleanParts.length === 0 || cleanParts.some((seg) => seg === "." || seg === ".." || seg.includes(":"))) {
       throw new Error(`ZIP entry escapes target directory: ${rawName}`);
     }
-    const targetPath = resolve2(destRoot, ...cleanParts);
+    const targetPath = resolve3(destRoot, ...cleanParts);
     const rel = relative(destRoot, targetPath);
     if (!rel || rel.startsWith("..") || rel.includes(":")) {
       throw new Error(`ZIP entry escapes target directory: ${rawName}`);
@@ -5266,7 +6632,7 @@ async function extractZipBuffer(zipBuffer, destinationDir, options) {
     } else {
       throw new Error(`Unsupported ZIP compression method ${String(compressionMethod)} for ${rawName}.`);
     }
-    await mkdir(dirname4(targetPath), { recursive: true });
+    await mkdir(dirname5(targetPath), { recursive: true });
     await writeFile(targetPath, fileBytes);
     written += 1;
   }
@@ -5292,7 +6658,7 @@ function constrainFastMcpDependencies(dependencies, pythonSources) {
 }
 
 // packages/core/dist/http-proxy.js
-import { execFile as execFile2, execFileSync as execFileSync2 } from "node:child_process";
+import { execFile as execFile3, execFileSync as execFileSync2 } from "node:child_process";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { connect as tlsConnect } from "node:tls";
@@ -5587,7 +6953,7 @@ function requestViaWindowsWinInet(targetUrl, options = {}) {
     "Write-Output (ConvertTo-Json -Compress @{ status = $status; text = $text })"
   ].join("\n");
   return new Promise((resolve12, reject) => {
-    execFile2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+    execFile3(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       encoding: "utf8",
       timeout: timeoutMs + 5e3,
       maxBuffer: 4 * 1024 * 1024,
@@ -5676,14 +7042,14 @@ async function requestWithSystemProxy(targetUrl, options = {}) {
 }
 
 // packages/core/dist/activation.js
-import { existsSync as existsSync5, readFileSync as readFileSync3, rmSync } from "node:fs";
+import { existsSync as existsSync6, readFileSync as readFileSync4, rmSync as rmSync2 } from "node:fs";
 import { hostname as hostname2 } from "node:os";
-import { dirname as dirname6, join as join5 } from "node:path";
+import { dirname as dirname7, join as join6 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // packages/core/dist/public-key.js
-import { existsSync as existsSync4, readFileSync as readFileSync2 } from "node:fs";
-import { dirname as dirname5, join as join4 } from "node:path";
+import { existsSync as existsSync5, readFileSync as readFileSync3 } from "node:fs";
+import { dirname as dirname6, join as join5 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 var BUNDLED_PUBLIC_KEY_PEM = "";
 function resolvePublicKeyPem(extraSearchDirs = []) {
@@ -5691,23 +7057,23 @@ function resolvePublicKeyPem(extraSearchDirs = []) {
   if (fromEnv && fromEnv.includes("BEGIN PUBLIC KEY"))
     return fromEnv;
   const envPath = process.env.ENGIAXIS_PUBLIC_KEY_PATH?.trim();
-  if (envPath && existsSync4(envPath)) {
-    const content = readFileSync2(envPath, "utf8").trim();
+  if (envPath && existsSync5(envPath)) {
+    const content = readFileSync3(envPath, "utf8").trim();
     if (content.includes("BEGIN PUBLIC KEY"))
       return content;
   }
-  const moduleDir = dirname5(fileURLToPath2(import.meta.url));
+  const moduleDir = dirname6(fileURLToPath2(import.meta.url));
   const searchDirs = [
     ...extraSearchDirs,
     moduleDir,
-    dirname5(moduleDir),
-    join4(dirname5(moduleDir), "runtime"),
+    dirname6(moduleDir),
+    join5(dirname6(moduleDir), "runtime"),
     process.cwd()
   ];
   for (const dir of searchDirs) {
-    const candidate = join4(dir, "public-key.pem");
-    if (existsSync4(candidate)) {
-      const content = readFileSync2(candidate, "utf8").trim();
+    const candidate = join5(dir, "public-key.pem");
+    if (existsSync5(candidate)) {
+      const content = readFileSync3(candidate, "utf8").trim();
       if (content.includes("BEGIN PUBLIC KEY"))
         return content;
     }
@@ -5742,18 +7108,18 @@ function resolveActivationApiUrl(extraSearchDirs = []) {
   const fromEnv = process.env.ENGIAXIS_ACTIVATION_URL?.trim();
   if (fromEnv)
     return fromEnv.replace(/\/+$/, "");
-  const moduleDir = dirname6(fileURLToPath3(import.meta.url));
+  const moduleDir = dirname7(fileURLToPath3(import.meta.url));
   const searchDirs = [
     ...extraSearchDirs,
     moduleDir,
-    dirname6(moduleDir),
-    join5(dirname6(moduleDir), "runtime"),
+    dirname7(moduleDir),
+    join6(dirname7(moduleDir), "runtime"),
     process.cwd()
   ];
   for (const dir of searchDirs) {
-    const candidate = join5(dir, "activation-url.txt");
-    if (existsSync5(candidate)) {
-      const content = readFileSync3(candidate, "utf8").trim();
+    const candidate = join6(dir, "activation-url.txt");
+    if (existsSync6(candidate)) {
+      const content = readFileSync4(candidate, "utf8").trim();
       if (/^https?:\/\//i.test(content)) {
         return content.replace(/\/+$/, "");
       }
@@ -5975,7 +7341,7 @@ async function requestSelfServiceUnbind(rawCode, options) {
   const hasRealEnvLicense = Boolean(envLicense && !/^\$\{[^}]+\}$/.test(envLicense));
   const localLicenseCleared = !hasRealEnvLicense;
   if (localLicenseCleared) {
-    rmSync(licenseFilePath(options.homeDir), { force: true });
+    rmSync2(licenseFilePath(options.homeDir), { force: true });
   }
   return {
     ok: true,
@@ -6390,8 +7756,8 @@ import { Readable as Readable2 } from "node:stream";
 import { promisify as promisify4 } from "node:util";
 
 // packages/core/dist/bridges/creo-advanced.js
-import { existsSync as existsSync6, mkdirSync as mkdirSync3, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname7, join as join6 } from "node:path";
+import { existsSync as existsSync7, mkdirSync as mkdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
+import { dirname as dirname8, join as join7 } from "node:path";
 var STRING = { type: "string", minLength: 1 };
 var MODEL = { type: "string", minLength: 5, pattern: "\\.(?:prt|asm)$" };
 var POSITIVE_ID = { type: "integer", minimum: 1 };
@@ -6772,26 +8138,26 @@ TOOLS = {definition["name"]: _binding(definition) for definition in TOOL_DEFS}
 `;
 }
 function installCreoAdvancedOverlay(sourceDir) {
-  const serverPath = join6(sourceDir, "src", "creo_mcp", "server.py");
-  if (!existsSync6(serverPath))
+  const serverPath = join7(sourceDir, "src", "creo_mcp", "server.py");
+  if (!existsSync7(serverPath))
     throw new Error(`Creo MCP server.py not found under ${sourceDir}.`);
-  const overlayPath = join6(dirname7(serverPath), "engiaxis_advanced.py");
+  const overlayPath = join7(dirname8(serverPath), "engiaxis_advanced.py");
   const content = renderOverlayPython();
-  mkdirSync3(dirname7(overlayPath), { recursive: true });
-  if (!existsSync6(overlayPath) || readFileSync4(overlayPath, "utf8") !== content)
-    writeFileSync2(overlayPath, content, "utf8");
+  mkdirSync4(dirname8(overlayPath), { recursive: true });
+  if (!existsSync7(overlayPath) || readFileSync5(overlayPath, "utf8") !== content)
+    writeFileSync3(overlayPath, content, "utf8");
   return { installed: true, path: overlayPath, toolCount: CREO_ADVANCED_TOOL_DEFINITIONS.length };
 }
 
 // packages/core/dist/bridges/creoson.js
-import { execFile as execFile3, spawn as spawn2 } from "node:child_process";
-import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync7, mkdirSync as mkdirSync4, openSync, readdirSync as readdirSync2, readFileSync as readFileSync5, rmSync as rmSync2, statSync as statSync3, unlinkSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { execFile as execFile4, spawn as spawn2 } from "node:child_process";
+import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync8, mkdirSync as mkdirSync5, openSync, readdirSync as readdirSync3, readFileSync as readFileSync6, rmSync as rmSync3, statSync as statSync4, unlinkSync, writeFileSync as writeFileSync4 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
-import { basename, dirname as dirname8, isAbsolute, join as join7, resolve as resolve3 } from "node:path";
+import { basename as basename2, dirname as dirname9, isAbsolute, join as join8, resolve as resolve4 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { promisify as promisify2 } from "node:util";
-var execFileAsync2 = promisify2(execFile3);
+import { promisify as promisify3 } from "node:util";
+var execFileAsync3 = promisify3(execFile4);
 var CREOSON_DEFAULT_PORT = 9056;
 var CREOSON_DOWNLOAD_URL = "https://github.com/SimplifiedLogic/creoson/releases/download/v3.0.2/CreosonServerWithSetup-3.0.2-win64.zip";
 var CREOSON_MIRROR_PREFIXES = [
@@ -6918,10 +8284,10 @@ function resolveCreosonTimeouts(creoCommonDir, env = process.env, options) {
   };
 }
 function resolveCreosonHomeDir(homeDir) {
-  return join7(homeDir, "bridges", "creoson");
+  return join8(homeDir, "bridges", "creoson");
 }
 function resolveCreosonConfigPath(homeDir) {
-  return join7(resolveCreosonHomeDir(homeDir), "bridge-config.json");
+  return join8(resolveCreosonHomeDir(homeDir), "bridge-config.json");
 }
 function probeLocalTcpPort(port, timeoutMs = 300) {
   return new Promise((resolvePromise) => {
@@ -6942,14 +8308,14 @@ function probeLocalTcpPort(port, timeoutMs = 300) {
 }
 function safeReaddir(dir) {
   try {
-    return readdirSync2(dir);
+    return readdirSync3(dir);
   } catch {
     return [];
   }
 }
 function isDirectory(p) {
   try {
-    return statSync3(p).isDirectory();
+    return statSync4(p).isDirectory();
   } catch {
     return false;
   }
@@ -6957,24 +8323,24 @@ function isDirectory(p) {
 function resolveCreoCommonNativeLayout(dir) {
   if (!dir || !isDirectory(dir))
     return void 0;
-  const directExe = join7(dir, "x86e_win64", "obj", "pro_comm_msg.exe");
-  if (existsSync7(directExe)) {
+  const directExe = join8(dir, "x86e_win64", "obj", "pro_comm_msg.exe");
+  if (existsSync8(directExe)) {
     return {
       baseDir: dir,
       proCommMsgExe: directExe,
-      nativeLib: join7(dir, "x86e_win64", "lib"),
-      nativeObj: join7(dir, "x86e_win64", "obj")
+      nativeLib: join8(dir, "x86e_win64", "lib"),
+      nativeObj: join8(dir, "x86e_win64", "obj")
     };
   }
   for (const child2 of safeReaddir(dir).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }))) {
-    const sub = join7(dir, child2);
-    const nestedExe = join7(sub, "x86e_win64", "obj", "pro_comm_msg.exe");
-    if (existsSync7(nestedExe)) {
+    const sub = join8(dir, child2);
+    const nestedExe = join8(sub, "x86e_win64", "obj", "pro_comm_msg.exe");
+    if (existsSync8(nestedExe)) {
       return {
         baseDir: sub,
         proCommMsgExe: nestedExe,
-        nativeLib: join7(sub, "x86e_win64", "lib"),
-        nativeObj: join7(sub, "x86e_win64", "obj")
+        nativeLib: join8(sub, "x86e_win64", "lib"),
+        nativeObj: join8(sub, "x86e_win64", "obj")
       };
     }
   }
@@ -6983,7 +8349,7 @@ function resolveCreoCommonNativeLayout(dir) {
 function isValidCreoCommonDir(dir) {
   if (!dir || !isDirectory(dir))
     return false;
-  return Boolean(resolveCreoCommonNativeLayout(dir)) || existsSync7(join7(dir, "text"));
+  return Boolean(resolveCreoCommonNativeLayout(dir)) || existsSync8(join8(dir, "text"));
 }
 function compareCreoDirVersionDesc(a, b) {
   const parse = (p) => {
@@ -7011,24 +8377,24 @@ function discoverStandardCreoCommonFiles(drivesOrRoots) {
   const inspectCreoContainer = (containerDir) => {
     if (!isDirectory(containerDir))
       return;
-    const directCommon = join7(containerDir, "Common Files");
+    const directCommon = join8(containerDir, "Common Files");
     if (isValidCreoCommonDir(directCommon)) {
       candidates.add(directCommon);
     }
     for (const child2 of safeReaddir(containerDir)) {
       if (!/creo/iu.test(child2))
         continue;
-      const creoDir = join7(containerDir, child2);
+      const creoDir = join8(containerDir, child2);
       if (!isDirectory(creoDir))
         continue;
-      const common = join7(creoDir, "Common Files");
+      const common = join8(creoDir, "Common Files");
       if (isValidCreoCommonDir(common)) {
         candidates.add(common);
       }
       for (const grand of safeReaddir(creoDir)) {
         if (!/creo/iu.test(grand))
           continue;
-        const nestedCommon = join7(creoDir, grand, "Common Files");
+        const nestedCommon = join8(creoDir, grand, "Common Files");
         if (isValidCreoCommonDir(nestedCommon)) {
           candidates.add(nestedCommon);
         }
@@ -7037,14 +8403,14 @@ function discoverStandardCreoCommonFiles(drivesOrRoots) {
   };
   for (const root of roots) {
     const baseParents = [
-      join7(root, "Program Files", "PTC"),
-      join7(root, "Program Files (x86)", "PTC"),
-      join7(root, "PTC"),
-      join7(root, "Program Files"),
+      join8(root, "Program Files", "PTC"),
+      join8(root, "Program Files (x86)", "PTC"),
+      join8(root, "PTC"),
+      join8(root, "Program Files"),
       root,
       ...["Software", "Soft", "CAD", "Tools", "App", "Apps", "Engineering"].flatMap((folder) => [
-        join7(root, folder, "PTC"),
-        join7(root, folder)
+        join8(root, folder, "PTC"),
+        join8(root, folder)
       ])
     ];
     for (const parent of baseParents) {
@@ -7055,10 +8421,10 @@ function discoverStandardCreoCommonFiles(drivesOrRoots) {
 }
 function discoverCreoCommonFiles(creoExecutable, env = process.env, extraCandidates = [], options) {
   const normalizeCommonHit = (dir) => {
-    if (basename(dir).toLowerCase() === "common files")
+    if (basename2(dir).toLowerCase() === "common files")
       return dir;
-    const parent = dirname8(dir);
-    if (parent !== dir && basename(parent).toLowerCase() === "common files" && isValidCreoCommonDir(parent)) {
+    const parent = dirname9(dir);
+    if (parent !== dir && basename2(parent).toLowerCase() === "common files" && isValidCreoCommonDir(parent)) {
       return parent;
     }
     return dir;
@@ -7068,22 +8434,22 @@ function discoverCreoCommonFiles(creoExecutable, env = process.env, extraCandida
     if (!trimmed)
       return void 0;
     if (isValidCreoCommonDir(trimmed)) {
-      if (basename(trimmed).toLowerCase() === "common files" || Boolean(resolveCreoCommonNativeLayout(trimmed))) {
+      if (basename2(trimmed).toLowerCase() === "common files" || Boolean(resolveCreoCommonNativeLayout(trimmed))) {
         return normalizeCommonHit(trimmed);
       }
     }
-    const nested = join7(trimmed, "Common Files");
+    const nested = join8(trimmed, "Common Files");
     if (isValidCreoCommonDir(nested))
       return nested;
-    let cur = isDirectory(trimmed) ? trimmed : dirname8(trimmed);
+    let cur = isDirectory(trimmed) ? trimmed : dirname9(trimmed);
     for (let depth = 0; depth < 6; depth += 1) {
-      if (basename(cur).toLowerCase() === "common files" && isValidCreoCommonDir(cur)) {
+      if (basename2(cur).toLowerCase() === "common files" && isValidCreoCommonDir(cur)) {
         return cur;
       }
-      const candidate = join7(cur, "Common Files");
+      const candidate = join8(cur, "Common Files");
       if (isValidCreoCommonDir(candidate))
         return candidate;
-      const parent = dirname8(cur);
+      const parent = dirname9(cur);
       if (parent === cur)
         break;
       cur = parent;
@@ -7115,7 +8481,7 @@ function hubTmpRoots(hubRoots = [], includeDefaultCodeRoots = true) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const push = (p) => {
-    const norm = resolve3(p).toLowerCase();
+    const norm = resolve4(p).toLowerCase();
     if (!seen.has(norm) && isDirectory(p)) {
       seen.add(norm);
       out.push(p);
@@ -7123,49 +8489,49 @@ function hubTmpRoots(hubRoots = [], includeDefaultCodeRoots = true) {
   };
   const allRoots = includeDefaultCodeRoots ? [...hubRoots, "E:\\Code", "D:\\Code", "C:\\Code"] : [...hubRoots];
   for (const root of allRoots) {
-    push(join7(root, ".tmp"));
-    push(join7(root, "CAD-Agent-Hub", ".tmp"));
-    push(join7(root, "CAD-Agent-HUb", ".tmp"));
+    push(join8(root, ".tmp"));
+    push(join8(root, "CAD-Agent-Hub", ".tmp"));
+    push(join8(root, "CAD-Agent-HUb", ".tmp"));
   }
   return out;
 }
 function discoverPfcAsyncJar(creoCommonDir, options) {
   const env = options.env ?? process.env;
   const explicit = env.CREO_PFCASYNC_JAR?.trim();
-  if (explicit && existsSync7(explicit))
+  if (explicit && existsSync8(explicit))
     return explicit;
   if (creoCommonDir) {
     const layout = resolveCreoCommonNativeLayout(creoCommonDir);
     const searchBases = layout && layout.baseDir !== creoCommonDir ? [creoCommonDir, layout.baseDir] : [creoCommonDir];
     for (const base of searchBases) {
-      const standard = join7(base, "text", "java", "pfcasync.jar");
-      if (existsSync7(standard))
+      const standard = join8(base, "text", "java", "pfcasync.jar");
+      if (existsSync8(standard))
         return standard;
-      const jlinkDirect = join7(base, "jlink", "text", "java", "pfcasync.jar");
-      if (existsSync7(jlinkDirect))
+      const jlinkDirect = join8(base, "jlink", "text", "java", "pfcasync.jar");
+      if (existsSync8(jlinkDirect))
         return jlinkDirect;
-      const otkJavaDir = join7(base, "otk", "otk_java");
-      const otkDirect = join7(otkJavaDir, "pfcasync.jar");
-      if (existsSync7(otkDirect))
+      const otkJavaDir = join8(base, "otk", "otk_java");
+      const otkDirect = join8(otkJavaDir, "pfcasync.jar");
+      if (existsSync8(otkDirect))
         return otkDirect;
       for (const child2 of safeReaddir(otkJavaDir)) {
-        const candidate = join7(otkJavaDir, child2, "pfcasync.jar");
-        if (existsSync7(candidate))
+        const candidate = join8(otkJavaDir, child2, "pfcasync.jar");
+        if (existsSync8(candidate))
           return candidate;
-        const nested = join7(otkJavaDir, child2, "text", "java", "pfcasync.jar");
-        if (existsSync7(nested))
+        const nested = join8(otkJavaDir, child2, "text", "java", "pfcasync.jar");
+        if (existsSync8(nested))
           return nested;
       }
     }
   }
-  const cached = join7(resolveCreosonHomeDir(options.homeDir), "pfcasync.jar");
-  if (existsSync7(cached))
+  const cached = join8(resolveCreosonHomeDir(options.homeDir), "pfcasync.jar");
+  if (existsSync8(cached))
     return cached;
   try {
     const cfgPath = resolveCreosonConfigPath(options.homeDir);
-    if (existsSync7(cfgPath)) {
-      const parsed = JSON.parse(readFileSync5(cfgPath, "utf8"));
-      if (typeof parsed.pfcAsyncJar === "string" && parsed.pfcAsyncJar.trim() && existsSync7(parsed.pfcAsyncJar.trim())) {
+    if (existsSync8(cfgPath)) {
+      const parsed = JSON.parse(readFileSync6(cfgPath, "utf8"));
+      if (typeof parsed.pfcAsyncJar === "string" && parsed.pfcAsyncJar.trim() && existsSync8(parsed.pfcAsyncJar.trim())) {
         return parsed.pfcAsyncJar.trim();
       }
     }
@@ -7173,15 +8539,15 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
   }
   const ptcParentRoots = /* @__PURE__ */ new Set();
   if (creoCommonDir) {
-    const creoVerDir = dirname8(creoCommonDir);
-    const ptcDir = dirname8(creoVerDir);
+    const creoVerDir = dirname9(creoCommonDir);
+    const ptcDir = dirname9(creoVerDir);
     if (isDirectory(ptcDir))
       ptcParentRoots.add(ptcDir);
   }
   if (process.platform === "win32" && options.scanStandardRoots !== false) {
     for (const drive of ["C:", "D:", "E:", "F:", "G:"]) {
       for (const rel of ["Program Files\\PTC", "PTC"]) {
-        const cand = join7(`${drive}\\`, rel);
+        const cand = join8(`${drive}\\`, rel);
         if (isDirectory(cand))
           ptcParentRoots.add(cand);
       }
@@ -7190,22 +8556,22 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
   for (const ptcRoot of ptcParentRoots) {
     const siblings = safeReaddir(ptcRoot).filter((name) => /^creo/iu.test(name)).sort(compareCreoDirVersionDesc);
     for (const sib of siblings) {
-      const sibCommon = join7(ptcRoot, sib, "Common Files");
+      const sibCommon = join8(ptcRoot, sib, "Common Files");
       if (!isDirectory(sibCommon))
         continue;
       const sibLayout = resolveCreoCommonNativeLayout(sibCommon);
       const sibBases = sibLayout && sibLayout.baseDir !== sibCommon ? [sibCommon, sibLayout.baseDir] : [sibCommon];
       for (const sibBase of sibBases) {
-        const std = join7(sibBase, "text", "java", "pfcasync.jar");
-        if (existsSync7(std))
+        const std = join8(sibBase, "text", "java", "pfcasync.jar");
+        if (existsSync8(std))
           return std;
-        const otkDir = join7(sibBase, "otk", "otk_java");
+        const otkDir = join8(sibBase, "otk", "otk_java");
         for (const child2 of safeReaddir(otkDir)) {
-          const c1 = join7(otkDir, child2, "pfcasync.jar");
-          if (existsSync7(c1))
+          const c1 = join8(otkDir, child2, "pfcasync.jar");
+          if (existsSync8(c1))
             return c1;
-          const c2 = join7(otkDir, child2, "text", "java", "pfcasync.jar");
-          if (existsSync7(c2))
+          const c2 = join8(otkDir, child2, "text", "java", "pfcasync.jar");
+          if (existsSync8(c2))
             return c2;
         }
       }
@@ -7213,18 +8579,18 @@ function discoverPfcAsyncJar(creoCommonDir, options) {
   }
   for (const tmpRoot of hubTmpRoots(options.hubRoots, options.includeDefaultCodeRoots ?? true)) {
     for (const workDir of safeReaddir(tmpRoot)) {
-      const workFull = join7(tmpRoot, workDir);
+      const workFull = join8(tmpRoot, workDir);
       if (!isDirectory(workFull))
         continue;
       for (const child2 of safeReaddir(workFull)) {
         if (!/jlink/i.test(child2))
           continue;
-        const candidate = join7(workFull, child2, "text", "java", "pfcasync.jar");
-        if (existsSync7(candidate))
+        const candidate = join8(workFull, child2, "text", "java", "pfcasync.jar");
+        if (existsSync8(candidate))
           return candidate;
       }
-      const direct = join7(workFull, "text", "java", "pfcasync.jar");
-      if (existsSync7(direct))
+      const direct = join8(workFull, "text", "java", "pfcasync.jar");
+      if (existsSync8(direct))
         return direct;
     }
   }
@@ -7235,22 +8601,22 @@ function importCreoPfcAsyncJar(homeDir, sourceJarPath) {
   if (!cleaned) {
     return { ok: false, message: "\u8BF7\u63D0\u4F9B\u6709\u6548\u7684 pfcasync.jar \u6587\u4EF6\u8DEF\u5F84\u3002" };
   }
-  const candidate = isDirectory(cleaned) ? existsSync7(join7(cleaned, "pfcasync.jar")) ? join7(cleaned, "pfcasync.jar") : join7(cleaned, "text", "java", "pfcasync.jar") : cleaned;
-  if (!existsSync7(candidate) || isDirectory(candidate)) {
+  const candidate = isDirectory(cleaned) ? existsSync8(join8(cleaned, "pfcasync.jar")) ? join8(cleaned, "pfcasync.jar") : join8(cleaned, "text", "java", "pfcasync.jar") : cleaned;
+  if (!existsSync8(candidate) || isDirectory(candidate)) {
     return { ok: false, message: `\u672A\u627E\u5230 pfcasync.jar \u6587\u4EF6\uFF1A${candidate}` };
   }
   if (!/\.jar$/iu.test(candidate)) {
-    return { ok: false, message: `\u8BF7\u9009\u62E9 .jar \u683C\u5F0F\u7684 J-Link \u63A5\u53E3\u6587\u4EF6\uFF08\u5F53\u524D\uFF1A${basename(candidate)}\uFF09\u3002` };
+    return { ok: false, message: `\u8BF7\u9009\u62E9 .jar \u683C\u5F0F\u7684 J-Link \u63A5\u53E3\u6587\u4EF6\uFF08\u5F53\u524D\uFF1A${basename2(candidate)}\uFF09\u3002` };
   }
   try {
-    const buf = readFileSync5(candidate);
+    const buf = readFileSync6(candidate);
     if (buf.length < 4096 || buf[0] !== 80 || buf[1] !== 75) {
       return { ok: false, message: `\u6587\u4EF6\u4E0D\u662F\u6709\u6548\u7684 JAR/ZIP \u5305\uFF08\u5927\u5C0F ${String(buf.length)} \u5B57\u8282\uFF09\uFF1A${candidate}` };
     }
     const destDir = resolveCreosonHomeDir(homeDir);
-    const destPath = join7(destDir, "pfcasync.jar");
-    mkdirSync4(destDir, { recursive: true });
-    if (resolve3(candidate).toLowerCase() !== resolve3(destPath).toLowerCase()) {
+    const destPath = join8(destDir, "pfcasync.jar");
+    mkdirSync5(destDir, { recursive: true });
+    if (resolve4(candidate).toLowerCase() !== resolve4(destPath).toLowerCase()) {
       copyFileSync2(candidate, destPath);
     }
     return {
@@ -7266,11 +8632,11 @@ function importCreoPfcAsyncJar(homeDir, sourceJarPath) {
   }
 }
 function discoverJavaExeForCreoson(creosonDir, creoCommonDir, env = process.env) {
-  const bundledJava = join7(creosonDir, "jre", "bin", "java.exe");
-  if (existsSync7(bundledJava))
+  const bundledJava = join8(creosonDir, "jre", "bin", "java.exe");
+  if (existsSync8(bundledJava))
     return bundledJava;
-  const envJava = env.JAVA_HOME?.trim() ? join7(env.JAVA_HOME.trim(), "bin", "java.exe") : "";
-  if (envJava && existsSync7(envJava))
+  const envJava = env.JAVA_HOME?.trim() ? join8(env.JAVA_HOME.trim(), "bin", "java.exe") : "";
+  if (envJava && existsSync8(envJava))
     return envJava;
   if (creoCommonDir) {
     const layout = resolveCreoCommonNativeLayout(creoCommonDir);
@@ -7281,8 +8647,8 @@ function discoverJavaExeForCreoson(creosonDir, creoCommonDir, env = process.env)
         ["x86e_win64", "obj", "jre", "bin", "java.exe"],
         ["jre", "bin", "java.exe"]
       ]) {
-        const cand = join7(base, ...rel);
-        if (existsSync7(cand))
+        const cand = join8(base, ...rel);
+        if (existsSync8(cand))
           return cand;
       }
     }
@@ -7292,24 +8658,24 @@ function discoverJavaExeForCreoson(creosonDir, creoCommonDir, env = process.env)
     const dir = part.trim().replace(/^"+|"+$/g, "");
     if (!dir)
       continue;
-    const cand = join7(dir, "java.exe");
-    if (existsSync7(cand))
+    const cand = join8(dir, "java.exe");
+    if (existsSync8(cand))
       return cand;
   }
   if (process.platform === "win32") {
     const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
     for (const vendorRoot of [
-      join7(pf, "Java"),
-      join7(pf, "Eclipse Adoptium"),
-      join7(pf, "Microsoft"),
-      join7(pf, "Zulu")
+      join8(pf, "Java"),
+      join8(pf, "Eclipse Adoptium"),
+      join8(pf, "Microsoft"),
+      join8(pf, "Zulu")
     ]) {
       if (!isDirectory(vendorRoot))
         continue;
       const dirs = safeReaddir(vendorRoot).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
       for (const sub of dirs) {
-        const cand = join7(vendorRoot, sub, "bin", "java.exe");
-        if (existsSync7(cand))
+        const cand = join8(vendorRoot, sub, "bin", "java.exe");
+        if (existsSync8(cand))
           return cand;
       }
     }
@@ -7329,7 +8695,7 @@ function inspectCreosonDir(dir, env = process.env, creoCommonDir) {
   return {
     creosonDir: dir,
     javaExe,
-    hasLoopbackClass: existsSync7(join7(dir, "LoopbackCreoson.class"))
+    hasLoopbackClass: existsSync8(join8(dir, "LoopbackCreoson.class"))
   };
 }
 function discoverCreosonInstallDir(options) {
@@ -7342,18 +8708,18 @@ function discoverCreosonInstallDir(options) {
   candidates.push(managed);
   for (const child2 of safeReaddir(managed)) {
     if (/creoson/i.test(child2))
-      candidates.push(join7(managed, child2));
+      candidates.push(join8(managed, child2));
   }
   for (const tmpRoot of hubTmpRoots(options.hubRoots, options.includeDefaultCodeRoots ?? true)) {
     for (const workDir of safeReaddir(tmpRoot)) {
-      const workFull = join7(tmpRoot, workDir);
+      const workFull = join8(tmpRoot, workDir);
       if (!isDirectory(workFull))
         continue;
       if (/creoson/i.test(workDir))
         candidates.push(workFull);
       for (const child2 of safeReaddir(workFull)) {
         if (/creoson/i.test(child2))
-          candidates.push(join7(workFull, child2));
+          candidates.push(join8(workFull, child2));
       }
     }
   }
@@ -7361,7 +8727,7 @@ function discoverCreosonInstallDir(options) {
     candidates.push(common);
     for (const child2 of safeReaddir(common)) {
       if (/creoson/i.test(child2))
-        candidates.push(join7(common, child2));
+        candidates.push(join8(common, child2));
     }
   }
   for (const dir of candidates) {
@@ -7458,7 +8824,7 @@ function inspectCreoPrerequisites(options) {
       statusEn: "Installed"
     });
   } else {
-    const cacheTarget = join7(creosonHome, "pfcasync.jar");
+    const cacheTarget = join8(creosonHome, "pfcasync.jar");
     checks.push({
       id: "creo-jlink",
       labelZh: "J-Link / OTK Java \u63A5\u53E3\uFF08pfcasync.jar\uFF09",
@@ -7601,8 +8967,8 @@ function discoverCreoToolkitSdk(creoCommonDir) {
   const layout = resolveCreoCommonNativeLayout(creoCommonDir);
   const bases = layout && layout.baseDir !== creoCommonDir ? [creoCommonDir, layout.baseDir] : [creoCommonDir];
   for (const base of bases) {
-    const sdk = join7(base, "protoolkit");
-    if (existsSync7(join7(sdk, "includes", "ProToolkit.h")) && existsSync7(join7(sdk, "x86e_win64", "obj", "protkmd_NU.lib"))) {
+    const sdk = join8(base, "protoolkit");
+    if (existsSync8(join8(sdk, "includes", "ProToolkit.h")) && existsSync8(join8(sdk, "x86e_win64", "obj", "protkmd_NU.lib"))) {
       return sdk;
     }
   }
@@ -7610,16 +8976,16 @@ function discoverCreoToolkitSdk(creoCommonDir) {
 }
 function inspectCreoToolkitHelper(executablePath) {
   const cleaned = executablePath.trim().replace(/^"+|"+$/g, "");
-  if (!cleaned || !existsSync7(cleaned))
+  if (!cleaned || !existsSync8(cleaned))
     return void 0;
   const profilePath = cleaned.replace(/\.exe$/iu, ".json");
-  if (profilePath === cleaned || !existsSync7(profilePath))
+  if (profilePath === cleaned || !existsSync8(profilePath))
     return void 0;
   try {
-    const raw = readFileSync5(profilePath, "utf8").replace(/^\uFEFF/u, "");
+    const raw = readFileSync6(profilePath, "utf8").replace(/^\uFEFF/u, "");
     const parsed = JSON.parse(raw);
     const proCommMsgExe = typeof parsed.pro_comm_msg_exe === "string" ? parsed.pro_comm_msg_exe.trim() : "";
-    if (!proCommMsgExe || !isAbsolute(proCommMsgExe) || !existsSync7(proCommMsgExe))
+    if (!proCommMsgExe || !isAbsolute(proCommMsgExe) || !existsSync8(proCommMsgExe))
       return void 0;
     const protocol = typeof parsed.protocol === "number" && Number.isInteger(parsed.protocol) && parsed.protocol >= 1 ? parsed.protocol : 1;
     return {
@@ -7635,31 +9001,31 @@ function inspectCreoToolkitHelper(executablePath) {
 function discoverCreoToolkitHelper(options) {
   const env = options.env ?? process.env;
   const expectedProComm = options.expectedProCommMsgExe?.trim() || (options.creoExecutable ? resolveCreoCommonNativeLayout(discoverCreoCommonFiles(options.creoExecutable, env) ?? "")?.proCommMsgExe : void 0);
-  const normalizedExpected = expectedProComm ? resolve3(expectedProComm).toLowerCase() : void 0;
+  const normalizedExpected = expectedProComm ? resolve4(expectedProComm).toLowerCase() : void 0;
   const candidates = [];
   const fromEnv = env.CREO_TOOLKIT_SKELETON_HELPER?.trim();
   if (fromEnv)
     candidates.push(fromEnv);
   if (options.sourceDir) {
-    candidates.push(join7(options.sourceDir, "build", "native", "creo_skeleton.exe"));
+    candidates.push(join8(options.sourceDir, "build", "native", "creo_skeleton.exe"));
   }
-  const nativeRoot = join7(resolveCreosonHomeDir(options.homeDir), "native");
-  candidates.push(join7(nativeRoot, "creo_skeleton.exe"));
+  const nativeRoot = join8(resolveCreosonHomeDir(options.homeDir), "native");
+  candidates.push(join8(nativeRoot, "creo_skeleton.exe"));
   for (const child2 of safeReaddir(nativeRoot)) {
-    candidates.push(join7(nativeRoot, child2, "creo_skeleton.exe"));
+    candidates.push(join8(nativeRoot, child2, "creo_skeleton.exe"));
   }
   const allRoots = options.includeDefaultCodeRoots === false ? [...options.hubRoots ?? []] : [...options.hubRoots ?? [], "E:\\Code", "D:\\Code", "C:\\Code"];
   for (const root of allRoots) {
-    candidates.push(join7(root, "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
-    candidates.push(join7(root, "CAD-Agent-Hub", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
-    candidates.push(join7(root, "CAD-Agent-HUb", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+    candidates.push(join8(root, "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+    candidates.push(join8(root, "CAD-Agent-Hub", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
+    candidates.push(join8(root, "CAD-Agent-HUb", "MCP", "Creo", "build", "native", "creo_skeleton.exe"));
   }
   let best;
   for (const cand of candidates) {
     const info = inspectCreoToolkitHelper(cand);
     if (!info)
       continue;
-    if (normalizedExpected && resolve3(info.proCommMsgExe).toLowerCase() !== normalizedExpected) {
+    if (normalizedExpected && resolve4(info.proCommMsgExe).toLowerCase() !== normalizedExpected) {
       continue;
     }
     if (!best || info.protocol > best.protocol) {
@@ -7669,18 +9035,18 @@ function discoverCreoToolkitHelper(options) {
   return best;
 }
 function mirrorCreoToolkitHelperFiles(srcExe, destDir) {
-  const srcDir = dirname8(srcExe);
-  if (resolve3(srcDir).toLowerCase() === resolve3(destDir).toLowerCase()) {
+  const srcDir = dirname9(srcExe);
+  if (resolve4(srcDir).toLowerCase() === resolve4(destDir).toLowerCase()) {
     return inspectCreoToolkitHelper(srcExe);
   }
   try {
-    mkdirSync4(destDir, { recursive: true });
+    mkdirSync5(destDir, { recursive: true });
     for (const entry of safeReaddir(srcDir)) {
       if (/^(?:creo_skeleton\.(?:exe|json)|(?:ucore|udata)\d*\.dll)$/iu.test(entry)) {
-        copyFileSync2(join7(srcDir, entry), join7(destDir, entry));
+        copyFileSync2(join8(srcDir, entry), join8(destDir, entry));
       }
     }
-    return inspectCreoToolkitHelper(join7(destDir, "creo_skeleton.exe"));
+    return inspectCreoToolkitHelper(join8(destDir, "creo_skeleton.exe"));
   } catch {
     return void 0;
   }
@@ -7688,10 +9054,10 @@ function mirrorCreoToolkitHelperFiles(srcExe, destDir) {
 async function discoverMsvcVcvars64(env = process.env) {
   const pf86 = env["ProgramFiles(x86)"]?.trim() || "C:\\Program Files (x86)";
   const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
-  const vswhere = join7(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe");
-  if (existsSync7(vswhere)) {
+  const vswhere = join8(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe");
+  if (existsSync8(vswhere)) {
     try {
-      const { stdout } = await execFileAsync2(vswhere, [
+      const { stdout } = await execFileAsync3(vswhere, [
         "-latest",
         "-products",
         "*",
@@ -7702,8 +9068,8 @@ async function discoverMsvcVcvars64(env = process.env) {
       ], { timeout: 8e3, windowsHide: true, encoding: "buffer" });
       const vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
       if (vsRoot) {
-        const vcvars = join7(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync7(vcvars))
+        const vcvars = join8(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        if (existsSync8(vcvars))
           return vcvars;
       }
     } catch {
@@ -7712,8 +9078,8 @@ async function discoverMsvcVcvars64(env = process.env) {
   for (const base of [pf, pf86]) {
     for (const year of ["2022", "2019"]) {
       for (const edition of ["BuildTools", "Community", "Professional", "Enterprise"]) {
-        const vcvars = join7(base, "Microsoft Visual Studio", year, edition, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync7(vcvars))
+        const vcvars = join8(base, "Microsoft Visual Studio", year, edition, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        if (existsSync8(vcvars))
           return vcvars;
       }
     }
@@ -7724,7 +9090,7 @@ function hasClOnPath(env = process.env) {
   const pathVal = env.PATH ?? env.Path ?? "";
   for (const rawDir of pathVal.split(";")) {
     const dir = rawDir.trim().replace(/^"+|"+$/g, "");
-    if (dir && existsSync7(join7(dir, "cl.exe")) && existsSync7(join7(dir, "dumpbin.exe"))) {
+    if (dir && existsSync8(join8(dir, "cl.exe")) && existsSync8(join8(dir, "dumpbin.exe"))) {
       return true;
     }
   }
@@ -7736,8 +9102,8 @@ async function ensureCreoToolkitHelperBuilt(options) {
     return { ok: false, built: false, skipped: true, message: "Creo Pro/TOOLKIT helper is Windows-only." };
   }
   const env = options.env ?? process.env;
-  const nativeCacheDir = join7(resolveCreosonHomeDir(options.homeDir), "native");
-  const sourceBuildDir = join7(options.sourceDir, "build", "native");
+  const nativeCacheDir = join8(resolveCreosonHomeDir(options.homeDir), "native");
+  const sourceBuildDir = join8(options.sourceDir, "build", "native");
   let creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env);
   if (!creoCommonDir) {
     const [regInfo, running] = await Promise.all([
@@ -7754,9 +9120,9 @@ async function ensureCreoToolkitHelperBuilt(options) {
   const matchesCurrentCreo = (info) => {
     if (!expectedProComm)
       return true;
-    return resolve3(info.proCommMsgExe).toLowerCase() === resolve3(expectedProComm).toLowerCase();
+    return resolve4(info.proCommMsgExe).toLowerCase() === resolve4(expectedProComm).toLowerCase();
   };
-  const existingInSource = inspectCreoToolkitHelper(join7(sourceBuildDir, "creo_skeleton.exe"));
+  const existingInSource = inspectCreoToolkitHelper(join8(sourceBuildDir, "creo_skeleton.exe"));
   if (existingInSource && existingInSource.protocol >= 5 && matchesCurrentCreo(existingInSource)) {
     mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
     return {
@@ -7766,7 +9132,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
       message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
     };
   }
-  const existingInCache = inspectCreoToolkitHelper(join7(nativeCacheDir, "creo_skeleton.exe"));
+  const existingInCache = inspectCreoToolkitHelper(join8(nativeCacheDir, "creo_skeleton.exe"));
   if (existingInCache && existingInCache.protocol >= 5 && matchesCurrentCreo(existingInCache)) {
     const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
     const helper = copied ?? existingInCache;
@@ -7777,8 +9143,8 @@ async function ensureCreoToolkitHelperBuilt(options) {
       message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
     };
   }
-  const buildScript = join7(options.sourceDir, "native", "build-toolkit.ps1");
-  if (!existsSync7(buildScript)) {
+  const buildScript = join8(options.sourceDir, "native", "build-toolkit.ps1");
+  if (!existsSync8(buildScript)) {
     return { ok: false, built: false, skipped: true, message: "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002" };
   }
   const sdkRoot = discoverCreoToolkitSdk(creoCommonDir);
@@ -7792,7 +9158,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
   try {
     if (vcvars64) {
       const cmdLine = `call "${vcvars64}" >nul && powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
-      await execFileAsync2("cmd.exe", ["/d", "/c", cmdLine], {
+      await execFileAsync3("cmd.exe", ["/d", "/c", cmdLine], {
         cwd: options.sourceDir,
         env,
         timeout: 12e4,
@@ -7800,7 +9166,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
         encoding: "buffer"
       });
     } else {
-      await execFileAsync2(resolveWindowsPowerShellExe(), [
+      await execFileAsync3(resolveWindowsPowerShellExe(), [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
@@ -7819,7 +9185,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
         encoding: "buffer"
       });
     }
-    const builtInfo = inspectCreoToolkitHelper(join7(sourceBuildDir, "creo_skeleton.exe"));
+    const builtInfo = inspectCreoToolkitHelper(join8(sourceBuildDir, "creo_skeleton.exe"));
     if (!builtInfo) {
       return { ok: false, built: false, message: "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002" };
     }
@@ -7897,7 +9263,7 @@ async function isLoopbackProxyReachable(proxyUrl, timeoutMs = 500) {
   });
 }
 async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTimeoutMs = 1e4) {
-  mkdirSync4(dirname8(destPath), { recursive: true });
+  mkdirSync5(dirname9(destPath), { recursive: true });
   const rawProxyUrl = detectSystemProxyUrl(url);
   const proxyStale = rawProxyUrl ? !await isLoopbackProxyReachable(rawProxyUrl) : false;
   const proxyUrl = proxyStale ? void 0 : rawProxyUrl;
@@ -7909,7 +9275,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
   if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
     try {
       const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
-      await execFileAsync2(curlBin, [
+      await execFileAsync3(curlBin, [
         "-fsSL",
         "--connect-timeout",
         String(connectSec),
@@ -7921,7 +9287,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
         destPath,
         url
       ], { timeout: timeoutMs + 5e3, windowsHide: true, encoding: "buffer" });
-      if (existsSync7(destPath) && statSync3(destPath).size > 1024)
+      if (existsSync8(destPath) && statSync4(destPath).size > 1024)
         return;
     } catch (err2) {
       errors.push(`curl-proxy(${proxyUrl}): ${summarizeSubprocessError(err2)}`);
@@ -7950,7 +9316,7 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
       clearTimeout(headersTimer);
       clearTimeout(totalTimer);
     }
-    if (existsSync7(destPath) && statSync3(destPath).size > 1024)
+    if (existsSync8(destPath) && statSync4(destPath).size > 1024)
       return;
     throw new Error("Downloaded file is unexpectedly small or empty.");
   } catch (err2) {
@@ -7974,13 +9340,13 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
       "}"
     ].join("\n");
     try {
-      await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+      await execFileAsync3(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         timeout: wininetTimeoutMs,
         windowsHide: true,
         encoding: "buffer",
         env: { ...process.env, EA_DL_URL: url, EA_DL_DEST: destPath }
       });
-      if (existsSync7(destPath) && statSync3(destPath).size > 1024)
+      if (existsSync8(destPath) && statSync4(destPath).size > 1024)
         return;
     } catch (err2) {
       errors.push(`wininet: ${summarizeSubprocessError(err2)}`);
@@ -7989,14 +9355,14 @@ async function downloadBinaryWithProxy(url, destPath, timeoutMs = 9e4, connectTi
   throw new Error(errors.join("; ") || `Failed to download ${url}`);
 }
 async function extractZipWindows(zipPath, destDir) {
-  mkdirSync4(destDir, { recursive: true });
+  mkdirSync5(destDir, { recursive: true });
   const psScript = [
     '$ErrorActionPreference = "Stop"',
     "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
     "Expand-Archive -LiteralPath $env:EA_ZIP_SRC -DestinationPath $env:EA_ZIP_DST -Force"
   ].join("\n");
   try {
-    await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
+    await execFileAsync3(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
       timeout: 12e4,
       windowsHide: true,
       encoding: "buffer",
@@ -8008,8 +9374,8 @@ async function extractZipWindows(zipPath, destDir) {
 }
 async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir) {
   const targetDir = resolveCreosonHomeDir(homeDir);
-  const zipPath = join7(targetDir, `.creoson-download-${String(Date.now())}-${String(process.pid)}.zip`);
-  mkdirSync4(targetDir, { recursive: true });
+  const zipPath = join8(targetDir, `.creoson-download-${String(Date.now())}-${String(process.pid)}.zip`);
+  mkdirSync5(targetDir, { recursive: true });
   const candidateUrls = buildCreosonDownloadUrls(downloadUrl);
   const downloadErrors = [];
   let downloaded = false;
@@ -8021,7 +9387,7 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
       const connectTimeoutMs = i === 0 ? 1e4 : 12e3;
       try {
         try {
-          rmSync2(zipPath, { force: true });
+          rmSync3(zipPath, { force: true });
         } catch {
         }
         await downloadBinaryWithProxy(candidate, zipPath, attemptTimeoutMs, connectTimeoutMs);
@@ -8037,7 +9403,7 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
     await extractZipWindows(zipPath, targetDir);
   } finally {
     try {
-      rmSync2(zipPath, { force: true });
+      rmSync3(zipPath, { force: true });
     } catch {
     }
   }
@@ -8045,14 +9411,14 @@ async function provisionCreosonRuntime(homeDir, downloadUrl, env, creoCommonDir)
   if (direct)
     return direct;
   for (const child2 of safeReaddir(targetDir)) {
-    const nested = inspectCreosonDir(join7(targetDir, child2), env, creoCommonDir);
+    const nested = inspectCreosonDir(join8(targetDir, child2), env, creoCommonDir);
     if (nested)
       return nested;
   }
   throw new Error(`Extracted CREOSON archive under ${targetDir}, but could not find CreosonServer JAR + JRE.`);
 }
 function buildCreosonClasspath(creosonDir, pfcAsyncJar) {
-  const jars = safeReaddir(creosonDir).filter((name) => name.toLowerCase().endsWith(".jar")).sort((a, b) => a.localeCompare(b)).map((name) => join7(creosonDir, name));
+  const jars = safeReaddir(creosonDir).filter((name) => name.toLowerCase().endsWith(".jar")).sort((a, b) => a.localeCompare(b)).map((name) => join8(creosonDir, name));
   return [creosonDir, ...jars, pfcAsyncJar];
 }
 async function waitForCreosonReady(port, timeoutMs, probePort) {
@@ -8065,10 +9431,10 @@ async function waitForCreosonReady(port, timeoutMs, probePort) {
   return probePort(port);
 }
 function readTailLog(logFile, maxLines = 15) {
-  if (!existsSync7(logFile))
+  if (!existsSync8(logFile))
     return "";
   try {
-    const lines = readFileSync5(logFile, "utf8").trim().split(/\r?\n/);
+    const lines = readFileSync6(logFile, "utf8").trim().split(/\r?\n/);
     return lines.slice(-maxLines).join(" | ");
   } catch {
     return "";
@@ -8090,8 +9456,8 @@ async function ensureCreosonRunning(options) {
   }
   const creosonHome = resolveCreosonHomeDir(options.homeDir);
   const configPath = resolveCreosonConfigPath(options.homeDir);
-  const pidFile = join7(creosonHome, "creoson.pid");
-  const logFile = join7(creosonHome, "creoson.log");
+  const pidFile = join8(creosonHome, "creoson.pid");
+  const logFile = join8(creosonHome, "creoson.log");
   const alreadyOpen = await probePort(port);
   let creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env, [], {
     scanStandardRoots: options.includeDefaultCodeRoots !== false,
@@ -8150,8 +9516,8 @@ async function ensureCreosonRunning(options) {
         logFile,
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
       };
-      mkdirSync4(creosonHome, { recursive: true });
-      writeFileSync3(configPath, `${JSON.stringify(cfg2, null, 2)}
+      mkdirSync5(creosonHome, { recursive: true });
+      writeFileSync4(configPath, `${JSON.stringify(cfg2, null, 2)}
 `, "utf8");
     }
     return {
@@ -8162,7 +9528,7 @@ async function ensureCreosonRunning(options) {
       ...runtime ? { creosonDir: runtime.creosonDir } : {},
       ...pfcAsyncJar ? { pfcAsyncJar } : {},
       ...creoCommonDir ? { creoCommonDir } : {},
-      ...existsSync7(configPath) ? { configPath } : {},
+      ...existsSync8(configPath) ? { configPath } : {},
       logFile,
       message: `CREOSON \u6865\u63A5\u5DF2\u5728\u7AEF\u53E3 ${port} \u8FD0\u884C\u3002`
     };
@@ -8194,7 +9560,7 @@ async function ensureCreosonRunning(options) {
       port,
       creoCommonDir,
       code: "jlink-missing",
-      message: `\u68C0\u6D4B\u5230 Creo (${creoCommonDir}) \u672A\u5B89\u88C5 J-Link \u63A5\u53E3\u7EC4\u4EF6\uFF08\u7F3A\u5C11 pfcasync.jar\uFF09\u3002\u8865\u88C5\u6B65\u9AA4\uFF1A\u2460 \u6253\u5F00\u540C\u7248\u672C Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u8BBE\u7F6E \u2192 \u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\u2192 \u6DFB\u52A0/\u4FEE\u6539\u7EC4\u4EF6\uFF1B\u2461 \u8FDB\u5165 Creo Parametric \u2192 \u81EA\u5B9A\u4E49\uFF08Customize\uFF09\u2192 \u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java\uFF08J-Link\uFF09\u300D\u5E76\u5B8C\u6210\u8865\u88C5\uFF08\u82E5\u539F\u5B89\u88C5\u5305\u5DF2\u5220\u9664\uFF0C\u9700\u51C6\u5907\u540C\u7248\u672C Creo \u5B89\u88C5\u5305\uFF09\uFF1B\u2462 \u8FD4\u56DE\u6B64\u5904\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u3002\u82E5\u5DF2\u6709 pfcasync.jar\uFF0C\u4E5F\u53EF\u76F4\u63A5\u7C98\u8D34\u8DEF\u5F84\u5230\u4E0B\u65B9\u8F93\u5165\u6846\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF0C\u6216\u653E\u5165 ${join7(creosonHome, "pfcasync.jar")}\u3002`
+      message: `\u68C0\u6D4B\u5230 Creo (${creoCommonDir}) \u672A\u5B89\u88C5 J-Link \u63A5\u53E3\u7EC4\u4EF6\uFF08\u7F3A\u5C11 pfcasync.jar\uFF09\u3002\u8865\u88C5\u6B65\u9AA4\uFF1A\u2460 \u6253\u5F00\u540C\u7248\u672C Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u8BBE\u7F6E \u2192 \u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\u2192 \u6DFB\u52A0/\u4FEE\u6539\u7EC4\u4EF6\uFF1B\u2461 \u8FDB\u5165 Creo Parametric \u2192 \u81EA\u5B9A\u4E49\uFF08Customize\uFF09\u2192 \u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java\uFF08J-Link\uFF09\u300D\u5E76\u5B8C\u6210\u8865\u88C5\uFF08\u82E5\u539F\u5B89\u88C5\u5305\u5DF2\u5220\u9664\uFF0C\u9700\u51C6\u5907\u540C\u7248\u672C Creo \u5B89\u88C5\u5305\uFF09\uFF1B\u2462 \u8FD4\u56DE\u6B64\u5904\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u3002\u82E5\u5DF2\u6709 pfcasync.jar\uFF0C\u4E5F\u53EF\u76F4\u63A5\u7C98\u8D34\u8DEF\u5F84\u5230\u4E0B\u65B9\u8F93\u5165\u6846\u70B9\u300C\u4FDD\u5B58\u5E76\u542F\u52A8\u300D\uFF0C\u6216\u653E\u5165 ${join8(creosonHome, "pfcasync.jar")}\u3002`
     };
   }
   if (!runtime) {
@@ -8242,8 +9608,8 @@ async function ensureCreosonRunning(options) {
     logFile,
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  mkdirSync4(creosonHome, { recursive: true });
-  writeFileSync3(configPath, `${JSON.stringify(cfg, null, 2)}
+  mkdirSync5(creosonHome, { recursive: true });
+  writeFileSync4(configPath, `${JSON.stringify(cfg, null, 2)}
 `, "utf8");
   const childEnv = {
     ...env,
@@ -8254,7 +9620,7 @@ async function ensureCreosonRunning(options) {
   try {
     const launchHeader = `[${(/* @__PURE__ */ new Date()).toISOString()}] [EngiAxis] Starting CREOSON bridge port=${port} jlinkTimeoutSec=${timeouts.jlinkTimeoutSec} startTimeoutMs=${timeouts.startTimeoutMs} legacyCreo=${String(timeouts.isLegacyCreo)} commonDir="${creoCommonDir}" proComm="${proCommMsgExe}" pfcAsyncJar="${pfcAsyncJar}" java="${runtime.javaExe}"
 `;
-    writeFileSync3(logFile, launchHeader, { flag: "a", encoding: "utf8" });
+    writeFileSync4(logFile, launchHeader, { flag: "a", encoding: "utf8" });
     logFd = openSync(logFile, "a");
     const child2 = spawn2(runtime.javaExe, [
       "-classpath",
@@ -8271,7 +9637,7 @@ async function ensureCreosonRunning(options) {
     });
     const pid = child2.pid;
     if (pid) {
-      writeFileSync3(pidFile, `${pid}
+      writeFileSync4(pidFile, `${pid}
 `, "utf8");
     }
     child2.unref();
@@ -8281,7 +9647,7 @@ async function ensureCreosonRunning(options) {
       const timeoutNote = `[${(/* @__PURE__ */ new Date()).toISOString()}] [EngiAxis] Bridge startup handshake timed out after ${timeouts.startTimeoutMs}ms on port ${port} (legacyCreo=${String(timeouts.isLegacyCreo)}, jlinkTimeoutSec=${timeouts.jlinkTimeoutSec}).
 `;
       try {
-        writeFileSync3(logFile, timeoutNote, { flag: "a", encoding: "utf8" });
+        writeFileSync4(logFile, timeoutNote, { flag: "a", encoding: "utf8" });
       } catch {
       }
       const rawTimeoutMsg = `\u5DF2\u5C1D\u8BD5\u540E\u53F0\u542F\u52A8 CREOSON\uFF08\u7AEF\u53E3 ${port}\uFF0C\u7B49\u5F85 ${Math.round(timeouts.startTimeoutMs / 1e3)}s\uFF0Csli.jlink.timeout=${timeouts.jlinkTimeoutSec}s${timeouts.isLegacyCreo ? "\uFF0C\u65E7\u7248 Creo \u517C\u5BB9\u6A21\u5F0F" : ""}\uFF09\uFF0C\u4F46\u63E1\u624B\u8D85\u65F6\u672A\u5C31\u7EEA\u3002\u65E5\u5FD7\u6587\u4EF6\uFF1A${logFile}\u3002${tail ? ` \u6700\u8FD1\u65E5\u5FD7\uFF1A${tail}` : ""}`;
@@ -8339,12 +9705,12 @@ async function ensureCreosonRunning(options) {
   }
 }
 function stopCreosonBridge(homeDir) {
-  const pidFile = join7(resolveCreosonHomeDir(homeDir), "creoson.pid");
-  if (!existsSync7(pidFile))
+  const pidFile = join8(resolveCreosonHomeDir(homeDir), "creoson.pid");
+  if (!existsSync8(pidFile))
     return { stopped: false };
   let pid;
   try {
-    const raw = readFileSync5(pidFile, "utf8").trim();
+    const raw = readFileSync6(pidFile, "utf8").trim();
     const parsed = Number.parseInt(raw, 10);
     if (Number.isInteger(parsed) && parsed > 0)
       pid = parsed;
@@ -9229,1212 +10595,6 @@ function renderSolidWorksMcpLauncherPy() {
     "    main()",
     ""
   ].join("\n");
-}
-
-// packages/core/dist/bridges/in-app-plugins.js
-import { execFile as execFile4 } from "node:child_process";
-import { createHash as createHash2 } from "node:crypto";
-import { chmodSync, cpSync, existsSync as existsSync8, mkdirSync as mkdirSync5, readdirSync as readdirSync3, readFileSync as readFileSync6, rmSync as rmSync3, statSync as statSync4, writeFileSync as writeFileSync4 } from "node:fs";
-import { homedir } from "node:os";
-import { basename as basename2, dirname as dirname9, join as join8, resolve as resolve4 } from "node:path";
-import { promisify as promisify3 } from "node:util";
-var execFileAsync3 = promisify3(execFile4);
-var IN_APP_PLUGIN_IDS = /* @__PURE__ */ new Set(["abaqus", "ansys-workbench", "nx", "ads", "autocad"]);
-function hasManagedInAppPlugin(id) {
-  return IN_APP_PLUGIN_IDS.has(id);
-}
-var ABAQUS_ENV_BEGIN = "# >>> engiaxis-abaqus-mcp >>>";
-var ABAQUS_ENV_END = "# <<< engiaxis-abaqus-mcp <<<";
-function escapeRegExp(s) {
-  return s.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
-}
-function resolveUserHome(ctx) {
-  return ctx.userHome ?? ctx.env?.USERPROFILE ?? ctx.env?.HOME ?? homedir();
-}
-function resolveAppData(ctx) {
-  if (ctx.appDataDir)
-    return ctx.appDataDir;
-  const fromEnv = ctx.env?.APPDATA ?? process.env.APPDATA;
-  if (fromEnv)
-    return fromEnv;
-  return join8(resolveUserHome(ctx), "AppData", "Roaming");
-}
-function upsertAbaqusEnvBlock(existingContent, pluginFilePath) {
-  const blockPattern = new RegExp(`\\n?${escapeRegExp(ABAQUS_ENV_BEGIN)}[\\s\\S]*?${escapeRegExp(ABAQUS_ENV_END)}\\n?`, "g");
-  const cleaned = existingContent.replace(/\r\n/g, "\n").replace(blockPattern, "").trimEnd();
-  const escapedPluginPath = JSON.stringify(pluginFilePath);
-  const managedBlock = [
-    ABAQUS_ENV_BEGIN,
-    "import os as _ea_os",
-    '_ea_prev_onCaeStartup = globals().get("onCaeStartup")',
-    "def onCaeStartup():",
-    "    if callable(_ea_prev_onCaeStartup):",
-    "        _ea_prev_onCaeStartup()",
-    `    _ea_plugin = _ea_os.path.join(_ea_os.environ.get("ABAQUS_MCP_HOME", "").strip() or _ea_os.path.expanduser("~/.abaqus-mcp"), "abaqus_mcp_plugin.py")`,
-    `    if not _ea_os.path.exists(_ea_plugin):`,
-    `        _ea_plugin = ${escapedPluginPath}`,
-    "    if _ea_os.path.exists(_ea_plugin):",
-    "        import __main__",
-    '        if not getattr(__main__, "_ABAQUS_MCP_MENU_REGISTERED", False):',
-    '            with open(_ea_plugin, "r") as _ea_h:',
-    '                exec(compile(_ea_h.read(), _ea_plugin, "exec"), __main__.__dict__)',
-    ABAQUS_ENV_END
-  ].join("\n");
-  return cleaned ? `${cleaned}
-
-${managedBlock}
-` : `${managedBlock}
-`;
-}
-function removeAbaqusEnvBlock(existingContent) {
-  const blockPattern = new RegExp(`\\n?${escapeRegExp(ABAQUS_ENV_BEGIN)}[\\s\\S]*?${escapeRegExp(ABAQUS_ENV_END)}\\n?`, "g");
-  const normalized = existingContent.replace(/\r\n/g, "\n");
-  if (!blockPattern.test(normalized))
-    return { content: existingContent, changed: false };
-  const cleaned = normalized.replace(blockPattern, "").trim();
-  return { content: cleaned ? `${cleaned}
-` : "", changed: true };
-}
-function installAbaqusPlugin(ctx) {
-  const userHome = resolveUserHome(ctx);
-  const srcMain = join8(ctx.sourceDir, "abaqus_mcp_plugin.py");
-  const srcStop = join8(ctx.sourceDir, "stop_mcp.py");
-  const srcLoaderDir = join8(ctx.sourceDir, "abaqus_plugins", "mcp_control");
-  if (!existsSync8(srcMain)) {
-    return {
-      ok: false,
-      id: "abaqus",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u672A\u5728 Abaqus MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 abaqus_mcp_plugin.py\uFF1A${srcMain}`
-    };
-  }
-  const installedPaths = [];
-  const dotHome = join8(userHome, ".abaqus-mcp");
-  mkdirSync5(dotHome, { recursive: true });
-  const dstMain = join8(dotHome, "abaqus_mcp_plugin.py");
-  cpSync(srcMain, dstMain);
-  installedPaths.push(dstMain);
-  if (existsSync8(srcStop)) {
-    const dstStop = join8(dotHome, "stop_mcp.py");
-    cpSync(srcStop, dstStop);
-    installedPaths.push(dstStop);
-  }
-  if (existsSync8(srcLoaderDir)) {
-    const dstLoaderDir = join8(userHome, "abaqus_plugins", "mcp_control");
-    mkdirSync5(dirname9(dstLoaderDir), { recursive: true });
-    cpSync(srcLoaderDir, dstLoaderDir, { recursive: true });
-    installedPaths.push(dstLoaderDir);
-  }
-  const envFile = join8(userHome, "abaqus_v6.env");
-  let envHookWritten = false;
-  let envHookWarning;
-  try {
-    const existingEnv = existsSync8(envFile) ? readFileSync6(envFile, "utf8") : "";
-    const nextEnv = upsertAbaqusEnvBlock(existingEnv, dstMain);
-    if (nextEnv === existingEnv) {
-      envHookWritten = true;
-      installedPaths.push(envFile);
-    } else {
-      try {
-        writeFileSync4(envFile, nextEnv, "utf8");
-      } catch (firstErr) {
-        const code = firstErr?.code;
-        if ((code === "EPERM" || code === "EACCES") && existsSync8(envFile)) {
-          try {
-            chmodSync(envFile, 438);
-          } catch {
-          }
-          writeFileSync4(envFile, nextEnv, "utf8");
-        } else {
-          throw firstErr;
-        }
-      }
-      envHookWritten = true;
-      installedPaths.push(envFile);
-    }
-  } catch (err2) {
-    const msg = err2 instanceof Error ? err2.message : String(err2);
-    envHookWarning = `\u672A\u4FEE\u6539\u53EA\u8BFB/\u53D7\u9650\u7684 ${envFile}\uFF08${msg}\uFF09\uFF0C\u4F46\u4E0D\u5F71\u54CD\u4F7F\u7528\uFF1A\u53EF\u5728 Abaqus \u9876\u90E8\u83DC\u5355 Plug-ins \u2192 Abaqus MCP \u2192 Start Socket Bridge \u542F\u52A8\u6865\u63A5`;
-  }
-  return {
-    ok: true,
-    id: "abaqus",
-    installedPaths,
-    restartRequired: true,
-    message: envHookWritten ? `\u5DF2\u81EA\u52A8\u5B89\u88C5 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5230 ${dotHome} \u4E0E ~/abaqus_plugins/mcp_control \u5E76\u5199\u5165 ~/abaqus_v6.env\u3002\u91CD\u542F Abaqus/CAE \u540E\u5728 Plug-ins \u83DC\u5355\u5373\u53EF\u542F\u7528\u7AEF\u53E3 48152\u3002` : `\u5DF2\u81EA\u52A8\u5B89\u88C5 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5230 ${dotHome} \u4E0E ~/abaqus_plugins/mcp_control\u3002${envHookWarning}`
-  };
-}
-function uninstallAbaqusPlugin(ctx) {
-  const userHome = resolveUserHome(ctx);
-  const removed = [];
-  const dstLoaderDir = join8(userHome, "abaqus_plugins", "mcp_control");
-  if (existsSync8(dstLoaderDir)) {
-    rmSync3(dstLoaderDir, { recursive: true, force: true });
-    removed.push(dstLoaderDir);
-  }
-  const dstMain = join8(userHome, ".abaqus-mcp", "abaqus_mcp_plugin.py");
-  if (existsSync8(dstMain)) {
-    rmSync3(dstMain, { force: true });
-    removed.push(dstMain);
-  }
-  const envFile = join8(userHome, "abaqus_v6.env");
-  if (existsSync8(envFile)) {
-    try {
-      const res = removeAbaqusEnvBlock(readFileSync6(envFile, "utf8"));
-      if (res.changed) {
-        try {
-          writeFileSync4(envFile, res.content, "utf8");
-        } catch {
-          try {
-            chmodSync(envFile, 438);
-          } catch {
-          }
-          writeFileSync4(envFile, res.content, "utf8");
-        }
-        removed.push(envFile);
-      }
-    } catch {
-    }
-  }
-  return {
-    ok: true,
-    id: "abaqus",
-    installedPaths: removed,
-    restartRequired: removed.length > 0,
-    message: removed.length > 0 ? "\u5DF2\u6E05\u7406 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u914D\u7F6E\u3002" : "\u672A\u53D1\u73B0\u5DF2\u5B89\u88C5\u7684 Abaqus/CAE \u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002"
-  };
-}
-function inspectAbaqusPlugin(ctx) {
-  const userHome = resolveUserHome(ctx);
-  const dstMain = join8(userHome, ".abaqus-mcp", "abaqus_mcp_plugin.py");
-  const dstLoader = join8(userHome, "abaqus_plugins", "mcp_control", "mcp_control_plugin.py");
-  const envFile = join8(userHome, "abaqus_v6.env");
-  let hasEnvHook = false;
-  if (existsSync8(envFile)) {
-    try {
-      hasEnvHook = readFileSync6(envFile, "utf8").includes(ABAQUS_ENV_BEGIN);
-    } catch {
-      hasEnvHook = false;
-    }
-  }
-  const paths = [dstMain, dstLoader].filter(existsSync8);
-  if (hasEnvHook)
-    paths.push(envFile);
-  const installed = existsSync8(dstMain) && (existsSync8(dstLoader) || hasEnvHook);
-  return {
-    supported: true,
-    installed,
-    installedPaths: paths,
-    detail: installed ? `\u5DF2\u5B89\u88C5 (${dstMain})` : "\u5C1A\u672A\u90E8\u7F72 Abaqus \u8F6F\u4EF6\u5185\u63D2\u4EF6"
-  };
-}
-function detectAnsysVersionTags(discoveredExecutable, appDataDir) {
-  const versions = /* @__PURE__ */ new Set();
-  if (discoveredExecutable) {
-    const match = /[\\/](v\d{3})(?:[\\/]|$)/i.exec(discoveredExecutable);
-    if (match)
-      versions.add(match[1].toLowerCase());
-  }
-  const ansysAppData = join8(appDataDir, "Ansys");
-  if (existsSync8(ansysAppData)) {
-    try {
-      for (const name of readdirSync3(ansysAppData)) {
-        if (/^v\d{3}$/i.test(name))
-          versions.add(name.toLowerCase());
-      }
-    } catch {
-    }
-  }
-  return [...versions].sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
-}
-function installAnsysWorkbenchPlugin(ctx) {
-  const srcPluginDir = join8(ctx.sourceDir, "workbench_plugin");
-  const srcXml = join8(srcPluginDir, "WorkbenchMCP.xml");
-  if (!existsSync8(srcXml)) {
-    return {
-      ok: false,
-      id: "ansys-workbench",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u672A\u5728 Ansys Workbench MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 workbench_plugin/WorkbenchMCP.xml\uFF1A${srcXml}`
-    };
-  }
-  const appData = resolveAppData(ctx);
-  const versions = detectAnsysVersionTags(ctx.discoveredExecutable, appData);
-  if (versions.length === 0) {
-    return {
-      ok: false,
-      id: "ansys-workbench",
-      installedPaths: [],
-      restartRequired: false,
-      message: "\u672A\u68C0\u6D4B\u5230\u672C\u673A Ansys \u7248\u672C\u53F7\uFF08\u5982 v241 / v251 / v261\uFF09\uFF0C\u8BF7\u5148\u5B89\u88C5\u6216\u542F\u52A8\u4E00\u6B21 Ansys Workbench \u540E\u91CD\u8BD5\u3002"
-    };
-  }
-  const pyFiles = readdirSync3(srcPluginDir).filter((name) => name.toLowerCase().endsWith(".py"));
-  const installedPaths = [];
-  for (const ver of versions) {
-    const extRoot = join8(appData, "Ansys", ver, "ACT", "extensions");
-    const extPkgDir = join8(extRoot, "WorkbenchMCP");
-    mkdirSync5(extPkgDir, { recursive: true });
-    const dstXml = join8(extRoot, "WorkbenchMCP.xml");
-    cpSync(srcXml, dstXml);
-    installedPaths.push(dstXml);
-    for (const py of pyFiles) {
-      cpSync(join8(srcPluginDir, py), join8(extPkgDir, py));
-    }
-    installedPaths.push(extPkgDir);
-  }
-  return {
-    ok: true,
-    id: "ansys-workbench",
-    installedPaths,
-    restartRequired: true,
-    message: `\u5DF2\u81EA\u52A8\u90E8\u7F72 Ansys Mechanical ACT \u6269\u5C55 WorkbenchMCP \u5230\u7248\u672C ${versions.join(", ")}\uFF08%APPDATA%\\Ansys\\<\u7248\u672C>\\ACT\\extensions\uFF09\u3002\u91CD\u542F Workbench / Mechanical \u540E\u9ED8\u8BA4\u52A0\u8F7D\u5E76\u5F00\u653E\u7AEF\u53E3 9885\u3002`
-  };
-}
-function uninstallAnsysWorkbenchPlugin(ctx) {
-  const appData = resolveAppData(ctx);
-  const versions = detectAnsysVersionTags(void 0, appData);
-  const removed = [];
-  for (const ver of versions) {
-    const extRoot = join8(appData, "Ansys", ver, "ACT", "extensions");
-    const dstXml = join8(extRoot, "WorkbenchMCP.xml");
-    const dstDir = join8(extRoot, "WorkbenchMCP");
-    if (existsSync8(dstXml)) {
-      rmSync3(dstXml, { force: true });
-      removed.push(dstXml);
-    }
-    if (existsSync8(dstDir)) {
-      rmSync3(dstDir, { recursive: true, force: true });
-      removed.push(dstDir);
-    }
-  }
-  return {
-    ok: true,
-    id: "ansys-workbench",
-    installedPaths: removed,
-    restartRequired: removed.length > 0,
-    message: removed.length > 0 ? "\u5DF2\u79FB\u9664 Ansys Workbench ACT \u6269\u5C55 WorkbenchMCP\u3002" : "\u672A\u53D1\u73B0\u5DF2\u5B89\u88C5\u7684 WorkbenchMCP ACT \u6269\u5C55\u3002"
-  };
-}
-function inspectAnsysWorkbenchPlugin(ctx) {
-  const appData = resolveAppData(ctx);
-  const versions = detectAnsysVersionTags(ctx.discoveredExecutable, appData);
-  const paths = [];
-  for (const ver of versions) {
-    const dstXml = join8(appData, "Ansys", ver, "ACT", "extensions", "WorkbenchMCP.xml");
-    const dstMain = join8(appData, "Ansys", ver, "ACT", "extensions", "WorkbenchMCP", "main.py");
-    if (existsSync8(dstXml) && existsSync8(dstMain)) {
-      paths.push(dstXml);
-    }
-  }
-  return {
-    supported: true,
-    installed: paths.length > 0,
-    installedPaths: paths,
-    detail: paths.length > 0 ? `\u5DF2\u5B89\u88C5 ACT \u6269\u5C55 (${paths.join(", ")})` : "\u5C1A\u672A\u90E8\u7F72 Ansys Mechanical ACT \u6269\u5C55"
-  };
-}
-var ADS_ADDON_NAME = "ADS MCP Bridge";
-function escapeXmlAttr(value2) {
-  return value2.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-function upsertAdsAddonXml(existingXml, addonName, startupFilePath) {
-  const attrName = escapeXmlAttr(addonName);
-  const attrPath = escapeXmlAttr(startupFilePath);
-  const entryLine = `    <Addon Name="${attrName}" FilePath="${attrPath}" Enabled="1" />`;
-  const trimmed = existingXml.trim();
-  if (!trimmed || !trimmed.includes("<EESof_Addons")) {
-    return `<?xml version='1.0' encoding='utf-8'?>
-<EESof_Addons>
-${entryLine}
-</EESof_Addons>
-`;
-  }
-  const existingPattern = new RegExp(`[ \\t]*<Addon\\b[^>]*\\bName="${escapeRegExp(attrName)}"[^>]*/?>\\r?\\n?`, "g");
-  let updated = trimmed.replace(existingPattern, "");
-  if (/<EESof_Addons\s*\/>/.test(updated)) {
-    updated = updated.replace(/<EESof_Addons\s*\/>/, `<EESof_Addons>
-${entryLine}
-</EESof_Addons>`);
-  } else if (updated.includes("</EESof_Addons>")) {
-    updated = updated.replace(/<\/EESof_Addons>/, `${entryLine}
-</EESof_Addons>`);
-  } else {
-    updated = `${updated}
-${entryLine}
-`;
-  }
-  return `${updated.replace(/\r\n/g, "\n").trimEnd()}
-`;
-}
-function removeAdsAddonXml(existingXml, addonName) {
-  const attrName = escapeXmlAttr(addonName);
-  const existingPattern = new RegExp(`[ \\t]*<Addon\\b[^>]*\\bName="${escapeRegExp(attrName)}"[^>]*/?>\\r?\\n?`, "g");
-  if (!existingPattern.test(existingXml)) {
-    return { content: existingXml, removed: false };
-  }
-  const updated = existingXml.replace(existingPattern, "");
-  return { content: `${updated.replace(/\r\n/g, "\n").trimEnd()}
-`, removed: true };
-}
-function installAdsPlugin(ctx) {
-  const startupFile = resolve4(ctx.sourceDir, "ads_addon", "ads_mcp_addon", "__init__.py");
-  if (!existsSync8(startupFile)) {
-    return {
-      ok: false,
-      id: "ads",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u672A\u5728 Keysight ADS MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230 Addon \u5165\u53E3\uFF1A${startupFile}`
-    };
-  }
-  const installedPaths = [];
-  if (ctx.runtimeConfigPath && existsSync8(ctx.runtimeConfigPath)) {
-    const sharedRuntimeCfg = join8(ctx.sourceDir, ".runtime", "bridge_config.json");
-    mkdirSync5(dirname9(sharedRuntimeCfg), { recursive: true });
-    cpSync(ctx.runtimeConfigPath, sharedRuntimeCfg);
-    installedPaths.push(sharedRuntimeCfg);
-  }
-  const userHome = resolveUserHome(ctx);
-  const registryPath = join8(userHome, "hpeesof", "config", "eesof_addons.xml");
-  mkdirSync5(dirname9(registryPath), { recursive: true });
-  const existing = existsSync8(registryPath) ? readFileSync6(registryPath, "utf8") : "";
-  writeFileSync4(registryPath, upsertAdsAddonXml(existing, ADS_ADDON_NAME, startupFile), "utf8");
-  installedPaths.push(registryPath);
-  return {
-    ok: true,
-    id: "ads",
-    installedPaths,
-    restartRequired: true,
-    message: `\u5DF2\u81EA\u52A8\u6CE8\u518C Keysight ADS Addon \u5230 ${registryPath} \u5E76\u540C\u6B65\u5171\u4EAB\u4EE4\u724C\u914D\u7F6E\u3002\u91CD\u542F Keysight ADS \u540E\u5C06\u81EA\u52A8\u52A0\u8F7D\u5E76\u76D1\u542C\u7AEF\u53E3 48326\u3002`
-  };
-}
-function uninstallAdsPlugin(ctx) {
-  const userHome = resolveUserHome(ctx);
-  const registryPath = join8(userHome, "hpeesof", "config", "eesof_addons.xml");
-  if (!existsSync8(registryPath)) {
-    return {
-      ok: true,
-      id: "ads",
-      installedPaths: [],
-      restartRequired: false,
-      message: "\u672A\u53D1\u73B0 Keysight ADS Addon \u6CE8\u518C\u8BB0\u5F55\u3002"
-    };
-  }
-  const res = removeAdsAddonXml(readFileSync6(registryPath, "utf8"), ADS_ADDON_NAME);
-  if (res.removed) {
-    writeFileSync4(registryPath, res.content, "utf8");
-  }
-  return {
-    ok: true,
-    id: "ads",
-    installedPaths: res.removed ? [registryPath] : [],
-    restartRequired: res.removed,
-    message: res.removed ? `\u5DF2\u4ECE ${registryPath} \u79FB\u9664 Keysight ADS Addon \u6CE8\u518C\u3002` : "\u672A\u53D1\u73B0 Keysight ADS Addon \u6CE8\u518C\u8BB0\u5F55\u3002"
-  };
-}
-function inspectAdsPlugin(ctx) {
-  const userHome = resolveUserHome(ctx);
-  const registryPath = join8(userHome, "hpeesof", "config", "eesof_addons.xml");
-  const installed = existsSync8(registryPath) && readFileSync6(registryPath, "utf8").includes(`Name="${ADS_ADDON_NAME}"`);
-  return {
-    supported: true,
-    installed,
-    installedPaths: installed ? [registryPath] : [],
-    detail: installed ? `\u5DF2\u6CE8\u518C ADS Addon (${registryPath})` : "\u5C1A\u672A\u6CE8\u518C Keysight ADS \u7528\u6237 Addon"
-  };
-}
-var NX_BRIDGE_DLL_NAME = "NXMcPRemotingServer.dll";
-var cachedUserUgiiUserDir;
-function decodeProcessOutput(raw) {
-  if (raw == null)
-    return "";
-  if (typeof raw === "string")
-    return raw;
-  if (raw.length === 0)
-    return "";
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
-  } catch {
-    try {
-      return new TextDecoder("gb18030").decode(raw);
-    } catch {
-      return raw.toString("utf8");
-    }
-  }
-}
-function formatPowerShellError(raw) {
-  const normalized = raw.replace(/\r\n/g, "\n").trim();
-  if (!normalized)
-    return "";
-  const kept = [];
-  for (const line of normalized.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      if (kept.length > 0)
-        break;
-      continue;
-    }
-    if (/^(?:所在位置|At)\s+.+:\d+/u.test(trimmed) || /^\+\s*(?:CategoryInfo|FullyQualifiedErrorId)\s*:/u.test(trimmed) || /^\+\s*~+$/u.test(trimmed)) {
-      break;
-    }
-    kept.push(trimmed);
-  }
-  const joined = kept.join(" ").trim();
-  return joined || normalized.split("\n")[0]?.trim() || normalized;
-}
-function normalizeWinPath(p) {
-  return resolve4(p).replace(/[\\/]+$/, "").toLowerCase();
-}
-function sameFsPath(a, b) {
-  return normalizeWinPath(a) === normalizeWinPath(b);
-}
-function fileSha256(filePath) {
-  try {
-    return createHash2("sha256").update(readFileSync6(filePath)).digest("hex");
-  } catch {
-    return null;
-  }
-}
-function isDedicatedNxUserDir(dir) {
-  if (!dir || !existsSync8(dir))
-    return false;
-  const resolved = resolve4(dir);
-  if (basename2(resolved).toLowerCase() !== "nx_user")
-    return false;
-  const files = [];
-  const stack = [
-    { abs: resolved, rel: "", depth: 0 }
-  ];
-  while (stack.length > 0) {
-    const cur = stack.pop();
-    if (cur.depth > 4)
-      return false;
-    let entries;
-    try {
-      entries = readdirSync3(cur.abs, { withFileTypes: true });
-    } catch {
-      return false;
-    }
-    for (const entry of entries) {
-      const rel = cur.rel ? `${cur.rel}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) {
-        stack.push({ abs: join8(cur.abs, entry.name), rel, depth: cur.depth + 1 });
-      } else {
-        files.push(rel.toLowerCase());
-        if (files.length > 4)
-          return false;
-      }
-    }
-  }
-  return files.every((f) => f === `startup/${NX_BRIDGE_DLL_NAME.toLowerCase()}`);
-}
-function copyDllSafely(srcDll, dstDll) {
-  mkdirSync5(dirname9(dstDll), { recursive: true });
-  if (existsSync8(dstDll)) {
-    const srcHash = fileSha256(srcDll);
-    const dstHash = fileSha256(dstDll);
-    if (srcHash && dstHash && srcHash === dstHash) {
-      return { ok: true, skippedIdentical: true };
-    }
-  }
-  try {
-    cpSync(srcDll, dstDll, { force: true });
-    return { ok: true, skippedIdentical: false };
-  } catch (err2) {
-    const code = err2?.code;
-    const msg = err2 instanceof Error ? err2.message : String(err2);
-    const locked = code === "EBUSY" || code === "EPERM" || code === "EACCES" || code === "EIO" || /EBUSY|EPERM|EACCES|EIO|being used by another process|denied|占用/i.test(msg);
-    return { ok: false, locked, error: msg };
-  }
-}
-async function execPowerShellBuffer(args, options) {
-  try {
-    const res = await execFileAsync3(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args], {
-      cwd: options.cwd,
-      timeout: options.timeout,
-      windowsHide: true,
-      encoding: "buffer",
-      ...options.env ? { env: options.env } : {}
-    });
-    return {
-      stdout: decodeProcessOutput(res.stdout),
-      stderr: decodeProcessOutput(res.stderr)
-    };
-  } catch (err2) {
-    const stdoutBuf = Reflect.get(Object(err2), "stdout");
-    const stderrBuf = Reflect.get(Object(err2), "stderr");
-    const stderr = formatPowerShellError(decodeProcessOutput(stderrBuf));
-    const stdout = formatPowerShellError(decodeProcessOutput(stdoutBuf));
-    const fallback = err2 instanceof Error ? formatPowerShellError(err2.message) : String(err2);
-    throw new Error(stderr || stdout || fallback);
-  }
-}
-async function readWindowsUserUgiiUserDir() {
-  const { stdout } = await execPowerShellBuffer(["-Command", '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $v = [Environment]::GetEnvironmentVariable("UGII_USER_DIR", "User"); if ($v) { [Console]::Write($v) }'], { timeout: 15e3 });
-  const trimmed = stdout.trim();
-  return trimmed || void 0;
-}
-async function writeWindowsUserUgiiUserDir(value2) {
-  const escaped = value2 === null ? "$null" : `'${value2.replace(/'/g, "''")}'`;
-  await execPowerShellBuffer(["-Command", `[Environment]::SetEnvironmentVariable('UGII_USER_DIR', ${escaped}, 'User')`], { timeout: 15e3 });
-}
-function inferNxRoot(discoveredExecutable, env = process.env) {
-  if (discoveredExecutable) {
-    const parent = dirname9(discoveredExecutable);
-    if (/[\\/](?:NXBIN|UGII)$/i.test(parent))
-      return dirname9(parent);
-    return parent;
-  }
-  const fromEnv = env.UGII_BASE_DIR?.trim();
-  return fromEnv || void 0;
-}
-async function installNxPlugin(ctx) {
-  const platform2 = ctx.platform ?? process.platform;
-  if (platform2 !== "win32") {
-    return {
-      ok: false,
-      id: "nx",
-      installedPaths: [],
-      restartRequired: false,
-      message: "Siemens NX \u81EA\u52A8\u542F\u52A8\u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
-    };
-  }
-  const buildScript = join8(ctx.sourceDir, "dotnet_bridge", "build_bridge.ps1");
-  const installScript = join8(ctx.sourceDir, "install_nx_autostart.ps1");
-  const hasBuildPath = Boolean(ctx.nxHooks?.buildBridge || existsSync8(buildScript));
-  if (!hasBuildPath && !existsSync8(installScript)) {
-    return {
-      ok: false,
-      id: "nx",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u672A\u5728 Siemens NX MCP \u6E90\u7801\u76EE\u5F55\u627E\u5230\u6865\u63A5\u6784\u5EFA\u6216\u5B89\u88C5\u811A\u672C\uFF1A${buildScript}`
-    };
-  }
-  const nxRoot = inferNxRoot(ctx.discoveredExecutable, ctx.env ?? process.env);
-  if (!nxRoot) {
-    return {
-      ok: false,
-      id: "nx",
-      installedPaths: [],
-      restartRequired: false,
-      message: "\u672A\u68C0\u6D4B\u5230 Siemens NX \u5B89\u88C5\u76EE\u5F55\uFF08UGII_BASE_DIR\uFF09\uFF0C\u8BF7\u786E\u8BA4\u5DF2\u5B89\u88C5 NX \u540E\u91CD\u8BD5\u3002"
-    };
-  }
-  try {
-    if (!hasBuildPath) {
-      await execPowerShellBuffer(["-File", installScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
-      const dllPath = join8(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME);
-      return {
-        ok: true,
-        id: "nx",
-        installedPaths: existsSync8(dllPath) ? [dllPath] : [join8(ctx.sourceDir, "nx_user", "startup")],
-        restartRequired: true,
-        message: "\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08UGII_USER_DIR -> nx_user\uFF09\u3002\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00 NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002"
-      };
-    }
-    let skippedOptionalSimRuntime = false;
-    if (ctx.nxHooks?.buildBridge) {
-      await ctx.nxHooks.buildBridge(nxRoot);
-    } else {
-      const nxBinManagedDir = join8(nxRoot, "NXBIN", "managed");
-      const ugiiManagedDir = join8(nxRoot, "UGII", "managed");
-      const activeManagedDir = existsSync8(join8(nxBinManagedDir, "NXOpen.dll")) ? nxBinManagedDir : existsSync8(join8(ugiiManagedDir, "NXOpen.dll")) ? ugiiManagedDir : void 0;
-      const compileCoreNxBridge = async (managedDir) => {
-        const bridgeDir = join8(ctx.sourceDir, "dotnet_bridge");
-        const binDir = join8(bridgeDir, "bin");
-        mkdirSync5(binDir, { recursive: true });
-        const coreCompileScript = [
-          '$ErrorActionPreference = "Stop"',
-          '$csc = "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"',
-          'if (-not (Test-Path -LiteralPath $csc)) { throw "64-bit .NET Framework compiler not found: $csc" }',
-          `$managed = '${managedDir.replace(/'/g, "''")}'`,
-          `$bridge = '${bridgeDir.replace(/'/g, "''")}'`,
-          `$bin = '${binDir.replace(/'/g, "''")}'`,
-          '& $csc /nologo /target:library /platform:x64 /optimize+ "/out:$bin\\NXMcPRemotingServer.dll" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemotingServer.cs")',
-          'if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXMcPRemotingServer.dll" }',
-          'if (Test-Path -LiteralPath (Join-Path $bridge "NXRemoteClient.cs")) {',
-          '  & $csc /nologo /target:exe /platform:x64 /optimize+ "/out:$bin\\NXRemoteClient.exe" "/reference:$managed\\NXOpen.dll" "/reference:$managed\\NXOpen.Utilities.dll" "/reference:System.Runtime.Remoting.dll" (Join-Path $bridge "NXRemoteClient.cs")',
-          '  if ($LASTEXITCODE -ne 0) { throw "Failed to compile NXRemoteClient.exe" }',
-          "}"
-        ].join("; ");
-        await execPowerShellBuffer(["-Command", coreCompileScript], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
-      };
-      if (activeManagedDir && activeManagedDir === ugiiManagedDir) {
-        await compileCoreNxBridge(ugiiManagedDir);
-      } else {
-        try {
-          await execPowerShellBuffer(["-File", buildScript, "-NXRoot", nxRoot], { cwd: ctx.sourceDir, timeout: 9e4, env: { ...process.env, ...ctx.env ?? {} } });
-        } catch (buildErr) {
-          const msg = buildErr instanceof Error ? buildErr.message : String(buildErr);
-          if (activeManagedDir && /NXMcPSimulationRuntimeV3/iu.test(msg)) {
-            skippedOptionalSimRuntime = true;
-            await compileCoreNxBridge(activeManagedDir);
-          } else {
-            throw buildErr;
-          }
-        }
-      }
-    }
-    const builtDll = join8(ctx.sourceDir, "dotnet_bridge", "bin", NX_BRIDGE_DLL_NAME);
-    if (!existsSync8(builtDll)) {
-      return {
-        ok: false,
-        id: "nx",
-        installedPaths: [],
-        restartRequired: false,
-        message: `Siemens NX \u6865\u63A5\u7F16\u8BD1\u5B8C\u6210\u540E\u672A\u627E\u5230\u8F93\u51FA\u6587\u4EF6\uFF1A${builtDll}`
-      };
-    }
-    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
-    const existing = existingRaw?.trim() || void 0;
-    const wantedRoot = resolve4(ctx.sourceDir, "nx_user");
-    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
-    const isTestInjected = Boolean(ctx.nxHooks);
-    const shouldUseManagedRoot = !existing || sameFsPath(existing, wantedRoot) || !existsSync8(existing) || isDedicatedNxUserDir(existing);
-    if (shouldUseManagedRoot) {
-      const targetDll = join8(wantedRoot, "startup", NX_BRIDGE_DLL_NAME);
-      const copyRes2 = copyDllSafely(builtDll, targetDll);
-      if (!copyRes2.ok) {
-        return {
-          ok: false,
-          id: "nx",
-          installedPaths: [],
-          restartRequired: false,
-          message: copyRes2.locked ? `Siemens NX \u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u518D\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u590D\u5236 Siemens NX \u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes2.error}`
-        };
-      }
-      const migratedFrom = existing && !sameFsPath(existing, wantedRoot) ? existing : void 0;
-      if (!existing || !sameFsPath(existing, wantedRoot)) {
-        await setUgiiUserDir(wantedRoot);
-      }
-      if (!isTestInjected) {
-        cachedUserUgiiUserDir = wantedRoot;
-        process.env.UGII_USER_DIR = wantedRoot;
-      }
-      const simNote = skippedOptionalSimRuntime ? "\uFF08NX 12 \u517C\u5BB9\u6A21\u5F0F\uFF1A\u5DF2\u8DF3\u8FC7\u65B0\u7248\u53EF\u9009\u4EFF\u771F\u6269\u5C55\uFF0C\u6838\u5FC3\u5EFA\u6A21\u4E0E\u6865\u63A5\u5B8C\u6574\u53EF\u7528\uFF09" : "";
-      const message = migratedFrom ? `\u5DF2\u5C06 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5\u4ECE\u65E7\u8DEF\u5F84\uFF08${migratedFrom}\uFF09\u5E73\u6ED1\u8FC1\u79FB\u81F3 ${targetDll} \u5E76\u66F4\u65B0 UGII_USER_DIR\u3002\u4E0B\u6B21\u91CD\u542F NX \u5C06\u81EA\u52A8\u52A0\u8F7D\u65B0\u7248\u6865\u63A5\uFF08\u7AEF\u53E3 48161\uFF09\uFF0C\u5F53\u524D\u4F1A\u8BDD\u65E0\u9700\u4E2D\u65AD\u3002${simNote}` : copyRes2.skippedIdentical ? `Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\uFF08${targetDll}\uFF09\uFF0C\u7AEF\u53E3 48161 \u53EF\u76F4\u63A5\u4F7F\u7528\u3002${simNote}` : `\u5DF2\u81EA\u52A8\u7F16\u8BD1\u5E76\u5B89\u88C5 Siemens NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08${targetDll}\uFF09\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\uFF0C\u65E0\u9700\u624B\u52A8\u64AD\u653E Journal\u3002${simNote}`;
-      return {
-        ok: true,
-        id: "nx",
-        installedPaths: [targetDll],
-        restartRequired: !copyRes2.skippedIdentical || Boolean(migratedFrom),
-        message
-      };
-    }
-    const customRoot = resolve4(existing);
-    const customDll = join8(customRoot, "startup", NX_BRIDGE_DLL_NAME);
-    const copyRes = copyDllSafely(builtDll, customDll);
-    if (!copyRes.ok) {
-      return {
-        ok: false,
-        id: "nx",
-        installedPaths: existsSync8(customDll) ? [customDll] : [],
-        restartRequired: false,
-        message: copyRes.locked ? `\u68C0\u6D4B\u5230\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u4E2D\u7684\u6865\u63A5 DLL \u6B63\u88AB\u8FD0\u884C\u4E2D\u7684 NX \u5360\u7528\u3002\u8BF7\u5148\u5173\u95ED NX \u540E\u91CD\u65B0\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u5B8C\u6210\u66F4\u65B0\uFF1B\u5F53\u524D\u5DF2\u52A0\u8F7D\u7684\u6865\u63A5\u4ECD\u53EF\u7EE7\u7EED\u4F7F\u7528\u3002` : `\u5411\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08${customRoot}\uFF09\u5199\u5165\u6865\u63A5 DLL \u5931\u8D25\uFF1A${copyRes.error}`
-      };
-    }
-    if (!isTestInjected) {
-      cachedUserUgiiUserDir = customRoot;
-      process.env.UGII_USER_DIR = customRoot;
-    }
-    return {
-      ok: true,
-      id: "nx",
-      installedPaths: [customDll],
-      restartRequired: !copyRes.skippedIdentical,
-      message: copyRes.skippedIdentical ? `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5176 startup \u76EE\u5F55\u4E2D\u7684\u6865\u63A5 DLL \u5DF2\u662F\u6700\u65B0\u7248\u672C\u3002` : `\u5DF2\u4FDD\u7559\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\uFF08UGII_USER_DIR=${customRoot}\uFF09\uFF0C\u5E76\u5C06\u6865\u63A5 DLL \u65E0\u635F\u90E8\u7F72\u81F3 ${customDll}\u3002\u91CD\u542F NX \u540E\u5C06\u81EA\u52A8\u76D1\u542C\u7AEF\u53E3 48161\u3002`
-    };
-  } catch (err2) {
-    const detail = formatPowerShellError(err2 instanceof Error ? err2.message : String(err2));
-    return {
-      ok: false,
-      id: "nx",
-      installedPaths: [],
-      restartRequired: false,
-      message: `Siemens NX \u81EA\u542F\u52A8\u63D2\u4EF6\u5B89\u88C5\u672A\u5B8C\u6210\uFF1A${detail}`
-    };
-  }
-}
-async function uninstallNxPlugin(ctx) {
-  if ((ctx.platform ?? process.platform) !== "win32" || !ctx.sourceDir) {
-    return { ok: true, id: "nx", installedPaths: [], restartRequired: false, message: "\u65E0\u9700\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u3002" };
-  }
-  try {
-    const existingRaw = ctx.nxHooks?.getUserUgiiUserDir ? await ctx.nxHooks.getUserUgiiUserDir() : await readWindowsUserUgiiUserDir();
-    const existing = existingRaw?.trim() || void 0;
-    const expectedRoot = resolve4(ctx.sourceDir, "nx_user");
-    const setUgiiUserDir = ctx.nxHooks?.setUserUgiiUserDir ?? writeWindowsUserUgiiUserDir;
-    const isTestInjected = Boolean(ctx.nxHooks);
-    const removed = [];
-    const localDll = join8(expectedRoot, "startup", NX_BRIDGE_DLL_NAME);
-    if (existsSync8(localDll)) {
-      try {
-        rmSync3(localDll, { force: true });
-        removed.push(localDll);
-      } catch {
-      }
-    }
-    if (!existing) {
-      return {
-        ok: true,
-        id: "nx",
-        installedPaths: removed,
-        restartRequired: removed.length > 0,
-        message: removed.length > 0 ? "\u5DF2\u79FB\u9664\u672C\u5730 Siemens NX \u6865\u63A5 DLL\u3002" : "\u672A\u53D1\u73B0\u5DF2\u914D\u7F6E\u7684 Siemens NX \u81EA\u542F\u52A8\u9879\u3002"
-      };
-    }
-    if (sameFsPath(existing, expectedRoot)) {
-      await setUgiiUserDir(null);
-      if (!isTestInjected) {
-        cachedUserUgiiUserDir = null;
-        delete process.env.UGII_USER_DIR;
-      }
-      removed.push(expectedRoot);
-      return {
-        ok: true,
-        id: "nx",
-        installedPaths: removed,
-        restartRequired: true,
-        message: "\u5DF2\u5B89\u5168\u79FB\u9664\u7528\u6237\u73AF\u5883\u53D8\u91CF\u4E2D\u7684 Siemens NX MCP \u81EA\u542F\u52A8\u9879\uFF08UGII_USER_DIR\uFF09\u3002"
-      };
-    }
-    const customDll = join8(resolve4(existing), "startup", NX_BRIDGE_DLL_NAME);
-    if (existsSync8(customDll)) {
-      try {
-        rmSync3(customDll, { force: true });
-        removed.push(customDll);
-      } catch {
-      }
-      return {
-        ok: true,
-        id: "nx",
-        installedPaths: removed,
-        restartRequired: true,
-        message: `\u5DF2\u4ECE\u73B0\u6709 NX \u5B9A\u5236\u76EE\u5F55\u79FB\u9664\u6865\u63A5 DLL\uFF08${customDll}\uFF09\uFF0C\u5E76\u4FDD\u7559\u539F\u6709 UGII_USER_DIR \u914D\u7F6E\u4E0D\u53D8\u3002`
-      };
-    }
-    return {
-      ok: true,
-      id: "nx",
-      installedPaths: removed,
-      restartRequired: removed.length > 0,
-      message: `UGII_USER_DIR \u5F53\u524D\u6307\u5411\u5176\u4ED6\u76EE\u5F55\uFF08${existing}\uFF09\uFF0C\u672A\u4FEE\u6539\u539F\u6709\u914D\u7F6E\u3002`
-    };
-  } catch (err2) {
-    return {
-      ok: false,
-      id: "nx",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u6E05\u7406 Siemens NX \u81EA\u542F\u52A8\u8BBE\u7F6E\u8DF3\u8FC7\uFF1A${formatPowerShellError(err2 instanceof Error ? err2.message : String(err2))}`
-    };
-  }
-}
-function inspectNxPlugin(ctx) {
-  const candidates = [];
-  const seen = /* @__PURE__ */ new Set();
-  const pushCandidate = (dllPath) => {
-    if (!dllPath)
-      return;
-    const key = normalizeWinPath(dllPath);
-    if (seen.has(key))
-      return;
-    seen.add(key);
-    candidates.push(dllPath);
-  };
-  if (ctx.sourceDir) {
-    pushCandidate(join8(ctx.sourceDir, "nx_user", "startup", NX_BRIDGE_DLL_NAME));
-  }
-  const activeUgiiUserDir = ctx.env ? ctx.env.UGII_USER_DIR?.trim() : cachedUserUgiiUserDir === null ? void 0 : cachedUserUgiiUserDir ?? process.env.UGII_USER_DIR?.trim();
-  if (activeUgiiUserDir) {
-    pushCandidate(join8(activeUgiiUserDir, "startup", NX_BRIDGE_DLL_NAME));
-  }
-  const installedPaths = candidates.filter(existsSync8);
-  const installed = installedPaths.length > 0;
-  return {
-    supported: true,
-    installed,
-    installedPaths,
-    detail: installed ? `\u5DF2\u90E8\u7F72 NX \u81EA\u542F\u52A8 DLL (${installedPaths[0]})` : "\u5C1A\u672A\u90E8\u7F72 Siemens NX \u81EA\u542F\u52A8 DLL"
-  };
-}
-var AUTOCAD_BUNDLE_NAME = "EngiAxisAutoCADMCP.bundle";
-function detectAutoCadNetCoreMajor(acadDir) {
-  for (const cfg of ["acad.runtimeconfig.json", "accoreconsole.runtimeconfig.json"]) {
-    const p = join8(acadDir, cfg);
-    if (!existsSync8(p))
-      continue;
-    try {
-      const text = readFileSync6(p, "utf8");
-      if (/"version"\s*:\s*"10\./iu.test(text) || /net10\.0/iu.test(text))
-        return "10";
-      if (/"version"\s*:\s*"8\./iu.test(text) || /net8\.0/iu.test(text))
-        return "8";
-      return "8";
-    } catch {
-    }
-  }
-  return null;
-}
-function resolveAutoCadBuildTarget(acadDir) {
-  const yearMatch = acadDir ? /(?:^|[^0-9])(20(?:19|2[0-7]))(?:[^0-9]|$)/u.exec(acadDir) : null;
-  const explicitYear = yearMatch?.[1];
-  if (!explicitYear && acadDir) {
-    const detectedNetCore = detectAutoCadNetCoreMajor(acadDir);
-    if (detectedNetCore === "10") {
-      return { year: "2027", tfm: "net10.0-windows", runtime: "10", seriesMin: "R25.0", seriesMax: "R26.0" };
-    }
-    if (detectedNetCore === "8") {
-      return { year: "2026", tfm: "net8.0-windows", runtime: "8", seriesMin: "R25.0", seriesMax: "R25.1" };
-    }
-  }
-  const year = explicitYear ?? "2024";
-  switch (year) {
-    case "2019":
-      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
-    case "2020":
-      return { year, tfm: "net47", seriesMin: "R23.0", seriesMax: "R23.1" };
-    case "2021":
-    case "2022":
-    case "2023":
-    case "2024":
-      return { year, tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
-    case "2025": {
-      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
-      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.0", seriesMax: "R25.0" };
-    }
-    case "2026": {
-      const runtime = (acadDir ? detectAutoCadNetCoreMajor(acadDir) : null) ?? "8";
-      return { year, tfm: runtime === "10" ? "net10.0-windows" : "net8.0-windows", runtime, seriesMin: "R25.1", seriesMax: "R25.1" };
-    }
-    case "2027":
-      return { year, tfm: "net10.0-windows", runtime: "10", seriesMin: "R26.0", seriesMax: "R26.0" };
-    default:
-      return { year: "2024", tfm: "net48", seriesMin: "R24.0", seriesMax: "R24.3" };
-  }
-}
-function resolveAutoCadBundleDir(ctx) {
-  return join8(resolveAppData(ctx), "Autodesk", "ApplicationPlugins", AUTOCAD_BUNDLE_NAME);
-}
-function renderAutoCadPackageContentsXml(target) {
-  return [
-    '<?xml version="1.0" encoding="utf-8"?>',
-    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
-    '  <CompanyDetails Name="EngiAxis" />',
-    `  <Components Description="AutoCAD ${target.year} (${target.tfm}) Bridge">`,
-    `    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="${target.seriesMin}" SeriesMax="${target.seriesMax}" />`,
-    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
-    '      <Commands GroupName="CADAGENTHUB">',
-    '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
-    "      </Commands>",
-    "    </ComponentEntry>",
-    "  </Components>",
-    "</ApplicationPackage>",
-    ""
-  ].join("\n");
-}
-function resolveAutoCadInstallDir(discoveredExecutable, env = process.env) {
-  const candidates = [];
-  if (discoveredExecutable) {
-    const clean = discoveredExecutable.trim().replace(/^"+|"+$/g, "");
-    if (clean) {
-      candidates.push(clean);
-      candidates.push(dirname9(clean));
-    }
-  }
-  if (env.AUTOCAD_DIR?.trim()) {
-    const cleanEnv = env.AUTOCAD_DIR.trim().replace(/^"+|"+$/g, "");
-    if (cleanEnv) {
-      candidates.push(cleanEnv);
-      candidates.push(dirname9(cleanEnv));
-    }
-  }
-  for (const dir of candidates) {
-    if (existsSync8(join8(dir, "accoremgd.dll")) && existsSync8(join8(dir, "acmgd.dll")) && existsSync8(join8(dir, "acdbmgd.dll"))) {
-      return dir;
-    }
-  }
-  return void 0;
-}
-function autoCadDllNeedsRebuild(sourceDir, dllPath) {
-  if (!existsSync8(dllPath))
-    return true;
-  try {
-    const dllMtime = statSync4(dllPath).mtimeMs;
-    for (const rel of ["plugin/Bridge.cs", "plugin/Drawing.cs", "plugin/WireJson.cs", "plugin/AutoCAD.Compatibility.props", "plugin/AutoCAD.Agent.csproj"]) {
-      const p = join8(sourceDir, ...rel.split("/"));
-      if (existsSync8(p) && statSync4(p).mtimeMs > dllMtime)
-        return true;
-    }
-  } catch {
-    return true;
-  }
-  return false;
-}
-function findBuiltAutoCadDll(sourceDir, preferredTfm) {
-  const preferred = join8(sourceDir, "plugin", "bin", "Release", preferredTfm, "AutoCAD.Agent.dll");
-  if (existsSync8(preferred))
-    return preferred;
-  for (const tfm of ["net48", "net47", "net8.0-windows", "net10.0-windows"]) {
-    const cand = join8(sourceDir, "plugin", "bin", "Release", tfm, "AutoCAD.Agent.dll");
-    if (existsSync8(cand))
-      return cand;
-  }
-  return void 0;
-}
-function findPrebuiltAutoCadDll(sourceDir, target) {
-  const exact = join8(sourceDir, "plugin", "prebuilt", `${target.year}-${target.tfm}`, "AutoCAD.Agent.dll");
-  if (existsSync8(exact))
-    return exact;
-  const prebuiltRoot = join8(sourceDir, "plugin", "prebuilt");
-  if (existsSync8(prebuiltRoot)) {
-    const suffix = `-${target.tfm}`.toLowerCase();
-    let entries = [];
-    try {
-      entries = readdirSync3(prebuiltRoot);
-    } catch {
-      entries = [];
-    }
-    const matching = entries.filter((name) => name.toLowerCase().endsWith(suffix)).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
-    for (const dirName of matching) {
-      const cand = join8(prebuiltRoot, dirName, "AutoCAD.Agent.dll");
-      if (existsSync8(cand))
-        return cand;
-    }
-  }
-  return void 0;
-}
-function summarizeDotnetBuildError(err2) {
-  if (err2 && typeof err2 === "object") {
-    const e = err2;
-    if (e.code === "ENOENT")
-      return "\u672A\u68C0\u6D4B\u5230 dotnet SDK\uFF08\u672A\u5B89\u88C5 .NET SDK\uFF09";
-    const combined = `${decodeProcessOutput(e.stderr)}
-${decodeProcessOutput(e.stdout)}`;
-    const lines = combined.split(/\r?\n/u).map((s) => s.trim()).filter(Boolean);
-    const errorLine = lines.find((l) => /\berror\s+[A-Z]+\d+\b|No \.NET SDKs were found|The current \.NET SDK does not support/iu.test(l));
-    if (errorLine)
-      return errorLine.slice(0, 240);
-    if (lines.length > 0)
-      return lines[lines.length - 1].slice(0, 240);
-    if (typeof e.message === "string" && e.message.trim())
-      return e.message.split(/\r?\n/u)[0].slice(0, 240);
-  }
-  return String(err2).slice(0, 240);
-}
-async function installAutoCadPlugin(ctx) {
-  if ((ctx.platform ?? process.platform) !== "win32") {
-    return {
-      ok: false,
-      id: "autocad",
-      installedPaths: [],
-      restartRequired: false,
-      message: "AutoCAD .NET \u63D2\u4EF6\u4EC5\u652F\u6301 Windows \u5E73\u53F0\u3002"
-    };
-  }
-  const csproj = join8(ctx.sourceDir, "plugin", "AutoCAD.Agent.csproj");
-  const acadDir = resolveAutoCadInstallDir(ctx.discoveredExecutable, ctx.env ?? process.env);
-  const target = resolveAutoCadBuildTarget(acadDir ?? ctx.discoveredExecutable);
-  const prebuiltDll = findPrebuiltAutoCadDll(ctx.sourceDir, target);
-  let builtDll = join8(ctx.sourceDir, "plugin", "bin", "Release", target.tfm, "AutoCAD.Agent.dll");
-  let usedPrebuilt = false;
-  if (prebuiltDll && acadDir) {
-    builtDll = prebuiltDll;
-    usedPrebuilt = true;
-  } else if (autoCadDllNeedsRebuild(ctx.sourceDir, builtDll)) {
-    if (existsSync8(csproj) && acadDir) {
-      const buildArgs = [
-        "build",
-        csproj,
-        "-c",
-        "Release",
-        `-p:AutoCADVersion=${target.year}`,
-        `-p:AutoCADDir=${acadDir}`,
-        ...target.runtime ? [`-p:AutoCADRuntime=${target.runtime}`] : []
-      ];
-      try {
-        await execFileAsync3("dotnet", buildArgs, { cwd: ctx.sourceDir, timeout: 12e4, windowsHide: true, encoding: "buffer" });
-      } catch (err2) {
-        if (prebuiltDll) {
-          builtDll = prebuiltDll;
-          usedPrebuilt = true;
-        } else if (!existsSync8(builtDll)) {
-          return {
-            ok: false,
-            id: "autocad",
-            installedPaths: [],
-            restartRequired: false,
-            message: `AutoCAD ${target.year} (${target.tfm}) \u63D2\u4EF6\u81EA\u52A8\u7F16\u8BD1\u8DF3\u8FC7\uFF08\u9700\u5B89\u88C5\u5BF9\u5E94 .NET SDK\uFF09\uFF1A${summarizeDotnetBuildError(err2)}`
-          };
-        }
-      }
-    } else if (!existsSync8(builtDll)) {
-      const fallback = prebuiltDll ?? findBuiltAutoCadDll(ctx.sourceDir, target.tfm);
-      if (fallback) {
-        builtDll = fallback;
-        usedPrebuilt = fallback === prebuiltDll;
-      } else {
-        return {
-          ok: false,
-          id: "autocad",
-          installedPaths: [],
-          restartRequired: false,
-          message: !existsSync8(csproj) ? "\u672A\u627E\u5230 AutoCAD \u63D2\u4EF6\u5DE5\u7A0B plugin/AutoCAD.Agent.csproj\u3002" : "\u672C\u673A\u672A\u68C0\u6D4B\u5230 AutoCAD \u5B89\u88C5\u76EE\u5F55\uFF08accoremgd.dll\uFF09\uFF0C\u5DF2\u8DF3\u8FC7 .NET \u63D2\u4EF6\u7F16\u8BD1\uFF1B\u5B89\u88C5 AutoCAD 2019\u20132027 \u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u90E8\u7F72\u3002"
-        };
-      }
-    }
-  }
-  if (!existsSync8(builtDll)) {
-    return {
-      ok: false,
-      id: "autocad",
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u672A\u627E\u5230\u53EF\u7528\u7684 AutoCAD.Agent.dll\uFF08\u76EE\u6807 ${target.year} / ${target.tfm}\uFF09\u3002`
-    };
-  }
-  const bundleDir = resolveAutoCadBundleDir(ctx);
-  const contentsDir = join8(bundleDir, "Contents");
-  const dstDll = join8(contentsDir, "AutoCAD.Agent.dll");
-  const xmlPath = join8(bundleDir, "PackageContents.xml");
-  mkdirSync5(contentsDir, { recursive: true });
-  cpSync(builtDll, dstDll, { force: true });
-  writeFileSync4(xmlPath, renderAutoCadPackageContentsXml(target), "utf8");
-  const sourceTag = usedPrebuilt ? "\u514D SDK \u9884\u7F16\u8BD1" : "\u672C\u5730\u7F16\u8BD1";
-  return {
-    ok: true,
-    id: "autocad",
-    installedPaths: [bundleDir, dstDll, xmlPath],
-    restartRequired: true,
-    message: `\u5DF2\u4E3A AutoCAD ${target.year} (${target.tfm} \xB7 ${sourceTag}) \u90E8\u7F72 Autoloader \u63D2\u4EF6\u5230 ${bundleDir}\uFF1B\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF08\u6216\u6267\u884C NETLOAD \u52A0\u8F7D ${dstDll} \u5E76\u8FD0\u884C CADAGENTSTATUS\uFF09\u3002`
-  };
-}
-function uninstallAutoCadPlugin(ctx) {
-  const bundleDir = resolveAutoCadBundleDir(ctx);
-  const removed = [];
-  if (existsSync8(bundleDir)) {
-    rmSync3(bundleDir, { recursive: true, force: true });
-    removed.push(bundleDir);
-  }
-  return {
-    ok: true,
-    id: "autocad",
-    installedPaths: removed,
-    restartRequired: removed.length > 0,
-    message: removed.length > 0 ? `\u5DF2\u79FB\u9664 AutoCAD Autoloader \u63D2\u4EF6\uFF08${bundleDir}\uFF09\u3002` : "\u672A\u68C0\u6D4B\u5230\u5DF2\u5B89\u88C5\u7684 AutoCAD \u63D2\u4EF6\u3002"
-  };
-}
-function inspectAutoCadPlugin(ctx) {
-  const bundleDir = resolveAutoCadBundleDir(ctx);
-  const bundleDll = join8(bundleDir, "Contents", "AutoCAD.Agent.dll");
-  const xmlPath = join8(bundleDir, "PackageContents.xml");
-  if (existsSync8(bundleDll) && existsSync8(xmlPath)) {
-    return {
-      supported: true,
-      installed: true,
-      installedPaths: [bundleDir, bundleDll, xmlPath],
-      detail: `\u5DF2\u90E8\u7F72 AutoCAD Autoloader \u63D2\u4EF6 (${bundleDll})`
-    };
-  }
-  const sourceBuiltDll = ctx.sourceDir ? findBuiltAutoCadDll(ctx.sourceDir, "net48") : void 0;
-  if (sourceBuiltDll) {
-    return {
-      supported: true,
-      installed: true,
-      installedPaths: [sourceBuiltDll],
-      detail: `\u5DF2\u7F16\u8BD1 AutoCAD.Agent.dll\uFF08\u53EF\u5728 AutoCAD \u4E2D NETLOAD\uFF1A${sourceBuiltDll}\uFF09`
-    };
-  }
-  return {
-    supported: true,
-    installed: false,
-    installedPaths: [],
-    detail: "\u5C1A\u672A\u90E8\u7F72 AutoCAD 2019\u20132027 .NET \u6865\u63A5\u63D2\u4EF6\uFF08\u652F\u6301\u6309\u7248\u672C\u81EA\u52A8\u7F16\u8BD1\u5E76\u6CE8\u518C Autoloader\uFF09"
-  };
-}
-function inspectInAppPlugin(id, ctx = {}) {
-  switch (id) {
-    case "abaqus":
-      return inspectAbaqusPlugin(ctx);
-    case "ansys-workbench":
-      return inspectAnsysWorkbenchPlugin(ctx);
-    case "ads":
-      return inspectAdsPlugin(ctx);
-    case "nx":
-      return inspectNxPlugin(ctx);
-    case "autocad":
-      return inspectAutoCadPlugin(ctx);
-    default:
-      return { supported: false, installed: false, detail: "not-required", installedPaths: [] };
-  }
-}
-async function installInAppPlugin(id, ctx) {
-  try {
-    switch (id) {
-      case "abaqus":
-        return installAbaqusPlugin(ctx);
-      case "ansys-workbench":
-        return installAnsysWorkbenchPlugin(ctx);
-      case "ads":
-        return installAdsPlugin(ctx);
-      case "nx":
-        return await installNxPlugin(ctx);
-      case "autocad":
-        return await installAutoCadPlugin(ctx);
-      default:
-        return {
-          ok: false,
-          id,
-          installedPaths: [],
-          restartRequired: false,
-          message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u5355\u72EC\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
-        };
-    }
-  } catch (err2) {
-    return {
-      ok: false,
-      id,
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u81EA\u52A8\u90E8\u7F72\u8DF3\u8FC7\uFF08\u6743\u9650\u6216\u6587\u4EF6\u5360\u7528\u53D7\u9650\uFF0C\u4E0D\u5F71\u54CD MCP \u670D\u52A1\u63A5\u5165\uFF09\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
-    };
-  }
-}
-async function uninstallInAppPlugin(id, ctx = {}) {
-  try {
-    switch (id) {
-      case "abaqus":
-        return uninstallAbaqusPlugin(ctx);
-      case "ansys-workbench":
-        return uninstallAnsysWorkbenchPlugin(ctx);
-      case "ads":
-        return uninstallAdsPlugin(ctx);
-      case "nx":
-        return await uninstallNxPlugin(ctx);
-      case "autocad":
-        return uninstallAutoCadPlugin(ctx);
-      default:
-        return {
-          ok: true,
-          id,
-          installedPaths: [],
-          restartRequired: false,
-          message: `\u8F6F\u4EF6 ${id} \u65E0\u9700\u6E05\u7406\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002`
-        };
-    }
-  } catch (err2) {
-    return {
-      ok: false,
-      id,
-      installedPaths: [],
-      restartRequired: false,
-      message: `\u8F6F\u4EF6\u5185\u63D2\u4EF6\u6E05\u7406\u8DF3\u8FC7\uFF1A${err2 instanceof Error ? err2.message : String(err2)}`
-    };
-  }
 }
 
 // packages/core/dist/hosts/agent-hosts.js
@@ -14435,6 +14595,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const runtimeConfigPath = spec?.requiresBridgeTokenConfig ? ensureAdsBridgeConfig(record2?.runtimeDir ?? join15(this.runtimesDir, id), this.config.homeDir) : void 0;
     return installInAppPlugin(id, {
       sourceDir,
+      connectorHomeDir: this.config.homeDir,
       discoveredExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
       runtimeConfigPath
     });
@@ -14571,6 +14732,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (hasManagedInAppPlugin(id) && this.config.autoInstallInAppPlugins !== false) {
       inAppPluginResult = await installInAppPlugin(id, {
         sourceDir: resolvedSource.sourceDir,
+        connectorHomeDir: this.config.homeDir,
         discoveredExecutable: detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0,
         runtimeConfigPath
       });
@@ -16726,12 +16888,41 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.9.1",
+    date: "2026-12-22",
+    headlineZh: "\u65B0\u589E\u5168\u8F6F\u4EF6\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u4E00\u952E\u6392\u969C \xB7 Ansys Workbench \u4E2D\u6587\u8DEF\u5F84\u4E0E 2024 R2 \u5168\u9762\u52A0\u56FA",
+    headlineEn: "One-Click \u201C\u2726 AI Diagnose & Fix\u201D Across All Apps \xB7 Ansys Workbench Unicode & 2024 R2 Hardening",
+    summaryZh: "\u4E3A\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5F39\u7A97\u4E0E\u9519\u8BEF\u8BCA\u65AD\u6A2A\u5E45\u65B0\u589E\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\uFF0C\u4E00\u952E\u643A\u5E26\u5F53\u524D\u73AF\u5883\u5FEB\u7167\u3001\u6392\u969C\u5267\u672C\u4E0E\u5B89\u5168\u7EA6\u675F\u4EA4\u7531\u672C\u673A AI \u81EA\u52A8\u6392\u67E5\u4FEE\u590D\uFF1B\u540C\u65F6\u5F7B\u5E95\u4FEE\u590D Ansys Workbench \u5728\u4E2D\u6587\u7528\u6237\u540D/\u4E2D\u6587\u9879\u76EE\u8DEF\u5F84\u4E0B ACT \u6865\u63A5\u65E0\u6CD5\u81EA\u542F\u4EE5\u53CA Mechanical 2024 R2 \u51E0\u4F55\u6E05\u5355\u62A5\u9519\u7684\u95EE\u9898\u3002",
+    summaryEn: "Adds a one-click \u201C\u2726 AI Diagnose & Fix\u201D action to every software modal and error banner to dispatch structured environment diagnostics, app-specific runbooks, and safety guardrails directly to your local AI; also fixes Ansys Workbench ACT bridge startup on non-ASCII/Chinese paths and Mechanical 2024 R2 Body.ObjectId compatibility.",
+    highlights: [
+      {
+        tagZh: "AI \u4E00\u952E\u6392\u969C",
+        tagEn: "AI Troubleshoot",
+        tone: "accent",
+        titleZh: "\u5168\u8F6F\u4EF6\u5F39\u7A97\u4E0E\u9519\u8BEF\u6A2A\u5E45\u65B0\u589E\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE",
+        titleEn: "New \u201C\u2726 AI Diagnose & Fix\u201D Button in Every Software Modal & Error Banner",
+        detailZh: "\u9047\u5230\u6865\u63A5\u672A\u542F\u52A8\u3001\u524D\u7F6E\u68C0\u67E5\u7F3A\u5931\u3001\u591A\u7248\u672C\u51B2\u7A81\u6216\u62A5\u9519\u65F6\uFF0C\u70B9\u51FB\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u5373\u53EF\u81EA\u52A8\u6C47\u603B\u672C\u673A\u7248\u672C\u8DEF\u5F84\u3001\u7AEF\u53E3\u72B6\u6001\u3001\u63D2\u4EF6\u76EE\u5F55\u3001\u5173\u952E\u73AF\u5883\u53D8\u91CF\uFF08\u81EA\u52A8\u8131\u654F\u5BC6\u94A5\uFF09\u4E0E\u4E13\u5C5E\u6392\u969C\u5267\u672C\uFF0C\u76F4\u63A5\u6D3E\u53D1\u7ED9\u5F53\u524D\u5BBF\u4E3B AI \u53EA\u8BFB\u63A2\u67E5\u6839\u56E0\u3001\u5907\u4EFD\u540E\u6700\u5C0F\u5316\u4FEE\u590D\u5E76\u95ED\u73AF\u590D\u9A8C\uFF08\u4E0D\u652F\u6301\u76F4\u53D1\u7684\u5BBF\u4E3B\u81EA\u52A8\u590D\u5236\u6307\u4EE4\uFF09\u3002",
+        detailEn: "Whenever a bridge is offline, a prerequisite is missing, or an error banner appears, click \u201C\u2726 AI Diagnose & Fix\u201D to send detected paths, port status, plugin folders, secret-redacted env vars, and a per-app runbook with strict safety guardrails to your host AI (with automatic clipboard fallback)."
+      },
+      {
+        tagZh: "Workbench \u52A0\u56FA",
+        tagEn: "Ansys Workbench",
+        tone: "ok",
+        titleZh: "\u4FEE\u590D Ansys Workbench \u4E2D\u6587\u8DEF\u5F84\u5BFC\u81F4 :9885 \u6865\u63A5\u65E0\u6CD5\u542F\u52A8\u4E0E 2024 R2 \u51E0\u4F55\u6E05\u5355\u62A5\u9519",
+        titleEn: "Fixed Ansys Workbench :9885 Startup on Chinese Paths & Mechanical 2024 R2 Body.ObjectId",
+        detailZh: "\u4E2D\u6587 Windows \u7528\u6237\u540D\u81EA\u52A8\u5C06 Workbench \u961F\u5217\u76EE\u5F55\u6620\u5C04\u81F3\u7EAF ASCII \u516C\u5171\u76EE\u5F55\u5E76\u5728\u90E8\u7F72 ACT \u6269\u5C55\u65F6\u540C\u6B65\u5199\u5165 workbench_mcp_paths.env\uFF1B\u81EA\u52A8\u52A0\u56FA ACT \u4E0E\u5DE5\u4F5C\u6D41\u811A\u672C\u7684 IronPython 2.7 Unicode \u5904\u7406\uFF08\u517C\u5BB9\u4E2D\u6587\u9879\u76EE\u8DEF\u5F84\u3001\u4E2D\u6587\u5206\u6790\u540D\u4E0E\u6750\u6599\u540D\uFF09\u4EE5\u53CA Mechanical 2024 R2 \u7684 Body.ObjectId \u5C5E\u6027\u3002",
+        detailEn: "Automatically maps Workbench queue paths to a deterministic pure-ASCII directory on non-ASCII Windows user profiles, writes workbench_mcp_paths.env during ACT deployment, hardens IronPython 2.7 Unicode handling for Chinese project/analysis/material names, and supports Mechanical 2024 R2 Body.ObjectId.",
+        editions: ["cae", "trio", "suite"]
+      }
+    ]
+  },
+  {
     version: "1.9.0",
     date: "2026-12-21",
-    headlineZh: "\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248\u5168\u81EA\u52A8\u95ED\u6E90\u5F15\u64CE v1.0.0\uFF0824 \u5DE5\u5177 \xB7 \u96F6\u624B\u52A8\u70B9\u51FB\u4E00\u952E\u51FA\u677F\uFF09",
-    headlineEn: "Autonomous EasyEDA Pro Engine v1.0.0 (24 Tools \xB7 Zero-Click Full PCB Flow)",
-    summaryZh: "\u5168\u65B0\u81EA\u7814\u95ED\u6E90\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248 MCP v1.0.0 \u6B63\u5F0F\u5185\u7F6E\u4E0A\u7EBF\uFF1A\u5F7B\u5E95\u544A\u522B\u624B\u52A8\u5EFA\u5DE5\u7A0B\u3001\u624B\u52A8\u5207\u9875\u4E0E\u91CD\u590D\u5F39\u7A97\uFF0C90 \u79D2\u96F6\u624B\u52A8\u70B9\u51FB\u8DD1\u901A\u539F\u7406\u56FE\u7F16\u8BD1\u3001\u7269\u7406\u6D41\u5E03\u5C40\u3001\u4E09\u5F15\u64CE\u6DF7\u5408\u5E03\u7EBF\u3001\u53CC\u9762\u94FA\u94DC\u30010 DRC \u6821\u9A8C\u4E0E 6 \u4EF6\u5957\u5236\u9020\u6587\u4EF6\u76F4\u5199\u5BFC\u51FA\u3002",
-    summaryEn: "Ships our all-new closed-source EasyEDA Pro MCP v1.0.0: eliminates manual project/tab setup and duplicate windows, completing declarative schematic compilation, physics-aware placement, hybrid 3-engine routing, dual-layer copper pour, 0-DRC verification, and 6-artifact manufacturing export with zero manual clicks.",
+    headlineZh: "\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248\u5168\u81EA\u52A8 PCB \u8BBE\u8BA1\u5F15\u64CE v1.0.0\uFF0824 \u5DE5\u5177 \xB7 \u96F6\u624B\u52A8\u70B9\u51FB\u4E00\u952E\u51FA\u677F\uFF09",
+    headlineEn: "Autonomous EasyEDA Pro PCB Design Engine v1.0.0 (24 Tools \xB7 Zero-Click Full PCB Flow)",
+    summaryZh: "\u5168\u65B0\u5609\u7ACB\u521B EDA \u4E13\u4E1A\u7248 MCP v1.0.0 \u6B63\u5F0F\u4E0A\u7EBF\uFF1A\u5F7B\u5E95\u544A\u522B\u624B\u52A8\u5EFA\u5DE5\u7A0B\u3001\u624B\u52A8\u5207\u9875\u4E0E\u91CD\u590D\u5F39\u7A97\uFF0C90 \u79D2\u96F6\u624B\u52A8\u70B9\u51FB\u8DD1\u901A\u539F\u7406\u56FE\u7F16\u8BD1\u3001\u7269\u7406\u6D41\u5E03\u5C40\u3001\u4E09\u5F15\u64CE\u6DF7\u5408\u5E03\u7EBF\u3001\u53CC\u9762\u94FA\u94DC\u30010 DRC \u6821\u9A8C\u4E0E 6 \u4EF6\u5957\u5236\u9020\u6587\u4EF6\u76F4\u5199\u5BFC\u51FA\u3002",
+    summaryEn: "Ships the all-new EasyEDA Pro MCP v1.0.0: eliminates manual project/tab setup and duplicate windows, completing declarative schematic compilation, physics-aware placement, hybrid 3-engine routing, dual-layer copper pour, 0-DRC verification, and 6-artifact manufacturing export with zero manual clicks.",
     highlights: [
       {
         tagZh: "\u96F6\u70B9\u51FB\u7F16\u6392",
@@ -16797,13 +16988,13 @@ var RELEASE_CHANGELOGS = [
   {
     version: "1.8.1",
     date: "2026-04-20",
-    headlineZh: "Creo \u6DF1\u5EA6\u95ED\u6E90 v1.0.0\uFF08200 \u5DE5\u5177\uFF09\xB7 \u7EDF\u4E00\u79BB\u7EBF\u5DE5\u7A0B\u89C6\u56FE\u5668 \xB7 \u65B0\u7248\u66F4\u65B0\u63D0\u793A",
+    headlineZh: "Creo \u6DF1\u5EA6\u5EFA\u6A21\u4E0E\u51FA\u56FE v1.0.0\uFF08200 \u5DE5\u5177\uFF09\xB7 \u7EDF\u4E00\u79BB\u7EBF\u5DE5\u7A0B\u89C6\u56FE\u5668 \xB7 \u65B0\u7248\u66F4\u65B0\u63D0\u793A",
     headlineEn: "Creo Pro v1.0.0 (200 Tools) \xB7 Unified Offline Engineering Viewer \xB7 What\u2019s New Prompt",
-    summaryZh: "\u672C\u6B21\u66F4\u65B0\u5E26\u6765 Creo Parametric 200 \u5DE5\u5177\u5168\u94FE\u8DEF\u95ED\u6E90\u80FD\u529B\uFF08\u5DF2\u5728 Creo 13.4 \u5B9E\u673A\u901A\u8FC7\uFF09\u3001\u96F6\u5916\u7F51\u4F9D\u8D56\u7684 CAD/CAE/EDA/EM \u7EDF\u4E00\u79BB\u7EBF\u89C6\u56FE\u5668\uFF0C\u4EE5\u53CA\u5168\u65B0\u5347\u7EA7\u540E\u66F4\u65B0\u5185\u5BB9\u81EA\u52A8\u63D0\u793A\u529F\u80FD\u3002",
-    summaryEn: "Introduces 200 closed-source Creo Parametric tools (live-verified on Creo 13.4), a zero-CDN offline CAD/CAE/EDA/EM Viewer, and automatic post-update What\u2019s New release highlights.",
+    summaryZh: "\u672C\u6B21\u66F4\u65B0\u5E26\u6765 Creo Parametric 200 \u5DE5\u5177\u5168\u94FE\u8DEF\u80FD\u529B\uFF08\u5DF2\u5728 Creo 13.4 \u5B9E\u673A\u901A\u8FC7\uFF09\u3001\u96F6\u5916\u7F51\u4F9D\u8D56\u7684 CAD/CAE/EDA/EM \u7EDF\u4E00\u79BB\u7EBF\u89C6\u56FE\u5668\uFF0C\u4EE5\u53CA\u5168\u65B0\u5347\u7EA7\u540E\u66F4\u65B0\u5185\u5BB9\u81EA\u52A8\u63D0\u793A\u529F\u80FD\u3002",
+    summaryEn: "Introduces 200 Creo Parametric tools (live-verified on Creo 13.4), a zero-CDN offline CAD/CAE/EDA/EM Viewer, and automatic post-update What\u2019s New release highlights.",
     highlights: [
       {
-        tagZh: "Creo \u6DF1\u5EA6\u95ED\u6E90",
+        tagZh: "Creo \u6DF1\u5EA6\u80FD\u529B",
         tagEn: "Creo Pro",
         tone: "accent",
         titleZh: "Creo Parametric v1.0.0 \u5347\u7EA7\u81F3 200 \u5DE5\u5177\uFF08Creo 13.4 \u5B9E\u673A\u9A8C\u8BC1\uFF09",
@@ -18055,7 +18246,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.9.0";
+var CONNECTOR_VERSION = "1.9.1";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -20473,8 +20664,44 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+    }
+    .btn.ai-diag {
+      border-color: color-mix(in srgb, var(--ea-accent, #2563eb) 42%, var(--ea-border));
+      color: var(--ea-accent, #2563eb);
+      background: color-mix(in srgb, var(--ea-accent, #2563eb) 7%, var(--ea-surface));
+    }
+    .btn.ai-diag:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--ea-accent, #2563eb) 14%, var(--ea-surface));
+      border-color: var(--ea-accent, #2563eb);
+    }
+    .ai-diag-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, #d97706 38%, var(--ea-border));
+      background: color-mix(in srgb, #f59e0b 9%, var(--ea-surface));
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .ai-diag-callout-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--ea-text);
+    }
+    .ai-diag-callout-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .ai-diag-callout-sub {
+      color: var(--ea-text-muted);
+      font-size: 12px;
     }
 
     /* Case Space module (Default Style A: Visual Gallery + Optional Style B: Split Workbench) */
@@ -24137,6 +24364,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       </div>
       <div class="error-banner-actions">
         <button type="button" class="btn sm" id="btnErrorExpand">\u5C55\u5F00\u8BE6\u60C5</button>
+        <button type="button" class="btn sm ai-diag" id="btnErrorAiFix" style="display:none">AI \u8BCA\u65AD\u4FEE\u590D</button>
         <button type="button" class="btn sm" id="btnErrorOpenGuide" style="display:none">\u6253\u5F00\u4FEE\u590D\u5411\u5BFC</button>
         <button type="button" class="btn sm primary" id="btnErrorCopy">\u590D\u5236\u5B8C\u6574\u8BCA\u65AD</button>
         <button type="button" class="btn sm" id="btnErrorClose" aria-label="Close">\u5173\u95ED</button>
@@ -24490,6 +24718,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           btnSetup: '\u4E00\u952E\u914D\u7F6E\u63A5\u5165',
           btnReconfigure: '\u91CD\u65B0\u914D\u7F6E',
           btnProbe: '\u6D4B\u8BD5\u8FDE\u63A5',
+          btnAiDiagnose: 'AI \u8BCA\u65AD\u4FEE\u590D',
+          aiDiagnoseSentToast: '\u5DF2\u5C06\u8BCA\u65AD\u4E0A\u4E0B\u6587\u53D1\u9001\u7ED9 AI\uFF0C\u8BF7\u67E5\u770B\u5BF9\u8BDD\u6392\u67E5\u4E0E\u4FEE\u590D\u8FDB\u5C55',
+          aiDiagnoseCopiedToast: '\u5DF2\u590D\u5236 AI \u8BCA\u65AD\u4FEE\u590D\u6307\u4EE4\uFF0C\u8BF7\u7C98\u8D34\u5230\u5BF9\u8BDD\u6846\u76F4\u63A5\u53D1\u9001',
+          aiDiagnoseCalloutTitle: '\u8FDE\u63A5\u6216\u6865\u63A5\u672A\u5C31\u7EEA\uFF1F\u53EF\u4EA4\u7ED9\u672C\u673A AI \u81EA\u52A8\u6392\u67E5',
+          aiDiagnoseCalloutSub: '\u4E00\u952E\u643A\u5E26\u5F53\u524D\u7248\u672C\u8DEF\u5F84\u3001\u7AEF\u53E3\u72B6\u6001\u3001\u63D2\u4EF6\u76EE\u5F55\u4E0E\u62A5\u9519\u65E5\u5FD7\uFF0C\u5F15\u5BFC AI \u53EA\u8BFB\u63A2\u67E5\u6839\u56E0\u5E76\u5728\u5907\u4EFD\u540E\u5B89\u5168\u4FEE\u590D\u3002',
           btnStartBridge: '\u542F\u52A8\u6865\u63A5',
           btnInstallInApp: '\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6',
           inAppInstalled: '\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5DF2\u5B89\u88C5',
@@ -24680,6 +24913,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           btnSetup: 'One-Click Connect',
           btnReconfigure: 'Reconfigure',
           btnProbe: 'Test Connection',
+          btnAiDiagnose: 'AI Diagnose & Fix',
+          aiDiagnoseSentToast: 'Diagnostic context sent to AI. Check your chat for live troubleshooting.',
+          aiDiagnoseCopiedToast: 'AI diagnostic prompt copied. Paste it into chat to start troubleshooting.',
+          aiDiagnoseCalloutTitle: 'Bridge offline or setup issue? Let your local AI troubleshoot',
+          aiDiagnoseCalloutSub: 'Sends your detected paths, port status, plugin folders, and error logs so AI can diagnose safely and verify connectivity.',
           btnStartBridge: 'Start Bridge',
           btnInstallInApp: 'Install In-App Plugin',
           inAppInstalled: 'In-App Plugin Installed',
@@ -24849,6 +25087,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const summaryEl = document.getElementById('errorBannerSummary');
         const detailEl = document.getElementById('errorBannerDetail');
         const expandBtn = document.getElementById('btnErrorExpand');
+        const aiFixBtn = document.getElementById('btnErrorAiFix');
         const guideBtn = document.getElementById('btnErrorOpenGuide');
         const copyBtn = document.getElementById('btnErrorCopy');
         const closeBtn = document.getElementById('btnErrorClose');
@@ -24861,6 +25100,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (summaryEl) summaryEl.textContent = activeErrorBannerState.summary;
         if (detailEl) detailEl.textContent = fullDiagnostics;
         if (expandBtn) expandBtn.textContent = isZh ? '\u5C55\u5F00\u8BE6\u60C5' : 'Expand Details';
+        if (aiFixBtn) {
+          aiFixBtn.style.display = swId ? '' : 'none';
+          aiFixBtn.textContent = isZh ? '\u2726 AI \u8BCA\u65AD\u4FEE\u590D' : '\u2726 AI Diagnose & Fix';
+        }
         if (copyBtn) copyBtn.textContent = isZh ? '\u590D\u5236\u5B8C\u6574\u8BCA\u65AD' : 'Copy Full Diagnostics';
         if (closeBtn) closeBtn.textContent = isZh ? '\u5173\u95ED' : 'Dismiss';
         if (guideBtn) {
@@ -27335,12 +27578,34 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">'
             + '<div style="white-space:pre-wrap;word-break:break-word">' + esc(brFb.message) + '</div>'
             + (!brFb.ok
-                ? ('<div class="modal-error-actions"><button type="button" class="btn sm" data-copy-modal-error="1" data-id="' + esc(a.id) + '">'
+                ? ('<div class="modal-error-actions">'
+                  + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
+                  + esc('\u2726 ' + t('btnAiDiagnose'))
+                  + '</button>'
+                  + '<button type="button" class="btn sm" data-copy-modal-error="1" data-id="' + esc(a.id) + '">'
                   + esc(isZh ? '\u590D\u5236\u5B8C\u6574\u9519\u8BEF' : 'Copy Full Error')
                   + '</button></div>')
                 : '')
             + '</div>')
           : '') + workbuddyTrustHintHtml;
+        const hasDiagnosableIssue = !isPlanned && Boolean(
+          a.bridgeReady === false
+          || (brFb && !brFb.ok)
+          || missingRequiredChecks.length > 0
+          || (on && toolCount === 0)
+          || (a.inAppPluginSupported && (on || a.provisioned) && !a.inAppPluginInstalled),
+        );
+        const aiDiagnoseCalloutHtml = hasDiagnosableIssue
+          ? ('<div class="ai-diag-callout">'
+            + '<div class="ai-diag-callout-text">'
+            + '<div class="ai-diag-callout-title">' + esc(t('aiDiagnoseCalloutTitle')) + '</div>'
+            + '<div class="ai-diag-callout-sub">' + esc(t('aiDiagnoseCalloutSub')) + '</div>'
+            + '</div>'
+            + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
+            + esc('\u2726 ' + t('btnAiDiagnose'))
+            + '</button>'
+            + '</div>')
+          : '';
         const creoMissingJlinkOnly = a.id === 'creo'
           && a.appInstalled
           && missingRequiredChecks.some(function (item) { return item.id === 'creo-jlink'; })
@@ -27439,6 +27704,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             btns.push('<button type="button" class="btn" data-modal-action="install-plugin" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnInstallInApp')) + '</button>');
           }
           btns.push('<button type="button" class="btn" data-modal-action="probe" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnProbe')) + '</button>');
+          if (!isPlanned) {
+            btns.push('<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>');
+          }
           if (a.hostTransport !== 'http') {
             btns.push('<button type="button" class="btn" data-modal-action="tools" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnTools')) + '</button>');
           }
@@ -27456,6 +27724,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             btns.push('<button type="button" class="btn" data-modal-action="start-bridge" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnStartBridge')) + '</button>');
           }
           if (!isPlanned) {
+            btns.push('<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>');
             btns.push('<button type="button" class="btn" data-modal-action="reconfigure" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnReconfigure')) + '</button>');
           }
           btns.push('<button type="button" class="btn danger" data-modal-action="uninstall" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnUninstall')) + '</button>');
@@ -27463,7 +27732,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         } else if (isPlanned) {
           actionsHtml = '<button type="button" class="btn" disabled>' + esc(t('plannedSoon')) + '</button>';
         } else {
-          actionsHtml = '<button type="button" class="btn primary" data-modal-action="setup" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnSetup')) + '</button>';
+          actionsHtml = '<button type="button" class="btn primary" data-modal-action="setup" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnSetup')) + '</button>'
+            + '<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>';
         }
 
         const toolsHtml = Array.isArray(tools) && tools.length > 0
@@ -27488,6 +27758,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           prereqHtml,
           checklistHtml,
           bridgeFeedbackHtml,
+          aiDiagnoseCalloutHtml,
           bottomCustomPathHtml,
           '<div class="modal-actions">' + actionsHtml + '</div>',
           toolsHtml,
@@ -28541,6 +28812,305 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
+      const AI_DIAGNOSE_RUNBOOKS = {
+        'ansys-workbench': {
+          zh: [
+            '\u68C0\u67E5\u5F53\u524D\u8FD0\u884C\u7684 Ansys Workbench / Mechanical \u8FDB\u7A0B\u7248\u672C\uFF08\u5982 v242 / v251 / v211\uFF09\u4E0E %APPDATA%\\\\Ansys\\\\<\u7248\u672C>\\\\ACT\\\\extensions\\\\WorkbenchMCP \u662F\u5426\u4E00\u81F4\uFF0C\u4EE5\u53CA Workbench \u9876\u680F Extensions -> Manage Extensions \u662F\u5426\u5DF2\u52FE\u9009 WorkbenchMCP\u3002',
+            '\u68C0\u67E5 WorkbenchMCP \u76EE\u5F55\u4E0B\u7684 workbench_mcp_paths.env \u662F\u5426\u4E0E MCP \u73AF\u5883\u53D8\u91CF WORKBENCH_MCP_ROOT / WORKBENCH_MCP_QUEUE_ROOT \u6307\u5411\u540C\u4E00\u4E2A\u7EAF ASCII \u76EE\u5F55\uFF08\u82E5 Windows \u7528\u6237\u540D\u6216\u9879\u76EE\u8DEF\u5F84\u542B\u4E2D\u6587\uFF0CIronPython 2.7 \u8C03\u7528 str() \u6613\u89E6\u53D1 Unicode \u5F02\u5E38\u5E76\u963B\u65AD 9885 \u81EA\u52A8\u542F\u52A8\uFF09\u3002',
+            '\u68C0\u67E5\u961F\u5217\u76EE\u5F55\u4E0B\u7684 act_main_debug.log\u3001mechanical_socket_timer_v7.log \u4E0E\u7AEF\u53E3 127.0.0.1:9885 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u673A\u68B0\u8FDB\u7A0B\u5DF2\u5F00\u4F46\u6865\u63A5\u672A\u542C\uFF0C\u5F15\u5BFC\u6216\u901A\u8FC7\u53EA\u8BFB\u65B9\u5F0F\u786E\u8BA4 Socket Timer Start \u72B6\u6001\u3002',
+            '\u4FEE\u590D\u540E\u4F9D\u6B21\u7528\u53EA\u8BFB\u5DE5\u5177 mechanical_readiness_tool\u3001mechanical_probe_session_tool\u3001workbench_queue_ping_tool \u53CA mechanical_geometry_inventory_tool\uFF08\u7559\u610F 2024 R2 Body.ObjectId \u517C\u5BB9\uFF09\u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Verify the running Ansys Workbench/Mechanical version (e.g. v242/v251) matches %APPDATA%\\\\Ansys\\\\<ver>\\\\ACT\\\\extensions\\\\WorkbenchMCP and that WorkbenchMCP is enabled in Extensions -> Manage Extensions.',
+            'Check workbench_mcp_paths.env matches WORKBENCH_MCP_ROOT / WORKBENCH_MCP_QUEUE_ROOT on a pure-ASCII path (non-ASCII paths can trigger IronPython 2.7 Unicode errors and block :9885 auto-start).',
+            'Inspect act_main_debug.log, mechanical_socket_timer_v7.log, and 127.0.0.1:9885 listening state.',
+            'Re-verify with read-only tools: mechanical_readiness_tool, mechanical_probe_session_tool, workbench_queue_ping_tool, and mechanical_geometry_inventory_tool.',
+          ],
+        },
+        creo: {
+          zh: [
+            '\u68C0\u67E5 Creo \u5B89\u88C5\u76EE\u5F55\u7684 x86e_win64\\\\obj\\\\pro_comm_msg.exe\u3001J-Link \u63A5\u53E3 pfcasync.jar\u300164 \u4F4D Java \u4EE5\u53CA ~/.engiaxis-connector/bridges/creoson \u76EE\u5F55\u4E0B\u7684 bridge-config.json \u4E0E\u65E5\u5FD7\u3002',
+            '\u68C0\u67E5\u7AEF\u53E3 127.0.0.1:9056 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u51FA\u73B0 XToolkitBusy\uFF0C\u786E\u8BA4 Creo \u672A\u505C\u7559\u5728\u5F39\u7A97\u6216\u8349\u7ED8\uFF08Sketch\uFF09/\u7279\u5F81\u7F16\u8F91\u6A21\u5F0F\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 creo_session_health \u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
+          ],
+          en: [
+            'Check pro_comm_msg.exe, J-Link pfcasync.jar, 64-bit Java, and ~/.engiaxis-connector/bridges/creoson logs/bridge-config.json.',
+            'Verify 127.0.0.1:9056 listening state and ensure Creo is idle (no blocking dialogs or Sketch edit mode causing XToolkitBusy).',
+            'Re-verify with creo_session_health and connector_probe.',
+          ],
+        },
+        solidworks: {
+          zh: [
+            '\u68C0\u67E5 SolidWorks \u662F\u5426\u5DF2\u542F\u52A8\uFF0C\u4E14 SolidWorks \u4E0E\u5F53\u524D AI \u5BBF\u4E3B/MCP \u8FDB\u7A0B\u5904\u4E8E\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\uFF08\u540C\u4E3A\u666E\u901A\u7528\u6237\u6216\u540C\u4E3A\u7BA1\u7406\u5458\uFF0C\u907F\u514D Windows UIPI \u963B\u65AD COM\uFF09\u3002',
+            '\u68C0\u67E5\u672C\u673A\u591A\u7248\u672C SolidWorks \u7684 COM \u6CE8\u518C\uFF08SldWorks.Application\uFF09\u4E0E\u9694\u79BB venv \u4E2D\u7684 pywin32 / comtypes \u53EF\u7528\u6027\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 solidworks_health_check \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check SolidWorks is running at the same Windows elevation level as the AI host (avoid UIPI COM block).',
+            'Verify SldWorks.Application COM registration and pywin32 availability in the isolated venv.',
+            'Re-verify with solidworks_health_check and connector_probe.',
+          ],
+        },
+        catia: {
+          zh: [
+            '\u68C0\u67E5 CATIA V5\uFF08CNEXT.exe\uFF09\u662F\u5426\u5DF2\u542F\u52A8\u4E14\u6743\u9650\u7EA7\u522B\u4E0E\u5BBF\u4E3B\u4E00\u81F4\uFF0C\u6838\u67E5 CATIA.Application COM \u6CE8\u518C\u662F\u5426\u6B63\u5E38\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 catia_health_check \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check CATIA V5 (CNEXT.exe) is running with matching elevation and verify CATIA.Application COM registration.',
+            'Re-verify with catia_health_check and connector_probe.',
+          ],
+        },
+        nx: {
+          zh: [
+            '\u68C0\u67E5 UGII_BASE_DIR\u3001\u7528\u6237\u73AF\u5883\u53D8\u91CF UGII_USER_DIR\uFF08startup DLL \u662F\u5426\u5DF2\u90E8\u7F72\uFF09\u4EE5\u53CA\u672C\u673A NX \u8FDB\u7A0B\u4E0E\u6865\u63A5\u7AEF\u53E3 127.0.0.1:48161 \u76D1\u542C\u72B6\u6001\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 NX ping \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check UGII_BASE_DIR, user UGII_USER_DIR startup plugin deployment, and NX bridge port 127.0.0.1:48161.',
+            'Re-verify with NX ping and connector_probe.',
+          ],
+        },
+        abaqus: {
+          zh: [
+            '\u68C0\u67E5 ~/abaqus_plugins/mcp_control\u3001~/.abaqus-mcp \u4E0E ~/abaqus_v6.env\uFF0C\u6838\u67E5 Abaqus/CAE \u662F\u5426\u5DF2\u5F00\u542F\u4E14\u7AEF\u53E3 127.0.0.1:48152 \u5728\u76D1\u542C\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 ping / check_abaqus_connection \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check ~/abaqus_plugins/mcp_control, ~/.abaqus-mcp, ~/abaqus_v6.env, and Abaqus/CAE listener on 127.0.0.1:48152.',
+            'Re-verify with ping / check_abaqus_connection and connector_probe.',
+          ],
+        },
+        'ansys-fluent': {
+          zh: [
+            '\u68C0\u67E5 AWP_ROOT* \u73AF\u5883\u53D8\u91CF\u3001Fluent \u5B89\u88C5\u8DEF\u5F84\u3001PyFluent \u4F9D\u8D56\u53CA\u672C\u673A Fluent \u4F1A\u8BDD\u8FDE\u63A5\u53C2\u6570\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 fluent_detect_tool \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check AWP_ROOT*, Fluent executable path, PyFluent dependencies, and active Fluent session parameters.',
+            'Re-verify with fluent_detect_tool and connector_probe.',
+          ],
+        },
+        'ansys-aedt': {
+          zh: [
+            '\u68C0\u67E5 Ansys Electronics Desktop \u7248\u672C\u8DEF\u5F84\u3001gRPC \u4F1A\u8BDD\u914D\u7F6E\u4E0E pyaedt \u73AF\u5883\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 check_aedt_connection \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check Ansys Electronics Desktop path, gRPC session settings, and pyaedt runtime.',
+            'Re-verify with check_aedt_connection and connector_probe.',
+          ],
+        },
+        'ansys-icem': {
+          zh: [
+            '\u68C0\u67E5 ICEM_EXECUTABLE / AWP_ROOT* \u8DEF\u5F84\u4E0E icemcfd.bat \u6279\u5904\u7406\u80FD\u5426\u6B63\u5E38\u62C9\u8D77\uFF0C\u6838\u67E5\u8DEF\u5F84\u4E2D\u662F\u5426\u542B\u7A7A\u683C/\u7279\u6B8A\u5B57\u7B26\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 icem_detect_tool \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check ICEM_EXECUTABLE / AWP_ROOT* and verify icemcfd.bat batch launch.',
+            'Re-verify with icem_detect_tool and connector_probe.',
+          ],
+        },
+        comsol: {
+          zh: [
+            '\u68C0\u67E5 COMSOL \u5B89\u88C5\u8DEF\u5F84\u3001comsolmphserver \u8FDB\u7A0B\u4E0E\u7AEF\u53E3\u72B6\u6001\u53CA\u9694\u79BB\u73AF\u5883 mph / jpype \u4F9D\u8D56\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 comsol_detect_tool \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check COMSOL install path, comsolmphserver status, and mph/jpype dependencies.',
+            'Re-verify with comsol_detect_tool and connector_probe.',
+          ],
+        },
+        cst: {
+          zh: [
+            '\u68C0\u67E5 CST Studio Suite \u5B89\u88C5\u76EE\u5F55\u3001Python/COM \u73AF\u5883\u4EE5\u53CA 2026+ VBA \u517C\u5BB9\u8BBE\u7F6E\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 cst_detect_tool \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check CST Studio Suite path, Python/COM bindings, and VBA compatibility.',
+            'Re-verify with cst_detect_tool and connector_probe.',
+          ],
+        },
+        ads: {
+          zh: [
+            '\u68C0\u67E5 HPEESOF_DIR\u3001~/hpeesof/config/eesof_addons.xml \u4EE5\u53CA ADS \u6865\u63A5\u7AEF\u53E3 127.0.0.1:48326 \u4E0E bridge_config.json\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 ads_detect_environment / ads_bridge_ping \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check HPEESOF_DIR, ~/hpeesof/config/eesof_addons.xml, bridge_config.json, and 127.0.0.1:48326.',
+            'Re-verify with ads_detect_environment / ads_bridge_ping and connector_probe.',
+          ],
+        },
+        kicad: {
+          zh: [
+            '\u68C0\u67E5 KiCad \u4E3B\u7A0B\u5E8F\u4E0E kicad-cli \u8DEF\u5F84\u3001\u7248\u672C\u517C\u5BB9\u53CA\u9694\u79BB\u73AF\u5883\u4F9D\u8D56\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 get_backend_state \u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check KiCad executable / kicad-cli path and runtime dependencies.',
+            'Re-verify with get_backend_state and connector_probe.',
+          ],
+        },
+        'easyeda-pro': {
+          zh: [
+            '\u68C0\u67E5\u5609\u7ACB\u521BEDA \u4E13\u4E1A\u7248 lceda-pro.exe CLI \u8DEF\u5F84\u3001EASYEDA_MCP_CLI \u4E0E\u5DE5\u4F5C\u533A\u76EE\u5F55\u6743\u9650\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528\u53EA\u8BFB\u5065\u5EB7\u68C0\u67E5\u5DE5\u5177\u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check EasyEDA Pro CLI (lceda-pro.exe), EASYEDA_MCP_CLI, and workspace directory permissions.',
+            'Re-verify with read-only health tool and connector_probe.',
+          ],
+        },
+        autocad: {
+          zh: [
+            '\u68C0\u67E5 AutoCAD\uFF08acad.exe\uFF09\u8FD0\u884C\u72B6\u6001\u3001\u8F6F\u4EF6\u5185\u63D2\u4EF6\u90E8\u7F72\u53CA\u4E0E\u5BBF\u4E3B\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528\u53EA\u8BFB\u72B6\u6001\u68C0\u67E5\u4E0E connector_probe \u590D\u9A8C\u3002',
+          ],
+          en: [
+            'Check AutoCAD (acad.exe) process, in-app plugin deployment, and matching privilege level.',
+            'Re-verify with read-only status check and connector_probe.',
+          ],
+        },
+      };
+
+      function buildAiDiagnosePrompt(adapter, extraError) {
+        const swId = (adapter && adapter.id) ? String(adapter.id) : 'unknown';
+        const swName = adapter ? adapterName(adapter) : swId;
+        const brFb = bridgeFeedbackBySoftware[swId] || null;
+        const errParts = [];
+        if (extraError && String(extraError).trim()) errParts.push(String(extraError).trim());
+        if (brFb && !brFb.ok && brFb.message && errParts.indexOf(String(brFb.message).trim()) === -1) {
+          errParts.push(String(brFb.message).trim());
+        }
+        if (adapter && adapter.mcpError && errParts.indexOf(String(adapter.mcpError).trim()) === -1) {
+          errParts.push(String(adapter.mcpError).trim());
+        }
+        const detectedPaths = (adapter && Array.isArray(adapter.appDetectedPaths)) ? adapter.appDetectedPaths : [];
+        const checklist = (adapter && Array.isArray(adapter.setupChecklist)) ? adapter.setupChecklist : [];
+        const launch = (adapter && adapter.launch && typeof adapter.launch === 'object') ? adapter.launch : null;
+        const safeEnvLines = [];
+        if (launch && launch.env && typeof launch.env === 'object') {
+          const envKeys = Object.keys(launch.env);
+          for (let i = 0; i < envKeys.length; i += 1) {
+            const k = envKeys[i];
+            if (/TOKEN|SECRET|PASSWORD|LICENSE|PRIVATE|AUTH/i.test(k)) continue;
+            if (/^(?:ANSYS|WORKBENCH|CREO|CREOSON|SOLIDWORKS|CATIA|UGII|NX|ABAQUS|COMSOL|CST|ANSA|ALTAIR|ADAMS|KICAD|EASYEDA|HPEESOF|ICEM|CALCULIX|EPLAN|CAXA|SIEMENS|PYTHON)/i.test(k)) {
+              safeEnvLines.push('  - ' + k + '=' + String(launch.env[k]));
+            }
+          }
+        }
+
+        const runbookEntry = AI_DIAGNOSE_RUNBOOKS[swId];
+        const runbookSteps = runbookEntry
+          ? (isZh ? runbookEntry.zh : runbookEntry.en)
+          : (isZh
+              ? [
+                  '\u8C03\u7528 connector_status \u4E0E connector_probe \u6838\u67E5 MCP \u8FDB\u7A0B\u3001\u8FD0\u884C\u73AF\u5883\u53CA\u6700\u65B0\u62A5\u9519\u3002',
+                  '\u68C0\u67E5\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\u8FDB\u7A0B\u662F\u5426\u5DF2\u542F\u52A8\u3001\u7248\u672C\u8DEF\u5F84\u662F\u5426\u4E0E\u914D\u7F6E\u4E00\u81F4\u3001\u7AEF\u53E3\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\u662F\u5426\u5C31\u7EEA\uFF0C\u4EE5\u53CA\u7528\u6237\u76EE\u5F55/\u8DEF\u5F84\u4E2D\u662F\u5426\u542B\u4E2D\u6587\u6216\u6743\u9650\u9650\u5236\u3002',
+                  '\u4FEE\u590D\u540E\u7528\u53EA\u8BFB\u5065\u5EB7\u5DE5\u5177\u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
+                ]
+              : [
+                  'Run connector_status and connector_probe to inspect MCP startup, runtime, and latest errors.',
+                  'Verify the target desktop app process, executable path, bridge port, in-app plugin, elevation match, and non-ASCII path issues.',
+                  'Re-verify with read-only health tools and connector_probe.',
+                ]);
+
+        const lines = isZh
+          ? [
+              '\u8BF7\u5E2E\u6211\u8BCA\u65AD\u5E76\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u901A\u8FC7 EngiAxis Connector \u7684\u8FDE\u63A5 / \u6865\u63A5\u95EE\u9898\u3002',
+              '',
+              '\u3010\u5F53\u524D\u73AF\u5883\u8BCA\u65AD\u5FEB\u7167\u3011',
+              '- Connector \u7248\u672C\uFF1Av' + CURRENT_VERSION + '\uFF08' + EDITION_SKU + ' / \u5BBF\u4E3B\uFF1A' + PRIMARY_HOST + ' / OS\uFF1A' + CLIENT_OS + '\uFF09',
+              '- \u76EE\u6807\u8F6F\u4EF6\uFF1A' + swName + '\uFF08' + swId + '\uFF09',
+              '- \u672C\u673A\u68C0\u6D4B\uFF1A' + (adapter && adapter.appInstalled ? '\u5DF2\u5B89\u88C5' : '\u672A\u68C0\u6D4B\u5230') + ' | \u5F53\u524D\u8DEF\u5F84\uFF1A' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || '\u672A\u8BBE\u7F6E'),
+            ]
+          : [
+              'Please diagnose and fix the EngiAxis Connector bridge/connection issue for "' + swName + ' (' + swId + ')" on this computer.',
+              '',
+              '[Environment Diagnostic Snapshot]',
+              '- Connector: v' + CURRENT_VERSION + ' (' + EDITION_SKU + ' | Host: ' + PRIMARY_HOST + ' | OS: ' + CLIENT_OS + ')',
+              '- Target Software: ' + swName + ' (' + swId + ')',
+              '- Local Detection: ' + (adapter && adapter.appInstalled ? 'Installed' : 'Not detected') + ' | Active Path: ' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || 'unset'),
+            ];
+
+        if (detectedPaths.length > 0) {
+          lines.push((isZh ? '- \u5DF2\u626B\u63CF\u5230\u7684\u5168\u90E8\u7248\u672C\u8DEF\u5F84\uFF1A' : '- All Detected Versions: ') + detectedPaths.join(' ; '));
+        }
+        if (adapter) {
+          const tc = typeof adapter.toolCount === 'number' ? adapter.toolCount : 0;
+          lines.push(isZh
+            ? ('- MCP \u8FDE\u63A5\u72B6\u6001\uFF1A' + (isConnected(adapter) ? '\u5DF2\u8FDE\u63A5' : (adapter.provisioned ? '\u5DF2\u914D\u7F6E\u672A\u542F\u7528' : '\u672A\u914D\u7F6E')) + '\uFF08\u5DE5\u5177\u6570\uFF1A' + tc + '\uFF09')
+            : ('- MCP Status: ' + (isConnected(adapter) ? 'Connected' : (adapter.provisioned ? 'Provisioned/Disabled' : 'Not configured')) + ' (Tools: ' + tc + ')'));
+          if (adapter.bridgePort || adapter.bridgeManaged || adapter.bridgeReady !== undefined) {
+            const brState = adapter.bridgeReady === true ? (isZh ? '\u5728\u7EBF' : 'Online') : (adapter.bridgeReady === false ? (isZh ? '\u672A\u542F\u52A8/\u79BB\u7EBF' : 'Offline') : (isZh ? '\u672A\u77E5' : 'Unknown'));
+            lines.push((isZh ? '- \u672C\u5730\u6865\u63A5\uFF1A' : '- Local Bridge: ') + brState + (adapter.bridgePort ? (' :' + adapter.bridgePort) : '') + (adapter.bridgeDetail ? ('\uFF08' + adapter.bridgeDetail + '\uFF09') : ''));
+          }
+          if (adapter.inAppPluginSupported) {
+            lines.push((isZh ? '- \u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF1A' : '- In-App Plugin: ') + (adapter.inAppPluginInstalled ? (isZh ? '\u5DF2\u5B89\u88C5' : 'Installed') : (isZh ? '\u672A\u5B89\u88C5' : 'Missing')) + (adapter.inAppPluginDetail ? ('\uFF08' + adapter.inAppPluginDetail + '\uFF09') : ''));
+          }
+          if (launch) {
+            if (launch.cwd) lines.push((isZh ? '- MCP \u6E90\u7801\u76EE\u5F55\uFF1A' : '- MCP Source Dir: ') + String(launch.cwd));
+            if (launch.command) lines.push((isZh ? '- \u8FD0\u884C\u65F6\u547D\u4EE4\uFF1A' : '- Runtime Command: ') + String(launch.command));
+          }
+          if (safeEnvLines.length > 0) {
+            lines.push(isZh ? '- \u5173\u952E\u73AF\u5883\u53D8\u91CF\uFF1A' : '- Key Environment Variables:');
+            for (let i = 0; i < safeEnvLines.length; i += 1) lines.push(safeEnvLines[i]);
+          }
+        }
+        if (checklist.length > 0) {
+          lines.push(isZh ? '- \u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5\uFF1A' : '- Prerequisite Checks:');
+          for (let i = 0; i < checklist.length; i += 1) {
+            const item = checklist[i];
+            if (!item) continue;
+            const mark = item.ok ? '\u2713' : (item.optional ? '\u25CB' : '\u2717');
+            const lbl = isZh ? (item.labelZh || item.labelEn) : (item.labelEn || item.labelZh);
+            const st = isZh ? (item.statusZh || item.statusEn) : (item.statusEn || item.statusZh);
+            lines.push('  ' + mark + ' ' + lbl + '\uFF1A' + st);
+          }
+        }
+        if (errParts.length > 0) {
+          lines.push('', isZh ? '\u3010\u6700\u8FD1\u62A5\u9519\u4FE1\u606F\u3011' : '[Latest Error Output]', errParts.join('\\n---\\n'));
+        }
+
+        lines.push('', isZh ? '\u3010\u5EFA\u8BAE\u6392\u67E5\u987A\u5E8F\u3011' : '[Recommended Diagnostic Steps]');
+        for (let i = 0; i < runbookSteps.length; i += 1) {
+          lines.push(String(i + 1) + '. ' + runbookSteps[i]);
+        }
+
+        lines.push(
+          '',
+          isZh ? '\u3010\u5B89\u5168\u7EA6\u675F\u4E0E\u4EA4\u4ED8\u8981\u6C42\u3011' : '[Safety Guardrails & Deliverables]',
+          isZh
+            ? '1. \u53EA\u8BFB\u63A2\u67E5\u4F18\u5148\uFF1A\u5148\u68C0\u67E5\u8FDB\u7A0B\u3001\u7AEF\u53E3\u3001\u65E5\u5FD7\u4E0E\u914D\u7F6E\u5B9A\u4F4D\u6839\u56E0\uFF0C\u4E25\u7981\u672A\u7ECF\u6211\u786E\u8BA4\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u4E25\u7981\u4FEE\u6539\u6216\u8986\u76D6\u5F53\u524D\u6253\u5F00\u7684\u5DE5\u7A0B\u6A21\u578B\u3002'
+            : '1. Read-only inspection first: check processes, ports, logs, and configs before changing anything. NEVER close running engineering apps or modify open user models without confirmation.',
+          isZh
+            ? '2. \u6700\u5C0F\u53EF\u56DE\u6EDA\u4FEE\u590D\uFF1A\u6539\u52A8\u4EFB\u4F55\u914D\u7F6E\u6587\u4EF6\u6216\u63D2\u4EF6\u811A\u672C\u524D\u8BF7\u5148\u7559 .bak \u5907\u4EFD\uFF1B\u82E5\u5F53\u524D\u5BF9\u8BDD\u65E0\u672C\u5730\u547D\u4EE4\u6267\u884C\u6743\u9650\uFF0C\u8BF7\u76F4\u63A5\u7ED9\u51FA\u53EF\u4E00\u952E\u590D\u5236\u7684 PowerShell/CMD \u6392\u67E5\u4FEE\u590D\u547D\u4EE4\u3002'
+            : '2. Minimal, reversible fixes: create a .bak backup before editing any config/script. If you lack local shell permissions, output copyable PowerShell/CMD commands step-by-step.',
+          isZh
+            ? '3. \u95ED\u73AF\u590D\u9A8C\uFF1A\u4FEE\u590D\u5B8C\u6210\u540E\u5FC5\u987B\u8C03\u7528\u53EA\u8BFB\u5065\u5EB7\u5DE5\u5177\u4E0E connector_probe \u9A8C\u8BC1\u8FDE\u901A\uFF0C\u5E76\u7B80\u660E\u6C47\u62A5\u300C\u6839\u56E0 / \u4FEE\u6539\u4E86\u4EC0\u4E48 / \u5B9E\u6D4B\u9A8C\u8BC1\u7ED3\u679C / \u662F\u5426\u9700\u8981\u91CD\u542F\u8F6F\u4EF6\u300D\u3002'
+            : '3. Closed-loop verification: re-test with read-only health tools and connector_probe, then summarize Root Cause / Changes / Verification / Restart Required.',
+        );
+        return lines.join('\\n');
+      }
+
+      function launchAiDiagnose(id, extraError) {
+        const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+        const adapter = list.find(function (x) { return x && x.id === id; }) || { id: id, title: id, titleZh: id };
+        const prompt = buildAiDiagnosePrompt(adapter, extraError);
+        const label = adapterName(adapter);
+        selectedAdapterId = null;
+        renderDetailModal();
+        sendPromptToHost(prompt).then(function () {
+          toast(t('aiDiagnoseSentToast'));
+          appendLog((isZh ? '\u5DF2\u53D1\u8D77 AI \u8BCA\u65AD\u4FEE\u590D: ' : 'Launched AI Diagnose & Fix: ') + label);
+        }).catch(function () {
+          copyTextWithFallback(prompt, function () {
+            toast(t('aiDiagnoseCopiedToast'));
+          });
+          appendLog((isZh ? '\u5BBF\u4E3B\u4E0D\u652F\u6301\u76F4\u63A5\u53D1\u9001\u8BCA\u65AD\u6307\u4EE4\uFF0C\u5DF2\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F: ' : 'Host cannot dispatch directly; copied diagnostic prompt: ') + label);
+        });
+      }
+
       async function runAdapterAction(action, id) {
         if (!id) return;
         if (action === 'detail') {
@@ -28562,6 +29132,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         if (action === 'chat') {
           openChatLaunchComposer(id);
+          return;
+        }
+        if (action === 'ai-diagnose') {
+          launchAiDiagnose(id);
           return;
         }
 
@@ -31550,9 +32124,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
       (function bindErrorBannerEvents() {
         const expandBtn = document.getElementById('btnErrorExpand');
+        const aiFixBtn = document.getElementById('btnErrorAiFix');
         const copyBtn = document.getElementById('btnErrorCopy');
         const guideBtn = document.getElementById('btnErrorOpenGuide');
         const closeBtn = document.getElementById('btnErrorClose');
+        if (aiFixBtn) {
+          aiFixBtn.addEventListener('click', function () {
+            if (!activeErrorBannerState || !activeErrorBannerState.softwareId) return;
+            const swId = activeErrorBannerState.softwareId;
+            const errDiag = activeErrorBannerState.fullDiagnostics || activeErrorBannerState.summary || '';
+            hideErrorBanner();
+            launchAiDiagnose(swId, errDiag);
+          });
+        }
         if (expandBtn) {
           expandBtn.addEventListener('click', function () {
             const el = document.getElementById('errorBanner');
