@@ -16886,6 +16886,34 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.9.3",
+    date: "2026-12-22",
+    headlineZh: "\u5168\u65B0\u6539\u7248\u300C\u65B0\u624B\u5F15\u5BFC\u300D\uFF1A4 \u6B65\u4EA4\u4E92\u8FDB\u5EA6\u6761 + 5 \u5BBF\u4E3B Tab \u5207\u6362\u4E0E\u4E00\u952E\u590D\u5236\u547D\u4EE4",
+    headlineEn: "Redesigned Quick Start Guide: 4-Step Interactive Stepper & Single-Host Setup Tabs",
+    summaryZh: "\u5168\u9762\u91CD\u6784\u300C\u65B0\u624B\u5F15\u5BFC\u300D\u9875\u9762\u5E03\u5C40\uFF0C\u544A\u522B\u957F\u6BB5\u6587\u5B57\u5899\uFF1A\u9876\u90E8\u76F4\u51FA 4 \u6B65\u4EA4\u4E92\u8FDB\u5EA6\u6761\u4E0E\u5F53\u524D\u805A\u7126\u884C\u52A8\u5361\uFF0C5 \u5927\u684C\u9762\u5BBF\u4E3B\u6539\u4E3A\u5355\u9009 Tab \u5207\u6362\u5E76\u652F\u6301\u547D\u4EE4\u4E00\u952E\u590D\u5236\uFF0C\u6838\u5FC3\u6A21\u5757\u901F\u89C8\u3001\u7CBE\u786E\u5305\u540D\u4E0E FAQ \u6536\u7EB3\u4E3A\u8F7B\u91CF\u6298\u53E0\u533A\u3002",
+    summaryEn: "Redesigns the Quick Start page to eliminate dense text walls: puts a 4-step interactive stepper and focused next-action card right at the top, switches the 5 desktop host guides to single-host pill tabs with copyable command rows, and collapses secondary reference modules and FAQs by default.",
+    highlights: [
+      {
+        tagZh: "\u5F15\u5BFC\u6539\u7248",
+        tagEn: "Quick Start UI",
+        tone: "accent",
+        titleZh: "4 \u6B65\u6A2A\u5411\u8FDB\u5EA6\u6761 + \u5F53\u524D\u805A\u7126\u884C\u52A8\u5361\uFF0C\u9996\u5C4F\u4E00\u773C\u770B\u61C2\u4E0B\u4E00\u6B65",
+        titleEn: "4-Step Horizontal Stepper + Focused Action Card Above the Fold",
+        detailZh: "\u81EA\u52A8\u5B9A\u4F4D\u5230\u9996\u4E2A\u672A\u5B8C\u6210\u6B65\u9AA4\u5E76\u7528\u5355\u5F20\u805A\u7126\u884C\u52A8\u5361\u5448\u73B0\u5F53\u524D\u552F\u4E00\u4E3B\u64CD\u4F5C\uFF08\u70B9\u51FB\u6B65\u9AA4\u6761\u53EF\u81EA\u7531\u5207\u6362\u67E5\u770B\u4EFB\u610F\u6B65\u9AA4\uFF09\uFF0C\u7B2C 3 \u6B65\u68C0\u6D4B\u5230\u8F6F\u4EF6\u6865\u63A5\u672A\u5C31\u7EEA\u65F6\u53EF\u76F4\u63A5\u4E00\u952E\u542F\u52A8\u300C\u2726 AI \u8BCA\u65AD\u300D\u3002",
+        detailEn: "Automatically highlights the first incomplete step in a clean hero action card (click any step pill to inspect), with a direct \u201C\u2726 AI Diagnose\u201D shortcut on Step 3 whenever a connected bridge is offline."
+      },
+      {
+        tagZh: "\u4EA4\u4E92\u63D0\u6548",
+        tagEn: "Host Tabs",
+        tone: "ok",
+        titleZh: "5 \u5BBF\u4E3B\u5355\u9009 Tab \u5207\u6362 + \u884C\u5185\u547D\u4EE4\u4E00\u952E\u590D\u5236 + \u6B21\u7EA7\u4FE1\u606F\u6298\u53E0",
+        titleEn: "Single-Host Setup Tabs, Inline Copyable Commands & Collapsible Reference",
+        detailZh: "\u5F53\u524D\u684C\u9762\u5BBF\u4E3B\u81EA\u52A8\u7F6E\u9876\u5E76\u5E26\u7EFF\u70B9\u6807\u8BC6\uFF0C\u53EA\u5C55\u793A\u6240\u9009\u5BBF\u4E3B\u7684 3 \u6B65\u7CBE\u7B80\u64CD\u4F5C\u4E0E\u53EF\u4E00\u952E\u590D\u5236\u547D\u4EE4\uFF1B\u684C\u9762\u7AEF\u8BF4\u660E\u4E0E 6 \u7248\u672C\u7CBE\u786E\u5305\u540D\uFF08\u652F\u6301\u70B9\u51FB Chip \u590D\u5236\uFF09\u3001\u9AD8\u9891\u63A8\u8350\u63D0\u793A\u8BCD\uFF08\u4F18\u5148\u5C55\u793A\u5DF2\u8FDE\u8F6F\u4EF6 Top 3\uFF09\u30016 \u5927\u6838\u5FC3\u529F\u80FD\u901F\u89C8\u53CA FAQ \u5747\u91C7\u7528\u8F7B\u91CF\u6298\u53E0\u5E03\u5C40\uFF0C\u89C6\u89C9\u6E05\u723D\u76F4\u89C2\u3002",
+        detailEn: "Prioritizes your active desktop host with a green dot and displays only its 3 concise steps plus one-click copyable command rows; tucks the desktop note, 6 clickable package chips, 6-module overview, and FAQs into tidy collapsible sections alongside the top 3 relevant quick prompts."
+      }
+    ]
+  },
+  {
     version: "1.9.2",
     date: "2026-12-22",
     headlineZh: "\u7D27\u6025\u4FEE\u590D\u70B9\u51FB\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\u65E0\u54CD\u5E94\u7684\u95EE\u9898",
@@ -18118,31 +18146,61 @@ function buildHostQuickStartBundle(lang, currentEdition = "suite") {
         {
           id: "doubao",
           title: "\u8C46\u5305\u684C\u9762\u7AEF (Doubao Desktop)",
+          shortTitle: "\u8C46\u5305\u684C\u9762\u7AEF",
           summary: `\u5728\u8C46\u5305\u684C\u9762\u7AEF\u5207\u6362\u5230\u300C\u672C\u5730\u7535\u8111\u6A21\u5F0F\u300D\u2192\u300C\u8FDE\u63A5\u5668\u300D\u2192\u300C\u6DFB\u52A0\u8FDE\u63A5\u5668\u300D\u2192\u300C\u65B0\u5EFA\u81EA\u5B9A\u4E49\u8FDE\u63A5\u5668\uFF08STDIO\uFF09\u300D\u3002\u63A8\u8350 npx \u65B9\u5F0F\uFF1A\u547D\u4EE4\u586B npx\uFF08Windows \u53EF\u586B npx.cmd\uFF09\uFF0C\u53C2\u6570\u586B --registry=https://registry.npmmirror.com -y ${slug}\uFF08\u955C\u50CF\u52A0\u901F\u76F4\u8FDE\uFF0C\u73AF\u5883\u53D8\u91CF\u5168\u90E8\u7559\u7A7A\uFF09\uFF1B\u6216\u89E3\u538B\u79BB\u7EBF\u5305\u8FD0\u884C Install-Doubao.ps1 / install.sh \u540E\u76F4\u63A5\u7C98\u8D34 1 \u884C\u542F\u52A8\u8DEF\u5F84\u3002`,
+          steps: [
+            { text: "\u5207\u6362\u5230\u300C\u672C\u5730\u7535\u8111\u6A21\u5F0F\u300D\u2192\u300C\u8FDE\u63A5\u5668\u300D\u2192\u300C\u6DFB\u52A0\u8FDE\u63A5\u5668\u300D\u2192\u300C\u65B0\u5EFA\u81EA\u5B9A\u4E49\u8FDE\u63A5\u5668\uFF08STDIO\uFF09\u300D" },
+            { text: "\u547D\u4EE4\u586B npx.cmd\uFF08macOS/Linux \u586B npx\uFF09\uFF0C\u53C2\u6570\u7C98\u8D34\u4E0B\u65B9\u5185\u5BB9\uFF08\u73AF\u5883\u53D8\u91CF\u7559\u7A7A\uFF09", command: `--registry=https://registry.npmmirror.com -y ${slug}` },
+            { text: "\u4FDD\u5B58\u5E76\u5F00\u542F\u4E00\u6B21\u5373\u53EF\u957F\u671F\u5E38\u9A7B\uFF0C\u4EE5\u540E\u76F4\u63A5\u6253\u5F00\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\u53D1\u6307\u4EE4\u5373\u53EF" }
+          ],
           tip: "\u914D\u7F6E\u4E00\u6B21\u5E76\u5F00\u542F\u540E\u5373\u53EF\u957F\u671F\u5E38\u9A7B\uFF0C\u65E0\u9700\u4E3A\u6BCF\u4E2A\u65B0\u4EFB\u52A1\u91CD\u65B0\u8FDE\u63A5\uFF1A\u4EE5\u540E\u53EA\u9700\u5148\u6253\u5F00\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u518D\u5728\u8C46\u5305\u4E2D\u76F4\u63A5\u63CF\u8FF0\u5DE5\u7A0B\u4EFB\u52A1\u5373\u53EF\u3002"
         },
         {
           id: "workbuddy",
           title: "WorkBuddy \u684C\u9762\u7AEF",
+          shortTitle: "WorkBuddy",
           summary: `\u5B89\u88C5\u547D\u4EE4\u5FC5\u987B\u5206\u4E24\u6B21\u4F9D\u6B21\u53D1\u9001\uFF08\u5207\u52FF\u5408\u5E76\u5728\u540C\u4E00\u6761\u6D88\u606F\u91CC\uFF09\uFF1A\u2460 \u5148\u53D1\u9001 /plugin marketplace add Cai-aa/EngiAxis-Connector\uFF1B\u2461 \u7B49\u5F85\u5B8C\u6210\u540E\uFF0C\u518D\u53D1\u9001 /plugin install ${slug}\uFF08\u6309\u5DF2\u8D2D\u7248\u672C\u66FF\u6362\u4E3A\u5BF9\u5E94\u5305\u540D\uFF09\u3002`,
+          steps: [
+            { text: "\u7B2C 1 \u6761\u6D88\u606F\uFF1A\u5355\u72EC\u53D1\u9001\u6DFB\u52A0\u63D2\u4EF6\u5E02\u573A\u547D\u4EE4", command: "/plugin marketplace add Cai-aa/EngiAxis-Connector" },
+            { text: "\u7B2C 2 \u6761\u6D88\u606F\uFF1A\u7B49\u5F85\u5B8C\u6210\u540E\uFF0C\u518D\u5355\u72EC\u53D1\u9001\u5B89\u88C5\u547D\u4EE4", command: `/plugin install ${slug}` },
+            { text: "\u5B8C\u5168\u91CD\u542F WorkBuddy\uFF0C\u53D1\u9001\u4E0B\u65B9\u547D\u4EE4\u6253\u5F00\u8FDE\u63A5\u9762\u677F", command: `/${slug}:connector` }
+          ],
           tip: `\u5B89\u88C5\u5B8C\u6210\u540E\u52A1\u5FC5\u91CD\u542F WorkBuddy\uFF0C\u518D\u53D1\u9001 /${slug}:connector \u6253\u5F00\u53EF\u89C6\u5316\u8FDE\u63A5\u9762\u677F\u3002`
         },
         {
           id: "chatgpt",
           title: "ChatGPT Desktop / Codex",
+          shortTitle: "ChatGPT / Codex",
           summary: "\u5728\u63D2\u4EF6\u5E02\u573A\u6DFB\u52A0 Cai-aa/EngiAxis-Connector\u3002\u82E5\u4F7F\u7528\u672C\u5730\u76EE\u5F55\u5BFC\u5165\uFF0C\u5FC5\u987B\u9009\u62E9\u5305\u542B .agents/plugins/marketplace.json \u7684\u5E02\u573A\u6839\u76EE\u5F55\uFF0C\u4F8B\u5982 C:\\Users\\<\u7528\u6237\u540D>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace\u3002",
+          steps: [
+            { text: "\u5728\u300C\u63D2\u4EF6 \u2192 \u6DFB\u52A0\u63D2\u4EF6\u5E02\u573A\u300D\u8F93\u5165\u4ED3\u5E93\u5730\u5740", command: "Cai-aa/EngiAxis-Connector" },
+            { text: "\u5728\u5E02\u573A\u4E2D\u627E\u5230\u5E76\u5B89\u88C5\u5BF9\u5E94\u7248\u672C\u5305\u540D\uFF0C\u56FA\u5B9A\u5230\u5DE6\u4FA7\u680F", command: slug },
+            { text: "\u82E5\u4F7F\u7528\u79BB\u7EBF\u76EE\u5F55\u5BFC\u5165\uFF0C\u9009\u62E9\u5305\u542B .agents/plugins/marketplace.json \u7684\u5E02\u573A\u6839\u76EE\u5F55" }
+          ],
           tip: "\u907F\u5751\uFF1A\u5207\u52FF\u591A\u9009\u4E00\u5C42\u8FDB\u5165 ...\\plugins \u5B50\u76EE\u5F55\uFF08\u4F8B\u5982 ...\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace\\plugins\uFF09\uFF0C\u5426\u5219 Codex \u4F1A\u62A5\u9519\u3002"
         },
         {
           id: "dsh",
           title: "DeepSeek Harness \u684C\u9762\u7AEF",
+          shortTitle: "DeepSeek Harness",
           summary: `\u70B9\u51FB\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u2192\u300C\u6DFB\u52A0\u63D2\u4EF6\u300D\u2192 \u9009\u62E9\u955C\u50CF\uFF0C\u7136\u540E\u8F93\u5165\u4E0A\u65B9\u7CBE\u786E\u7248\u672C\u5305\u540D\uFF08\u4F8B\u5982 ${slug}\uFF09\u5373\u53EF\u5B89\u88C5\u3002`,
+          steps: [
+            { text: "\u70B9\u51FB\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u2192\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u2192 \u9009\u62E9\u955C\u50CF" },
+            { text: "\u8F93\u5165\u7CBE\u786E\u7248\u672C\u5305\u540D\u5B8C\u6210\u5B89\u88C5", command: slug },
+            { text: "\u91CD\u542F DeepSeek Harness\uFF0C\u70B9\u51FB\u5DE6\u4FA7\u300CEngiAxis \u8FDE\u63A5\u5668\u300D\u6253\u5F00\u9762\u677F" }
+          ],
           tip: "\u540C\u4E00 Profile \u4EC5\u542F\u7528\u4E00\u4E2A EngiAxis \u7248\u672C\uFF08\u5982 suite \u5DF2\u8986\u76D6\u5168\u90E8\u5355\u79D1\uFF09\uFF0C\u907F\u514D\u547D\u540D\u7A7A\u95F4\u51B2\u7A81\u3002"
         },
         {
           id: "antigravity",
           title: "Antigravity 2.0",
-          summary: "\u4E0B\u8F7D\u5BF9\u5E94\u7248\u672C\u7684 *-antigravity.zip\uFF0C\u89E3\u538B\u540E\u5728\u76EE\u5F55\u5185\u8FD0\u884C install.ps1\uFF08macOS / Linux \u8FD0\u884C bash ./install.sh\uFF09\uFF0C\u91CD\u542F\u5BA2\u6237\u7AEF\u540E\u5373\u53EF\u5728\u53F3\u4FA7\u680F\u6253\u5F00 EngiAxis \u9762\u677F\u3002"
+          shortTitle: "Antigravity 2.0",
+          summary: "\u4E0B\u8F7D\u5BF9\u5E94\u7248\u672C\u7684 *-antigravity.zip\uFF0C\u89E3\u538B\u540E\u5728\u76EE\u5F55\u5185\u8FD0\u884C install.ps1\uFF08macOS / Linux \u8FD0\u884C bash ./install.sh\uFF09\uFF0C\u91CD\u542F\u5BA2\u6237\u7AEF\u540E\u5373\u53EF\u5728\u53F3\u4FA7\u680F\u6253\u5F00 EngiAxis \u9762\u677F\u3002",
+          steps: [
+            { text: "\u4E0B\u8F7D\u5E76\u89E3\u538B\u5BF9\u5E94\u7248\u672C\u7684 *-antigravity.zip \u79BB\u7EBF\u5305" },
+            { text: "Windows \u5728\u76EE\u5F55\u5185\u53F3\u952E\u8FD0\u884C install.ps1\uFF08macOS / Linux \u8FD0\u884C\u4E0B\u65B9\u547D\u4EE4\uFF09", command: "bash ./install.sh" },
+            { text: "\u91CD\u542F Antigravity 2.0\uFF0C\u5728\u53F3\u4FA7\u8F85\u52A9\u680F\u6253\u5F00 EngiAxis \u8FDE\u63A5\u5668\u9762\u677F" }
+          ]
         }
       ],
       faqs: [
@@ -18172,31 +18230,61 @@ function buildHostQuickStartBundle(lang, currentEdition = "suite") {
       {
         id: "doubao",
         title: "Doubao Desktop",
+        shortTitle: "Doubao",
         summary: `Switch to Local PC Mode \u2192 Connectors \u2192 Add Connector \u2192 New Custom Connector (STDIO). Recommended npx setup: command npx (or npx.cmd on Windows), args -y ${slug} (leave env vars empty); or extract the offline ZIP, run Install-Doubao.ps1 / install.sh, and paste the 1-line launcher path.`,
+        steps: [
+          { text: "Switch to Local PC Mode \u2192 Connectors \u2192 Add Connector \u2192 New Custom Connector (STDIO)" },
+          { text: "Set command to npx.cmd (or npx on macOS/Linux) and paste args below (leave env vars empty)", command: `-y ${slug}` },
+          { text: "Save & enable once \u2014 stays active across future tasks automatically" }
+        ],
         tip: "Configure once and keep it enabled \u2014 you do NOT need to reconnect for every new task. Just open your target engineering software and prompt Doubao directly."
       },
       {
         id: "workbuddy",
         title: "WorkBuddy Desktop",
+        shortTitle: "WorkBuddy",
         summary: `Send the two install commands as two separate messages in order (do NOT paste both in one message): \u2460 /plugin marketplace add Cai-aa/EngiAxis-Connector; \u2461 after it completes, send /plugin install ${slug} (using your exact edition package name).`,
+        steps: [
+          { text: "Message 1: add the marketplace separately", command: "/plugin marketplace add Cai-aa/EngiAxis-Connector" },
+          { text: "Message 2: once finished, install your edition separately", command: `/plugin install ${slug}` },
+          { text: "Restart WorkBuddy, then run the command below to open the panel", command: `/${slug}:connector` }
+        ],
         tip: `Restart WorkBuddy after installation, then send /${slug}:connector to open the visual connector panel.`
       },
       {
         id: "chatgpt",
         title: "ChatGPT Desktop / Codex",
+        shortTitle: "ChatGPT / Codex",
         summary: "Add marketplace Cai-aa/EngiAxis-Connector. When adding a local plugin directory, select the marketplace root folder containing .agents/plugins/marketplace.json, for example C:\\Users\\<user>\\Downloads\\engiaxis-connector-vX.Y.Z-chatgpt-marketplace.",
+        steps: [
+          { text: "Open Plugins \u2192 Add Plugin Marketplace and enter the repository", command: "Cai-aa/EngiAxis-Connector" },
+          { text: "Install your matching edition package and pin it to the sidebar", command: slug },
+          { text: "For local directory import, choose the marketplace root containing .agents/plugins/marketplace.json" }
+        ],
         tip: "Pitfall: do NOT select one folder too deep (...\\plugins), or Codex will report an error."
       },
       {
         id: "dsh",
         title: "DeepSeek Harness Desktop",
+        shortTitle: "DeepSeek Harness",
         summary: `Open Plugins in the left sidebar \u2192 Add Plugin \u2192 choose a mirror, then enter the exact edition package name above (e.g. ${slug}).`,
+        steps: [
+          { text: "Open Plugins in the left sidebar \u2192 + Add Plugin \u2192 choose a mirror" },
+          { text: "Enter the exact edition package name to install", command: slug },
+          { text: "Restart DeepSeek Harness and open EngiAxis Connector in the sidebar" }
+        ],
         tip: "Enable only one EngiAxis edition per profile (suite already covers all domains) to avoid namespace collisions."
       },
       {
         id: "antigravity",
         title: "Antigravity 2.0",
-        summary: "Download and extract the matching *-antigravity.zip, run install.ps1 (or bash ./install.sh on macOS/Linux), restart the client, and open the EngiAxis side panel."
+        shortTitle: "Antigravity 2.0",
+        summary: "Download and extract the matching *-antigravity.zip, run install.ps1 (or bash ./install.sh on macOS/Linux), restart the client, and open the EngiAxis side panel.",
+        steps: [
+          { text: "Download and extract the matching *-antigravity.zip archive" },
+          { text: "Run install.ps1 on Windows (or the command below on macOS / Linux)", command: "bash ./install.sh" },
+          { text: "Restart Antigravity 2.0 and open the EngiAxis side panel" }
+        ]
       }
     ],
     faqs: [
@@ -20512,6 +20600,315 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-size: 12px;
       color: var(--ea-muted);
       line-height: 1.6;
+    }
+    .guide-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .guide-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .guide-stepper-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      color: var(--ea-text);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .guide-stepper-btn:hover {
+      border-color: var(--ea-border-strong);
+      background: var(--ea-bento-card-hover);
+    }
+    .guide-stepper-btn.is-active {
+      border-color: var(--ea-accent);
+      background: var(--ea-bento-card);
+      box-shadow: 0 0 0 2px var(--ea-accent-soft);
+      font-weight: 600;
+    }
+    .guide-stepper-btn.is-done:not(.is-active) {
+      border-color: color-mix(in srgb, var(--ea-ok) 32%, var(--ea-border));
+    }
+    .guide-stepper-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--ea-pill-bg);
+      color: var(--ea-muted);
+    }
+    .guide-stepper-btn.is-active .guide-stepper-dot {
+      background: var(--ea-accent);
+      color: #ffffff;
+    }
+    .guide-stepper-btn.is-done .guide-stepper-dot {
+      background: var(--ea-ok-soft);
+      color: var(--ea-ok);
+    }
+    .guide-stepper-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .guide-focus-card {
+      background: var(--ea-bento-card);
+      border: 1px solid color-mix(in srgb, var(--ea-accent) 30%, var(--ea-border));
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--ea-bento-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .guide-focus-card.is-done {
+      border-color: color-mix(in srgb, var(--ea-ok) 36%, var(--ea-border));
+    }
+    .guide-focus-main {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guide-focus-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ea-muted);
+      font-weight: 600;
+    }
+    .guide-focus-title {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ea-text);
+      margin: 0;
+    }
+    .guide-focus-desc {
+      font-size: 12.5px;
+      color: var(--ea-muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .guide-focus-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .guide-sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0 10px;
+    }
+    .guide-sec-head .guide-sec-title {
+      margin: 0;
+    }
+    .guide-sec-sub {
+      font-size: 11.8px;
+      color: var(--ea-muted);
+    }
+    .guide-host-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .guide-host-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-surface);
+      color: var(--ea-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .guide-host-tab:hover {
+      color: var(--ea-text);
+      border-color: var(--ea-border-strong);
+    }
+    .guide-host-tab.active {
+      background: var(--ea-primary);
+      color: var(--ea-primary-fg);
+      border-color: var(--ea-primary);
+      font-weight: 600;
+    }
+    .guide-host-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ea-ok);
+      flex-shrink: 0;
+    }
+    .guide-host-panel {
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide-host-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .guide-host-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ea-text);
+      line-height: 1.5;
+    }
+    .guide-host-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--ea-pill-bg);
+      color: var(--ea-text);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .guide-host-step-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-input-bg);
+    }
+    .guide-cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      color: var(--ea-text);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .guide-host-tip {
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--ea-warn-soft);
+      border: 1px solid color-mix(in srgb, var(--ea-warn) 28%, transparent);
+      color: var(--ea-text);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .guide-collapse {
+      margin-top: 8px;
+      background: var(--ea-surface);
+      border: 1px solid var(--ea-border);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+    .guide-collapse summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ea-muted);
+      list-style: none;
+    }
+    .guide-collapse summary::-webkit-details-marker { display: none; }
+    .guide-collapse summary::before {
+      content: '\u25B8 ';
+      color: var(--ea-muted);
+    }
+    .guide-collapse[open] summary::before {
+      content: '\u25BE ';
+      color: var(--ea-accent);
+    }
+    .guide-collapse[open] summary {
+      color: var(--ea-text);
+    }
+    .guide-collapse-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide-pkg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .guide-pkg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--ea-border);
+      background: var(--ea-input-bg);
+      color: var(--ea-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .guide-pkg-chip:hover {
+      border-color: var(--ea-accent);
+    }
+    .guide-pkg-chip.is-current {
+      border-color: var(--ea-accent);
+      background: var(--ea-accent-soft);
+      font-weight: 600;
+    }
+    .guide-tip-strip {
+      font-size: 12px;
+      color: var(--ea-muted);
+      line-height: 1.5;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--ea-surface-sub);
+      border: 1px solid var(--ea-border);
+      margin-bottom: 10px;
     }
     .modal-actions {
       display: flex;
@@ -24161,7 +24558,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 <h1 class="page-title" id="guidePageTitle">\u65B0\u624B\u5F15\u5BFC</h1>
                 <span class="badge ok" id="guideProgressBadge">0 / 4</span>
               </div>
-              <p class="page-subtitle" id="guidePageSubtitle">\u5148\u5728 AI \u684C\u9762\u7AEF\u5B8C\u6210\u5BBF\u4E3B\u5B89\u88C5\uFF0C\u518D\u8DDF\u7740 4 \u6B65\u5B8C\u6210\u6FC0\u6D3B\u3001\u672C\u673A\u8F6F\u4EF6\u63A5\u5165\u4E0E\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218</p>
+              <p class="page-subtitle" id="guidePageSubtitle">\u8DDF\u7740 4 \u6B65\u5FEB\u901F\u4E0A\u624B\uFF0C\u6216\u5207\u6362\u4E0B\u65B9\u6807\u7B7E\u67E5\u770B\u540C\u673A\u5176\u4ED6 AI \u5BA2\u6237\u7AEF\u5B89\u88C5\u547D\u4EE4</p>
             </div>
             <div class="header-controls">
               <button type="button" class="btn sm" id="btnGuideGoConnections">\u8FD4\u56DE\u8FDE\u63A5</button>
@@ -25206,8 +25603,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const gBack = document.getElementById('btnGuideGoConnections');
         if (gTitle) gTitle.textContent = isZh ? '\u65B0\u624B\u5F15\u5BFC' : 'Quick Start Guide';
         if (gSub) gSub.textContent = isZh
-          ? '\u5148\u5728 AI \u684C\u9762\u7AEF\u5B8C\u6210\u5BBF\u4E3B\u5B89\u88C5\uFF0C\u518D\u8DDF\u7740 4 \u6B65\u5B8C\u6210\u6FC0\u6D3B\u3001\u672C\u673A\u8F6F\u4EF6\u63A5\u5165\u4E0E\u7B2C\u4E00\u6B21\u5DE5\u7A0B\u5B9E\u6218'
-          : 'Set up the desktop AI host first, then follow 4 steps to activate, connect local software, and run your first engineering task';
+          ? '\u8DDF\u7740 4 \u6B65\u5FEB\u901F\u4E0A\u624B\uFF0C\u6216\u5207\u6362\u4E0B\u65B9\u6807\u7B7E\u67E5\u770B\u540C\u673A\u5176\u4ED6 AI \u5BA2\u6237\u7AEF\u5B89\u88C5\u547D\u4EE4'
+          : 'Follow 4 quick steps below, or switch tabs to set up other desktop AI clients on this PC';
         if (gBack) gBack.textContent = t('backToConnections');
         const docTitle = document.getElementById('doctorPageTitle');
         const docFree = document.getElementById('doctorFreeBadge');
@@ -27072,6 +27469,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (btn) btn.textContent = isZh ? '\u67E5\u770B\u65B0\u624B\u5F15\u5BFC' : 'Open Guide';
       }
 
+      let guideSelectedStep = null;
+      let guideSelectedHost = PRIMARY_HOST || 'chatgpt';
+
       function renderGuideView() {
         const container = document.getElementById('guideContainer');
         if (!container) return;
@@ -27082,43 +27482,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           progBadge.className = 'badge ' + (p.doneCount >= p.total ? 'ok' : 'warn');
         }
         const firstReady = p.readyList[0] || p.connectedList[0] || null;
+        const offlineBridgeAdapter = p.connectedList.find(function (a) { return a && a.bridgeReady === false; }) || null;
         const hq = isZh ? HOST_QUICKSTART.zh : HOST_QUICKSTART.en;
-        const desktopNotice = '<div class="case-lic-bar">'
-          + '<strong>' + esc(hq.desktopRequiredTitle) + '</strong> \xB7 '
-          + esc(hq.desktopRequiredBody)
-          + '</div>';
-        const hostSetupHtml = '<div class="guide-sec-title">' + esc(hq.sectionTitle) + '</div>'
-          + '<div class="guide-feat-card">'
-          + '  <div class="guide-feat-title">' + esc(hq.packageNamesTitle) + '</div>'
-          + '  <div class="guide-feat-desc">' + esc(hq.packageNamesHint) + '</div>'
-          + '  <div class="guide-feat-desc" style="margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">' + esc(hq.packageNames.join(' / ')) + '</div>'
-          + '</div>'
-          + '<div class="guide-feat-grid">'
-          + hq.hosts.map(function (g) {
-              const isCurrent = g.id === PRIMARY_HOST;
-              return '<div class="guide-feat-card">'
-                + '<div class="guide-feat-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'
-                + '  <span>' + esc(g.title) + '</span>'
-                + (isCurrent ? '<span class="badge ok">' + esc(isZh ? '\u5F53\u524D\u5BBF\u4E3B' : 'Current Host') + '</span>' : '')
-                + '</div>'
-                + '<div class="guide-feat-desc">' + esc(g.summary) + '</div>'
-                + (g.tip ? '<div class="guide-feat-desc" style="margin-top:6px;font-weight:500;">' + esc(g.tip) + '</div>' : '')
-                + '</div>';
-            }).join('')
-          + '</div>';
 
         const steps = [
           {
             num: 1,
             done: p.licOk,
+            shortZh: '\u6FC0\u6D3B\u6388\u6743',
+            shortEn: 'License',
             titleZh: '\u6FC0\u6D3B\u8F6F\u4EF6\u6388\u6743',
             titleEn: 'Activate Product License',
             descZh: p.licOk
-              ? '\u672C\u673A\u8F6F\u4EF6\u6388\u6743\u5DF2\u6C38\u4E45\u6FC0\u6D3B\uFF0C\u53EF\u89E3\u9501\u5F53\u524D\u7248\u672C\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u4E00\u952E\u63A5\u5165\u3001\u6848\u4F8B\u7A7A\u95F4\u4E0E\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B\u3002'
-              : '\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u4E2D\u8F93\u5165\u5151\u6362\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1...\uFF09\uFF0C\u81EA\u52A8\u6C38\u4E45\u7ED1\u5B9A\u672C\u673A\u673A\u5668\u7801\uFF0C\u4E94\u7AEF\u5171\u4EAB\u3002',
+              ? '\u672C\u673A\u8F6F\u4EF6\u6388\u6743\u5DF2\u6FC0\u6D3B\uFF0C\u540C\u53F0\u7535\u8111\u4E94\u5927\u684C\u9762\u7AEF\u81EA\u52A8\u5171\u7528\uFF0C\u65E0\u9700\u91CD\u590D\u6FC0\u6D3B\u3002'
+              : '\u5728\u300C\u6388\u6743\u4E0E\u8BBE\u7F6E\u300D\u8F93\u5165\u5151\u6362\u5361\u5BC6\uFF08EA-...\uFF09\u6216\u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1...\uFF09\uFF0C\u81EA\u52A8\u6C38\u4E45\u7ED1\u5B9A\u672C\u673A\u3002',
             descEn: p.licOk
-              ? 'Your license is active on this PC and shared across all supported desktop hosts.'
-              : 'Enter your redeem code (EA-...) or offline key (EA1...) in License & Settings to bind this PC permanently.',
+              ? 'License is active on this PC and shared across all 5 desktop AI hosts.'
+              : 'Enter your redeem code (EA-...) or offline key (EA1...) in License & Settings.',
             btnZh: p.licOk ? '\u67E5\u770B\u6388\u6743' : '\u53BB\u6FC0\u6D3B\u6388\u6743',
             btnEn: p.licOk ? 'View License' : 'Activate Now',
             action: 'go-settings',
@@ -27126,14 +27506,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           {
             num: 2,
             done: p.connectedOk,
+            shortZh: '\u63A5\u5165\u8F6F\u4EF6',
+            shortEn: 'Connect App',
             titleZh: '\u4E00\u952E\u63A5\u5165\u672C\u673A\u5DE5\u7A0B\u8F6F\u4EF6',
             titleEn: 'Connect Local Engineering Software',
             descZh: p.connectedOk
-              ? ('\u5DF2\u63A5\u5165 ' + p.connectedList.length + ' \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6\uFF08' + p.connectedList.slice(0, 3).map(function (x) { return x.titleZh || x.title; }).join('\u3001') + '\uFF09\u3002\u53EF\u968F\u65F6\u5728\u5DE6\u4FA7\u300C\u5DF2\u5B89\u88C5\u300D\u5F00\u5173\u542F\u505C\u3002')
-              : '\u5728\u300C\u8FDE\u63A5\u300D\u9875\u70B9\u51FB\u4EFB\u610F\u6807\u6709\u300C\u672C\u673A\u5DF2\u5B89\u88C5\u300D\u7684\u8F6F\u4EF6\u53F3\u4FA7\u300C+\u300D\uFF0C\u8FDE\u63A5\u5668\u5C06\u81EA\u52A8\u51C6\u5907\u72EC\u7ACB Python/Node \u73AF\u5883\u5E76\u914D\u7F6E MCP\uFF08\u9996\u6B21\u7EA6 15\u201330 \u79D2\uFF09\u3002',
+              ? ('\u5DF2\u63A5\u5165 ' + p.connectedList.length + ' \u6B3E\u8F6F\u4EF6\uFF08' + p.connectedList.slice(0, 3).map(function (x) { return adapterName(x); }).join('\u3001') + '\uFF09\uFF0C\u53EF\u968F\u65F6\u5728\u5DE6\u4FA7\u5F00\u5173\u542F\u505C\u3002')
+              : '\u524D\u5F80\u300C\u8FDE\u63A5\u300D\u9875\uFF0C\u70B9\u51FB\u4EFB\u610F\u6807\u6709\u300C\u672C\u673A\u5DF2\u5B89\u88C5\u300D\u7684\u8F6F\u4EF6\u53F3\u4FA7\u300C+\u300D\u5373\u53EF\u81EA\u52A8\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u3002',
             descEn: p.connectedOk
-              ? ('Connected ' + p.connectedList.length + ' software adapter(s). Toggle them anytime in the sidebar.')
-              : 'Click "+" on any locally installed software in Connections to auto-provision its isolated runtime and MCP server.',
+              ? ('Connected ' + p.connectedList.length + ' software adapter(s). Toggle anytime from the sidebar.')
+              : 'Open Connections and click "+" on any locally installed software to auto-provision its MCP runtime.',
             btnZh: '\u524D\u5F80\u8FDE\u63A5\u9875',
             btnEn: 'Open Connections',
             action: 'go-connections',
@@ -27141,71 +27523,141 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           {
             num: 3,
             done: p.bridgePluginOk,
-            titleZh: '\u786E\u8BA4\u6865\u63A5\u670D\u52A1 / \u8F6F\u4EF6\u5185\u63D2\u4EF6\u5C31\u7EEA',
-            titleEn: 'Verify Bridge & In-App Plugins',
-            descZh: '\u4E0D\u540C\u8F6F\u4EF6\u901A\u4FE1\u65B9\u5F0F\u4E0D\u540C\uFF1ASolidWorks \u901A\u8FC7 Windows COM \u514D\u63D2\u4EF6\u76F4\u8FDE\uFF1BCreo \u9700 J-Link\uFF08pfcasync.jar\uFF09\u4E0E :9056 \u6865\u63A5\uFF08\u8BE6\u60C5\u5F39\u7A97\u81EA\u5E26 5 \u9879\u524D\u7F6E\u81EA\u68C0\uFF09\uFF1BNX / AutoCAD / Abaqus / Ansys \u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u91CD\u542F\u4E00\u6B21\u5BF9\u5E94\u8F6F\u4EF6\u5373\u53EF\u4E0A\u7EBF\u3002',
-            descEn: 'SolidWorks connects via COM directly; Creo uses J-Link (:9056) with built-in prerequisite checks; NX/AutoCAD/Abaqus/Ansys load their user-level in-app plugin after one software restart.',
+            shortZh: '\u6865\u63A5\u5C31\u7EEA',
+            shortEn: 'Bridge Ready',
+            titleZh: '\u786E\u8BA4\u6865\u63A5\u670D\u52A1\u4E0E\u8FD0\u884C\u73AF\u5883\u5C31\u7EEA',
+            titleEn: 'Verify Bridge & Runtime Readiness',
+            descZh: offlineBridgeAdapter
+              ? ('\u68C0\u6D4B\u5230 ' + adapterName(offlineBridgeAdapter) + ' \u6865\u63A5\u6682\u672A\u542F\u52A8\uFF1A\u5148\u6253\u5F00\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u6216\u76F4\u63A5\u70B9\u53F3\u4FA7\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u4EA4\u7ED9\u672C\u673A AI \u81EA\u52A8\u6392\u67E5\u3002')
+              : 'SolidWorks \u514D\u63D2\u4EF6 COM \u76F4\u8FDE\uFF1BCreo \u9700 J-Link\uFF08:9056\uFF09\uFF1BNX / AutoCAD / Abaqus / Ansys \u90E8\u7F72\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u91CD\u542F\u4E00\u6B21\u8F6F\u4EF6\u5373\u4E0A\u7EBF\u3002',
+            descEn: offlineBridgeAdapter
+              ? (adapterName(offlineBridgeAdapter) + ' bridge is currently offline: open the desktop app or click "\u2726 AI Diagnose & Fix" to troubleshoot automatically.')
+              : 'SolidWorks connects via COM; Creo uses J-Link (:9056); NX/AutoCAD/Abaqus/Ansys come online after one app restart.',
             btnZh: '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B',
-            btnEn: 'Run Runtime Check',
+            btnEn: 'Runtime Check',
             action: 'go-doctor',
+            secondaryZh: offlineBridgeAdapter ? ('\u2726 AI \u8BCA\u65AD \xB7 ' + adapterName(offlineBridgeAdapter)) : '',
+            secondaryEn: offlineBridgeAdapter ? ('\u2726 AI Fix \xB7 ' + adapterName(offlineBridgeAdapter)) : '',
+            secondaryAction: offlineBridgeAdapter ? ('ai-fix:' + offlineBridgeAdapter.id) : '',
           },
           {
             num: 4,
             done: p.launchedOk,
-            titleZh: '\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\uFF0C\u53D1\u8D77\u9996\u6B21\u5B9E\u6218\u5BF9\u8BDD',
-            titleEn: 'Pick Project Folder & Start First Chat',
+            shortZh: '\u9996\u6B21\u5B9E\u6218',
+            shortEn: 'First Run',
+            titleZh: firstReady ? ('\u53D1\u8D77\u9996\u6B21\u5DE5\u7A0B\u5B9E\u6218 \xB7 ' + adapterName(firstReady)) : '\u53D1\u8D77\u9996\u6B21\u5DE5\u7A0B\u5B9E\u6218\u5BF9\u8BDD',
+            titleEn: firstReady ? ('Run Your First Task \xB7 ' + adapterName(firstReady)) : 'Start Your First Engineering Chat',
             descZh: firstReady
-              ? ('\u70B9\u51FB\u5DF2\u8FDE\u8F6F\u4EF6\u7684\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\uFF0C\u53EF\u9009\u62E9\u3010\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u3011\u6216\u3010\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u3011\u5E76\u70B9\u9009\u73B0\u6210\u5EFA\u6A21/\u51FA\u56FE/\u4EFF\u771F\u6A21\u677F\uFF0C\u7ACB\u5373\u5728\u65B0\u5BF9\u8BDD\u4E2D\u770B\u5230\u771F\u5B9E\u6548\u679C\u3002')
-              : '\u63A5\u5165\u81F3\u5C11\u4E00\u6B3E\u8F6F\u4EF6\u540E\uFF0C\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u5373\u53EF\u9009\u5B9A\u9879\u76EE\u6587\u4EF6\u5939\u5E76\u70B9\u9009\u73B0\u6210\u5B9E\u6218\u6A21\u677F\uFF0C\u4E5F\u53EF\u76F4\u63A5\u53BB\u300C\u6848\u4F8B\u7A7A\u95F4\u300D\u4E00\u952E\u590D\u73B0\u5B8C\u6574\u5DE5\u7A0B\u6848\u4F8B\u3002',
+              ? '\u70B9\u53F3\u4FA7\u6309\u94AE\u9009\u5B9A\u9879\u76EE\u6587\u4EF6\u5939\u5E76\u70B9\u9009\u73B0\u6210\u5EFA\u6A21/\u51FA\u56FE/\u4EFF\u771F\u6A21\u677F\uFF0C1 \u5206\u949F\u770B\u5B8C\u6574 AI \u9A71\u52A8\u6548\u679C\u3002'
+              : '\u63A5\u5165\u81F3\u5C11\u4E00\u6B3E\u8F6F\u4EF6\u540E\uFF0C\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u9009\u5B9A\u9879\u76EE\u6587\u4EF6\u5939\u4E0E\u5B9E\u6218\u6A21\u677F\uFF0C\u6216\u5148\u53BB\u6848\u4F8B\u7A7A\u95F4\u6D4F\u89C8\u793A\u8303\u5DE5\u4F5C\u6D41\u3002',
             descEn: firstReady
-              ? 'Click "Use in Chat" on any connected software to choose a new or existing project folder and run a starter task in a fresh conversation.'
-              : 'Once a software adapter is connected, click "Use in Chat" to pick a project folder and starter template, or explore Case Space.',
-            btnZh: firstReady ? ('\u7ACB\u5373\u4F53\u9A8C \xB7 ' + (firstReady.titleZh || firstReady.title)) : '\u6D4F\u89C8\u6848\u4F8B\u7A7A\u95F4',
-            btnEn: firstReady ? ('Launch \xB7 ' + (firstReady.title || firstReady.id)) : 'Open Case Space',
+              ? 'Pick a project folder and starter template to run your first real CAD/CAE/EDA task in 1 minute.'
+              : 'Connect at least one app to launch starter templates, or explore Case Space workflows.',
+            btnZh: firstReady ? ('\u7ACB\u5373\u4F53\u9A8C \xB7 ' + adapterName(firstReady)) : '\u6D4F\u89C8\u6848\u4F8B\u7A7A\u95F4',
+            btnEn: firstReady ? ('Launch \xB7 ' + adapterName(firstReady)) : 'Open Case Space',
             action: firstReady ? ('launch:' + firstReady.id) : 'go-cases',
+            secondaryZh: firstReady ? '\u6D4F\u89C8\u6848\u4F8B\u7A7A\u95F4' : '',
+            secondaryEn: firstReady ? 'Browse Case Space' : '',
+            secondaryAction: firstReady ? 'go-cases' : '',
           },
         ];
 
-        const stepsHtml = desktopNotice + hostSetupHtml
-          + '<div class="guide-sec-title">' + esc(isZh ? '\u8FDE\u63A5\u5668\u5185 4 \u6B65\u4E0A\u624B' : '4 Steps Inside the Connector') + '</div>'
-          + '<div class="guide-grid">' + steps.map(function (s) {
-          return '<div class="guide-step-card' + (s.done ? ' is-done' : '') + '">'
-            + '<div class="guide-step-head">'
-            + '  <div class="guide-step-title-wrap">'
-            + '    <span class="guide-step-num">' + (s.done ? '\u2713' : String(s.num)) + '</span>'
-            + '    <span class="guide-step-title">' + esc(isZh ? s.titleZh : s.titleEn) + '</span>'
-            + '  </div>'
-            + '  <span class="badge ' + (s.done ? 'ok' : '') + '">' + esc(s.done ? (isZh ? '\u5DF2\u5B8C\u6210' : 'Done') : (isZh ? '\u5F85\u5B8C\u6210' : 'To do')) + '</span>'
-            + '</div>'
-            + '<p class="guide-step-desc">' + esc(isZh ? s.descZh : s.descEn) + '</p>'
-            + '<div><button type="button" class="btn sm' + (s.done ? '' : ' primary') + '" data-guide-action="' + esc(s.action) + '">' + esc(isZh ? s.btnZh : s.btnEn) + '</button></div>'
-            + '</div>';
-        }).join('') + '</div>';
+        const firstTodo = steps.find(function (s) { return !s.done; });
+        const defaultStepNum = firstTodo ? firstTodo.num : 4;
+        const activeStepNum = (guideSelectedStep >= 1 && guideSelectedStep <= 4) ? guideSelectedStep : defaultStepNum;
+        const activeStep = steps.find(function (s) { return s.num === activeStepNum; }) || steps[0];
 
-        const features = isZh
-          ? [
-              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 29 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF0C\u96F6\u624B\u5DE5\u6539\u914D\u7F6E\u3002' },
-              { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA\u8F6F\u4EF6', desc: '\u652F\u6301\u9009\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u5B9E\u6218\u6A21\u677F\uFF1B\u63A5\u5165\u540E\u4E5F\u53EF\u5728\u4EFB\u610F\u5BF9\u8BDD\u6846\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5E76\u70B9\u9009\u5DF2\u8FDE\u63A5\u7684\u8F6F\u4EF6\uFF08\u5982 @Creo\u3001@SolidWorks\u3001@Ansys Workbench\uFF09\u3002' },
-              { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5DE5\u7A0B\u5EFA\u6A21\u3001\u6C14\u52A8 CFD\u3001\u7ED3\u6784 FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u6388\u6743\u540E\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
-              { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u300C\u6211\u7684\u6280\u80FD\u300D\u3001\u514D\u8D39\u5DE5\u7A0B\u6A21\u677F\u4E0E\u6388\u6743\u4E13\u5C5E Skill\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5DE5\u7A0B\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u89C4\u8303\u3002' },
-              { title: '5. \u8FD0\u884C\u73AF\u5883\u68C0\u6D4B', desc: '\u4E00\u952E\u6392\u67E5 Python/Node/uv/Git\u3001\u4EE3\u7406\u51B2\u7A81\u4E0E\u955C\u50CF\u8FDE\u901A\u6027\uFF0C\u65E0\u9700\u6298\u817E\u73AF\u5883\u53D8\u91CF\u5373\u53EF\u90E8\u7F72\u9694\u79BB\u8FD0\u884C\u65F6\u3002' },
-              { title: '6. \u4E94\u7AEF\u540C\u6B65\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u5957\u6388\u6743\u8986\u76D6 DeepSeek Harness / Antigravity / WorkBuddy / \u8C46\u5305 / ChatGPT\uFF0C\u652F\u6301\u4FDD\u7559\u914D\u7F6E\u4E00\u952E\u539F\u5730\u5347\u7EA7\u3002' },
-            ]
-          : [
-              { title: '1. Software Connections', desc: 'Auto-detects 28 CAD/CAE/EDA/IA tools and provisions isolated runtimes and in-app plugins with one click.' },
-              { title: '2. Use in Chat & @ Mentions', desc: 'Pick a project folder and starter template, or type @ directly in any chat box to mention connected software (e.g. @Creo, @SolidWorks, @Ansys Workbench).' },
-              { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts, parameters, and deliverables.' },
-              { title: '4. Skills Manager', desc: 'Manage custom, template, and licensed domain skills so your Agent follows engineering conventions.' },
-              { title: '5. Runtime Check', desc: 'Diagnose Python/Node/uv/Git, stale proxies, and mirrors with 1-click isolated runtime provisioning.' },
-              { title: '6. Multi-Host & In-Place Update', desc: 'One license works across DSH, Antigravity, WorkBuddy, Doubao, and ChatGPT with safe in-place upgrades.' },
-            ];
-
-        const featHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u6838\u5FC3\u529F\u80FD\u901F\u89C8' : 'Core Modules Overview') + '</div>'
-          + '<div class="guide-feat-grid">'
-          + features.map(function (f) {
-              return '<div class="guide-feat-card"><div class="guide-feat-title">' + esc(f.title) + '</div><div class="guide-feat-desc">' + esc(f.desc) + '</div></div>';
+        const stepperHtml = '<div class="guide-stepper">'
+          + steps.map(function (s) {
+              const isActive = s.num === activeStep.num;
+              return '<button type="button" class="guide-stepper-btn' + (s.done ? ' is-done' : '') + (isActive ? ' is-active' : '') + '" data-guide-step="' + s.num + '">'
+                + '<span class="guide-stepper-dot">' + (s.done ? '\u2713' : String(s.num)) + '</span>'
+                + '<span class="guide-stepper-label">' + esc(isZh ? s.shortZh : s.shortEn) + '</span>'
+                + '</button>';
             }).join('')
+          + '</div>'
+          + '<div class="guide-step-card guide-focus-card' + (activeStep.done ? ' is-done' : '') + '">'
+          + '  <div class="guide-focus-main">'
+          + '    <div class="guide-focus-eyebrow">'
+          + '      <span>' + esc(isZh ? ('\u7B2C ' + activeStep.num + ' / 4 \u6B65') : ('Step ' + activeStep.num + ' of 4')) + '</span>'
+          + '      <span class="badge ' + (activeStep.done ? 'ok' : 'warn') + '">' + esc(activeStep.done ? (isZh ? '\u5DF2\u5B8C\u6210' : 'Done') : (isZh ? '\u63A8\u8350\u4E0B\u4E00\u6B65' : 'Next Step')) + '</span>'
+          + '    </div>'
+          + '    <h3 class="guide-focus-title">' + esc(isZh ? activeStep.titleZh : activeStep.titleEn) + '</h3>'
+          + '    <p class="guide-focus-desc">' + esc(isZh ? activeStep.descZh : activeStep.descEn) + '</p>'
+          + '  </div>'
+          + '  <div class="guide-focus-actions">'
+          + '    <button type="button" class="btn ' + (activeStep.done ? '' : 'primary') + '" data-guide-action="' + esc(activeStep.action) + '">' + esc(isZh ? activeStep.btnZh : activeStep.btnEn) + '</button>'
+          + (activeStep.secondaryAction
+              ? '<button type="button" class="btn ' + (activeStep.secondaryAction.indexOf('ai-fix:') === 0 ? 'ai-diag' : '') + '" data-guide-action="' + esc(activeStep.secondaryAction) + '">' + esc(isZh ? activeStep.secondaryZh : activeStep.secondaryEn) + '</button>'
+              : '')
+          + '  </div>'
           + '</div>';
+
+        // Sort hosts so PRIMARY_HOST is always first
+        const orderedHosts = hq.hosts.slice().sort(function (a, b) {
+          if (a.id === PRIMARY_HOST && b.id !== PRIMARY_HOST) return -1;
+          if (b.id === PRIMARY_HOST && a.id !== PRIMARY_HOST) return 1;
+          return 0;
+        });
+        const activeHost = orderedHosts.find(function (h) { return h.id === guideSelectedHost; }) || orderedHosts[0];
+        const currentSlug = 'engiaxis-connector-' + EDITION;
+
+        const hostStepsList = (activeHost && Array.isArray(activeHost.steps) && activeHost.steps.length > 0)
+          ? ('<ol class="guide-host-steps">'
+            + activeHost.steps.map(function (st, idx) {
+                return '<li class="guide-host-step">'
+                  + '<span class="guide-host-step-num">' + String(idx + 1) + '</span>'
+                  + '<div class="guide-host-step-body">'
+                  + '  <div>' + esc(st.text) + '</div>'
+                  + (st.command
+                      ? ('<div class="guide-cmd-row">'
+                        + '<code class="guide-cmd-code">' + esc(st.command) + '</code>'
+                        + '<button type="button" class="btn sm" data-guide-copy-cmd="' + esc(st.command) + '">' + esc(isZh ? '\u590D\u5236' : 'Copy') + '</button>'
+                        + '</div>')
+                      : '')
+                  + '</div>'
+                  + '</li>';
+              }).join('')
+            + '</ol>')
+          : ('<div class="guide-feat-desc">' + esc(activeHost ? activeHost.summary : '') + '</div>');
+
+        const hostTabsHtml = '<div class="guide-sec-head">'
+          + '  <div class="guide-sec-title">' + esc(isZh ? '\u540C\u673A\u591A\u7AEF\u5B89\u88C5\u6307\u5357' : 'Desktop Client Setup') + '</div>'
+          + '  <span class="guide-sec-sub">' + esc(isZh ? '\u540C\u4E00\u53F0\u7535\u8111\u4E94\u7AEF\u5171\u7528\u6388\u6743\uFF0C\u5207\u6362\u6807\u7B7E\u590D\u5236\u5BF9\u5E94\u547D\u4EE4' : 'One PC license works across all 5 desktop clients') + '</span>'
+          + '</div>'
+          + '<div class="guide-host-tabs">'
+          + orderedHosts.map(function (h) {
+              const isSel = activeHost && h.id === activeHost.id;
+              const isCur = h.id === PRIMARY_HOST;
+              const lbl = h.shortTitle || h.title;
+              return '<button type="button" class="guide-host-tab' + (isSel ? ' active' : '') + '" data-guide-host-tab="' + esc(h.id) + '">'
+                + (isCur ? '<span class="guide-host-dot"></span>' : '')
+                + '<span>' + esc(lbl) + (isCur ? (isZh ? ' \xB7 \u5F53\u524D' : ' \xB7 Active') : '') + '</span>'
+                + '</button>';
+            }).join('')
+          + '</div>'
+          + (activeHost
+              ? ('<div class="guide-host-panel">'
+                + hostStepsList
+                + (activeHost.tip ? '<div class="guide-host-tip">' + esc(activeHost.tip) + '</div>' : '')
+                + '</div>')
+              : '')
+          + '<details class="guide-collapse">'
+          + '  <summary>' + esc(isZh ? '\u67E5\u770B\u5168\u90E8 6 \u4E2A\u7248\u672C\u5305\u540D\u5BF9\u7167 \xB7 \u4EC5\u652F\u6301\u684C\u9762\u7AEF\u8BF4\u660E' : 'View all 6 edition package names \xB7 Desktop client note') + '</summary>'
+          + '  <div class="guide-collapse-body">'
+          + '    <div class="guide-feat-desc"><strong>' + esc(hq.desktopRequiredTitle) + '</strong>\uFF1A' + esc(hq.desktopRequiredBody) + '</div>'
+          + '    <div class="guide-feat-desc">' + esc(hq.packageNamesHint) + '</div>'
+          + '    <div class="guide-pkg-chips">'
+          + hq.packageNames.map(function (pkg) {
+              const isCurPkg = pkg === currentSlug;
+              return '<button type="button" class="guide-pkg-chip' + (isCurPkg ? ' is-current' : '') + '" data-guide-copy-cmd="' + esc(pkg) + '" title="' + esc(isZh ? '\u70B9\u51FB\u590D\u5236\u5305\u540D' : 'Click to copy package name') + '">'
+                + esc(pkg)
+                + (isCurPkg ? (isZh ? ' (\u5F53\u524D)' : ' (Active)') : '')
+                + '</button>';
+            }).join('')
+          + '    </div>'
+          + '  </div>'
+          + '</details>';
 
         const allExamples = [
           {
@@ -27283,18 +27735,23 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         ];
         const editionAdapters = (state && Array.isArray(state.adapters)) ? state.adapters : [];
         const allowedIds = new Set(editionAdapters.map(function (a) { return a.id; }));
-        const visibleExamples = allExamples.filter(function (ex) { return allowedIds.has(ex.adapterId); });
+        const connectedSet = new Set(editionAdapters.filter(function (a) { return isConnected(a); }).map(function (a) { return a.id; }));
+        const matchingExamples = allExamples
+          .filter(function (ex) { return allowedIds.has(ex.adapterId); })
+          .sort(function (a, b) {
+            const ac = connectedSet.has(a.adapterId) ? 1 : 0;
+            const bc = connectedSet.has(b.adapterId) ? 1 : 0;
+            return bc - ac;
+          });
+        const topExamples = (matchingExamples.length > 0 ? matchingExamples : allExamples).slice(0, 3);
 
-        const formulaHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u5982\u4F55\u5411 AI \u63D0\u5DE5\u7A0B\u9700\u6C42\u6548\u679C\u6700\u597D\uFF1F' : 'How to Write High-Quality Engineering Prompts') + '</div>'
-          + '<div class="guide-formula">'
-          + (isZh
-              ? '<strong>\u9EC4\u91D1\u56DB\u8981\u7D20\u516C\u5F0F\uFF1A</strong>\u2460 <strong>\u6307\u5B9A\u8F6F\u4EF6</strong>\uFF08\u5982 Creo / SolidWorks / AutoCAD / Fluent\uFF09 + \u2461 <strong>\u660E\u786E\u5C3A\u5BF8\u3001\u5355\u4F4D\u6216\u8FB9\u754C\u6761\u4EF6</strong>\uFF08\u907F\u514D\u6A21\u7CCA\u8BCD\u5982\u201C\u753B\u4E2A\u5927\u4E00\u70B9\u7684\u5B54\u201D\uFF09 + \u2462 <strong>\u9009\u5B9A\u9879\u76EE\u76EE\u5F55</strong>\uFF08\u7528\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u4E00\u952E\u65B0\u5EFA\u6216\u6307\u5B9A\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\uFF09 + \u2463 <strong>\u8981\u6C42\u6821\u9A8C\u4E0E\u56DE\u8BFB</strong>\uFF08\u5982\u201C\u518D\u751F\u68C0\u67E5\u7279\u5F81\u72B6\u6001\u3001\u56DE\u62A5\u4F53\u79EF/\u5E72\u6D89\u7ED3\u679C\u5E76\u5BFC\u51FA STEP\u201D\uFF09\u3002'
-              : '<strong>4-Part Prompt Formula:</strong> (1) Name the target software + (2) Specify exact dimensions/units/BCs + (3) Pick a project directory via "Use in Chat" + (4) Ask the Agent to verify regeneration, mass/interference, and export deliverables.')
+        const tryHtml = '<div class="guide-sec-head">'
+          + '  <div class="guide-sec-title">' + esc(isZh ? '\u4E00\u53E5\u8BDD\u5DE5\u7A0B\u5B9E\u6218\u793A\u8303' : 'Quick Engineering Prompts') + '</div>'
+          + '  <span class="guide-sec-sub">' + esc(isZh ? '\u6307\u5B9A\u8F6F\u4EF6 + \u5C3A\u5BF8/\u8FB9\u754C\u6761\u4EF6 + \u9879\u76EE\u76EE\u5F55 + \u6821\u9A8C\u5BFC\u51FA' : 'Software + exact dimensions/BCs + project folder + verify & export') + '</span>'
           + '</div>'
           + '<div class="guide-prompt-list">'
-          + (visibleExamples.length > 0 ? visibleExamples : allExamples.slice(0, 3)).map(function (ex, idx) {
-              const targetAdapter = editionAdapters.find(function (a) { return a.id === ex.adapterId; });
-              const ready = Boolean(targetAdapter && isConnected(targetAdapter));
+          + topExamples.map(function (ex) {
+              const ready = connectedSet.has(ex.adapterId);
               const pr = isZh ? ex.promptZh : ex.promptEn;
               return '<div class="guide-prompt-item">'
                 + '<div class="guide-prompt-body">'
@@ -27314,100 +27771,116 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             }).join('')
           + '</div>';
 
+        const features = isZh
+          ? [
+              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 30 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002' },
+              { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA', desc: '\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u6A21\u677F\uFF0C\u6216\u5728\u5BF9\u8BDD\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5DF2\u8FDE\u63A5\u8F6F\u4EF6\u3002' },
+              { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5EFA\u6A21\u3001CFD\u3001FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
+              { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u81EA\u5B9A\u4E49\u6280\u80FD\u4E0E\u5DE5\u7A0B\u9886\u57DF\u89C4\u8303\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u6807\u51C6\u3002' },
+              { title: '5. \u8FD0\u884C\u73AF\u5883\u68C0\u6D4B & AI \u8BCA\u65AD\u4FEE\u590D', desc: '\u4E00\u952E\u6392\u67E5 Python/Node/uv/\u4EE3\u7406\u95EE\u9898\uFF0C\u5F39\u7A97\u5185\u53EF\u968F\u65F6\u4E00\u952E\u4EA4\u7ED9\u672C\u673A AI \u81EA\u52A8\u6392\u969C\u3002' },
+              { title: '6. \u4E94\u7AEF\u5171\u7528\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u7801\u4E00\u673A\u8986\u76D6\u4E94\u5927\u684C\u9762\u7AEF\uFF0C\u652F\u6301\u5B8C\u6574\u4FDD\u7559\u6388\u6743\u4E0E\u914D\u7F6E\u4E00\u952E\u5347\u7EA7\u3002' },
+            ]
+          : [
+              { title: '1. Software Connections', desc: 'Auto-detects 30 CAD/CAE/EDA/IA tools and provisions isolated runtimes with one click.' },
+              { title: '2. Use in Chat & @ Mentions', desc: 'Launch starter templates with a project folder or type @ to mention connected software.' },
+              { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts and deliverables.' },
+              { title: '4. Skills Manager', desc: 'Manage custom and domain skills so your Agent follows engineering standards.' },
+              { title: '5. Runtime Check & AI Diagnose', desc: 'Check Python/Node/uv/proxies or click "\u2726 AI Diagnose & Fix" in any software modal.' },
+              { title: '6. Multi-Host & In-Place Update', desc: 'One PC license works across all 5 desktop hosts with safe in-place updates.' },
+            ];
+
+        const modulesCollapseHtml = '<details class="guide-collapse" style="margin-top:14px;">'
+          + '  <summary>' + esc(isZh ? '\u6838\u5FC3\u529F\u80FD\u901F\u89C8\uFF086 \u5927\u6A21\u5757\uFF09' : 'Core Modules Overview (6 Modules)') + '</summary>'
+          + '  <div class="guide-collapse-body">'
+          + '    <div class="guide-feat-grid">'
+          + features.map(function (f) {
+              return '<div class="guide-feat-card"><div class="guide-feat-title">' + esc(f.title) + '</div><div class="guide-feat-desc">' + esc(f.desc) + '</div></div>';
+            }).join('')
+          + '    </div>'
+          + '  </div>'
+          + '</details>';
+
         const faqs = isZh
           ? [
               {
-                q: '\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u65F6\uFF0C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u548C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u600E\u4E48\u9009\uFF1F',
-                a: '\u5982\u679C\u662F\u4ECE\u96F6\u5F00\u59CB\u5EFA\u65B0\u96F6\u4EF6/\u65B0\u56FE\u7EB8/\u65B0\u7B97\u4F8B\uFF0C\u63A8\u8350\u9009\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF08\u9ED8\u8BA4\u5728\u7528\u6237\u76EE\u5F55 EngiAxis-Projects \u4E0B\u6309\u65F6\u95F4\u65B0\u5EFA\u72EC\u7ACB\u6587\u4EF6\u5939\uFF0C\u907F\u514D\u6587\u4EF6\u6DF7\u6742\uFF09\uFF1B\u5982\u679C\u662F\u8981\u4FEE\u6539\u6216\u5206\u6790\u7535\u8111\u91CC\u5DF2\u7ECF\u5B58\u5728\u7684\u9879\u76EE\uFF0C\u8BF7\u5207\u6362\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\u5E76\u70B9\u300C\u9009\u62E9\u6587\u4EF6\u5939\u300D\u5B9A\u4F4D\u5230\u8BE5\u9879\u76EE\u76EE\u5F55\u3002\u5728 DeepSeek Harness \u4E2D\u8FD8\u4F1A\u81EA\u52A8\u4EE5\u8BE5\u76EE\u5F55\u521B\u5EFA\u5E76\u5207\u6362\u81F3\u72EC\u7ACB\u5DE5\u4F5C\u533A\u5BF9\u8BDD\u3002',
+                q: '\u6865\u63A5\u663E\u793A\u300C\u672A\u542F\u52A8\u300D\u6216\u9047\u5230\u73AF\u5883\u62A5\u9519\u600E\u4E48\u6700\u5FEB\u89E3\u51B3\uFF1F',
+                a: '\u70B9\u5F00\u5BF9\u5E94\u8F6F\u4EF6\u8BE6\u60C5\u5F39\u7A97\u91CC\u7684\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\uFF0C\u8FDE\u63A5\u5668\u4F1A\u81EA\u52A8\u628A\u672C\u673A\u7248\u672C\u8DEF\u5F84\u3001\u7AEF\u53E3\u72B6\u6001\u3001\u63D2\u4EF6\u76EE\u5F55\u4E0E\u6700\u8FD1\u62A5\u9519\u6253\u5305\u53D1\u7ED9\u672C\u673A AI \u53EA\u8BFB\u63A2\u67E5\u5E76\u5B89\u5168\u4FEE\u590D\uFF1B\u4E5F\u53EF\u5148\u5230\u300C\u8FD0\u884C\u73AF\u5883\u300D\u9875\u4E00\u952E\u4F53\u68C0\u3002',
               },
               {
-                q: '\u4E3A\u4EC0\u4E48 Creo \u63D0\u793A\u7F3A\u5C11 J-Link\uFF08pfcasync.jar\uFF09\uFF1F\u539F\u751F\u5EFA\u6A21 152 \u5DE5\u5177\u600E\u4E48\u5F00\u542F\uFF1F',
-                a: 'Creo \u5F39\u7A97\u5185\u7F6E\u300C\u524D\u7F6E\u7EC4\u4EF6\u68C0\u67E5\u300D\uFF1A\u82E5\u7F3A\u5C11 pfcasync.jar\uFF0C\u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF0C\u5C55\u5F00\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\u88C5\u5B8C\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u542F\u7528 134 \u4E2A\u6838\u5FC3\u5DE5\u5177\uFF1B\u82E5\u8FD8\u5E0C\u671B\u89E3\u9501\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\uFF08\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27\uFF09/\u6253\u5B54/\u9635\u5217/\u5706\u89D2\u7B49 18 \u4E2A\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u5DE5\u5177\uFF0C\u518D\u52FE\u9009\u300CCreo Parametric TOOLKIT\u300D\u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u4E00\u6B21\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u3002',
+                q: '\u70B9\u51FB\u300C\u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528\u300D\u65F6\uFF0C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u548C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u600E\u4E48\u9009\uFF1F',
+                a: '\u4ECE\u96F6\u5EFA\u65B0\u96F6\u4EF6/\u56FE\u7EB8/\u7B97\u4F8B\u63A8\u8350\u9009\u300C\u65B0\u5EFA\u9879\u76EE\u76EE\u5F55\u300D\uFF08\u6309\u65F6\u95F4\u5EFA\u5728\u7528\u6237\u76EE\u5F55 EngiAxis-Projects \u4E0B\uFF09\uFF1B\u4FEE\u6539\u5DF2\u6709\u5DE5\u7A0B\u8BF7\u9009\u300C\u9009\u62E9\u5DF2\u6709\u9879\u76EE\u6587\u4EF6\u5939\u300D\u3002',
+              },
+              {
+                q: '\u4E3A\u4EC0\u4E48 Creo \u63D0\u793A\u7F3A\u5C11 J-Link\uFF08pfcasync.jar\uFF09\uFF1F',
+                a: '\u6253\u5F00 Creo \u5B89\u88C5\u5305 setup.exe\uFF08\u6216 Windows\u300C\u5E94\u7528 \u2192 PTC Creo \u2192 \u4FEE\u6539\u300D\uFF09\uFF0C\u5728\u300CAPI Toolkits\u300D\u52FE\u9009\u514D\u8D39\u7EC4\u4EF6\u300CCreo Object TOOLKIT Java / J-Link\u300D\uFF0C\u88C5\u5B8C\u56DE\u5230\u5F39\u7A97\u70B9\u300C\u542F\u52A8\u6865\u63A5\u300D\u5373\u53EF\u3002',
               },
               {
                 q: 'NX / AutoCAD / Abaqus / Ansys Workbench \u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u4E3A\u4EC0\u4E48\u8FDE\u4E0D\u4E0A\uFF1F',
-                a: '\u8FD9\u51E0\u6B3E\u8F6F\u4EF6\u9700\u8981\u5728\u542F\u52A8\u65F6\u52A0\u8F7D\u7528\u6237\u7EA7\u63D2\u4EF6\uFF0C\u9996\u6B21\u70B9\u51FB\u300C\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u300D\u540E\u5FC5\u987B\u5B8C\u5168\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00\u4E00\u6B21\u5BF9\u5E94\u7684\u5DE5\u7A0B\u8F6F\u4EF6\uFF08\u5982 AutoCAD \u4E5F\u53EF\u6267\u884C NETLOAD \u52A0\u8F7D\uFF09\u3002\u91CD\u542F\u540E\u56DE\u5230\u5F39\u7A97\u70B9\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u770B\u5230\u6865\u63A5\u5728\u7EBF\u5373\u53EF\u3002',
+                a: '\u9996\u6B21\u90E8\u7F72\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u5FC5\u987B\u5B8C\u5168\u5173\u95ED\u5E76\u91CD\u65B0\u6253\u5F00\u4E00\u6B21\u5BF9\u5E94\u7684\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u8BA9\u63D2\u4EF6\u5728\u542F\u52A8\u65F6\u52A0\u8F7D\uFF0C\u968F\u540E\u56DE\u5230\u5F39\u7A97\u70B9\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u786E\u8BA4\u6865\u63A5\u5728\u7EBF\u3002',
               },
               {
-                q: 'SolidWorks \u5DF2\u7ECF\u6253\u5F00\u4E86\uFF0C\u4F46\u63D0\u793A\u65E0\u6CD5\u8FDE\u63A5\u6216\u6743\u9650\u62D2\u7EDD\uFF1F',
-                a: 'Windows COM \u8981\u6C42\u8C03\u7528\u65B9\u4E0E SolidWorks \u5904\u4E8E\u76F8\u540C\u7684\u6743\u9650\u7EA7\u522B\u3002\u5982\u679C SolidWorks \u662F\u201C\u4EE5\u7BA1\u7406\u5458\u8EAB\u4EFD\u8FD0\u884C\u201D\uFF0C\u8BF7\u6539\u7528\u666E\u901A\u6743\u9650\u6253\u5F00 SolidWorks\uFF08\u6216\u540C\u6743\u9650\u6253\u5F00\u5BBF\u4E3B\u5BA2\u6237\u7AEF\uFF09\uFF0C\u5373\u53EF\u6B63\u5E38\u8FDE\u63A5\u3002',
+                q: 'SolidWorks \u5DF2\u6253\u5F00\u4F46\u63D0\u793A\u65E0\u6CD5\u8FDE\u63A5\u6216\u6743\u9650\u62D2\u7EDD\uFF1F',
+                a: 'Windows COM \u8981\u6C42\u8C03\u7528\u65B9\u4E0E SolidWorks \u6743\u9650\u4E00\u81F4\u3002\u8BF7\u786E\u8BA4\u4E24\u8005\u540C\u4E3A\u666E\u901A\u6743\u9650\u8FD0\u884C\uFF08\u4E0D\u8981\u5355\u72EC\u4EE5\u7BA1\u7406\u5458\u8EAB\u4EFD\u542F\u52A8 SolidWorks\uFF09\u3002',
               },
               {
-                q: 'WorkBuddy \u7AEF\u521A\u914D\u7F6E\u5B8C\u5DE5\u7A0B\u8F6F\u4EF6\u4E3A\u4EC0\u4E48\u6CA1\u542F\u7528\uFF1F\u9047\u5230 Failed to fetch \u600E\u4E48\u5904\u7406\uFF1F',
-                a: 'WorkBuddy \u5BF9\u65B0\u5199\u5165 ~/.workbuddy/mcp.json \u7684 MCP \u670D\u52A1\u6709\u9996\u6B21\u5B89\u5168\u786E\u8BA4\uFF1A\u8BF7\u6253\u5F00 WorkBuddy \u7684\u300CMCP \u670D\u52A1\u7BA1\u7406\u300D\uFF0C\u627E\u5230\u521A\u63A5\u5165\u7684\u8F6F\u4EF6\u70B9\u4E00\u6B21\u84DD\u8272\u300C\u4FE1\u4EFB\u300D\u6309\u94AE\u5373\u53EF\u6B63\u5F0F\u542F\u7528\u3002\u5982\u679C\u70B9\u51FB\u6309\u94AE\u63D0\u793A\u672C\u5730\u670D\u52A1\u65AD\u5F00\uFF08Failed to fetch\uFF09\uFF0C\u5173\u95ED\u5F53\u524D\u5DE5\u4F5C\u533A\u6807\u7B7E\u9875\u5E76\u5728\u5BF9\u8BDD\u91CD\u53D1 /connector \u91CD\u65B0\u6253\u5F00\u5373\u53EF\u6062\u590D\u3002',
+                q: 'WorkBuddy \u521A\u914D\u7F6E\u5B8C\u672A\u751F\u6548\uFF0C\u6216\u63D0\u793A Failed to fetch \u600E\u4E48\u529E\uFF1F',
+                a: '\u5728 WorkBuddy\u300CMCP \u670D\u52A1\u7BA1\u7406\u300D\u70B9\u51FB\u84DD\u8272\u300C\u4FE1\u4EFB\u300D\u6309\u94AE\u5373\u53EF\u542F\u7528\uFF1B\u82E5\u9047 Failed to fetch\uFF0C\u5173\u95ED\u65E7\u5DE5\u4F5C\u533A\u6807\u7B7E\u9875\u5E76\u5728\u5BF9\u8BDD\u91CD\u53D1 /connector \u91CD\u8FDE\u3002',
               },
               {
-                q: 'ChatGPT / Codex \u6DFB\u52A0\u63D2\u4EF6\u5E02\u573A\u62A5 github.com:443 \u8D85\u65F6\u6216\u300Calready added from a different source\u300D\u600E\u4E48\u529E\uFF1F',
-                a: '\u2460 \u62A5 github.com:443 \u8D85\u65F6\u662F\u56E0\u4E3A\u672C\u673A Git \u672A\u8D70\u4EE3\u7406\uFF1A\u76F4\u63A5\u5728\u300C\u6765\u6E90\u300D\u586B\u5165\u52A0\u901F\u955C\u50CF https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git\uFF08\u6216 ghfast.top \u955C\u50CF\uFF09\uFF0C\u6216\u5F00\u542F\u4EE3\u7406 TUN \u6A21\u5F0F / \u914D\u7F6E git http.proxy\uFF1B\u2461 \u62A5 already added from a different source \u65F6\uFF0C\u5728\u63D2\u4EF6\u9875\u300C\u7BA1\u7406\u300D\u79FB\u9664\u65E7\u5E02\u573A\uFF0C\u6216\u5B8C\u5168\u9000\u51FA Codex \u540E\u5220\u9664 %USERPROFILE%\\.codex\\config.toml \u4E2D\u7684 [marketplaces.engiaxis-connector] \u4E00\u6BB5\u518D\u91CD\u65B0\u6DFB\u52A0\u3002',
+                q: 'ChatGPT / Codex \u5E02\u573A\u6DFB\u52A0\u62A5 github.com \u8D85\u65F6\u6216 already added\uFF1F',
+                a: '\u8D85\u65F6\u53EF\u5728\u300C\u6765\u6E90\u300D\u6539\u586B\u52A0\u901F\u955C\u50CF https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git\uFF1B\u62A5 already added \u65F6\u5728\u300C\u7BA1\u7406\u300D\u79FB\u9664\u65E7\u5E02\u573A\u6216\u6E05\u7406 %USERPROFILE%\\.codex\\config.toml \u4E2D\u65E7\u8BB0\u5F55\u540E\u91CD\u52A0\u3002',
               },
               {
-                q: 'DeepSeek Harness \u540C\u65F6\u88C5\u591A\u4E2A\u7248\u672C\u62A5\u9519\uFF0C\u6216\u521A\u53D1\u65B0\u7248 24 \u5C0F\u65F6\u5185\u9ED8\u8BA4\u88C5\u6210\u4E0A\u4E00\u7248\u600E\u4E48\u529E\uFF1F',
-                a: '\u2460 \u540C\u4E00\u53F0\u7535\u8111\u7684 DeepSeek Harness \u4EC5\u9700\u5B89\u88C5\u5E76\u542F\u7528 1 \u4E2A EngiAxis \u7248\u672C\uFF08\u5168\u80FD\u7248\u5DF2\u542B\u6240\u6709\u5355\u79D1\u529F\u80FD\uFF09\uFF0C\u4E0D\u8981\u540C\u65F6\u542F\u7528\u591A\u4E2A\u7248\u672C\uFF0C\u5426\u5219\u4F1A\u62A5 locale namespace \u51B2\u7A81\uFF1B\u2461 \u65B0\u7248\u53D1\u5E03 24 \u5C0F\u65F6\u5185\u56E0\u5185\u7F6E pnpm \u51B7\u9759\u671F\uFF0C\u5982\u9700\u7ACB\u523B\u5B89\u88C5\u6700\u65B0\u7248\uFF0C\u53EF\u5728\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7\uFF08\u5982 engiaxis-connector-suite@' + CURRENT_VERSION + '\uFF09\u6216\u4F7F\u7528\u79BB\u7EBF\u5305\uFF1B\u2462 \u82E5\u70ED\u5347\u7EA7\u540E\u51FA\u73B0 serverName already in use\uFF0C\u8BF7\u70B9\u5DE6\u4E0A\u89D2\u300C\u5E94\u7528 \u2192 \u9000\u51FA\u300D\u786E\u4FDD\u6258\u76D8\u5F7B\u5E95\u5173\u95ED\u540E\u91CD\u542F\u3002',
+                q: 'DeepSeek Harness \u62A5 locale \u51B2\u7A81\u6216 24 \u5C0F\u65F6\u5185\u672A\u88C5\u5230\u6700\u65B0\u7248\u600E\u4E48\u529E\uFF1F',
+                a: '\u540C\u4E00 Profile \u4EC5\u542F\u7528 1 \u4E2A EngiAxis \u7248\u672C\uFF1B\u65B0\u7248 24 \u5C0F\u65F6\u5185\u53EF\u5728\u300C+ \u6DFB\u52A0\u63D2\u4EF6\u300D\u8F93\u5165\u7CBE\u786E\u7248\u672C\u53F7\uFF08\u5982 engiaxis-connector-suite@' + CURRENT_VERSION + '\uFF09\u7ED5\u8FC7\u51B7\u9759\u671F\u3002',
               },
               {
-                q: 'OpenCode / MiniMax Code \u7B49\u901A\u7528 MCP \u5BA2\u6237\u7AEF\u5982\u4F55\u63A5\u5165\uFF1F',
-                a: '\u5728\u300C\u8BBE\u7F6E \u2192 \u540C\u6B65\u5230 Agent \u684C\u9762\u7AEF\u300D\u70B9\u51FB\u300C\u5BFC\u51FA\u901A\u7528 mcp.json\u300D\uFF1AMiniMax Code\u3001Cline\u3001Continue\u3001Cherry Studio \u7B49\u5BA2\u6237\u7AEF\u9009\u62E9\u300C\u6807\u51C6 mcp.json (mcpServers)\u300D\u4E00\u952E\u590D\u5236\u6216\u5BFC\u51FA mcp.json \u5373\u53EF\uFF1BOpenCode \u8BF7\u5207\u6362\u300COpenCode (mcp)\u300D\u6807\u7B7E\u590D\u5236\u5E76\u653E\u5165 ~/.config/opencode/opencode.json \u6216\u9879\u76EE\u6839\u76EE\u5F55 opencode.json\u3002\u4E5F\u53EF\u5728\u4E0B\u65B9\u8F93\u5165\u6846\u586B\u5165\u672C\u5730\u914D\u7F6E\u6587\u4EF6\u7EDD\u5BF9\u8DEF\u5F84\u4E00\u952E\u540C\u6B65\u3002',
-              },
-              {
-                q: 'CAD/CAE \u56FE\u7EB8\u6216\u6A21\u578B\u4F1A\u4E0A\u4F20\u5230\u4E91\u7AEF\u5417\uFF1F\u5982\u4F55\u642D\u914D\u672C\u5730\u5F00\u6E90\u5927\u6A21\u578B\uFF08Ollama / vLLM / LM Studio\uFF09\u5B9E\u73B0\u5185\u7F51\u5B8C\u5168\u79BB\u7EBF\u4F7F\u7528\uFF1F',
-                a: 'EngiAxis \u6240\u6709\u5DE5\u7A0B\u8F6F\u4EF6\u6865\u63A5\u3001\u51E0\u4F55\u8BFB\u5199\u4E0E MCP \u670D\u52A1\u5747 100% \u5728\u672C\u673A\u8FD0\u884C\uFF0C\u7EDD\u4E0D\u4F1A\u5C06\u4EFB\u4F55\u56FE\u7EB8\u3001\u6A21\u578B\u6216\u5DE5\u7A0B\u6587\u4EF6\u4E0A\u4F20\u81F3 EngiAxis \u670D\u52A1\u5668\uFF1B\u5BF9\u8BDD\u8FC7\u7A0B\u4E2D\u4EC5\u63D0\u793A\u8BCD\u4E0E\u5DE5\u5177\u8C03\u7528\u6587\u672C\u4F1A\u53D1\u9001\u7ED9\u60A8\u81EA\u884C\u914D\u7F6E\u7684\u5927\u6A21\u578B\u670D\u52A1\u5546\u3002\u5982\u9700\u4F01\u4E1A\u5185\u7F51 100% \u672C\u5730\u95ED\u73AF\uFF0C\u53EF\u91C7\u7528\u300C\u672C\u5730\u6A21\u578B\u540E\u7AEF\uFF08Ollama / vLLM / LM Studio\uFF09+ \u652F\u6301 MCP \u7684\u672C\u5730\u5BA2\u6237\u7AEF\uFF08\u5982 OpenCode / Cline / Continue\uFF09+ EngiAxis \u79BB\u7EBF\u6FC0\u6D3B\u7801\uFF08EA1 \u5F00\u5934\uFF09\u4E0E\u79BB\u7EBF\u6E90\u7801\u5305\u300D\uFF0C\u5B9E\u73B0\u5168\u7A0B\u5C40\u57DF\u7F51\u6216\u5355\u673A\u79BB\u7EBF\u8FD0\u884C\u3002',
-              },
-              {
-                q: '\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u4E22\u5931\u6211\u7684\u6388\u6743\u7801\u6216\u5DF2\u914D\u7F6E\u597D\u7684\u5DE5\u7A0B\u8F6F\u4EF6\u5417\uFF1F',
-                a: '\u4E0D\u4F1A\u3002\u8F6F\u4EF6\u6388\u6743\u3001\u5DF2\u914D\u7F6E\u7684\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\uFF08~/.engiaxis-connector/runtimes\uFF09\u548C\u4E2A\u4EBA\u6280\u80FD\u5747\u4FDD\u5B58\u5728\u7528\u6237\u4E3B\u76EE\u5F55\uFF0C\u539F\u5730\u5347\u7EA7\u65B0\u7248\u63D2\u4EF6\u4F1A\u5B8C\u6574\u4FDD\u7559\u6240\u6709\u6388\u6743\u4E0E\u914D\u7F6E\u3002',
+                q: '\u56FE\u7EB8\u6216\u6A21\u578B\u4F1A\u4E0A\u4F20\u4E91\u7AEF\u5417\uFF1F\u5982\u4F55\u642D\u914D\u672C\u5730\u6A21\u578B\u79BB\u7EBF\u4F7F\u7528\uFF1F',
+                a: '\u6240\u6709\u5DE5\u7A0B\u8F6F\u4EF6\u6865\u63A5\u4E0E\u51E0\u4F55\u8BFB\u5199 100% \u5728\u672C\u673A\u8FD0\u884C\uFF0C\u4E0D\u4E0A\u4F20\u81F3 EngiAxis \u670D\u52A1\u5668\uFF1B\u4F01\u4E1A\u5185\u7F51\u53EF\u642D\u914D Ollama / vLLM / LM Studio + OpenCode / Cline + \u79BB\u7EBF\u6388\u6743\u7801\uFF08EA1...\uFF09\u5B9E\u73B0\u7EAF\u672C\u5730\u95ED\u73AF\u3002',
               },
             ]
           : [
               {
-                q: 'Should I choose "New Project Folder" or "Existing Project Folder" in Use in Chat?',
-                a: 'Pick "New Project Folder" when starting a fresh part, drawing, or simulation so outputs stay cleanly isolated under ~/EngiAxis-Projects. Pick "Existing Project Folder" when modifying or auditing an existing local engineering project.',
+                q: 'What is the fastest way to fix an offline bridge or local setup error?',
+                a: 'Click "\u2726 AI Diagnose & Fix" inside the software detail modal (or on the error banner) to dispatch your detected paths, ports, plugin folders, and logs to your local AI for safe diagnosis and repair.',
+              },
+              {
+                q: 'Should I choose "New Project Folder" or "Existing Project Folder"?',
+                a: 'Pick "New Project Folder" for fresh parts/drawings/simulations, or "Existing Project Folder" when editing an existing local engineering project.',
               },
               {
                 q: 'Why does Creo say J-Link (pfcasync.jar) is missing?',
-                a: 'Open the Creo detail modal to see the live Prerequisite Check. Run Creo setup.exe (or Windows Settings \u2192 Apps \u2192 PTC Creo \u2192 Modify), expand "API Toolkits", and enable the free "Creo Object TOOLKIT Java / J-Link" component, then click "Start Bridge".',
+                a: 'Run matching Creo setup.exe (or Windows Apps \u2192 PTC Creo \u2192 Modify), enable "Creo Object TOOLKIT Java / J-Link" under API Toolkits, then click "Start Bridge".',
               },
               {
                 q: 'Why must I restart NX / AutoCAD / Abaqus / Ansys after installing the in-app plugin?',
-                a: 'Those engineering apps load user-level extensions at startup. Close and reopen the app once after installing the in-app plugin, then click "Test Connection".',
+                a: 'These apps load user-level extensions on startup. Close and reopen the app once, then click "Test Connection".',
               },
               {
-                q: 'WorkBuddy newly added MCP server stays inactive or shows "Failed to fetch"?',
-                a: 'WorkBuddy requires a one-time Trust confirmation for new MCP entries: open WorkBuddy "MCP Service Management" and click the blue "Trust" button on the newly added software. If a button shows "Failed to fetch", close the stale workspace tab and run /connector again to reconnect.',
+                q: 'WorkBuddy new MCP server stays inactive or shows "Failed to fetch"?',
+                a: 'Click the blue "Trust" button in WorkBuddy MCP Service Management. For "Failed to fetch", close the stale tab and run /connector again.',
               },
               {
-                q: 'ChatGPT / Codex marketplace fails with github.com:443 timeout or "already added from a different source"?',
-                a: 'For github.com:443 timeout, enable your proxy TUN mode, configure git http.proxy, or use a mirror URL (https://gh-proxy.org/https://github.com/Cai-aa/EngiAxis-Connector.git). For "already added from a different source", remove the old engiaxis-connector entry in Plugins \u2192 Manage or delete [marketplaces.engiaxis-connector] in %USERPROFILE%\\.codex\\config.toml after closing Codex.',
-              },
-              {
-                q: 'DeepSeek Harness shows a locale namespace collision or installs a 24h-older version?',
-                a: 'Enable only ONE EngiAxis Connector edition per DeepSeek Harness profile. Within 24h of a new release, specify the exact version (e.g. engiaxis-connector-suite@' + CURRENT_VERSION + ') to bypass pnpm cooldown. If a hot-upgrade triggers "serverName already in use", fully quit DeepSeek Harness (including the system tray) and reopen it.',
-              },
-              {
-                q: 'How do I connect OpenCode, MiniMax Code, or other generic MCP clients?',
-                a: 'Open Settings \u2192 Sync to Agent Desktop Apps and click "Export mcp.json". For MiniMax Code, Cline, Continue, or Cherry Studio, use the "Standard mcp.json (mcpServers)" tab to copy or export mcp.json. For OpenCode, switch to the "OpenCode (mcp)" tab and paste into ~/.config/opencode/opencode.json or your project opencode.json. You can also enter any local MCP JSON file path to sync directly.',
-              },
-              {
-                q: 'Are CAD/CAE drawings or models uploaded to the cloud? How can I run 100% locally with Ollama / vLLM / LM Studio?',
-                a: 'All EngiAxis software bridges, geometry operations, and MCP servers run 100% locally on your machine and never upload CAD/CAE/EDA files to EngiAxis servers. Only chat prompts and tool text go to whichever LLM provider you configure. For a 100% air-gapped or intranet workflow, pair a local model backend (Ollama / vLLM / LM Studio) with an MCP-capable client (e.g. OpenCode / Cline / Continue) and an EngiAxis offline license key (EA1...) + offline release bundle.',
-              },
-              {
-                q: 'Will upgrading the plugin erase my license or configured software?',
-                a: 'No. Your license, isolated runtimes, and custom skills live in your user home directory and are preserved across upgrades.',
+                q: 'Are CAD/CAE files uploaded to the cloud? Can I run with local LLMs?',
+                a: 'All bridges and geometry operations run 100% locally and never upload files to EngiAxis servers. Pair Ollama / vLLM / LM Studio with OpenCode / Cline and an offline EA1 key for air-gapped workflows.',
               },
             ];
 
         const allFaqs = (Array.isArray(hq.faqs) ? hq.faqs : []).concat(faqs);
-        const faqHtml = '<div class="guide-sec-title">' + esc(isZh ? '\u5E38\u89C1\u95EE\u9898\u81EA\u52A9\u6392\u67E5\uFF08FAQ\uFF09' : 'Frequently Asked Questions') + '</div>'
+        const faqHtml = '<div class="guide-sec-head">'
+          + '  <div class="guide-sec-title">' + esc(isZh ? '\u5E38\u89C1\u95EE\u9898\u81EA\u52A9\u6392\u67E5\uFF08FAQ\uFF09' : 'Frequently Asked Questions') + '</div>'
+          + '  <span class="guide-sec-sub">' + esc(isZh ? '\u70B9\u51FB\u95EE\u9898\u5C55\u5F00\u89E3\u7B54' : 'Click any question to expand') + '</span>'
+          + '</div>'
           + '<div class="guide-faq-list">'
-          + allFaqs.map(function (f, i) {
-              return '<details class="guide-faq-item"' + (i === 0 ? ' open' : '') + '>'
+          + allFaqs.map(function (f) {
+              return '<details class="guide-faq-item">'
                 + '<summary>' + esc(f.q) + '</summary>'
                 + '<div class="guide-faq-body">' + esc(f.a) + '</div>'
                 + '</details>';
             }).join('')
           + '</div>';
 
-        container.innerHTML = stepsHtml + featHtml + formulaHtml + faqHtml;
+        container.innerHTML = stepperHtml + hostTabsHtml + tryHtml + modulesCollapseHtml + faqHtml;
       }
 
       function renderDetailModal() {
@@ -32248,6 +32721,30 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       const guideContainerEl = document.getElementById('guideContainer');
       if (guideContainerEl) {
         guideContainerEl.addEventListener('click', function (e) {
+          const stepBtn = e.target.closest('button[data-guide-step]');
+          if (stepBtn) {
+            const num = Number(stepBtn.getAttribute('data-guide-step'));
+            if (num >= 1 && num <= 4) {
+              guideSelectedStep = num;
+              renderGuideView();
+            }
+            return;
+          }
+          const hostTabBtn = e.target.closest('button[data-guide-host-tab]');
+          if (hostTabBtn) {
+            const nextHost = hostTabBtn.getAttribute('data-guide-host-tab');
+            if (nextHost) {
+              guideSelectedHost = nextHost;
+              renderGuideView();
+            }
+            return;
+          }
+          const copyCmdBtn = e.target.closest('button[data-guide-copy-cmd]');
+          if (copyCmdBtn) {
+            const cmd = copyCmdBtn.getAttribute('data-guide-copy-cmd') || '';
+            if (cmd) copyTextWithToast(cmd, isZh ? '\u5DF2\u590D\u5236\u547D\u4EE4' : 'Copied');
+            return;
+          }
           const actBtn = e.target.closest('button[data-guide-action]');
           if (actBtn) {
             const act = actBtn.getAttribute('data-guide-action') || '';
@@ -32255,6 +32752,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             if (act === 'go-connections') { setView('connections'); return; }
             if (act === 'go-doctor') { setView('doctor'); return; }
             if (act === 'go-cases') { setView('cases'); return; }
+            if (act.indexOf('ai-fix:') === 0) {
+              launchAiDiagnose(act.slice(7));
+              return;
+            }
             if (act.indexOf('launch:') === 0) {
               openChatLaunchComposer(act.slice(7));
               return;

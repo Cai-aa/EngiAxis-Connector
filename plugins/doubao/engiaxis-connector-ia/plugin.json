@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-ia",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "sku": "EA-CONN-IA",
   "edition": "ia",
   "host": "doubao",
