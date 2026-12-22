@@ -16888,6 +16888,25 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.9.2",
+    date: "2026-12-22",
+    headlineZh: "\u7D27\u6025\u4FEE\u590D\u70B9\u51FB\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\u65E0\u54CD\u5E94\u7684\u95EE\u9898",
+    headlineEn: "Hotfix: Fixed Unresponsive \u201C\u2726 AI Diagnose & Fix\u201D Button",
+    summaryZh: "\u4FEE\u590D\u70B9\u51FB\u5404\u8F6F\u4EF6\u5F39\u7A97\u53CA\u9519\u8BEF\u6A2A\u5E45\u4E2D\u7684\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\u65F6\u56E0\u7F3A\u5C11\u5185\u90E8\u8F85\u52A9\u51FD\u6570\u5BFC\u81F4\u70B9\u51FB\u65E0\u54CD\u5E94\u7684\u95EE\u9898\uFF0C\u5E76\u8865\u5145\u5373\u65F6\u8FDB\u5EA6\u63D0\u793A\u4E0E\u5F02\u5E38\u515C\u5E95\u3002",
+    summaryEn: "Fixes an issue where clicking \u201C\u2726 AI Diagnose & Fix\u201D in software modals or error banners did not respond due to a missing helper function, and adds immediate feedback toast plus error fallback.",
+    highlights: [
+      {
+        tagZh: "\u7D27\u6025\u4FEE\u590D",
+        tagEn: "Hotfix",
+        tone: "ok",
+        titleZh: "\u4FEE\u590D\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u70B9\u51FB\u65E0\u53CD\u5E94\u5E76\u589E\u5F3A\u5373\u65F6\u53CD\u9988",
+        titleEn: "Fixed \u201C\u2726 AI Diagnose & Fix\u201D Click Handler & Added Instant Feedback",
+        detailZh: "\u8865\u9F50\u5185\u8054\u811A\u672C\u4E2D\u7F3A\u5931\u7684 adapterName \u8F85\u52A9\u51FD\u6570\u5E76\u4E3A launchAiDiagnose \u589E\u52A0\u5373\u65F6\u53D1\u9001\u63D0\u793A\u4E0E\u5F02\u5E38\u515C\u5E95\uFF0C\u70B9\u51FB\u540E\u5373\u53EF\u6B63\u5E38\u5173\u95ED\u5F39\u7A97\u5E76\u5C06\u5B8C\u6574\u73AF\u5883\u8BCA\u65AD\u4E0A\u4E0B\u6587\u6D3E\u53D1\u7ED9\u5BBF\u4E3B AI\uFF08\u4E0D\u652F\u6301\u76F4\u53D1\u65F6\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F\uFF09\u3002",
+        detailEn: "Added the missing adapterName helper and wrapped launchAiDiagnose with instant toast feedback and error handling so clicking immediately dispatches the full diagnostic prompt to the host AI (or copies it to clipboard)."
+      }
+    ]
+  },
+  {
     version: "1.9.1",
     date: "2026-12-22",
     headlineZh: "\u65B0\u589E\u5168\u8F6F\u4EF6\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u4E00\u952E\u6392\u969C \xB7 Ansys Workbench \u4E2D\u6587\u8DEF\u5F84\u4E0E 2024 R2 \u5168\u9762\u52A0\u56FA",
@@ -18246,7 +18265,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.9.1";
+var CONNECTOR_VERSION = "1.9.2";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -24956,6 +24975,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         return (isZh ? CAT_LABELS.zh[key] : CAT_LABELS.en[key]) || key.toUpperCase();
       }
 
+      function adapterName(a) {
+        if (!a) return '';
+        return isZh
+          ? String(a.titleZh || a.title || a.nameZh || a.name || a.id || '')
+          : String(a.title || a.name || a.titleZh || a.id || '');
+      }
+
       function adapterSubtitle(a) {
         const sub = isZh ? (a.subtitleZh || a.subtitleEn) : (a.subtitleEn || a.subtitleZh);
         return sub || catLabel(a.category);
@@ -29094,21 +29120,28 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       }
 
       function launchAiDiagnose(id, extraError) {
-        const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
-        const adapter = list.find(function (x) { return x && x.id === id; }) || { id: id, title: id, titleZh: id };
-        const prompt = buildAiDiagnosePrompt(adapter, extraError);
-        const label = adapterName(adapter);
-        selectedAdapterId = null;
-        renderDetailModal();
-        sendPromptToHost(prompt).then(function () {
-          toast(t('aiDiagnoseSentToast'));
-          appendLog((isZh ? '\u5DF2\u53D1\u8D77 AI \u8BCA\u65AD\u4FEE\u590D: ' : 'Launched AI Diagnose & Fix: ') + label);
-        }).catch(function () {
-          copyTextWithFallback(prompt, function () {
-            toast(t('aiDiagnoseCopiedToast'));
+        try {
+          const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+          const adapter = list.find(function (x) { return x && x.id === id; }) || { id: id, title: id, titleZh: id };
+          const prompt = buildAiDiagnosePrompt(adapter, extraError);
+          const label = adapterName(adapter);
+          selectedAdapterId = null;
+          renderDetailModal();
+          toast(isZh ? '\u6B63\u5728\u5411 AI \u53D1\u9001\u8BCA\u65AD\u4E0A\u4E0B\u6587...' : 'Sending diagnostic context to AI...');
+          sendPromptToHost(prompt).then(function () {
+            toast(t('aiDiagnoseSentToast'));
+            appendLog((isZh ? '\u5DF2\u53D1\u8D77 AI \u8BCA\u65AD\u4FEE\u590D: ' : 'Launched AI Diagnose & Fix: ') + label);
+          }).catch(function () {
+            copyTextWithFallback(prompt, function () {
+              toast(t('aiDiagnoseCopiedToast'));
+            });
+            appendLog((isZh ? '\u5BBF\u4E3B\u4E0D\u652F\u6301\u76F4\u63A5\u53D1\u9001\u8BCA\u65AD\u6307\u4EE4\uFF0C\u5DF2\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F: ' : 'Host cannot dispatch directly; copied diagnostic prompt: ') + label);
           });
-          appendLog((isZh ? '\u5BBF\u4E3B\u4E0D\u652F\u6301\u76F4\u63A5\u53D1\u9001\u8BCA\u65AD\u6307\u4EE4\uFF0C\u5DF2\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F: ' : 'Host cannot dispatch directly; copied diagnostic prompt: ') + label);
-        });
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : String(err);
+          toast((isZh ? 'AI \u8BCA\u65AD\u4FEE\u590D\u542F\u52A8\u5931\u8D25: ' : 'Failed to start AI Diagnose & Fix: ') + msg);
+          appendLog('AI \u8BCA\u65AD\u4FEE\u590D\u5F02\u5E38: ' + msg);
+        }
       }
 
       async function runAdapterAction(action, id) {

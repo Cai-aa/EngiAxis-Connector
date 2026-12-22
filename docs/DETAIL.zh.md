@@ -1,9 +1,9 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
 
-> 版本 `v1.9.1` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.9.2` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 > ⚠️ **单版本安装提醒**：同一台电脑的 DeepSeek Harness **仅需安装并启用 1 个版本**（全能版 `suite` 已覆盖全部单科功能，三合一 `trio` 已覆盖 CAD/CAE/EDA）。请勿同时启用多个 `engiaxis-connector-*` 版本，否则会报 `locale namespace "engiaxis.connector"` 命名空间冲突。
-> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.9.1` 即可立即安装最新版（或使用 Releases 离线包）。
+> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.9.2` 即可立即安装最新版（或使用 Releases 离线包）。
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与软件授权管理。
 
