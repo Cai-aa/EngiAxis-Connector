@@ -1,6 +1,6 @@
 # EngiAxis Connector (维界工程软件连接器)
 
-Version: **v1.9.4** | Unified 5-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
+Version: **v1.9.5** | Unified 5-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
 
 将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks `v0.7.0`、CATIA V5、UG / Siemens NX `v0.23.0`、Creo Parametric `v1.0.0`（协议 v5 · 200 工具）、AutoCAD、EPLAN、Abaqus、Ansys Workbench / Fluent / ICEM CFD / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、嘉立创EDA、KiCad、Keysight ADS、西门子博途 PLC / HMI / 上位机、CAXA 电子图板等 30 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**统一离线工程视图器**、**三层技能管理**与**工程案例空间**。
 
@@ -28,7 +28,7 @@ On Windows, start Creo and connect it in an activated CAD, Trio or Suite edition
 ## 2. DeepSeek Harness (`dsh`)
 
 > ⚠️ **单版本安装提示**：同一台电脑的 DeepSeek Harness **仅需安装并启用 1 个版本**（例如全能版 `suite` 已包含全部单科功能），切勿同时启用多个 `engiaxis-connector-*` 版本，否则会触发 `locale namespace "engiaxis.connector"` 冲突。
-> 💡 **新版 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认开启 24 小时新包冷静期；如需在发版 24 小时内立刻装到最新 `v1.9.4`，请在「+ 添加插件」直接输入精确版本号（如 `engiaxis-connector-suite@1.9.4`）或下载 Releases 离线包安装。本地目录（`link:`）离线安装不会自动跟随市场升级，升级时请覆盖目录或改用在线包名安装。
+> 💡 **新版 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认开启 24 小时新包冷静期；如需在发版 24 小时内立刻装到最新 `v1.9.5`，请在「+ 添加插件」直接输入精确版本号（如 `engiaxis-connector-suite@1.9.5`）或下载 Releases 离线包安装。本地目录（`link:`）离线安装不会自动跟随市场升级，升级时请覆盖目录或改用在线包名安装。
 > **免费工具套件 + 授权版核心能力**：DSH 版免费内置 **高密度通用 MCP 控制台 + 跨客户端 MCP 一键搬家/反向同步**；四端开放 **双视图（分栏 / Bento 看板）技能管理与 6 套免费工程模板**；激活软件授权后解锁 **运行环境检测与零环境独立运行时引擎（免管理员、免改 PATH 自动部署 Python 3.12 / uv / Node 22）**、**授权专属 Skill** 与 **案例空间一键复现**。
 
 ### 方式 A：通过 npm 包名安装（推荐，支持中国大陆镜像源与原生一键在线更新）
@@ -82,7 +82,7 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 6. **环境变量**：**全部留空**，点「保存」并在对话输入框的「连接器」菜单中打开开关；对话里说 **「打开 EngiAxis 软件连接面板」** 即可获得本机永久固定链接（`http://127.0.0.1:48766/?token=...`），右键「固定标签页」常驻。
 
 ### 方式 B：离线压缩包安装（含原生右侧边栏扩展，离线环境推荐）
-- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.9.4-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
+- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.9.5-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
 - **极简 1 行接入（0 参数、0 环境变量）**：脚本自动生成锁定本机 Node 路径的免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包电脑版「新建自定义连接器（STDIO）」中名称填 `engiaxis-connector-suite`，命令直接 `Ctrl+V` 粘贴这 1 行路径，**参数和环境变量全部留空**保存即可（后续 29 款软件全部热推送，无需逐个配置或重启豆包）。
 - **双形态常驻 UI**：既可点击本机永久固定链接（`http://127.0.0.1:48766/?token=...`）在豆包右键「固定标签页」，也可在 `chrome://extensions`（或 `doubao://extensions`）加载随包附带的 `doubao-extension/` MV3 扩展，实现右上角图标一键滑出原生右侧边栏。
 

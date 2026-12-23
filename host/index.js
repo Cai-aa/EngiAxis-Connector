@@ -5426,6 +5426,100 @@ var WINDOWS_DISCOVERY_RULES = {
   }
 };
 var ALL_TRACKED_APP_EXE_NAMES = [...new Set(Object.values(WINDOWS_DISCOVERY_RULES).flatMap((rule) => [...rule.exeNames, ...rule.auxProcessNames ?? []]))];
+var ADAPTER_RUNTIME_PROCESS_EXTRAS = {
+  "ansys-workbench": ["ansysfww.exe", "ansyswbu.exe", "ansyswb.exe", "runwb2.exe"],
+  "ansys-fluent": ["fluent.exe", "fl_mpi.exe", "cx.exe"],
+  abaqus: ["abqcae.exe", "abqcaek.exe", "abqviewer.exe"],
+  creo: ["xtop.exe", "parametric.exe"],
+  hyperworks: ["hwx.exe", "hm.exe", "hw.exe", "hmopengl.exe"],
+  adams: ["aview.exe", "acar.exe", "mdi.exe"],
+  ansa: ["ansa64.exe", "ansa.exe", "ansa_win64.exe"],
+  "star-ccm": ["starccm+.exe", "star-ccm+.exe"],
+  kicad: ["kicad.exe", "pcbnew.exe", "eeschema.exe"]
+};
+function adapterRuntimeProcessNames(id) {
+  const rule = WINDOWS_DISCOVERY_RULES[id];
+  const names = /* @__PURE__ */ new Set();
+  for (const n of [...rule?.exeNames ?? [], ...rule?.auxProcessNames ?? [], ...ADAPTER_RUNTIME_PROCESS_EXTRAS[id] ?? []]) {
+    const lower = n.toLowerCase();
+    if (/\.exe$/iu.test(lower))
+      names.add(lower);
+  }
+  return [...names];
+}
+function isAdapterAppRunningInProcessNames(id, runningNames) {
+  const rule = WINDOWS_DISCOVERY_RULES[id];
+  const names = adapterRuntimeProcessNames(id);
+  if (names.length === 0 && !rule?.exePattern)
+    return null;
+  for (const n of names) {
+    if (runningNames.has(n))
+      return true;
+  }
+  if (rule?.exePattern) {
+    for (const running of runningNames) {
+      if (/\.exe$/iu.test(running) && rule.exePattern.test(running))
+        return true;
+    }
+  }
+  return false;
+}
+function parseTasklistCsvImageNames(raw) {
+  const out = /* @__PURE__ */ new Set();
+  for (const line of raw.split(/\r?\n/u)) {
+    const m = /^"([^"]+)"/u.exec(line.trim());
+    if (m?.[1])
+      out.add(m[1].trim().toLowerCase());
+  }
+  return out;
+}
+var RUNNING_PROCESS_TTL_MS = 5e3;
+var cachedRunningProcessNames = null;
+var inFlightRunningProcessNames = null;
+async function listRunningProcessNames(options = {}) {
+  if (process.platform !== "win32")
+    return null;
+  if (!options.force && cachedRunningProcessNames && Date.now() < cachedRunningProcessNames.expiresAt) {
+    return cachedRunningProcessNames.names;
+  }
+  if (inFlightRunningProcessNames)
+    return inFlightRunningProcessNames;
+  inFlightRunningProcessNames = (async () => {
+    try {
+      const systemRoot = process.env.SystemRoot?.trim() || "C:\\Windows";
+      const tasklistExe = win322.join(systemRoot, "System32", "tasklist.exe");
+      const { stdout } = await execFileAsync2(existsSync4(tasklistExe) ? tasklistExe : "tasklist.exe", ["/FO", "CSV", "/NH"], { encoding: "latin1", windowsHide: true, timeout: 6e3, maxBuffer: 4 * 1024 * 1024 });
+      const names = parseTasklistCsvImageNames(String(stdout));
+      if (names.size === 0)
+        return null;
+      cachedRunningProcessNames = { expiresAt: Date.now() + RUNNING_PROCESS_TTL_MS, names };
+      return names;
+    } catch {
+      return null;
+    } finally {
+      inFlightRunningProcessNames = null;
+    }
+  })();
+  return inFlightRunningProcessNames;
+}
+async function isAdapterAppRunning(id, options = {}) {
+  const names = await listRunningProcessNames(options);
+  if (!names)
+    return null;
+  return isAdapterAppRunningInProcessNames(id, names);
+}
+var RUNNING_PROCESS_STALE_MAX_MS = 6e4;
+function peekAdapterAppRunning(id) {
+  if (process.platform !== "win32")
+    return null;
+  const snap = cachedRunningProcessNames;
+  if (!snap || Date.now() >= snap.expiresAt) {
+    void listRunningProcessNames().catch(() => null);
+  }
+  if (!snap || Date.now() - snap.expiresAt > RUNNING_PROCESS_STALE_MAX_MS)
+    return null;
+  return isAdapterAppRunningInProcessNames(id, snap.names);
+}
 var COMMON_CUSTOM_PARENT_FOLDERS = [
   "Software",
   "Soft",
@@ -14969,6 +15063,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const toolCount = cacheValid && cachedProbe ? cachedProbe.toolCount : recordMatchesLaunch && record2 ? record2.toolCount : 0;
     const effectiveBridgePort = spec.bridgePort ?? (matched?.transport === "http" ? parseLoopbackHttpPort(matched.url) : void 0);
     const bridgeReady = effectiveBridgePort ? await probeTcpPort(effectiveBridgePort) : null;
+    const appRunning = provisioned || hostConfigured ? peekAdapterAppRunning(id) : null;
     const bridgeDetail = effectiveBridgePort ? `127.0.0.1:${effectiveBridgePort} TCP ${bridgeReady ? "open" : "unreachable"}` : matched?.transport === "http" && matched.url ? matched.url : "not-required";
     const sourceVersion = (recordMatchesLaunch && record2?.sourceVersion) ?? (recordMatchesLaunch && record2?.sourceDir ? readSourcePackageVersion(record2.sourceDir, spec) : void 0) ?? (matched?.cwd ? readSourcePackageVersion(matched.cwd, spec) : void 0);
     const inAppStatus = hasManagedInAppPlugin(id) ? inspectInAppPlugin(id, {
@@ -15010,6 +15105,7 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       ...effectiveBridgePort ? { bridgePort: effectiveBridgePort } : {},
       bridgeReady,
       bridgeDetail,
+      appRunning,
       ...id === "creo" ? { bridgeManaged: true } : {},
       ...inAppStatus?.supported ? {
         inAppPluginSupported: true,
@@ -15026,6 +15122,13 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
       toolNames,
       ...launch ? { launch } : {}
     };
+  }
+  /**
+   * Whether the adapter's desktop application process is running (`null` when unknown).
+   * Use `force` only for explicit user actions (test connection / start bridge) that need a fresh reading.
+   */
+  async isAppRunning(id, force = false) {
+    return isAdapterAppRunning(id, { force });
   }
   async listEditionAdapters() {
     const specs = adaptersForEdition(this.config.edition);
@@ -17409,6 +17512,43 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.9.5",
+    date: "2026-12-23",
+    headlineZh: "\u4F18\u5316\u300CAI \u8BCA\u65AD\u6392\u67E5\u300D\u89E6\u53D1\u673A\u5236\uFF1A\u5E38\u6001\u5168\u9762\u6536\u655B\uFF0C\u4EC5\u5728\u771F\u5B9E\u62A5\u9519\u65F6\u6309\u9700\u51FA\u73B0",
+    headlineEn: "Smarter AI Troubleshooting: Quiet by Default, Shown Only on Genuine Failures",
+    summaryZh: "\u4E0D\u518D\u628A\u5DE5\u7A0B\u8F6F\u4EF6\u672A\u6253\u5F00\u3001\u5DF2\u505C\u7528\u6216\u6B63\u5E38\u5C31\u7EEA\u72B6\u6001\u8BEF\u5224\u4E3A\u6545\u969C\u3002\u79FB\u9664\u8F6F\u4EF6\u8BE6\u60C5\u5F39\u7A97\u4E2D\u5E38\u9A7B\u7684\u7D2B\u8272\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\u3001\u6A59\u8272\u8BEF\u62A5\u8B66\u544A\u6761\u4E0E\u65B0\u624B\u5F15\u5BFC\u5FEB\u6377\u5165\u53E3\uFF0C\u6539\u7531\u540E\u53F0\u975E\u963B\u585E\u8FDB\u7A0B\u8BC6\u522B\u533A\u5206\u201C\u8F6F\u4EF6\u6CA1\u5F00\u201D\u4E0E\u201C\u5F00\u4E86\u5374\u8FDE\u4E0D\u4E0A\u201D\uFF0C\u4EC5\u5728\u771F\u6B63\u62A5\u9519\u65F6\u6309\u9700\u63D0\u4F9B\u300C\u2726 \u8BA9 AI \u6392\u67E5\u6B64\u62A5\u9519\u300D\u5165\u53E3\u3002",
+    summaryEn: "Stops treating closed, disabled, or healthy engineering apps as faults. Removes the always-on \u201C\u2726 AI Diagnose & Fix\u201D buttons, the orange offline callout, and the Quick Start AI shortcut; uses non-blocking desktop-app process detection to distinguish a closed app from an unreachable running app; and shows \u201C\u2726 Ask AI to Troubleshoot\u201D only for genuine failures.",
+    highlights: [
+      {
+        tagZh: "\u51CF\u5C11\u8BEF\u62A5",
+        tagEn: "Noise Reduction",
+        tone: "ok",
+        titleZh: "\u79FB\u9664\u5E38\u9A7B\u7D2B\u8272\u8BCA\u65AD\u6309\u94AE\u4E0E\u6A59\u8272\u201C\u672A\u5C31\u7EEA\u201D\u8B66\u544A\u6761\uFF0C\u754C\u9762\u56DE\u5F52\u6E05\u723D",
+        titleEn: "Removed Always-On AI Buttons & Orange Offline Callout",
+        detailZh: "\u5168\u9762\u6E05\u7406\u8F6F\u4EF6\u8BE6\u60C5\u5F39\u7A97\u4E2D\u5E38\u9A7B\u7684\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u6309\u94AE\u3001\u6A59\u8272\u201C\u8FDE\u63A5\u6216\u6865\u63A5\u672A\u5C31\u7EEA\uFF1F\u201D\u5361\u7247\u53CA\u65B0\u624B\u5F15\u5BFC\u4E2D\u7684 AI \u5FEB\u6377\u5165\u53E3\u3002\u8F6F\u4EF6\u6B63\u5E38\u5DF2\u8FDE\u63A5\u3001\u5DF2\u505C\u7528\u6216\u672A\u542F\u52A8\u65F6\u4E0D\u518D\u5236\u9020\u8BEF\u62A5\u7126\u8651\u3002",
+        detailEn: "Removes the always-on \u201C\u2726 AI Diagnose & Fix\u201D modal buttons, the orange \u201CConnection or bridge not ready?\u201D callout, and the Quick Start AI shortcut so healthy, disabled, and closed apps stay clean and distraction-free."
+      },
+      {
+        tagZh: "\u8FDB\u7A0B\u8BC6\u522B",
+        tagEn: "Process Check",
+        tone: "info",
+        titleZh: "\u667A\u80FD\u533A\u5206\u300C\u8F6F\u4EF6\u672A\u6253\u5F00\u300D\u4E0E\u300C\u8F6F\u4EF6\u5DF2\u8FD0\u884C\u4F46\u6865\u63A5\u8FDE\u4E0D\u4E0A\u300D",
+        titleEn: "Distinguishes Closed Apps from Running-but-Unreachable Bridges",
+        detailZh: "\u65B0\u589E\u975E\u963B\u585E\u8FDB\u7A0B\u72B6\u6001\u63A2\u6D4B\uFF08\u517C\u5BB9\u7BA1\u7406\u5458\u6743\u9650\u542F\u52A8\u7684\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u72B6\u6001\u5237\u65B0\u4E0D\u5361\u987F\uFF09\uFF1A\u8F6F\u4EF6\u672A\u6253\u5F00\u65F6\u4EC5\u663E\u793A\u5E73\u9759\u7070\u5B57\u63D0\u793A\u201C\u6253\u5F00\u540E\u6865\u63A5\u4F1A\u81EA\u52A8\u4E0A\u7EBF\uFF0C\u65E0\u9700\u4FEE\u590D\u201D\uFF1B\u70B9\u51FB\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u6216\u300C\u542F\u52A8\u6865\u63A5\u300D\u5931\u8D25\u65F6\u5B9E\u65F6\u590D\u6838\u8FDB\u7A0B\u72B6\u6001\uFF0C\u4EC5\u5728\u8F6F\u4EF6\u786E\u5B9E\u5F00\u7740\u4ECD\u8FDE\u4E0D\u4E0A\u65F6\u63D0\u793A\u8BA9 AI \u6392\u67E5\u3002",
+        detailEn: "Adds non-blocking process detection (supporting elevated desktop apps without slowing status refreshes): closed apps show a calm note that the bridge comes online automatically once opened, while failed connection tests and bridge launches perform a fresh check and offer AI troubleshooting only when the app is actually running yet unreachable."
+      },
+      {
+        tagZh: "\u7CBE\u51C6\u89E6\u53D1",
+        tagEn: "Real Errors Only",
+        tone: "accent",
+        titleZh: "\u4EC5\u5728 5 \u7C7B\u771F\u5B9E\u6545\u969C\u65F6\u5728\u62A5\u9519\u6761\u5185\u6309\u9700\u51FA\u73B0\u300C\u2726 \u8BA9 AI \u6392\u67E5\u6B64\u62A5\u9519\u300D",
+        titleEn: "Offers \u201C\u2726 Ask AI to Troubleshoot\u201D Only for 5 Genuine Failure Types",
+        detailZh: "\u4E25\u683C\u9650\u5B9A\u4EC5\u5728\u4EE5\u4E0B\u771F\u5B9E\u62A5\u9519\u65F6\u4E8E\u9519\u8BEF\u4FE1\u606F\u6846\u5185\u5C55\u793A\u6B21\u7EA7\u6309\u94AE\uFF1A\u914D\u7F6E/\u73AF\u5883\u90E8\u7F72\u5931\u8D25\u3001MCP \u670D\u52A1\u7AEF\u542F\u52A8\u5D29\u6E83\u3001\u8F6F\u4EF6\u5DF2\u8FD0\u884C\u4F46\u6865\u63A5/COM \u65E0\u54CD\u5E94\u3001\u72EC\u7ACB\u6865\u63A5\u670D\u52A1\u542F\u52A8\u5931\u8D25\u3001\u4EE5\u53CA\u5DF2\u542F\u7528\u8F6F\u4EF6\u7F3A\u5C11\u5FC5\u9009\u7EC4\u4EF6\uFF08\u8F6F\u4EF6\u672C\u8EAB\u672A\u5B89\u88C5\u6216\u6388\u6743/\u7248\u672C\u4E0D\u5339\u914D\u9664\u5916\uFF09\u3002",
+        detailEn: "Shows the secondary troubleshooting button inline inside error messages only for genuine failures: setup or runtime errors, MCP process crashes, running apps with unreachable bridges, managed bridge launch failures, and missing required components on enabled connections (excluding uninstalled apps and license/edition notices)."
+      }
+    ]
+  },
+  {
     version: "1.9.4",
     date: "2026-12-23",
     headlineZh: "\u4E94\u5927\u684C\u9762\u7AEF\u5168\u9762\u652F\u6301\u591A\u7248\u672C\u5171\u5B58\u4E0E\u72EC\u7ACB\u6FC0\u6D3B \xB7 \u8C46\u5305\u5927\u5DE5\u5177\u96C6\u4FA7\u8FB9\u680F\u4FEE\u590D \xB7 \u6FC0\u6D3B\u4E0E\u6362\u673A\u7F51\u7EDC\u94FE\u8DEF\u5168\u9762\u52A0\u56FA",
@@ -18910,7 +19050,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.9.4";
+var CONNECTOR_VERSION = "1.9.5";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -26042,6 +26182,44 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         activeErrorBannerState = null;
       }
 
+      // ---- AI troubleshooting gate ----
+      // "App not open" or "connection disabled" is a normal state, never a fault. AI troubleshooting is only
+      // offered for genuine failures: setup/runtime errors, MCP process crashes, the app running but the bridge
+      // still unreachable, managed bridge launch failures, or missing required components.
+      function findAdapterById(id) {
+        const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+        return list.find(function (x) { return x && x.id === id; }) || null;
+      }
+      function adapterNeedsRunningApp(a) {
+        // Creo's CREOSON bridge is a standalone Java service that runs without Creo open.
+        if (!a || a.id === 'creo') return false;
+        return Boolean(a.bridgePort || a.hostTransport === 'http' || a.inAppPluginSupported);
+      }
+      function isLicenseOrEditionMessage(msg) {
+        return /\u672A\u6FC0\u6D3B|\u8BF7\u5148\u6FC0\u6D3B|\u6388\u6743\u5DF2\u8FC7\u671F|\u6388\u6743\u65E0\u6548|not activated|license (?:required|expired|invalid)|not included in this edition/i.test(String(msg || ''));
+      }
+      function isAiDiagnosableFailure(a, ctx) {
+        const c = ctx || {};
+        if (!a || !a.id) return false;
+        if (isLicenseOrEditionMessage(c.message)) return false;
+        const appRunning = (c.appRunning === true || c.appRunning === false) ? c.appRunning : a.appRunning;
+        const action = String(c.action || '');
+        if (action === 'probe' || action === 'tools') {
+          if (c.mcpFailed) return !(appRunning === false && adapterNeedsRunningApp(a));
+          return appRunning === true;
+        }
+        if (action === 'start-bridge') {
+          return !(appRunning === false && adapterNeedsRunningApp(a));
+        }
+        return true;
+      }
+      function appNotRunningMessage(a) {
+        const n = adapterName(a);
+        return isZh
+          ? ('\u672A\u68C0\u6D4B\u5230 ' + n + ' \u6B63\u5728\u8FD0\u884C\uFF1A\u8FD9\u662F\u6B63\u5E38\u72B6\u6001\uFF0C\u6253\u5F00 ' + n + ' \u540E\u6865\u63A5\u4F1A\u81EA\u52A8\u4E0A\u7EBF\uFF0C\u65E0\u9700\u4FEE\u590D\u3002')
+          : (n + ' is not running. This is normal: the bridge comes online automatically once you open ' + n + '.');
+      }
+
       function showErrorBanner(rawMsg, ctx) {
         try {
         const el = document.getElementById('errorBanner');
@@ -26104,8 +26282,8 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (detailEl) detailEl.textContent = fullDiagnostics;
         if (expandBtn) expandBtn.textContent = isZh ? '\u5C55\u5F00\u8BE6\u60C5' : 'Expand Details';
         if (aiFixBtn) {
-          aiFixBtn.style.display = swId ? '' : 'none';
-          aiFixBtn.textContent = isZh ? '\u2726 AI \u8BCA\u65AD\u4FEE\u590D' : '\u2726 AI Diagnose & Fix';
+          aiFixBtn.style.display = (swId && opts.aiEligible === true) ? '' : 'none';
+          aiFixBtn.textContent = isZh ? '\u2726 \u8BA9 AI \u6392\u67E5\u6B64\u62A5\u9519' : '\u2726 Ask AI to Troubleshoot';
         }
         if (copyBtn) copyBtn.textContent = isZh ? '\u590D\u5236\u5B8C\u6574\u8BCA\u65AD' : 'Copy Full Diagnostics';
         if (closeBtn) closeBtn.textContent = isZh ? '\u5173\u95ED' : 'Dismiss';
@@ -28070,6 +28248,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         const firstReady = p.readyList[0] || p.connectedList[0] || null;
         const offlineBridgeAdapter = p.connectedList.find(function (a) { return a && a.bridgeReady === false; }) || null;
+        const offlineAppClosed = Boolean(offlineBridgeAdapter && offlineBridgeAdapter.appRunning !== true);
         const hq = isZh ? HOST_QUICKSTART.zh : HOST_QUICKSTART.en;
 
         const steps = [
@@ -28115,17 +28294,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             titleZh: '\u786E\u8BA4\u6865\u63A5\u670D\u52A1\u4E0E\u8FD0\u884C\u73AF\u5883\u5C31\u7EEA',
             titleEn: 'Verify Bridge & Runtime Readiness',
             descZh: offlineBridgeAdapter
-              ? ('\u68C0\u6D4B\u5230 ' + adapterName(offlineBridgeAdapter) + ' \u6865\u63A5\u6682\u672A\u542F\u52A8\uFF1A\u5148\u6253\u5F00\u76EE\u6807\u5DE5\u7A0B\u8F6F\u4EF6\uFF0C\u6216\u76F4\u63A5\u70B9\u53F3\u4FA7\u300C\u2726 AI \u8BCA\u65AD\u4FEE\u590D\u300D\u4EA4\u7ED9\u672C\u673A AI \u81EA\u52A8\u6392\u67E5\u3002')
+              ? (offlineAppClosed
+                  ? (adapterName(offlineBridgeAdapter) + ' \u6865\u63A5\u6682\u672A\u4E0A\u7EBF\uFF1A\u6253\u5F00 ' + adapterName(offlineBridgeAdapter) + ' \u540E\u4F1A\u81EA\u52A8\u8FDE\u63A5\uFF08\u8F6F\u4EF6\u672A\u6253\u5F00\u5C5E\u6B63\u5E38\u72B6\u6001\uFF09\u3002')
+                  : ('\u68C0\u6D4B\u5230 ' + adapterName(offlineBridgeAdapter) + ' \u5DF2\u5728\u8FD0\u884C\u4F46\u6865\u63A5\u4ECD\u672A\u4E0A\u7EBF\uFF1A\u53EF\u5728\u300C\u8FDE\u63A5\u300D\u9875\u6253\u5F00\u8BE5\u8F6F\u4EF6\u8BE6\u60C5\u67E5\u770B\u539F\u56E0\u3002'))
               : 'SolidWorks \u514D\u63D2\u4EF6 COM \u76F4\u8FDE\uFF1BCreo \u9700 J-Link\uFF08:9056\uFF09\uFF1BNX / AutoCAD / Abaqus / Ansys \u90E8\u7F72\u8F6F\u4EF6\u5185\u63D2\u4EF6\u540E\u91CD\u542F\u4E00\u6B21\u8F6F\u4EF6\u5373\u4E0A\u7EBF\u3002',
             descEn: offlineBridgeAdapter
-              ? (adapterName(offlineBridgeAdapter) + ' bridge is currently offline: open the desktop app or click "\u2726 AI Diagnose & Fix" to troubleshoot automatically.')
+              ? (offlineAppClosed
+                  ? (adapterName(offlineBridgeAdapter) + ' bridge is offline: it connects automatically once you open ' + adapterName(offlineBridgeAdapter) + ' (app not open is normal).')
+                  : (adapterName(offlineBridgeAdapter) + ' is running but its bridge is still offline: open its details on the Connections page to see why.'))
               : 'SolidWorks connects via COM; Creo uses J-Link (:9056); NX/AutoCAD/Abaqus/Ansys come online after one app restart.',
             btnZh: '\u8FD0\u884C\u73AF\u5883\u68C0\u6D4B',
             btnEn: 'Runtime Check',
             action: 'go-doctor',
-            secondaryZh: offlineBridgeAdapter ? ('\u2726 AI \u8BCA\u65AD \xB7 ' + adapterName(offlineBridgeAdapter)) : '',
-            secondaryEn: offlineBridgeAdapter ? ('\u2726 AI Fix \xB7 ' + adapterName(offlineBridgeAdapter)) : '',
-            secondaryAction: offlineBridgeAdapter ? ('ai-fix:' + offlineBridgeAdapter.id) : '',
+            secondaryZh: '',
+            secondaryEn: '',
+            secondaryAction: '',
           },
           {
             num: 4,
@@ -28637,15 +28820,24 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 + '<ol>' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>'
                 + '</div>';
             }).join('');
+            const canAiFixMissing = hasMiss && on && missingRequiredChecks.some(function (item) { return !/-install$/i.test(String(item.id || '')); });
             checklistHtml = '<div class="modal-checklist' + (hasMiss ? ' has-missing' : '') + '">'
               + '<div class="modal-checklist-head"><span>' + esc(headText) + '</span></div>'
               + '<div class="modal-checklist-rows">' + rowsHtml + '</div>'
               + guidesHtml
+              + (canAiFixMissing
+                  ? ('<div class="modal-error-actions">'
+                    + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
+                    + esc(isZh ? '\u2726 \u8BA9 AI \u6392\u67E5\u7F3A\u5931\u7EC4\u4EF6' : '\u2726 Ask AI About Missing Components')
+                    + '</button></div>')
+                  : '')
               + '</div>';
           }
         }
-        const brFb = bridgeFeedbackBySoftware[a.id]
-          || (!on && a.mcpError ? { ok: false, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + a.mcpError } : null);
+        let brFb = bridgeFeedbackBySoftware[a.id]
+          || (!on && a.mcpError ? { ok: false, real: true, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + a.mcpError } : null);
+        // A calm "app not open" note becomes stale as soon as the bridge comes online.
+        if (brFb && brFb.calm && a.bridgeReady === true) brFb = null;
         const workbuddyTrustHintHtml = (PRIMARY_HOST === 'workbuddy' && (on || a.provisioned) && !isPlanned)
           ? ('<div class="lic-feedback show ok" style="margin-bottom:12px">'
             + esc(isZh
@@ -28654,37 +28846,50 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '</div>')
           : '';
         const bridgeFeedbackHtml = (brFb
-          ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : 'err') + '" style="margin-bottom:12px">'
+          ? ('<div class="lic-feedback show ' + (brFb.ok ? 'ok' : (brFb.calm ? 'busy' : 'err')) + '" style="margin-bottom:12px">'
             + '<div style="white-space:pre-wrap;word-break:break-word">' + esc(brFb.message) + '</div>'
-            + (!brFb.ok
+            + ((!brFb.ok && !brFb.calm)
                 ? ('<div class="modal-error-actions">'
-                  + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
-                  + esc('\u2726 ' + t('btnAiDiagnose'))
-                  + '</button>'
+                  + (brFb.real
+                      ? ('<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
+                        + esc(isZh ? '\u2726 \u8BA9 AI \u6392\u67E5\u6B64\u62A5\u9519' : '\u2726 Ask AI to Troubleshoot')
+                        + '</button>')
+                      : '')
                   + '<button type="button" class="btn sm" data-copy-modal-error="1" data-id="' + esc(a.id) + '">'
                   + esc(isZh ? '\u590D\u5236\u5B8C\u6574\u9519\u8BEF' : 'Copy Full Error')
                   + '</button></div>')
                 : '')
             + '</div>')
           : '') + workbuddyTrustHintHtml;
-        const hasDiagnosableIssue = !isPlanned && Boolean(
-          a.bridgeReady === false
-          || (brFb && !brFb.ok)
-          || missingRequiredChecks.length > 0
-          || (on && toolCount === 0)
-          || (a.inAppPluginSupported && (on || a.provisioned) && !a.inAppPluginInstalled),
-        );
-        const aiDiagnoseCalloutHtml = hasDiagnosableIssue
-          ? ('<div class="ai-diag-callout">'
-            + '<div class="ai-diag-callout-text">'
-            + '<div class="ai-diag-callout-title">' + esc(t('aiDiagnoseCalloutTitle')) + '</div>'
-            + '<div class="ai-diag-callout-sub">' + esc(t('aiDiagnoseCalloutSub')) + '</div>'
-            + '</div>'
-            + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
-            + esc('\u2726 ' + t('btnAiDiagnose'))
-            + '</button>'
-            + '</div>')
-          : '';
+        // Passive connection state for an enabled adapter whose bridge is offline (no user action yet):
+        //  - app not running  -> calm grey note, no troubleshooting offered (normal state)
+        //  - app running, in-app plugin missing -> point at the install button
+        //  - app running, bridge still unreachable -> genuine fault, offer AI troubleshooting
+        let appStateHintHtml = '';
+        if (!isPlanned && on && !brFb && a.bridgeReady === false && adapterNeedsRunningApp(a)) {
+          const appLabel = adapterName(a);
+          if (a.appRunning === false) {
+            appStateHintHtml = '<div class="lic-feedback show busy" style="margin-bottom:12px">' + esc(appNotRunningMessage(a)) + '</div>';
+          } else if (a.appRunning === true && a.inAppPluginSupported && !a.inAppPluginInstalled) {
+            appStateHintHtml = '<div class="lic-feedback show err" style="margin-bottom:12px">'
+              + esc(isZh
+                ? ('\u68C0\u6D4B\u5230 ' + appLabel + ' \u5DF2\u5728\u8FD0\u884C\uFF0C\u4F46\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5C1A\u672A\u5B89\u88C5\uFF1A\u8BF7\u70B9\u300C' + t('btnInstallInApp') + '\u300D\uFF0C\u7136\u540E\u91CD\u542F\u4E00\u6B21 ' + appLabel + ' \u5373\u53EF\u4E0A\u7EBF\u3002')
+                : (appLabel + ' is running but its in-app plugin is not installed. Click "' + t('btnInstallInApp') + '", then restart ' + appLabel + ' once.'))
+              + '</div>';
+          } else if (a.appRunning === true) {
+            appStateHintHtml = '<div class="lic-feedback show err" style="margin-bottom:12px">'
+              + '<div style="white-space:pre-wrap;word-break:break-word">'
+              + esc(isZh
+                ? ('\u68C0\u6D4B\u5230 ' + appLabel + ' \u5DF2\u5728\u8FD0\u884C\uFF0C\u4F46\u6865\u63A5\u7AEF\u53E3' + (a.bridgePort ? (' :' + a.bridgePort) : '') + ' \u4ECD\u672A\u54CD\u5E94\u3002\u82E5 ' + appLabel + ' \u5DF2\u5B8C\u5168\u542F\u52A8\u8D85\u8FC7 1 \u5206\u949F\u4ECD\u672A\u4E0A\u7EBF\uFF0C\u53EF\u8BA9 AI \u6392\u67E5\u3002')
+                : (appLabel + ' is running but the bridge' + (a.bridgePort ? (' :' + a.bridgePort) : '') + ' is still not responding. If it has been fully started for over a minute, ask AI to troubleshoot.'))
+              + '</div>'
+              + '<div class="modal-error-actions">'
+              + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
+              + esc(isZh ? '\u2726 \u8BA9 AI \u6392\u67E5\u6B64\u95EE\u9898' : '\u2726 Ask AI to Troubleshoot')
+              + '</button></div>'
+              + '</div>';
+          }
+        }
         const creoMissingJlinkOnly = a.id === 'creo'
           && a.appInstalled
           && missingRequiredChecks.some(function (item) { return item.id === 'creo-jlink'; })
@@ -28783,9 +28988,6 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             btns.push('<button type="button" class="btn" data-modal-action="install-plugin" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnInstallInApp')) + '</button>');
           }
           btns.push('<button type="button" class="btn" data-modal-action="probe" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnProbe')) + '</button>');
-          if (!isPlanned) {
-            btns.push('<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>');
-          }
           if (a.hostTransport !== 'http') {
             btns.push('<button type="button" class="btn" data-modal-action="tools" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnTools')) + '</button>');
           }
@@ -28803,7 +29005,6 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             btns.push('<button type="button" class="btn" data-modal-action="start-bridge" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnStartBridge')) + '</button>');
           }
           if (!isPlanned) {
-            btns.push('<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>');
             btns.push('<button type="button" class="btn" data-modal-action="reconfigure" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnReconfigure')) + '</button>');
           }
           btns.push('<button type="button" class="btn danger" data-modal-action="uninstall" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(t('btnUninstall')) + '</button>');
@@ -28811,8 +29012,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         } else if (isPlanned) {
           actionsHtml = '<button type="button" class="btn" disabled>' + esc(t('plannedSoon')) + '</button>';
         } else {
-          actionsHtml = '<button type="button" class="btn primary" data-modal-action="setup" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnSetup')) + '</button>'
-            + '<button type="button" class="btn ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">' + esc('\u2726 ' + t('btnAiDiagnose')) + '</button>';
+          actionsHtml = '<button type="button" class="btn primary" data-modal-action="setup" data-id="' + esc(a.id) + '" ' + (busy ? 'disabled' : '') + '>' + esc(busy ? t('working') : t('btnSetup')) + '</button>';
         }
 
         const toolsHtml = Array.isArray(tools) && tools.length > 0
@@ -28837,7 +29037,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
           prereqHtml,
           checklistHtml,
           bridgeFeedbackHtml,
-          aiDiagnoseCalloutHtml,
+          appStateHintHtml,
           bottomCustomPathHtml,
           '<div class="modal-actions">' + actionsHtml + '</div>',
           toolsHtml,
@@ -30151,6 +30351,11 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const brState = adapter.bridgeReady === true ? (isZh ? '\u5728\u7EBF' : 'Online') : (adapter.bridgeReady === false ? (isZh ? '\u672A\u542F\u52A8/\u79BB\u7EBF' : 'Offline') : (isZh ? '\u672A\u77E5' : 'Unknown'));
             lines.push((isZh ? '- \u672C\u5730\u6865\u63A5\uFF1A' : '- Local Bridge: ') + brState + (adapter.bridgePort ? (' :' + adapter.bridgePort) : '') + (adapter.bridgeDetail ? ('\uFF08' + adapter.bridgeDetail + '\uFF09') : ''));
           }
+          if (adapter.appRunning === true || adapter.appRunning === false) {
+            lines.push(isZh
+              ? ('- \u8F6F\u4EF6\u8FDB\u7A0B\uFF1A' + (adapter.appRunning ? '\u6B63\u5728\u8FD0\u884C' : '\u672A\u8FD0\u884C'))
+              : ('- App Process: ' + (adapter.appRunning ? 'Running' : 'Not running')));
+          }
           if (adapter.inAppPluginSupported) {
             lines.push((isZh ? '- \u8F6F\u4EF6\u5185\u63D2\u4EF6\uFF1A' : '- In-App Plugin: ') + (adapter.inAppPluginInstalled ? (isZh ? '\u5DF2\u5B89\u88C5' : 'Installed') : (isZh ? '\u672A\u5B89\u88C5' : 'Missing')) + (adapter.inAppPluginDetail ? ('\uFF08' + adapter.inAppPluginDetail + '\uFF09') : ''));
           }
@@ -30294,8 +30499,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const res = await callTool('connector_setup', setupPayload);
             if (res.isError || !res.data || !res.data.ok) {
               const msg = (res.data && (res.data.detail || res.data.error || res.data.message)) || '\u914D\u7F6E\u5931\u8D25';
-              bridgeFeedbackBySoftware[id] = { ok: false, message: msg };
-              showErrorBanner(msg, { softwareId: id, action: action, bridge: res.data && res.data.bridgeResult });
+              const setupAi = isAiDiagnosableFailure(findAdapterById(id) || { id: id }, { action: action, message: msg });
+              bridgeFeedbackBySoftware[id] = { ok: false, message: msg, real: setupAi };
+              showErrorBanner(msg, { softwareId: id, action: action, bridge: res.data && res.data.bridgeResult, aiEligible: setupAi });
               appendLog(id + ' \u914D\u7F6E\u5931\u8D25: ' + msg);
             } else {
               const names = res.data.probe ? normalizeToolNames(res.data.probe.toolNames || res.data.probe.tools) : [];
@@ -30305,20 +30511,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               const pluginRes = res.data.inAppPluginResult;
               const bridgeRes = res.data.bridgeResult;
               const hostDshErr = res.data.hostSync && res.data.hostSync.dshError;
+              const setupBridgeAi = Boolean(bridgeRes && !bridgeRes.ok) && isAiDiagnosableFailure(findAdapterById(id) || { id: id }, { action: 'start-bridge', message: bridgeRes && bridgeRes.message });
               if (hostDshErr) {
-                bridgeFeedbackBySoftware[id] = { ok: false, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + hostDshErr };
+                bridgeFeedbackBySoftware[id] = { ok: false, real: true, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + hostDshErr };
                 appendLog(id + ' \u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr);
               } else if (pluginRes && pluginRes.message) {
-                bridgeFeedbackBySoftware[id] = { ok: Boolean(pluginRes.ok), message: pluginRes.message };
+                bridgeFeedbackBySoftware[id] = { ok: Boolean(pluginRes.ok), message: pluginRes.message, real: !pluginRes.ok };
                 appendLog(id + ' \u8F6F\u4EF6\u5185\u63D2\u4EF6: ' + pluginRes.message);
               } else if (bridgeRes && bridgeRes.message) {
-                bridgeFeedbackBySoftware[id] = { ok: Boolean(bridgeRes.ok), message: bridgeRes.message };
+                bridgeFeedbackBySoftware[id] = { ok: Boolean(bridgeRes.ok), message: bridgeRes.message, real: setupBridgeAi };
                 appendLog(id + ' \u6865\u63A5: ' + bridgeRes.message);
               }
               if (hostDshErr) {
-                showErrorBanner(id + ' \u5DF2\u914D\u7F6E\uFF0C\u4F46\u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr, { softwareId: id, action: action });
+                showErrorBanner(id + ' \u5DF2\u914D\u7F6E\uFF0C\u4F46\u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr, { softwareId: id, action: action, aiEligible: true });
               } else if (bridgeRes && !bridgeRes.ok && bridgeRes.message) {
-                showErrorBanner(bridgeRes.message, { softwareId: id, action: action, bridge: bridgeRes });
+                showErrorBanner(bridgeRes.message, { softwareId: id, action: action, bridge: bridgeRes, aiEligible: setupBridgeAi });
               } else {
                 hideErrorBanner();
                 toast(id + ' \u5DF2\u8FDE\u63A5 (' + names.length + ' ' + t('toolsUnit') + ')'
@@ -30334,7 +30541,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const res = await callTool('connector_toggle', { software_id: id, enabled: enableFlag });
             if (res.isError || !res.data || !res.data.ok) {
               const msg = (res.data && (res.data.error || res.data.message)) || '\u5207\u6362\u72B6\u6001\u5931\u8D25';
-              showErrorBanner(msg, { softwareId: id, action: action });
+              showErrorBanner(msg, { softwareId: id, action: action, aiEligible: true });
               appendLog(id + ' \u5207\u6362\u5931\u8D25: ' + msg);
             } else {
               if (Array.isArray(res.data.adapters)) {
@@ -30349,7 +30556,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const res = await callTool('connector_uninstall', { software_id: id });
             if (res.isError || !res.data || !res.data.ok) {
               const msg = (res.data && (res.data.error || res.data.message)) || '\u5378\u8F7D\u5931\u8D25';
-              showErrorBanner(msg, { softwareId: id, action: action });
+              showErrorBanner(msg, { softwareId: id, action: action, aiEligible: true });
               appendLog(id + ' \u5378\u8F7D\u5931\u8D25: ' + msg);
             } else {
               delete toolsBySoftware[id];
@@ -30398,7 +30605,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 msg += ' \xB7 ' + String(syncRes.data.detail || syncRes.data.error || syncRes.data.message);
               }
             }
-            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg };
+            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg, real: !ok };
             if (ok) {
               pathEditorOpenForId = null;
               delete pathEditorDraftById[id];
@@ -30409,7 +30616,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               await refreshStatus(true);
             }
             if (!ok) {
-              showErrorBanner(msg, { softwareId: id, action: action, bridge: bridge });
+              showErrorBanner(msg, { softwareId: id, action: action, bridge: bridge, aiEligible: true });
             } else {
               hideErrorBanner();
               toast(msg);
@@ -30421,14 +30628,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const pluginRes = res.data && res.data.inAppPluginResult;
             const msg = (pluginRes && pluginRes.message) || (res.data && (res.data.error || res.data.message)) || (res.isError ? '\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5931\u8D25' : '\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5DF2\u5B89\u88C5');
             const ok = Boolean(pluginRes && pluginRes.ok);
-            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg };
+            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg, real: !ok };
             if (Array.isArray(res.data && res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
             }
             if (!ok) {
-              showErrorBanner(msg, { softwareId: id, action: action });
+              showErrorBanner(msg, { softwareId: id, action: action, aiEligible: true });
             } else {
               toast(msg);
             }
@@ -30439,25 +30646,37 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const bridge = res.data && res.data.bridge;
             const msg = (bridge && bridge.message) || (res.data && (res.data.error || res.data.message)) || (res.isError ? '\u542F\u52A8\u6865\u63A5\u5931\u8D25' : '\u6865\u63A5\u5DF2\u542F\u52A8');
             const ok = Boolean(bridge && bridge.ok);
-            bridgeFeedbackBySoftware[id] = { ok: ok, message: msg };
             if (Array.isArray(res.data && res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
             }
-            if (!ok) {
-              showErrorBanner(msg, { softwareId: id, action: action, bridge: bridge });
-            } else {
+            const sbAdapter = findAdapterById(id) || { id: id };
+            const sbAi = !ok && isAiDiagnosableFailure(sbAdapter, { action: 'start-bridge', message: msg, appRunning: res.data && res.data.app_running });
+            if (!ok && !sbAi && !isLicenseOrEditionMessage(msg)) {
+              const calmMsg = appNotRunningMessage(sbAdapter);
+              bridgeFeedbackBySoftware[id] = { ok: false, calm: true, message: calmMsg };
               hideErrorBanner();
-              toast(msg);
+              toast(calmMsg);
+            } else {
+              bridgeFeedbackBySoftware[id] = { ok: ok, message: msg, real: sbAi };
+              if (!ok) {
+                showErrorBanner(msg, { softwareId: id, action: action, bridge: bridge, aiEligible: sbAi });
+              } else {
+                hideErrorBanner();
+                toast(msg);
+              }
             }
             appendLog(id + ' \u6865\u63A5: ' + msg);
           } else if (action === 'probe') {
             appendLog('\u6D4B\u8BD5\u8FDE\u63A5 ' + id + ' ...');
             const res = await callTool('connector_probe', { software_id: id });
             const bridge = res.data && res.data.bridge;
+            const probeAppRunning = (res.data && (res.data.app_running === true || res.data.app_running === false)) ? res.data.app_running : undefined;
+            const probeAdapter = findAdapterById(id) || { id: id };
             if (bridge && bridge.message) {
-              bridgeFeedbackBySoftware[id] = { ok: Boolean(bridge.ok), message: bridge.message };
+              const brAi = !bridge.ok && isAiDiagnosableFailure(probeAdapter, { action: 'start-bridge', appRunning: probeAppRunning, message: bridge.message });
+              bridgeFeedbackBySoftware[id] = { ok: Boolean(bridge.ok), message: bridge.message, real: brAi };
               appendLog(id + ' \u6865\u63A5: ' + bridge.message);
             }
             const probe = res.data && res.data.probe;
@@ -30473,9 +30692,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               await refreshStatus(true);
             } else {
               const errMsg = (probe && probe.error) || (res.data && res.data.error) || '\u8FDE\u63A5\u5931\u8D25';
-              bridgeFeedbackBySoftware[id] = { ok: false, message: errMsg };
-              showErrorBanner(errMsg, { softwareId: id, action: action, bridge: bridge });
-              appendLog(id + ' \u63A2\u6D4B\u5931\u8D25: ' + errMsg);
+              const probeAi = isAiDiagnosableFailure(probeAdapter, { action: 'probe', mcpFailed: true, appRunning: probeAppRunning, message: errMsg });
+              if (!probeAi && !isLicenseOrEditionMessage(errMsg)) {
+                const calmMsg = appNotRunningMessage(probeAdapter);
+                bridgeFeedbackBySoftware[id] = { ok: false, calm: true, message: calmMsg };
+                hideErrorBanner();
+                toast(calmMsg);
+                appendLog(id + ' \u672A\u8FD0\u884C\uFF0C\u8DF3\u8FC7\u6545\u969C\u8BCA\u65AD: ' + errMsg);
+              } else {
+                bridgeFeedbackBySoftware[id] = { ok: false, message: errMsg, real: probeAi };
+                showErrorBanner(errMsg, { softwareId: id, action: action, bridge: bridge, aiEligible: probeAi });
+                appendLog(id + ' \u63A2\u6D4B\u5931\u8D25: ' + errMsg);
+              }
             }
           } else if (action === 'tools') {
             const res = await callTool('connector_list_adapter_tools', { software_id: id });
@@ -30486,13 +30714,21 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               appendLog(id + ' \u5DE5\u5177\u5217\u8868: ' + names.join(', '));
               await refreshStatus(true);
             } else {
-              showErrorBanner((res.data && res.data.error) || '\u8BFB\u53D6\u5DE5\u5177\u5931\u8D25', { softwareId: id, action: action });
+              const toolsErr = (res.data && res.data.error) || '\u8BFB\u53D6\u5DE5\u5177\u5931\u8D25';
+              const toolsAdapter = findAdapterById(id) || { id: id };
+              const toolsAi = isAiDiagnosableFailure(toolsAdapter, { action: 'tools', mcpFailed: true, message: toolsErr });
+              if (!toolsAi && !isLicenseOrEditionMessage(toolsErr)) {
+                toast(appNotRunningMessage(toolsAdapter));
+              } else {
+                showErrorBanner(toolsErr, { softwareId: id, action: action, aiEligible: toolsAi });
+              }
             }
           }
         } catch (err) {
           const errMsg = (err && err.message) ? err.message : String(err);
-          bridgeFeedbackBySoftware[id] = { ok: false, message: errMsg };
-          showErrorBanner(errMsg, { softwareId: id, action: action });
+          const catchAi = isAiDiagnosableFailure(findAdapterById(id) || { id: id }, { action: action, mcpFailed: true, message: errMsg });
+          bridgeFeedbackBySoftware[id] = { ok: false, message: errMsg, real: catchAi };
+          showErrorBanner(errMsg, { softwareId: id, action: action, aiEligible: catchAi });
           appendLog(id + ' \u64CD\u4F5C\u5F02\u5E38: ' + errMsg);
         } finally {
           busyIds.delete(id);
@@ -41679,8 +41915,9 @@ var ConnectorMcpServer = class {
       }
       const id = softwareId;
       const bridge = await this.provisioner.startBridge(id);
+      const appRunning = bridge.ok ? void 0 : await this.provisioner.isAppRunning(id, true);
       const payload = await this.buildStatusPayload();
-      return jsonText({ ok: bridge.ok, software_id: id, bridge, ...payload }, !bridge.ok);
+      return jsonText({ ok: bridge.ok, software_id: id, bridge, ...appRunning !== void 0 ? { app_running: appRunning } : {}, ...payload }, !bridge.ok);
     }
     if (name2 === "connector_probe") {
       const softwareId = typeof rawArgs.software_id === "string" ? rawArgs.software_id : "";
@@ -41688,6 +41925,7 @@ var ConnectorMcpServer = class {
         return jsonText({ ok: false, error: `Software "${softwareId}" is not included in this edition.` }, true);
       }
       const id = softwareId;
+      const appRunningIfFailed = async (ok) => ok ? void 0 : this.provisioner.isAppRunning(id, true);
       let bridge;
       if (id === "creo" && this.config.autoStartBridge !== false) {
         const currentBefore = await this.provisioner.inspectAdapter(id);
@@ -41709,6 +41947,7 @@ var ConnectorMcpServer = class {
           return jsonText({
             ok: dshProbe.ok,
             software_id: softwareId,
+            app_running: await appRunningIfFailed(dshProbe.ok),
             ...bridge ? { bridge } : {},
             probe: {
               ok: dshProbe.ok,
@@ -41731,13 +41970,14 @@ var ConnectorMcpServer = class {
           this.provisioner.saveProbeCache(id, status.launch, probe.toolNames, probe.tools);
         }
         const finalProbe = !probe.ok && id === "creo" && probe.error ? { ...probe, error: formatCreoDiagnosticError(probe.error, "zh").fullMessage } : probe;
-        return jsonText({ ok: finalProbe.ok, software_id: softwareId, ...bridge ? { bridge } : {}, probe: finalProbe }, !finalProbe.ok);
+        return jsonText({ ok: finalProbe.ok, software_id: softwareId, app_running: await appRunningIfFailed(finalProbe.ok), ...bridge ? { bridge } : {}, probe: finalProbe }, !finalProbe.ok);
       }
       if (status.hostConfigured && status.hostTransport === "http") {
         const httpOk = status.bridgeReady !== false;
         return jsonText({
           ok: httpOk,
           software_id: softwareId,
+          app_running: await appRunningIfFailed(httpOk),
           probe: {
             ok: httpOk,
             durationMs: 0,
