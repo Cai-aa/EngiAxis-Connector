@@ -18,7 +18,7 @@
         "ENGIAXIS_PLUGIN_ROOT": "${CODEBUDDY_PLUGIN_ROOT}",
         "ENGIAXIS_BUNDLED_MCP_DIR": "${CODEBUDDY_PLUGIN_ROOT}/bundled-mcp",
         "ENGIAXIS_PUBLIC_KEY_PATH": "${CODEBUDDY_PLUGIN_ROOT}/runtime/public-key.pem",
-        "ENGIAXIS_LICENSE_KEY": "${ENGIAXIS_LICENSE_KEY}"
+        "ENGIAXIS_LICENSE_KEY_SUITE": "${ENGIAXIS_LICENSE_KEY_SUITE}"
       },
       "x-workbuddy": {
         "tokenSchema": {
@@ -27,12 +27,12 @@
             "en": "Activate EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)"
           },
           "description": {
-            "zh-CN": "输入您购买的 EngiAxis Connector 兑换卡密（EA-...）或离线授权码（EA1.xxx）。未激活时仍可使用软件探测与案例预览。",
-            "en": "Enter your EngiAxis Connector redeem code (EA-...) or offline license key (EA1.xxx). Discovery and case previews work before activation."
+            "zh-CN": "输入您购买的 EngiAxis Connector 兑换卡密（EA-...）或离线授权码（EA1.xxx）。每个版本支持独立激活并可与其他版本共存。",
+            "en": "Enter your EngiAxis Connector redeem code (EA-...) or offline license key (EA1.xxx). Each edition activates independently and can coexist side-by-side."
           },
           "fields": [
             {
-              "key": "ENGIAXIS_LICENSE_KEY",
+              "key": "ENGIAXIS_LICENSE_KEY_SUITE",
               "label": {
                 "zh-CN": "授权码 / 兑换码 (License Key)",
                 "en": "License / Redeem Key"

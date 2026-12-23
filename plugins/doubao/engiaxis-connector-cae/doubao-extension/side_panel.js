@@ -95,7 +95,7 @@
   btnConnect.addEventListener('click', function () {
     var raw = (urlInput.value || '').trim();
     if (!isValidLoopbackUrl(raw)) {
-      statusText.textContent = '请输入有效的本机固定链接（格式：http://127.0.0.1:48766/?token=...）。';
+      statusText.textContent = '请输入有效的本机固定链接（格式：http://127.0.0.1:48782/?token=...）。';
       return;
     }
     saveUrl(raw);

@@ -1,10 +1,10 @@
 # EngiAxis Connector — Trio Edition (CAD + CAE + EDA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.9.3` · SKU `EA-CONN-TRIO`
+EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.9.4` · SKU `EA-CONN-TRIO`
 
 ## Features / 核心特性
 
-- **Persistent Right-Tab Browser Docking + Native MCP Apps UI**: Starts a token-authenticated loopback workspace with a fixed preferred port and per-user persisted token (`http://127.0.0.1:48765/?token=...`, stored under `~/.engiaxis-connector/workbuddy-ui-token`) so you can click once to dock it in WorkBuddy's native right-hand multi-tab browser and reuse the exact same URL across computer or WorkBuddy restarts.
+- **Persistent Right-Tab Browser Docking + Native MCP Apps UI**: Starts a token-authenticated loopback workspace with an edition-dedicated fixed preferred port and per-user persisted token (`http://127.0.0.1:48775/?token=...`, stored under `~/.engiaxis-connector/`) so multiple editions can coexist and dock side-by-side in WorkBuddy's right-hand multi-tab browser across restarts.
 - **3-Tier Skills Management**: Manage `~/.workbuddy-ai/skills` + `~/.agents/skills`, 6 free engineering templates, and license-gated domain Skills (such as `fluent-aircraft-cfd`) in both Split and Bento views.
 - **One-Click Online Auto-Update**: Check and apply new releases directly from 「授权与设置」 via GitHub Releases ZIP (SHA-256) or `npmmirror` mirror tarball while preserving license & settings.
 - **Direct `~/.workbuddy-ai/mcp.json` Sync**: One-click setup, enable/disable toggle, probe, and uninstall write directly into WorkBuddy Desktop's MCP config.

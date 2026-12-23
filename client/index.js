@@ -1,4 +1,5 @@
 window.__ModuleLoader__.load({ id: "engiaxis-connector-suite", factory: (require) => {
+var __ENGIAXIS_DSH_EDITION__ = "suite";
 var module = { exports: {} }; var exports = module.exports;
 "use strict";
 var __defProp = Object.defineProperty;
@@ -31,6 +32,7 @@ __export(index_exports, {
   SOFTWARE_MENTION_SOURCE: () => SOFTWARE_MENTION_SOURCE,
   SoftwareReferenceChip: () => SoftwareReferenceChip,
   apply: () => apply,
+  dshClientMetaForEdition: () => dshClientMetaForEdition,
   formatSoftwareMention: () => formatSoftwareMention,
   inject: () => inject,
   invalidateSoftwareMentionCache: () => invalidateSoftwareMentionCache,
@@ -190,15 +192,21 @@ function rankSoftwareMentions(items, rawQuery) {
   scored.sort((a, b) => a.score - b.score || Number(b.item.connected) - Number(a.item.connected) || a.index - b.index);
   return scored.map((entry) => entry.item);
 }
-var cache = {
-  items: null,
-  fetchedAt: 0,
-  inflight: null
-};
-function invalidateSoftwareMentionCache() {
-  cache.items = null;
-  cache.fetchedAt = 0;
-  cache.inflight = null;
+var cachesByUrl = /* @__PURE__ */ new Map();
+function getMentionCache(url) {
+  let entry = cachesByUrl.get(url);
+  if (!entry) {
+    entry = { items: null, fetchedAt: 0, inflight: null };
+    cachesByUrl.set(url, entry);
+  }
+  return entry;
+}
+function invalidateSoftwareMentionCache(mentionsUrl) {
+  if (mentionsUrl) {
+    cachesByUrl.delete(mentionsUrl);
+    return;
+  }
+  cachesByUrl.clear();
 }
 function normalizeMentionItems(raw) {
   if (!Array.isArray(raw)) return [];
@@ -221,8 +229,9 @@ function normalizeMentionItems(raw) {
   }
   return out;
 }
-async function fetchSoftwareMentions(fetchImpl, signal) {
+async function fetchSoftwareMentions(fetchImpl, signal, mentionsUrl = CONNECTOR_MENTIONS_URL) {
   if (signal.aborted) return [];
+  const cache = getMentionCache(mentionsUrl);
   const now = Date.now();
   if (cache.items !== null && now - cache.fetchedAt < CACHE_TTL_MS) {
     return cache.items;
@@ -231,7 +240,7 @@ async function fetchSoftwareMentions(fetchImpl, signal) {
     let request = null;
     request = (async () => {
       try {
-        const res = await fetchImpl(CONNECTOR_MENTIONS_URL, {
+        const res = await fetchImpl(mentionsUrl, {
           method: "GET",
           credentials: "same-origin",
           cache: "no-store"
@@ -278,25 +287,28 @@ function withOptionalService(ctx, serviceName, callback, label) {
 }
 function registerSoftwareMentions(ctx, options) {
   const { localeNamespace, t, openConnector } = options;
+  const sourceName = options.sourceName?.trim() || SOFTWARE_MENTION_SOURCE;
+  const mentionsUrl = options.mentionsUrl?.trim() || CONNECTOR_MENTIONS_URL;
+  const pluginLabel = options.pluginLabel?.trim() || "ui-engiaxis-connector";
   const fetchImpl = options.fetchImpl ?? (typeof fetch === "function" ? fetch.bind(globalThis) : void 0);
   if (typeof ctx.on === "function") {
-    ctx.effect(() => ctx.on("connection/reset", invalidateSoftwareMentionCache), "ui-engiaxis-connector: mention cache reset");
+    ctx.effect(() => ctx.on("connection/reset", () => invalidateSoftwareMentionCache(mentionsUrl)), `${pluginLabel}: mention cache reset`);
   }
   const remote = ctx.get?.("remote");
   if (typeof remote?.$on === "function") {
-    ctx.effect(() => remote.$on("plugin-manager/changed", invalidateSoftwareMentionCache), "ui-engiaxis-connector: mention cache reload");
+    ctx.effect(() => remote.$on("plugin-manager/changed", () => invalidateSoftwareMentionCache(mentionsUrl)), `${pluginLabel}: mention cache reload`);
   }
   withOptionalService(ctx, "inputTriggers", (scope) => {
     const inputTriggers = scope.get?.("inputTriggers");
     if (!inputTriggers || typeof inputTriggers.registerSource !== "function") return;
     const source = {
       trigger: "@",
-      name: SOFTWARE_MENTION_SOURCE,
+      name: sourceName,
       order: -10,
       showGroupTitle: false,
       async candidates(_session, { query, quoted, signal }) {
         if (quoted === true || !fetchImpl) return [];
-        const all = await fetchSoftwareMentions(fetchImpl, signal);
+        const all = await fetchSoftwareMentions(fetchImpl, signal, mentionsUrl);
         if (signal.aborted || all.length === 0) return [];
         const isZh = t("langCode") === "zh";
         const section = t("mentionSection");
@@ -330,7 +342,7 @@ function registerSoftwareMentions(ctx, options) {
         const ref = formatSoftwareMention({ id, label, mcpServerName });
         return {
           insert: {
-            source: SOFTWARE_MENTION_SOURCE,
+            source: sourceName,
             ref,
             label,
             clipboardText: `@${label}`
@@ -349,30 +361,51 @@ function registerSoftwareMentions(ctx, options) {
         serialize: (ref) => Promise.resolve(ref)
       }
     };
-    scope.effect(() => inputTriggers.registerSource(source), "ui-engiaxis-connector: @ software source");
-  }, "ui-engiaxis-connector: inputTriggers");
+    scope.effect(() => {
+      try {
+        return inputTriggers.registerSource(source);
+      } catch {
+        return () => {
+        };
+      }
+    }, `${pluginLabel}: @ software source`);
+  }, `${pluginLabel}: inputTriggers`);
   withOptionalService(ctx, "uiConversation", (scope) => {
     const uiConversation = scope.get?.("uiConversation");
     if (uiConversation?.userText && typeof uiConversation.userText.register === "function") {
       scope.effect(
-        () => uiConversation.userText.register(softwareMentionRule),
-        "ui-engiaxis-connector: user-text software rule"
+        () => {
+          try {
+            return uiConversation.userText.register(softwareMentionRule);
+          } catch {
+            return () => {
+            };
+          }
+        },
+        `${pluginLabel}: user-text software rule`
       );
     }
     scope.effect(
-      () => scope.slots.inject("conversation.user.text.node", () => scope.slots.register(
-        {
-          name: "conversation.user.text.node",
-          key: SOFTWARE_MENTION_RULE_ID,
-          priority: 100,
-          locale: localeNamespace,
-          inject: () => ({ openConnector })
-        },
-        SoftwareReferenceChip
-      )),
-      "ui-engiaxis-connector: user-text software chip"
+      () => {
+        try {
+          return scope.slots.inject("conversation.user.text.node", () => scope.slots.register(
+            {
+              name: "conversation.user.text.node",
+              key: SOFTWARE_MENTION_RULE_ID,
+              priority: 100,
+              locale: localeNamespace,
+              inject: () => ({ openConnector })
+            },
+            SoftwareReferenceChip
+          ));
+        } catch {
+          return () => {
+          };
+        }
+      },
+      `${pluginLabel}: user-text software chip`
     );
-  }, "ui-engiaxis-connector: uiConversation");
+  }, `${pluginLabel}: uiConversation`);
 }
 
 // packages/dsh-client/src/ConnectorPanel.tsx
@@ -407,11 +440,12 @@ function detectDshTheme() {
   }
   return "light";
 }
-function ConnectorPanel({ t, sendPromptToSession }) {
+function ConnectorPanel({ t, routePrefix = "connector", sendPromptToSession }) {
   const iframeRef = (0, import_react.useRef)(null);
   const lang = t?.("langCode") ?? (typeof document !== "undefined" ? document.documentElement.lang : "zh");
   const title = t?.("title") ?? "EngiAxis Connector";
   const [view, setView] = (0, import_react.useState)("connections");
+  const cleanPrefix = routePrefix.replace(/^\/+|\/+$/g, "") || "connector";
   (0, import_react.useEffect)(() => {
     const pushTheme = () => {
       const win = iframeRef.current?.contentWindow;
@@ -503,7 +537,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
           "iframe",
           {
             ref: iframeRef,
-            src: view === "viewer" ? "connector/viewer" : "connector/app",
+            src: view === "viewer" ? `${cleanPrefix}/viewer` : `${cleanPrefix}/app`,
             title,
             onLoad: () => {
               iframeRef.current?.contentWindow?.postMessage({
@@ -529,7 +563,7 @@ function ConnectorPanel({ t, sendPromptToSession }) {
 
 // packages/dsh-client/src/locales.ts
 var zh = {
-  navLabel: "EngiAxis \u8FDE\u63A5\u5668",
+  navLabel: "EngiAxis Suite",
   title: "EngiAxis \u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5DE5\u4F5C\u533A",
   langCode: "zh",
   mentionSection: "\u5DF2\u8FDE\u63A5\u7684\u5DE5\u7A0B\u8F6F\u4EF6",
@@ -540,7 +574,7 @@ var zh = {
   mentionOpenTitle: "\u70B9\u51FB\u6253\u5F00\u8FDE\u63A5\u5668\u9762\u677F"
 };
 var en = {
-  navLabel: "EngiAxis Connector",
+  navLabel: "EngiAxis Suite",
   title: "EngiAxis Engineering Software Connections",
   langCode: "en",
   mentionSection: "Connected software",
@@ -550,12 +584,87 @@ var en = {
   mentionToolsSuffix: " tools",
   mentionOpenTitle: "Click to open Connector panel"
 };
+var EDITION_LABELS = {
+  suite: {
+    navZh: "EngiAxis Suite",
+    navEn: "EngiAxis Suite",
+    titleZh: zh.title,
+    titleEn: en.title
+  },
+  trio: {
+    navZh: "EngiAxis Trio",
+    navEn: "EngiAxis Trio",
+    titleZh: "EngiAxis \u7814\u53D1\u4E09\u5408\u4E00\u8FDE\u63A5\u5DE5\u4F5C\u533A",
+    titleEn: "EngiAxis Trio Software Connections"
+  },
+  cad: {
+    navZh: "EngiAxis CAD",
+    navEn: "EngiAxis CAD",
+    titleZh: "EngiAxis CAD \u8FDE\u63A5\u5DE5\u4F5C\u533A",
+    titleEn: "EngiAxis CAD Connections"
+  },
+  cae: {
+    navZh: "EngiAxis CAE",
+    navEn: "EngiAxis CAE",
+    titleZh: "EngiAxis CAE \u8FDE\u63A5\u5DE5\u4F5C\u533A",
+    titleEn: "EngiAxis CAE Connections"
+  },
+  eda: {
+    navZh: "EngiAxis EDA",
+    navEn: "EngiAxis EDA",
+    titleZh: "EngiAxis EDA \u8FDE\u63A5\u5DE5\u4F5C\u533A",
+    titleEn: "EngiAxis EDA Connections"
+  },
+  ia: {
+    navZh: "EngiAxis IA",
+    navEn: "EngiAxis IA",
+    titleZh: "EngiAxis \u5DE5\u4E1A\u81EA\u52A8\u5316\u8FDE\u63A5\u5DE5\u4F5C\u533A",
+    titleEn: "EngiAxis IA Connections"
+  }
+};
+function localizedDictsForEdition(edition) {
+  const labels = EDITION_LABELS[edition] ?? EDITION_LABELS.suite;
+  return {
+    zh: { ...zh, navLabel: labels.navZh, title: labels.titleZh },
+    en: { ...en, navLabel: labels.navEn, title: labels.titleEn }
+  };
+}
 
 // packages/dsh-client/src/index.ts
-var name = "ui-engiaxis-connector";
+var VALID_CLIENT_EDITIONS = /* @__PURE__ */ new Set(["cad", "cae", "eda", "ia", "trio", "suite"]);
+var SIDEBAR_ORDER_BY_EDITION = {
+  suite: 21,
+  trio: 22,
+  cad: 23,
+  cae: 24,
+  eda: 25,
+  ia: 26
+};
+function normalizeClientEdition(raw) {
+  const lower = typeof raw === "string" ? raw.trim().toLowerCase() : void 0;
+  return lower && VALID_CLIENT_EDITIONS.has(lower) ? lower : "suite";
+}
+function dshClientMetaForEdition(rawEdition) {
+  const edition = normalizeClientEdition(rawEdition);
+  const isSuite = edition === "suite";
+  const routePrefix = isSuite ? "connector" : `connector-${edition}`;
+  return {
+    edition,
+    pluginName: isSuite ? "ui-engiaxis-connector" : `ui-engiaxis-connector-${edition}`,
+    localeNamespace: isSuite ? "engiaxis.connector" : `engiaxis.connector.${edition}`,
+    panelId: isSuite ? "engiaxis-connector" : `engiaxis-connector-${edition}`,
+    routePrefix,
+    mentionsUrl: `${routePrefix}/api/mentions`,
+    mentionSource: isSuite ? "engiaxis-software" : `engiaxis-software-${edition}`,
+    sidebarOrder: SIDEBAR_ORDER_BY_EDITION[edition]
+  };
+}
+var DEFAULT_CLIENT_META = dshClientMetaForEdition(
+  typeof __ENGIAXIS_DSH_EDITION__ === "string" ? __ENGIAXIS_DSH_EDITION__ : "suite"
+);
+var name = DEFAULT_CLIENT_META.pluginName;
 var inject = ["slots", "locale", "layout"];
-var NS = "engiaxis.connector";
-var CONNECTOR_PANEL_ID = "engiaxis-connector";
+var CONNECTOR_PANEL_ID = DEFAULT_CLIENT_META.panelId;
 function resolveTargetWorkspaceId(workspaces, byId) {
   const items = workspaces?.list.getSnapshot().items ?? [];
   if (items.length === 0) return void 0;
@@ -587,21 +696,23 @@ function resolveTargetWorkspaceId(workspaces, byId) {
 function normalizeDirForCompare(p) {
   return p.trim().replace(/[\\/]+$/u, "").replaceAll("\\", "/").toLowerCase();
 }
-function apply(ctx) {
+function apply(ctx, config) {
+  const explicitEdition = config && typeof config === "object" && typeof config.edition === "string" ? config.edition : void 0;
+  const meta = explicitEdition ? dshClientMetaForEdition(explicitEdition) : DEFAULT_CLIENT_META;
+  const dicts = localizedDictsForEdition(meta.edition);
   ctx.effect(() => {
     try {
-      return ctx.locale.register(NS, { zh, en });
+      return ctx.locale.register(meta.localeNamespace, dicts);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (/already has locale|already registered/i.test(msg)) {
-        throw new Error(
-          "\u68C0\u6D4B\u5230 DeepSeek Harness \u540C\u65F6\u542F\u7528\u4E86\u591A\u4E2A EngiAxis \u8FDE\u63A5\u5668\u7248\u672C\uFF08\u540C\u4E00\u53F0\u7535\u8111\u4EC5\u9700\u4FDD\u7559 1 \u4E2A\u7248\u672C\uFF0C\u4F8B\u5982\u5168\u80FD\u7248 Suite \u5DF2\u5305\u542B\u5168\u90E8\u5355\u79D1\u529F\u80FD\uFF09\u3002\u8BF7\u524D\u5F80\u5DE6\u4FA7\u300C\u63D2\u4EF6\u300D\u5217\u8868\u7981\u7528\u6216\u5378\u8F7D\u591A\u4F59\u7684 EngiAxis \u7248\u672C\u5E76\u91CD\u542F\u5373\u53EF\u6062\u590D\u3002 / Multiple EngiAxis Connector editions are enabled simultaneously. Keep only ONE edition enabled in DeepSeek Harness Plugins and restart."
-        );
+        return () => {
+        };
       }
       throw err;
     }
-  }, "ui-engiaxis-connector: dictionaries");
-  const t = ctx.locale.bind(NS);
+  }, `${meta.pluginName}: dictionaries`);
+  const t = ctx.locale.bind(meta.localeNamespace);
   const sendPromptToSession = async (promptText, options) => {
     const sessions = ctx.get?.("sessions");
     if (!sessions) {
@@ -646,27 +757,30 @@ function apply(ctx) {
     yield ctx.slots.inject("main", () => ctx.slots.register(
       {
         name: "main",
-        key: CONNECTOR_PANEL_ID,
-        locale: NS,
-        inject: () => ({ sendPromptToSession })
+        key: meta.panelId,
+        locale: meta.localeNamespace,
+        inject: () => ({ sendPromptToSession, routePrefix: meta.routePrefix })
       },
       ConnectorPanel
     ));
     yield ctx.slots.inject("sidebar.panellist", () => ctx.slots.register(
       {
         name: "sidebar.panellist",
-        id: CONNECTOR_PANEL_ID,
-        order: 20,
-        locale: NS,
+        id: meta.panelId,
+        order: meta.sidebarOrder,
+        locale: meta.localeNamespace,
         label: () => t("navLabel")
       },
       ConnectorSidebarIcon
     ));
-  }, "ui-engiaxis-connector: panel & sidebar");
+  }, `${meta.pluginName}: panel & sidebar`);
   registerSoftwareMentions(ctx, {
-    localeNamespace: NS,
+    localeNamespace: meta.localeNamespace,
     t,
-    openConnector: () => ctx.layout.selectPanel(CONNECTOR_PANEL_ID)
+    openConnector: () => ctx.layout.selectPanel(meta.panelId),
+    sourceName: meta.mentionSource,
+    mentionsUrl: meta.mentionsUrl,
+    pluginLabel: meta.pluginName
   });
 }
 return module.exports; } });

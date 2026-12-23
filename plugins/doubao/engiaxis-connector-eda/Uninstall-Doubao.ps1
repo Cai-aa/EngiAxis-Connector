@@ -8,11 +8,11 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $PluginRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$TokenFile = Join-Path (Join-Path $env:USERPROFILE ".engiaxis-connector") "doubao-ui-token"
+$TokenFile = Join-Path (Join-Path $env:USERPROFILE ".engiaxis-connector") "doubao-ui-token-eda"
 if (Test-Path -LiteralPath $TokenFile) {
   try {
     $Tok = (Get-Content -LiteralPath $TokenFile -Raw).Trim()
-    Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:48766/api/shutdown" -Headers @{ "x-connector-token" = $Tok } -TimeoutSec 2 -ErrorAction SilentlyContinue | Out-Null
+    Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:48783/api/shutdown" -Headers @{ "x-connector-token" = $Tok } -TimeoutSec 2 -ErrorAction SilentlyContinue | Out-Null
   } catch {}
 }
 try {

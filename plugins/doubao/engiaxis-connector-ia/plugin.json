@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-ia",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "sku": "EA-CONN-IA",
   "edition": "ia",
   "host": "doubao",
@@ -13,7 +13,7 @@
   "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
   "license": "Proprietary",
   "hubMode": "single-entry-mcp-proxy",
-  "defaultUiPort": 48766,
+  "defaultUiPort": 48784,
   "launcherWindows": "./engiaxis-doubao.cmd",
   "launcherUnix": "./engiaxis-doubao.sh",
   "entryModule": "./doubao-mcp.mjs",

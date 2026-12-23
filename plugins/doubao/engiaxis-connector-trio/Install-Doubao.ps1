@@ -136,7 +136,7 @@ $UiOnline = $false
 for ($i = 0; $i -lt 15; $i++) {
   Start-Sleep -Milliseconds 250
   try {
-    $h = Invoke-RestMethod -Uri "http://127.0.0.1:48766/health" -TimeoutSec 1 -ErrorAction Stop
+    $h = Invoke-RestMethod -Uri "http://127.0.0.1:48785/health" -TimeoutSec 1 -ErrorAction Stop
     if ($h -and $h.ok) { $UiOnline = $true; break }
   } catch {}
 }
@@ -153,7 +153,7 @@ Write-Host ("  1-Line Command : " + $Parsed.launcherCmdPath) -ForegroundColor Cy
 Write-Host ("  Fallback Entry : node " + $Parsed.entryMjsPath + " (0 env vars)") -ForegroundColor DarkCyan
 Write-Host ("  MCP JSON file  : " + $Parsed.mcpOutPath) -ForegroundColor Cyan
 Write-Host ("  Fixed UI URL   : " + $Parsed.fixedUrl) -ForegroundColor Cyan
-$UiStatus = if ($UiOnline) { "ONLINE (http://127.0.0.1:48766)" } else { "starting..." }
+$UiStatus = if ($UiOnline) { "ONLINE (http://127.0.0.1:48785)" } else { "starting..." }
 if ($AutoStartRegistered) { $UiStatus = $UiStatus + " + Windows login auto-start enabled" }
 Write-Host ("  Always-On UI   : " + $UiStatus) -ForegroundColor Green
 Write-Host ("  MV3 SidePanel  : " + $Parsed.extDir) -ForegroundColor Cyan
