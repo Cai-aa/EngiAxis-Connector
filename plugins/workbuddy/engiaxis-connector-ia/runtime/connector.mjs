@@ -2235,7 +2235,7 @@ var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
 var SIEMENS_IA_GITHUB_OWNER = "S2mon123";
-var SIEMENS_IA_PINNED_REVISION = "5dbef2e4aa3ddd507f80e33869259e8e73525dbb";
+var SIEMENS_IA_PINNED_REVISION = "4075a146aa3af634b479393aa3f6cf31a45a9c96";
 var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${SIEMENS_IA_PINNED_REVISION}/MCP`;
 var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
@@ -3252,12 +3252,13 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${IA_SIEMENS_REPO}/Siemens-TIA-PLC`,
     prerequisitesEn: "Windows x64 with .NET Framework 4.8 and Python 3.12 (auto-provisioned). Supports TIA Portal V21 / STEP 7 via local Openness (no Siemens DLLs bundled; set SIEMENS_TIA_V21_ROOT or select Portal V21 path). Starts in read-only/offline-safe mode by default; check plc_bridge_health first.",
     prerequisitesZh: "\u9700 Windows x64\u3001\u672C\u673A .NET Framework 4.8 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u652F\u6301\u535A\u9014 TIA Portal V21 / STEP 7\uFF08\u52A8\u6001\u52A0\u8F7D\u672C\u673A V21 API\uFF0C\u4E0D\u5206\u53D1\u5B98\u65B9 DLL\uFF1B\u53EF\u81EA\u52A8\u63A2\u6D4B\u6216\u624B\u52A8\u6307\u5B9A Portal V21 \u76EE\u5F55\uFF09\u3002\u9ED8\u8BA4\u4E0D\u6388\u4E88\u65E2\u6709\u5DE5\u7A0B\u5199\u6743\u9650\uFF0C\u8BF7\u5148\u6267\u884C plc_bridge_health\u3002",
-    supportedVersionsEn: "TIA Portal V21 / STEP 7 (Windows x64, .NET 4.8 bridge)",
-    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF08Windows x64\uFF0C\u672C\u673A .NET 4.8 \u6865\u63A5\uFF09",
+    supportedVersionsEn: "TIA Portal V21 / STEP 7; new SCL path tested on 2100.0.121.1 / S7-1214C V4.2 only (Windows x64, .NET 4.8)",
+    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF1B\u65B0\u589E SCL \u8DEF\u5F84\u4EC5\u5B9E\u6D4B 2100.0.121.1 / S7-1214C V4.2\uFF08Windows x64\uFF0C.NET 4.8\uFF09",
     capabilities: [
-      "Siemens TIA PLC MCP v2.2.0 (30 tools, unified STDIO service)",
+      "Siemens TIA PLC MCP v2.3.0 (33 tools, unified STDIO service)",
       "Editable ladder logic design JSON validation & interlock checking",
-      "Offline TIA Portal V21 project build, compile & native readback",
+      "Offline V21 LAD build and SCL source-to-project build, vendor compile and independent-process saved-project readback",
+      "Structured compile paths/severity/ancestry, real failure flags, bounded SCL dependency source export",
       "SHA-256 verified prebuilt .NET 4.8 Openness bridge (zero Siemens DLLs)"
     ],
     iconFile: null,
@@ -3267,14 +3268,15 @@ var SOFTWARE_CATALOG = [
       githubRef: SIEMENS_IA_PINNED_REVISION,
       repoSubpath: "MCP/Siemens-TIA-PLC",
       bundledDir: "siemens-tia-plc",
-      minSourceVersion: "2.2.0",
+      minSourceVersion: "2.3.0",
       requiredSourceFiles: [
         "start_mcp.py",
         "requirements.txt",
         "bridge.json",
         "tools.json",
         "SKILL.md",
-        "prebuilt/SiemensPlcMcp.exe"
+        "prebuilt/SiemensPlcMcp.exe",
+        "src/v21/packages.lock.json"
       ],
       bridgeManifestFile: "bridge.json"
     },
@@ -18338,6 +18340,36 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.2",
+    date: "2026-12-24",
+    headlineZh: "\u897F\u95E8\u5B50\u535A\u9014 PLC \u5347\u7EA7\u81F3 MCP v2.3.0\uFF0833 \u5DE5\u5177 \xB7 \u65B0\u589E SCL \u79BB\u7EBF\u6784\u5EFA\u3001\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\u4E0E\u6E90\u4F9D\u8D56\u5BFC\u51FA\uFF09",
+    headlineEn: "Siemens TIA PLC Upgraded to MCP v2.3.0 (33 Tools \xB7 Offline SCL Build, Structured Compile Diagnostics & Dependency Source Export)",
+    summaryZh: "\u81F4\u8C22\u793E\u533A\u8D21\u732E\u8005 @S2mon123\uFF01\u672C\u6B21\u5C06\u5DE5\u4E1A\u81EA\u52A8\u5316\uFF08IA\uFF09\u4E0E\u5168\u80FD\u7248\uFF08Suite\uFF09\u4E2D\u7684\u897F\u95E8\u5B50\u535A\u9014 PLC \u9002\u914D\u5668\u5347\u7EA7\u81F3\u9501\u5B9A\u7248\u672C MCP v2.3.0\uFF0833 \u4E2A\u5DE5\u5177\uFF09\uFF0C\u65B0\u589E\u79BB\u7EBF SCL \u6E90\u7801\u5EFA\u5DE5\u7A0B\u4E0E\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB\u3001\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\u62A5\u544A\u53CA SCL \u6E90\u7801\u4F9D\u8D56\u5BFC\u51FA\u80FD\u529B\uFF0C\u540C\u65F6\u4FDD\u6301 HMI \u4E0E\u4E0A\u4F4D\u673A 2.2.0 \u7A33\u5B9A\u4E0D\u53D8\u3002",
+    summaryEn: "Special thanks to @S2mon123! Upgrades the Siemens TIA PLC adapter in IA and Suite editions to pinned MCP v2.3.0 (33 tools), adding offline SCL source-to-project build with independent-process readback, structured compile diagnostics, and bounded SCL dependency source export while keeping HMI and Upper Computer unchanged at v2.2.0.",
+    highlights: [
+      {
+        tagZh: "PLC 2.3.0 \xB7 SCL",
+        tagEn: "PLC 2.3.0 \xB7 SCL",
+        tone: "accent",
+        editions: ["ia", "suite"],
+        titleZh: "\u65B0\u589E\u79BB\u7EBF SCL \u5EFA\u5DE5\u7A0B\u4E0E\u72EC\u7ACB\u8FDB\u7A0B\u91CD\u5F00\u6821\u9A8C\uFF08plc_build_scl_offline\uFF09",
+        titleEn: "Offline SCL Build & Independent-Process Readback (plc_build_scl_offline)",
+        detailZh: "\u652F\u6301\u5728 create \u6A21\u5F0F\u4E0B\u4ECE UTF-8 .scl \u6E90\u6587\u4EF6\u65B0\u5EFA\u672C\u5730\u79BB\u7EBF TIA Portal V21 \u5DE5\u7A0B\uFF0C\u4F9D\u6B21\u6267\u884C\u539F\u5382\u8F6F\u4EF6\u7F16\u8BD1\u3001\u4FDD\u5B58\u5173\u95ED\u3001\u72EC\u7ACB\u539F\u751F\u8FDB\u7A0B\u91CD\u5F00\u5E76\u6BD4\u5BF9\u5BFC\u51FA\u6E90\u6587\u672C\u4E00\u81F4\u6027\uFF08\u5B9E\u6D4B\u8986\u76D6 TIA V21 2100.0.121.1 / S7-1214C V4.2\uFF09\uFF1B\u5185\u7F6E\u5E76\u53D1\u4E92\u65A5\u9501\u62D2\u7EDD\u540C\u65F6\u8FD0\u884C\u7684 SCL \u4EFB\u52A1\u3002",
+        detailEn: "Creates fresh offline TIA Portal V21 projects from UTF-8 .scl files in create mode, running native software compile, save/close, and independent-process reopen source comparison (verified on TIA V21 2100.0.121.1 / S7-1214C V4.2), with concurrency locking to reject overlapping SCL jobs."
+      },
+      {
+        tagZh: "\u8BCA\u65AD / \u4F9D\u8D56\u5BFC\u51FA",
+        tagEn: "Diagnostics & Export",
+        tone: "ok",
+        editions: ["ia", "suite"],
+        titleZh: "\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\uFF08plc_compile_report\uFF09\u4E0E SCL \u4F9D\u8D56\u5BFC\u51FA\uFF08plc_export_source_bundle\uFF09",
+        titleEn: "Structured Compile Diagnostics (plc_compile_report) & SCL Source Bundle Export",
+        detailZh: "\u65B0\u589E plc_compile_report \u4E0E plc_export_source_bundle\uFF0C\u4FDD\u7559\u5B8C\u6574\u8BCA\u65AD\u8DEF\u5F84\u3001\u4E25\u91CD\u7EA7\u522B\u4E0E\u5C42\u7EA7\u5F52\u5C5E\u5E76\u5728\u771F\u5B9E\u7F16\u8BD1\u9519\u8BEF\u65F6\u8FD4\u56DE COMPILE_FAILED \u5931\u8D25\u6807\u8BC6\uFF1B\u540C\u6B65\u66F4\u65B0 ia-connector \u9886\u57DF\u6280\u80FD\u3001\u7248\u672C\u9501\u5B9A\u6E05\u5355\u4E0E\u4E94\u7AEF\u6821\u9A8C\u811A\u672C\u3002",
+        detailEn: "Adds plc_compile_report and plc_export_source_bundle preserving diagnostic paths, severity, and ancestry while surfacing real COMPILE_FAILED errors; updates ia-connector skill rules, pinned lockfiles, and cross-host verification checks."
+      }
+    ]
+  },
+  {
     version: "1.11.1",
     date: "2026-12-24",
     headlineZh: "Creo Pro/TOOLKIT \u7F16\u8BD1\u73AF\u5883\u81EA\u52A8\u63A2\u6D4B\u4E0E\u4E00\u952E AI \u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u5E76\u7F16\u8BD1",
@@ -20037,7 +20069,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.11.1";
+var CONNECTOR_VERSION = "1.11.2";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -28700,6 +28732,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               titleEn: 'Inspect Active PLC Blocks & Tags',
               descEn: 'Read blocks, tag tables, and output writers without saving',
               promptEn: 'Call plc_bridge_health and plc_health, then inspect PLC blocks and tag tables of the open test project and explain each output writer (read-only).',
+            },
+            {
+              titleZh: '\u{1F9E9} \u79BB\u7EBF SCL \u5EFA\u5DE5\u7A0B\u4E0E\u7F16\u8BD1\u56DE\u8BFB\u6821\u9A8C\uFF08v2.3.0\uFF09',
+              descZh: '\u5728\u5168\u65B0\u672C\u5730\u76EE\u5F55\u4ECE UTF-8 .scl \u6587\u4EF6\u6784\u5EFA\u79BB\u7EBF V21 \u5DE5\u7A0B\u5E76\u6267\u884C\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 plc_bridge_health \u786E\u8BA4\u897F\u95E8\u5B50\u535A\u9014 PLC 2.3.0 \u6865\u63A5\u72B6\u6001\uFF0C\u518D\u4F7F\u7528 plc_build_scl_offline\uFF08create \u6A21\u5F0F\uFF09\u57FA\u4E8E\u5DE5\u4F5C\u76EE\u5F55\u4E2D\u7684 UTF-8 .scl \u6E90\u6587\u4EF6\u5728\u5168\u65B0\u672C\u5730\u7EDD\u5BF9\u76EE\u5F55\u65B0\u5EFA\u79BB\u7EBF V21 \u5DE5\u7A0B\uFF0C\u6267\u884C\u539F\u5382\u7F16\u8BD1\u3001\u4FDD\u5B58\u5173\u95ED\u5E76\u5B8C\u6210\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB\u6BD4\u5BF9\uFF08\u82E5\u51FA\u73B0 COMPILE_FAILED \u8BF7\u5B8C\u6574\u4FDD\u7559\u539F\u5382\u8BCA\u65AD\u4FE1\u606F\uFF09\u3002',
+              titleEn: 'Offline SCL Build & Compile Readback (v2.3.0)',
+              descEn: 'Build a fresh offline V21 project from a UTF-8 .scl file and verify readback',
+              promptEn: 'Call plc_bridge_health first to confirm Siemens TIA PLC 2.3.0 readiness, then run plc_build_scl_offline (create mode) with a UTF-8 .scl file into a new local absolute directory, compile, save/close, and verify independent-process readback (report any COMPILE_FAILED diagnostics verbatim).',
             },
             {
               titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 PLC \u903B\u8F91\u9700\u6C42',
