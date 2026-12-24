@@ -1909,13 +1909,15 @@ function resolveAutoCadBundleDir(ctx) {
 function renderAutoCadPackageContentsXml(target) {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
-    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
+    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="EngiAxis AutoCAD MCP Pro v1.0.0 Bridge" AppVersion="1.0.0" ProductType="Application">',
     '  <CompanyDetails Name="EngiAxis" />',
     `  <Components Description="AutoCAD ${target.year} (${target.tfm}) Bridge">`,
     `    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="${target.seriesMin}" SeriesMax="${target.seriesMax}" />`,
-    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
+    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="1.0.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="EngiAxis AutoCAD MCP Pro v1.0.0 Bridge" LoadOnAutoCADStartup="True">',
     '      <Commands GroupName="CADAGENTHUB">',
     '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
+    '        <Command Local="ENGIAXISAUTOCADSTATUS" Global="ENGIAXISAUTOCADSTATUS" />',
+    '        <Command Local="CADAGENTBATCH" Global="CADAGENTBATCH" />',
     "      </Commands>",
     "    </ComponentEntry>",
     "  </Components>",
@@ -1951,8 +1953,13 @@ function autoCadDllNeedsRebuild(sourceDir, dllPath) {
     return true;
   try {
     const dllMtime = statSync(dllPath).mtimeMs;
-    for (const rel of ["plugin/Bridge.cs", "plugin/Drawing.cs", "plugin/WireJson.cs", "plugin/AutoCAD.Compatibility.props", "plugin/AutoCAD.Agent.csproj"]) {
-      const p = join2(sourceDir, ...rel.split("/"));
+    const pluginDir = join2(sourceDir, "plugin");
+    if (!existsSync2(pluginDir))
+      return true;
+    for (const entry of readdirSync(pluginDir)) {
+      if (!/\.(?:cs|props|csproj)$/iu.test(entry))
+        continue;
+      const p = join2(pluginDir, entry);
       if (existsSync2(p) && statSync(p).mtimeMs > dllMtime)
         return true;
     }
@@ -2523,22 +2530,22 @@ var SOFTWARE_CATALOG = [
     id: "autocad",
     title: "AutoCAD",
     titleZh: "AutoCAD",
-    subtitleEn: "2D drafting and DWG annotation",
-    subtitleZh: "\u4E8C\u7EF4\u5DE5\u7A0B\u5236\u56FE\u4E0E\u6807\u6CE8",
+    subtitleEn: "2D mechanical & architectural drafting, audit & PDF plotting",
+    subtitleZh: "\u4E8C\u7EF4\u5236\u56FE\u3001\u5BA1\u56FE\u7B97\u91CF\u4E0E\u51FA\u56FE",
     category: "cad",
     integration: "source",
     runtime: "node",
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/AutoCAD`,
-    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically deploys the matching-version prebuilt AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins (zero .NET SDK required).",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u514D .NET SDK \u81EA\u52A8\u90E8\u7F72\u9884\u7F16\u8BD1\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
+    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically deploys the matching-version prebuilt AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins (zero .NET SDK required), supporting both live drafting and headless accoreconsole.exe batch jobs.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u514D .NET SDK \u81EA\u52A8\u90E8\u7F72\u9884\u7F16\u8BD1\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u540C\u65F6\u652F\u6301\u5B9E\u65F6\u5236\u56FE\u4E0E\u65E0\u5934 accoreconsole.exe \u6279\u5904\u7406\uFF09\u3002",
     supportedVersionsEn: "2019 \u2013 2027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10)",
     supportedVersionsZh: "2019 \u2013 2027\uFF08\u652F\u6301 .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09",
     capabilities: [
-      "AutoCAD MCP v0.1.2 (2019\u20132027 prebuilt multi-version .NET named-pipe bridge)",
-      "Multi-instance PID discovery & active drawing status",
-      "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
-      "Entity geometry readback by handle/layer & safe DWG copy export"
+      "AutoCAD MCP Pro v1.0.0 (38 tools: 2019\u20132027 prebuilt multi-version .NET bridge + headless accoreconsole batch)",
+      "2D geometry & annotations (lines, arcs, ellipses, bulged polylines, splines, hatch, centerlines, walls/openings, bolt circles/keyways, 7-type dimensions, MLeaders & native tables)",
+      "CRUD & drafting engine (rich query/filter, SVG preview, modify, move/copy/rotate/scale/mirror, rect/polar array, offset/fillet/chamfer/join/explode & guarded erase)",
+      "GB/T 14689 A0\u2013A4 title blocks, layers/styles/blocks/attributes, PaperSpace viewports, native PDF plotting, 8-rule drawing audit & quantity takeoff (CSV/JSON/MD)"
     ],
     iconFile: null,
     source: {
@@ -2546,21 +2553,27 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/AutoCAD",
       bundledDir: "autocad",
-      minSourceVersion: "0.1.2",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
+        "src/server.mjs",
+        "src/tools/drafting.mjs",
+        "src/tools/layouts.mjs",
+        "src/tools/audit.mjs",
         "plugin/AutoCAD.Compatibility.props",
         "plugin/WireJson.cs",
         "build-matrix.ps1",
         "plugin/prebuilt/2024-net48/AutoCAD.Agent.dll",
-        "plugin/prebuilt/2026-net8.0-windows/AutoCAD.Agent.dll"
+        "plugin/prebuilt/2026-net8.0-windows/AutoCAD.Agent.dll",
+        "plugin/prebuilt/2027-net10.0-windows/AutoCAD.Agent.dll"
       ]
     },
     launch: {
       kind: "node-script",
       entryScript: "src/server.mjs"
     },
-    buildEnv: ({ homeDir }) => ({
-      AUTOCAD_MCP_OUTPUT_DIR: join3(homeDir, "workspaces", "autocad")
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
+      AUTOCAD_MCP_OUTPUT_DIR: join3(homeDir, "workspaces", "autocad"),
+      ...executableEnv("AUTOCAD_EXE", discoveredExecutable)
     })
   },
   {
@@ -4512,6 +4525,92 @@ var CASE_CATALOG = [
     "previewPromptEn": 'Run the "5-Inch FPV Drone 6-Layer Flight Controller PCB" workflow via KiCad MCP with full geometry, mesh/solve, and verification evidence...',
     "fullPromptZh": "\u8BF7\u5728\u65B0\u7684 UAV_Tutorial \u76EE\u5F55\u4E2D\u8BBE\u8BA1\u4E00\u5757 5 \u5BF8\u56DB\u65CB\u7FFC FPV \u98DE\u63A7\u7814\u7A76\u539F\u578B\u3002\n\u91C7\u7528 STM32F405RGT6\u3001ICM-42688-P\u3001SPI Flash \u548C BMP280\uFF1B\n\u652F\u6301 4\u20136S \u7535\u6C60\u8F93\u5165\u3001\u5916\u63A5\u56DB\u5408\u4E00 ESC\u3001ELRS/CRSF\u3001GPS\u3001\nUSB-C\u3001SWD\u3001\u8702\u9E23\u5668\u3001LED\uFF0C\u4EE5\u53CA\u6A21\u62DF OSD \u548C\u6570\u5B57\u56FE\u4F20\u4FE1\u53F7\u63A5\u53E3\u3002\n\n\u677F\u6846 40 \xD7 40 mm\uFF0C\u5B54\u8DDD 30.5 \xD7 30.5 mm\uFF0C\u5B54\u5F84 3.2 mm\u3002\n\u91C7\u7528\u516D\u5C42\u677F\u4E0E\u53CC\u9762\u8D34\u88C5\u3002\u6570\u5B57\u56FE\u4F20\u4F7F\u7528\u5916\u90E8 BEC\u3002\n\n\u5148\u68C0\u67E5\u5F53\u524D MCP \u7684\u5B9E\u9645\u80FD\u529B\uFF0C\u5EFA\u7ACB\u529F\u80FD\u6846\u56FE\u3001\u5668\u4EF6\u8868\u3001\u4F9B\u7535\u6811\u3001\nMCU \u5F15\u811A\u548C\u5B9A\u65F6\u5668\u8D44\u6E90\u8868\uFF0C\u518D\u9010\u6B65\u5EFA\u7ACB\u539F\u7406\u56FE\u4E0E PCB\u3002\n\u67E5\u8BE2\u539F\u5382\u8D44\u6599\u6838\u5BF9\u5173\u952E\u9488\u53F7\u548C\u5916\u56F4\u7535\u8DEF\uFF0C\u5E76\u4FDD\u7559\u8D44\u6599\u6765\u6E90\u3002\n\u6BCF\u4E2A\u9636\u6BB5\u4FDD\u5B58\u53EF\u6253\u5F00\u7684\u5DE5\u7A0B\u548C\u68C0\u67E5\u7ED3\u679C\u3002",
     "fullPromptEn": "\u8BF7\u5728\u65B0\u7684 UAV_Tutorial \u76EE\u5F55\u4E2D\u8BBE\u8BA1\u4E00\u5757 5 \u5BF8\u56DB\u65CB\u7FFC FPV \u98DE\u63A7\u7814\u7A76\u539F\u578B\u3002\n\u91C7\u7528 STM32F405RGT6\u3001ICM-42688-P\u3001SPI Flash \u548C BMP280\uFF1B\n\u652F\u6301 4\u20136S \u7535\u6C60\u8F93\u5165\u3001\u5916\u63A5\u56DB\u5408\u4E00 ESC\u3001ELRS/CRSF\u3001GPS\u3001\nUSB-C\u3001SWD\u3001\u8702\u9E23\u5668\u3001LED\uFF0C\u4EE5\u53CA\u6A21\u62DF OSD \u548C\u6570\u5B57\u56FE\u4F20\u4FE1\u53F7\u63A5\u53E3\u3002\n\n\u677F\u6846 40 \xD7 40 mm\uFF0C\u5B54\u8DDD 30.5 \xD7 30.5 mm\uFF0C\u5B54\u5F84 3.2 mm\u3002\n\u91C7\u7528\u516D\u5C42\u677F\u4E0E\u53CC\u9762\u8D34\u88C5\u3002\u6570\u5B57\u56FE\u4F20\u4F7F\u7528\u5916\u90E8 BEC\u3002\n\n\u5148\u68C0\u67E5\u5F53\u524D MCP \u7684\u5B9E\u9645\u80FD\u529B\uFF0C\u5EFA\u7ACB\u529F\u80FD\u6846\u56FE\u3001\u5668\u4EF6\u8868\u3001\u4F9B\u7535\u6811\u3001\nMCU \u5F15\u811A\u548C\u5B9A\u65F6\u5668\u8D44\u6E90\u8868\uFF0C\u518D\u9010\u6B65\u5EFA\u7ACB\u539F\u7406\u56FE\u4E0E PCB\u3002\n\u67E5\u8BE2\u539F\u5382\u8D44\u6599\u6838\u5BF9\u5173\u952E\u9488\u53F7\u548C\u5916\u56F4\u7535\u8DEF\uFF0C\u5E76\u4FDD\u7559\u8D44\u6599\u6765\u6E90\u3002\n\u6BCF\u4E2A\u9636\u6BB5\u4FDD\u5B58\u53EF\u6253\u5F00\u7684\u5DE5\u7A0B\u548C\u68C0\u67E5\u7ED3\u679C\u3002"
+  },
+  {
+    "id": "autocad-gb-mechanical-flange-drawing",
+    "category": "cad",
+    "adapterIds": [
+      "autocad"
+    ],
+    "softwares": [
+      "AutoCAD"
+    ],
+    "titleZh": "GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\u4E0E\u5168\u5957\u6807\u6CE8\u51FA\u56FE",
+    "titleEn": "GB/T A3 Flanged Bearing Housing 2D Drawing & PDF Plot",
+    "subtitleZh": "\u56FD\u6807\u56FE\u5C42\u3001\u5256\u9762\u586B\u5145\u3001\u87BA\u6813\u5B54/\u952E\u69FD\u3001\u5F15\u7EBF\u7403\u6807\u3001\u660E\u7EC6\u8868\u3001A3 \u56FE\u6846\u3001\u5BA1\u56FE\u4F53\u68C0\u4E0E PDF \u51FA\u56FE",
+    "subtitleEn": "GB layers, ANSI31 hatch, bolt circle/keyway, dimensions/balloons, BOM table, A3 title block, audit & PDF",
+    "difficultyZh": "\u4E8C\u7EF4\u7EFC\u5408\u51FA\u56FE",
+    "difficultyEn": "2D Engineering Drawing",
+    "stepsZh": "8 \u6B65 \xB7 \u7EA6 3 \u5206\u949F",
+    "stepsEn": "8 steps \xB7 ~3 min",
+    "deliverablesZh": [
+      "\u539F\u751F .dwg / .dxf",
+      "A3 \u77E2\u91CF .pdf",
+      "\u5BA1\u56FE\u62A5\u544A + \u660E\u7EC6\u8868"
+    ],
+    "deliverablesEn": [
+      "Native .dwg / .dxf",
+      "A3 vector .pdf",
+      "Audit report & BOM table"
+    ],
+    "metricsZh": [
+      "GB/T 14689 A3 \u56FE\u6846",
+      "8 \u9879\u5BA1\u56FE\u4F53\u68C0",
+      "\u65E0\u5934 PDF \u5BFC\u51FA"
+    ],
+    "metricsEn": [
+      "GB/T 14689 A3 frame",
+      "8-rule QA audit",
+      "Native PDF plot"
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 AutoCAD \u673A\u68B0\u5236\u56FE",
+    "previewPromptZh": "\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF0838 \u5DE5\u5177\uFF09\u7ED8\u5236\u4E00\u5F20\u5E26\u56FD\u6807 A3 \u56FE\u6846\u3001\u5256\u9762\u586B\u5145\u30016 \u5B54 PCD \u4E0E\u952E\u69FD\u3001\u5B8C\u6574\u5C3A\u5BF8\u6807\u6CE8\u3001\u5F15\u7EBF\u7403\u6807\u548C\u660E\u7EC6\u8868\u7684\u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\uFF0C\u5E76\u5B8C\u6210 8 \u9879\u5BA1\u56FE\u4E0E PDF \u51FA\u56FE\u3002",
+    "previewPromptEn": "Use AutoCAD MCP Pro to produce a GB/T A3 flanged bearing housing 2D drawing with hatch, bolt circle, keyway, dimensions, balloons, BOM table, QA audit, and PDF plot.",
+    "fullPromptZh": '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08autocad_* \u5DE5\u5177\uFF09\u5728\u5F53\u524D AutoCAD \u4E2D\u5B8C\u6574\u751F\u6210\u4E00\u5F20 GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\uFF0C\u5E76\u8F93\u51FA\u53EF\u4EA4\u4ED8\u6587\u4EF6\u5230 <OUTPUT_DIR>\u3002\n\n\u6267\u884C\u6B65\u9AA4\uFF1A\n1. \u5148\u8C03\u7528 autocad_ensure_ready(auto_launch=true) \u4E0E autocad_status \u786E\u8BA4 bridge_version >= 1.0.0\uFF0C\u5E76\u8BBE\u7F6E\u5355\u4F4D\u4E3A mm\u3002\n2. \u8C03\u7528 autocad_manage_layers(action="apply_preset", preset="gb_mechanical") \u5EFA\u7ACB\u56FD\u6807\u673A\u68B0\u56FE\u5C42\uFF1B\u8C03\u7528 autocad_manage_styles \u521B\u5EFA\u4E2D\u6587\u5B57\u4F53\u6837\u5F0F GB_CN\uFF08SimSun\uFF09\u4E0E\u6807\u6CE8\u6837\u5F0F GB_DIM\uFF08dimtxt=3.5, dimasz=2.5, dimdec=2\uFF09\u3002\n3. \u5728\u4E3B\u89C6\u56FE\u7ED8\u5236\u5916\u5F84 \xD8140mm\u3001\u4E2D\u5FC3\u952E\u69FD\u5B54 \xD840mm\uFF08key_width=12, key_depth=3.3\uFF09\u3001PCD 105mm \u5747\u5E03 6\xD7\xD811mm \u87BA\u6813\u5B54\u4E0E\u4E2D\u5FC3\u7EBF\uFF1B\u5728\u53F3\u4FA7\u7ED8\u5236 A-A \u5256\u9762\u89C6\u56FE\u5E76\u7528 autocad_draw_hatch(pattern="ANSI31") \u586B\u5145\u91D1\u5C5E\u5256\u9762\u533A\uFF1B\u7ED8\u5236 A-A \u5256\u5207\u7B26\u53F7\u3002\n4. \u4F7F\u7528 autocad_draw_dimensions \u6DFB\u52A0\u7EBF\u6027/\u76F4\u5F84/\u534A\u5F84\u5C3A\u5BF8\uFF0C\u4F7F\u7528 autocad_draw_leaders \u6DFB\u52A0 MLeader \u6280\u672F\u5F15\u7EBF\u4E0E\u7403\u6807\uFF0C\u4F7F\u7528 autocad_draw_table \u7ED8\u5236\u660E\u7EC6\u8868 BOM\u3002\n5. \u8C03\u7528 autocad_create_title_block(paper_size="A3", orientation="landscape", standard="GB") \u63D2\u5165\u5E26\u53EF\u7F16\u8F91\u5C5E\u6027\u7684 A3 \u56FD\u6807\u56FE\u6846\u5E76\u586B\u5199\u56FE\u540D\u3001\u56FE\u53F7\u3001\u6750\u6599\uFF08QT450-10\uFF09\u4E0E\u6BD4\u4F8B\u3002\n6. \u8C03\u7528 autocad_manage_layouts \u4E0E autocad_manage_viewports \u521B\u5EFA 1:1 / \u81EA\u9002\u5E94\u5E03\u5C40\u89C6\u53E3\u3002\n7. \u8C03\u7528 autocad_audit_drawing \u6267\u884C 8 \u9879\u4F53\u68C0\uFF1B\u82E5\u5B58\u5728\u96F6\u957F/\u91CD\u590D\u56FE\u5143\u5219\u5148\u9884\u89C8 cleanup_drawing(dry_run=true) \u518D\u6E05\u7406\u3002\n8. \u8C03\u7528 autocad_view_capture \u5BFC\u51FA preview.svg\u3001autocad_plot_pdf \u5BFC\u51FA flange_housing_A3.pdf\uFF0C\u5E76\u901A\u8FC7 autocad_save_copy \u53E6\u5B58 flange_housing.dwg \u4E0E flange_housing.dxf\u3002',
+    "fullPromptEn": "Use AutoCAD MCP Pro (autocad_* tools) to generate a complete GB/T A3 flanged bearing housing 2D engineering drawing into <OUTPUT_DIR>.\n\n1. Call autocad_ensure_ready(auto_launch=true) and autocad_status (verify bridge_version >= 1.0.0), set units to mm.\n2. Apply gb_mechanical layer preset; create SimSun text style GB_CN and dim style GB_DIM.\n3. Draw front view (OD 140mm, keyway bore D40mm, 6x D11 bolt circle on PCD 105mm, centerlines), section A-A side view with ANSI31 hatch, and section cut line.\n4. Add linear/diameter/radial dimensions, MLeader callouts & balloons, and a BOM Table.\n5. Insert GB/T A3 landscape title block with DRAWING_TITLE, DRAWING_NO, MATERIAL, and SCALE attributes.\n6. Create A3_SHEET layout and locked viewport.\n7. Run autocad_audit_drawing (preview/confirm cleanup if needed).\n8. Export SVG preview, native PDF, DWG, and DXF copies into <OUTPUT_DIR>."
+  },
+  {
+    "id": "autocad-arch-floorplan-takeoff",
+    "category": "cad",
+    "adapterIds": [
+      "autocad"
+    ],
+    "softwares": [
+      "AutoCAD"
+    ],
+    "titleZh": "\u5EFA\u7B51\u5E73\u9762\u6237\u578B\u56FE\u3001\u95E8\u7A97\u56FE\u5757\u4E0E\u9762\u79EF/\u7B97\u91CF\u62A5\u8868\u51FA\u56FE",
+    "titleEn": "Architectural Floor Plan, Door/Window Blocks & Area Takeoff",
+    "subtitleZh": "\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u3001\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u3001\u623F\u95F4\u9762\u79EF\u95ED\u5408\u7EBF\u4E0E\u81EA\u52A8\u7B97\u91CF CSV/\u8868\u683C\u30011:50 PDF \u51FA\u56FE",
+    "subtitleEn": "Double-line walls with door/window cutouts, attributed blocks, room area & BOM takeoff, and PDF plot",
+    "difficultyZh": "\u5EFA\u7B51\u5E73\u9762\u4E0E\u7B97\u91CF",
+    "difficultyEn": "Arch Plan & Takeoff",
+    "stepsZh": "7 \u6B65 \xB7 \u7EA6 3 \u5206\u949F",
+    "stepsEn": "7 steps \xB7 ~3 min",
+    "deliverablesZh": [
+      "\u5EFA\u7B51\u5E73\u9762 .dwg / .dxf",
+      "\u9762\u79EF\u4E0E\u95E8\u7A97\u7B97\u91CF .csv / .md",
+      "A3 \u5E03\u5C40 PDF"
+    ],
+    "deliverablesEn": [
+      "Floor plan .dwg / .dxf",
+      "Area & BOM .csv / .md",
+      "A3 layout PDF"
+    ],
+    "metricsZh": [
+      "\u53CC\u7EBF\u5899\u81EA\u52A8\u5F00\u6D1E\u586B\u5145",
+      "\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u7EDF\u8BA1",
+      "\u591A\u8FB9\u5F62\u9762\u79EF\u81EA\u52A8\u8BC6\u522B"
+    ],
+    "metricsEn": [
+      "Hatched split walls",
+      "Attributed door/window BOM",
+      "Auto room area labels"
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 AutoCAD \u5EFA\u7B51\u5236\u56FE",
+    "previewPromptZh": "\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u7ED8\u5236\u4E00\u5957 9m \xD7 6m \u4E24\u5BA4\u5DE5\u4F5C\u5BA4\u5E73\u9762\u56FE\uFF08\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E + \u95E8\u7A97\u5C5E\u6027\u56FE\u5757 + \u623F\u95F4\u9762\u79EF\u6807\u6CE8\uFF09\uFF0C\u81EA\u52A8\u7EDF\u8BA1\u623F\u95F4\u9762\u79EF\u4E0E\u95E8\u7A97\u8868\u5BFC\u51FA CSV\uFF0C\u5E76\u6309 1:50 A3 \u5E03\u5C40\u5BFC\u51FA PDF\u3002",
+    "previewPromptEn": "Use AutoCAD MCP Pro to draft a 9m x 6m studio floor plan with hatched walls, door/window attributed blocks, room area schedules, CSV takeoff, and 1:50 A3 PDF export.",
+    "fullPromptZh": '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08autocad_* \u5DE5\u5177\uFF09\u7ED8\u5236\u4E00\u5957 9000 \xD7 6000 mm \u529E\u516C\u5DE5\u4F5C\u5BA4\u4E8C\u7EF4\u5E73\u9762\u56FE\uFF0C\u5E76\u8F93\u51FA\u6240\u6709\u4EA4\u4ED8\u6587\u4EF6\u5230 <OUTPUT_DIR>\u3002\n\n\u6267\u884C\u6B65\u9AA4\uFF1A\n1. \u8C03\u7528 autocad_ensure_ready(auto_launch=true) \u68C0\u67E5\u8FDE\u63A5\u5E76\u8BBE\u5355\u4F4D\u4E3A mm\u3002\n2. \u8C03\u7528 autocad_manage_layers(action="apply_preset", preset="gb_architectural") \u5EFA\u7ACB\u5EFA\u7B51\u56FE\u5C42\uFF08A-WALL / A-DOOR / A-WIND / A-AREA / A-TEXT / A-DIM\uFF09\uFF0C\u5E76\u521B\u5EFA\u4E2D\u6587\u5B57\u4F53\u6837\u5F0F\u3002\n3. \u8C03\u7528 autocad_draw_walls_and_openings \u7ED8\u5236 200mm \u539A\u5916\u5899\u4E0E 120mm \u5185\u9694\u5899\uFF0C\u81EA\u52A8\u5207\u5206\u5165\u6237\u95E8\uFF08900mm\uFF09\u3001\u5BA4\u5185\u95E8\uFF08800mm\uFF09\u4E0E\u5357\u5411\u7A97\uFF081800mm\uFF09\u5E76\u586B\u5145\u5899\u4F53\u3002\n4. \u4F7F\u7528 autocad_create_block \u5EFA\u7ACB\u5E26 DOOR_CODE / SIZE \u5C5E\u6027\u7684\u95E8\u7A97\u7B26\u53F7\u5757\u5E76\u7528 autocad_insert_block \u6279\u91CF\u63D2\u5165\uFF1B\u5728 A-AREA \u56FE\u5C42\u7ED8\u5236\u5BA2\u5385/\u4F1A\u8BAE\u5BA4/\u50A8\u85CF\u95F4\u95ED\u5408\u591A\u6BB5\u7EBF\uFF0C\u5E76\u5728\u5185\u90E8\u6807\u6CE8\u623F\u95F4\u540D\u79F0 MText\u3002\n5. \u6DFB\u52A0\u603B\u5C3A\u5BF8\u4E0E\u5206\u6BB5\u8F74\u7EBF\u5C3A\u5BF8\uFF08autocad_draw_dimensions\uFF09\u3002\n6. \u8C03\u7528 autocad_quantity_takeoff(export_path="<OUTPUT_DIR>/takeoff.csv", export_format="csv", insert_table_at=[9800, 5600]) \u751F\u6210\u623F\u95F4\u9762\u79EF\u4E0E\u95E8\u7A97\u7EDF\u8BA1\u62A5\u8868\u53CA\u56FE\u7EB8\u539F\u751F\u8868\u683C\u3002\n7. \u521B\u5EFA A3 \u6A2A\u5411\u5E03\u5C40\u4E0E 1:50 \u9501\u5B9A\u89C6\u53E3\uFF0C\u63D2\u5165 GB \u56FE\u6846\uFF0C\u6267\u884C autocad_audit_drawing\uFF0C\u5E76\u5BFC\u51FA floorplan.pdf\u3001floorplan.svg\u3001floorplan.dwg \u4E0E floorplan.dxf\u3002',
+    "fullPromptEn": "Use AutoCAD MCP Pro to draft a 9000 x 6000 mm studio floor plan and output deliverables to <OUTPUT_DIR>.\n\n1. Call autocad_ensure_ready(auto_launch=true) and set units to mm.\n2. Apply gb_architectural layers and create a Chinese TrueType text style.\n3. Use autocad_draw_walls_and_openings for 200mm exterior and 120mm interior walls with door and window openings plus wall hatch.\n4. Create and insert attributed door/window blocks; draw closed A-AREA room polylines with interior room labels.\n5. Add overall and interior dimensions.\n6. Run autocad_quantity_takeoff exporting takeoff.csv and inserting a native Table.\n7. Create an A3 landscape layout with a locked 1:50 viewport, GB title block, audit, and export PDF, SVG, DWG, and DXF."
   }
 ];
 var CASE_INDEX = new Map(CASE_CATALOG.map((c) => [c.id, c]));
@@ -17514,6 +17613,46 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.10.0",
+    date: "2026-12-24",
+    headlineZh: "AutoCAD MCP Pro v1.0.0 \u5168\u9762\u5347\u7EA7\uFF0838 \u4E2A\u4E8C\u7EF4\u5236\u56FE/\u5BA1\u56FE\u7B97\u91CF/\u51FA\u56FE\u5DE5\u5177\uFF09\xB7 \u65B0\u589E\u673A\u68B0\u4E0E\u5EFA\u7B51 2D \u7CBE\u9009\u6848\u4F8B",
+    headlineEn: "AutoCAD MCP Pro v1.0.0 (38 2D Drafting, Audit, Takeoff & Plotting Tools) \xB7 New Mechanical & Architectural 2D Cases",
+    summaryZh: "\u5C06 AutoCAD \u8FDE\u63A5\u80FD\u529B\u4ECE 5 \u4E2A\u57FA\u7840\u56FE\u5143\u5DE5\u5177\u5168\u9762\u5347\u7EA7\u81F3 38 \u4E2A\u4E13\u4E1A\u4E8C\u7EF4\u5236\u56FE\u3001\u7F16\u8F91\u3001\u56FE\u5757\u5C5E\u6027\u3001GB/T 14689 \u56FE\u6846\u5E03\u5C40\u3001\u539F\u751F PDF \u51FA\u56FE\u30018 \u9879\u5BA1\u56FE\u7B97\u91CF\u4E0E\u65E0\u5934\u6279\u5904\u7406\u5DE5\u5177\uFF1B\u5185\u7F6E AutoCAD 2019\u20132027 \u5168\u7CFB\u5217 11 \u5957\u514D SDK \u9884\u7F16\u8BD1 .NET \u6865\u63A5\u7EC4\u4EF6\uFF0C\u5E76\u65B0\u589E\u673A\u68B0\u4E0E\u5EFA\u7B51 2D \u7CBE\u9009\u6848\u4F8B\u3002",
+    summaryEn: "Upgrades AutoCAD support from 5 basic tools to 38 professional 2D drafting, editing, block/attribute, GB/T 14689 title block, PaperSpace layout/viewport, native PDF plotting, 8-rule audit/quantity takeoff, and headless batch tools, backed by 11 prebuilt .NET bridges (AutoCAD 2019\u20132027) and 2 new 2D cases.",
+    highlights: [
+      {
+        tagZh: "38 \u5DE5\u5177\u5236\u56FE",
+        tagEn: "38 Drafting Tools",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u5168\u80FD\u4E8C\u7EF4\u5236\u56FE\u3001\u6CE8\u91CA\u6807\u6CE8\u4E0E\u7F16\u8F91\u4FEE\u6539\u5F15\u64CE",
+        titleEn: "Complete 2D Drafting, Annotation & Editing Engine",
+        detailZh: "\u652F\u6301\u7EBF/\u5706/\u5F27/\u692D\u5706/\u5E26\u51F8\u5EA6\u591A\u6BB5\u7EBF/\u5706\u89D2\u77E9\u5F62/\u591A\u8FB9\u5F62/\u6837\u6761\u7B49\u5168\u91CF\u4E8C\u7EF4\u56FE\u5143\u3001\u5256\u9762\u4E0E\u5B9E\u4F53\u586B\u5145\uFF08ANSI31/SOLID \u7B49\uFF09\u3001\u81EA\u52A8\u4E2D\u5FC3\u7EBF\u3001\u53CC\u7EBF\u5EFA\u7B51\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u4E0E\u95E8\u7A97\u7B26\u53F7\u3001\u673A\u68B0\u7279\u5F81\uFF08\u87BA\u6813\u5B54\u9635/\u8170\u5F62\u69FD/\u952E\u69FD\u5B54/\u9F7F\u8F6E\u793A\u610F/\u5256\u5207\u7B26\u53F7\uFF09\u3001\u4E2D\u6587\u5B57\u4F53\u4E0E 7 \u7C7B\u5DE5\u7A0B\u6807\u6CE8/MLeader \u5F15\u7EBF\u7403\u6807/\u539F\u751F\u8868\u683C\uFF0C\u4EE5\u53CA\u6279\u91CF\u4FEE\u6539/\u53D8\u6362/\u9635\u5217/\u504F\u79FB/\u5706\u89D2/\u5012\u89D2/\u5408\u5E76/\u70B8\u5F00\u4E0E\u53D7\u4FDD\u62A4\u5220\u9664\u3002",
+        detailEn: "Supports lines, circles, arcs, ellipses, bulged polylines, filleted rectangles, polygons, splines, SOLID/ANSI31 hatches, centerlines, hatched split architectural walls with doors/windows, mechanical features (bolt circles, slots, keyways, gear schematics, section cuts), Chinese TrueType text, 7 dimension types, MLeaders/balloons, native tables, and full edit/transform/array/offset/fillet/chamfer/join/explode plus guarded erase."
+      },
+      {
+        tagZh: "\u5BA1\u56FE\u4E0E\u51FA\u56FE",
+        tagEn: "Audit & Plot",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u56FE\u5757\u5C5E\u6027\u3001GB/T 14689 \u56FE\u6846\u30018 \u9879\u5BA1\u56FE\u7B97\u91CF\u4E0E\u65E0\u5934\u6279\u91CF\u51FA\u56FE",
+        titleEn: "Blocks/Attributes, GB/T 14689 Frames, 8-Rule Audit & Headless Batch",
+        detailZh: "\u652F\u6301\u53EF\u7F16\u8F91\u5C5E\u6027\u56FE\u5757\u5B9A\u4E49\u4E0E\u6279\u91CF\u8BFB\u5199\u3001A0\u2013A4 \u56FD\u6807\u4E0E ISO \u56FE\u6846\u6807\u9898\u680F\u3001\u56FE\u7EB8\u7A7A\u95F4\u5E03\u5C40\u4E0E\u9501\u5B9A\u89C6\u53E3\u3001\u539F\u751F PDF/DXF/SVG \u5BFC\u51FA\u30018 \u9879\u5BA1\u56FE\u4F53\u68C0\u8BC4\u5206\u4E0E\u5B89\u5168\u6E05\u7406\u3001\u56FE\u5C42\u957F\u5EA6/\u623F\u95F4\u9762\u79EF/\u56FE\u5757 BOM \u7B97\u91CF\u5BFC\u51FA\uFF08CSV/JSON/MD\uFF09\uFF0C\u4EE5\u53CA\u514D\u5F00\u754C\u9762\u7684 accoreconsole.exe \u79BB\u7EBF DWG \u6279\u91CF\u4EFB\u52A1\uFF08\u5BA1\u56FE/\u7B97\u91CF/\u6E05\u7406/DXF/PDF\uFF09\u3002",
+        detailEn: "Adds attributed block CRUD, parametric A0\u2013A4 GB/ISO title blocks, PaperSpace layouts and locked viewports, native PDF/DXF/SVG exports, an 8-rule drawing QA audit with safe cleanup, layer/room/BOM quantity takeoff (CSV/JSON/MD), and headless accoreconsole.exe batch jobs across closed DWG files."
+      },
+      {
+        tagZh: "\u6865\u63A5\u4E0E\u6848\u4F8B",
+        tagEn: "Bridge & Cases",
+        tone: "info",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "AutoCAD 2019\u20132027 \u514D SDK \u9884\u7F16\u8BD1\u6865\u63A5\u5347\u7EA7\u4E0E 2 \u4E2A\u65B0 2D \u6848\u4F8B",
+        titleEn: "Prebuilt AutoCAD 2019\u20132027 Bridges & 2 New 2D Cases",
+        detailZh: "\u5185\u7F6E 11 \u5957\u514D SDK \u9884\u7F16\u8BD1 .NET \u6865\u63A5\u7EC4\u4EF6\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\uFF0C\u652F\u6301\u81EA\u52A8\u62C9\u8D77\u3001\u539F\u751F Application Context \u8C03\u5EA6\u3001SDI=1 \u5355\u6587\u6863\u6A21\u5F0F\u517C\u5BB9\u53CA\u4E0D\u91CD\u547D\u540D\u72EC\u7ACB\u53E6\u5B58\u526F\u672C\uFF1B\u6848\u4F8B\u7A7A\u95F4\u4E0E\u6280\u80FD\u5F15\u5BFC\u65B0\u589E\u300CGB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\u300D\u4E0E\u300C\u5EFA\u7B51\u5E73\u9762\u6237\u578B\u56FE\u4E0E\u9762\u79EF/\u95E8\u7A97\u7B97\u91CF\u300D\u4E24\u4E2A\u7AEF\u5230\u7AEF 2D \u6848\u4F8B\u3002",
+        detailEn: "Ships 11 prebuilt .NET bridges (covering .NET 4.7 / 4.8 / .NET 8 / .NET 10) with auto-launch, native Application Context dispatch, SDI=1 single-document compatibility, and detached non-renaming Save Copy. Adds two curated 2D workflows: GB/T A3 Flanged Bearing Housing Drawing and Architectural Floor Plan & Area/Door-Window Takeoff."
+      }
+    ]
+  },
+  {
     version: "1.9.5",
     date: "2026-12-23",
     headlineZh: "\u4F18\u5316\u300CAI \u8BCA\u65AD\u6392\u67E5\u300D\u89E6\u53D1\u673A\u5236\uFF1A\u5E38\u6001\u5168\u9762\u6536\u655B\uFF0C\u4EC5\u5728\u771F\u5B9E\u62A5\u9519\u65F6\u6309\u9700\u51FA\u73B0",
@@ -18819,7 +18958,9 @@ var CASE_COVERS = {
   "workbench-cantilever-beam": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dc2626%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2252%22%20y%3D%2254%22%20width%3D%2216%22%20height%3D%2296%22%20fill%3D%22%2352525b%22%2F%3E%3Cpath%20d%3D%22M68%2086%20Q195%2088%20318%20118%20L318%20138%20Q195%20108%2068%20106%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M312%2062%20L312%20108%22%20stroke%3D%22%23f87171%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22312%2C115%20305%2C103%20319%2C103%22%20fill%3D%22%23f87171%22%2F%3E%3Ctext%20x%3D%22276%22%20y%3D%2255%22%20fill%3D%22%23fca5a5%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%3EF%20%3D%20100%20N%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3EAnsys%20Mechanical%20%C2%B7%20%E4%B8%89%E7%BB%B4%E7%9F%A9%E5%BD%A2%E6%82%AC%E8%87%82%E6%A2%81%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E200%C3%9720%C3%9710%20mm%20%C2%B7%20100%20N%20%E9%9D%99%E5%8A%9B%E4%B8%8E%E7%90%86%E8%AE%BA%E8%A7%A3%E6%9E%90%E6%A0%A1%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E",
   "sw-engineering-drawing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.09)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="20" width="332" height="142" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/><rect x="252" y="132" width="106" height="30" fill="rgba(15,23,42,0.7)" stroke="rgba(148,163,184,0.45)" stroke-width="1"/><line x1="252" y1="147" x2="358" y2="147" stroke="rgba(148,163,184,0.35)" stroke-width="1"/><rect x="52" y="96" width="118" height="22" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="24" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="12" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="111" y1="38" x2="111" y2="128" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><line x1="42" y1="74" x2="180" y2="74" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><rect x="210" y="50" width="94" height="62" fill="none" stroke="#38bdf8" stroke-width="1.8"/><line x1="238" y1="50" x2="238" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><line x1="276" y1="50" x2="276" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><text x="260" y="143" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="8.5">A3 GB \xB7 1st Angle</text><text x="260" y="157" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="8.5">GD&amp;T A|B|C \xB7 \xD825 H7</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">SolidWorks \xB7 \u53C2\u6570\u5316\u8F74\u627F\u5EA7\u4E0E A3 \u5DE5\u7A0B\u56FE</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u4E09\u89C6\u56FE + \u5256\u89C6 A-A + GD&amp;T + PDF/DWG \u5BFC\u51FA</text></svg>')}`,
   "nx-parametric-bracket": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="100%" stop-color="#1c2541"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="28" width="112" height="122" rx="6" fill="rgba(15,23,42,0.78)" stroke="rgba(56,189,248,0.4)" stroke-width="1.2"/><text x="36" y="46" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600">Feature Tree</text><text x="36" y="64" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Expressions (10)</text><text x="36" y="80" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Base_Pad</text><text x="36" y="96" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Upright_Wall</text><text x="36" y="112" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Bore_Cut (\xD824)</text><text x="36" y="128" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Hole_Pattern (4x)</text><text x="36" y="144" fill="#34d399" font-family="monospace" font-size="8.5">\u2514\u2500 Edge_Blend \u2713</text><path d="M178 134 L322 134 L322 114 L218 114 L218 38 L194 38 L194 114 L178 114 Z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/><polygon points="218,74 268,114 218,114" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.6"/><circle cx="206" cy="64" r="9" fill="#0b132b" stroke="#34d399" stroke-width="2"/><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Siemens NX \xB7 \u53C2\u6570\u5316 L \u578B\u652F\u67B6\u7279\u5F81\u6811</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u8868\u8FBE\u5F0F\u9A71\u52A8 + \u53EF\u7F16\u8F91\u539F\u751F\u7279\u5F81 + \u6539\u53C2\u5173\u8054\u91CD\u5EFA</text></svg>')}`,
-  "fluent-elbow-mixing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><path d="M54 128 L166 128 Q214 128 214 80 L214 36" fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/><path d="M214 86 L326 86" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/><path d="M62 128 L164 128 Q214 128 214 78 L214 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-dasharray="6 4"/><text x="48" y="102" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Cold 293K</text><text x="276" y="72" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Hot 333K</text><text x="228" y="48" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Outlet</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ansys Fluent \xB7 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u5168\u6D41\u7A0B</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">Watertight \u7F51\u683C + \u8FB9\u754C\u5C42 + SST k-\u03C9 + \u5B88\u6052\u5BA1\u8BA1</text></svg>')}`
+  "fluent-elbow-mixing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><path d="M54 128 L166 128 Q214 128 214 80 L214 36" fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/><path d="M214 86 L326 86" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/><path d="M62 128 L164 128 Q214 128 214 78 L214 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-dasharray="6 4"/><text x="48" y="102" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Cold 293K</text><text x="276" y="72" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Hot 333K</text><text x="228" y="48" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Outlet</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ansys Fluent \xB7 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u5168\u6D41\u7A0B</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">Watertight \u7F51\u683C + \u8FB9\u754C\u5C42 + SST k-\u03C9 + \u5B88\u6052\u5BA1\u8BA1</text></svg>')}`,
+  "autocad-gb-mechanical-flange-drawing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#180d14"/><stop offset="100%" stop-color="#2a1622"/></linearGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(244,114,182,0.08)" stroke-width="1"/></pattern><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(148,163,184,0.5)" stroke-width="1.2"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="20" y="16" width="344" height="148" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="1.4"/><circle cx="110" cy="86" r="46" fill="none" stroke="#f8fafc" stroke-width="2"/><circle cx="110" cy="86" r="33" fill="none" stroke="#f87171" stroke-width="1.1" stroke-dasharray="6 3 2 3"/><circle cx="110" cy="86" r="15" fill="none" stroke="#f8fafc" stroke-width="1.8"/><rect x="105" y="66" width="10" height="7" fill="#180d14" stroke="#f8fafc" stroke-width="1.4"/><circle cx="143" cy="86" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="126.5" cy="114.6" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="93.5" cy="114.6" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="77" cy="86" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="93.5" cy="57.4" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="126.5" cy="57.4" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><line x1="54" y1="86" x2="166" y2="86" stroke="#f87171" stroke-width="1" stroke-dasharray="6 3 2 3"/><line x1="110" y1="30" x2="110" y2="142" stroke="#f87171" stroke-width="1" stroke-dasharray="6 3 2 3"/><rect x="204" y="40" width="22" height="31" fill="url(#hatch)" stroke="#f8fafc" stroke-width="1.6"/><rect x="204" y="101" width="22" height="31" fill="url(#hatch)" stroke="#f8fafc" stroke-width="1.6"/><rect x="226" y="68" width="28" height="36" fill="none" stroke="#f8fafc" stroke-width="1.5"/><rect x="266" y="130" width="98" height="34" fill="rgba(24,13,20,0.85)" stroke="rgba(226,232,240,0.5)" stroke-width="1"/><line x1="266" y1="147" x2="364" y2="147" stroke="rgba(226,232,240,0.35)" stroke-width="1"/><text x="272" y="142" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="8.5">GB/T 14689 \xB7 A3</text><text x="272" y="158" fill="#34d399" font-family="system-ui,sans-serif" font-size="8">Audit OK \xB7 PDF</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">AutoCAD \xB7 GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u5DE5\u7A0B\u56FE</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u952E\u69FD/6\u5B54/\u5256\u9762\u586B\u5145 + BOM \u8868 + 8 \u9879\u5BA1\u56FE\u4E0E PDF</text></svg>')}`,
+  "autocad-arch-floorplan-takeoff": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#1b263b"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="44" y="28" width="212" height="122" fill="rgba(15,23,42,0.5)" stroke="#e2e8f0" stroke-width="6"/><line x1="162" y1="28" x2="162" y2="104" stroke="#e2e8f0" stroke-width="4.5"/><line x1="162" y1="128" x2="162" y2="150" stroke="#e2e8f0" stroke-width="4.5"/><line x1="162" y1="104" x2="184" y2="104" stroke="#fbbf24" stroke-width="1.6"/><path d="M184 104 A 22 22 0 0 1 162 126" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/><rect x="82" y="147" width="44" height="6" fill="#0d1b2a" stroke="#38bdf8" stroke-width="1.6"/><line x1="82" y1="150" x2="126" y2="150" stroke="#38bdf8" stroke-width="1"/><rect x="272" y="34" width="88" height="104" rx="4" fill="rgba(15,23,42,0.78)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/><text x="280" y="52" fill="#34d399" font-family="system-ui,sans-serif" font-size="9" font-weight="600">Takeoff CSV</text><text x="280" y="70" fill="#e2e8f0" font-family="monospace" font-size="8">\u529E\u516C\u533A 31.2 m\xB2</text><text x="280" y="86" fill="#e2e8f0" font-family="monospace" font-size="8">\u4F1A\u8BAE\u5BA4 18.6 m\xB2</text><text x="280" y="104" fill="#fbbf24" font-family="monospace" font-size="8">DOOR_900 \xD7 2</text><text x="280" y="120" fill="#38bdf8" font-family="monospace" font-size="8">WIND_1800 \xD7 1</text><text x="72" y="92" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10">\u529E\u516C\u533A</text><text x="186" y="82" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10">\u4F1A\u8BAE\u5BA4</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">AutoCAD \xB7 \u5EFA\u7B51\u5E73\u9762\u56FE\u4E0E\u9762\u79EF/\u95E8\u7A97\u7B97\u91CF</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u53CC\u7EBF\u5899\u81EA\u52A8\u5F00\u6D1E + \u5C5E\u6027\u56FE\u5757 + CSV \u7B97\u91CF\u4E0E 1:50 PDF</text></svg>')}`
 };
 function caseCoversForEdition(edition) {
   const out = {};
@@ -19053,7 +19194,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.9.5";
+var CONNECTOR_VERSION = "1.10.0";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -27601,32 +27742,40 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (id === 'autocad') {
           return [
             {
-              titleZh: '\u{1F680} \u5FEB\u901F\u4E8C\u7EF4\u51FA\u56FE\u6F14\u793A\uFF08\u6CD5\u5170\u76D8\u6B63\u89C6\u56FE\uFF09',
-              descZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u3001\u753B\u8F6E\u5ED3/\u4E2D\u5FC3\u7EBF/4\u5B54\u4E0E\u5C3A\u5BF8\u6807\u6CE8\u5E76\u53E6\u5B58 DWG',
-              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u5728\u5F53\u524D\u56FE\u7EB8\u4E2D\u5EFA\u7ACB\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u4E09\u4E2A\u56FE\u5C42\uFF0C\u7ED8\u5236\u4E00\u4E2A\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u4E0A\u5747\u5E03 4 \u4E2A \xD812 \u87BA\u6813\u5B54\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u6B63\u89C6\u56FE\u5E76\u52A0\u4E0A\u6E05\u6670\u5C3A\u5BF8\u6807\u6CE8\uFF0C\u6700\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'Quick 2D Drawing Demo (Flange View)',
-              descEn: 'Create layers, draw a 4-hole flange with dimensions & save copy',
-              promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw a 2D front view of an OD 120mm flange with D40 center hole and 4x D12 holes on PCD 85 with clear dimensions, and save a copy into the project directory.',
+              titleZh: '\u{1F680} \u56FD\u6807 A3 \u673A\u68B0\u6CD5\u5170\u5DE5\u7A0B\u56FE + \u56FE\u6846 + PDF \u51FA\u56FE',
+              descZh: '\u5EFA\u56FD\u6807\u56FE\u5C42/\u5B57\u4F53\u3001\u753B\u952E\u69FD\u5B54\u4E0E\u87BA\u6813\u5B54\u9635\u5217\u3001\u5256\u9762\u586B\u5145\u3001\u6807\u6CE8/\u660E\u7EC6\u8868\u3001A3 \u56FE\u6846\u5E76\u5BFC\u51FA PDF',
+              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08\u5148\u8C03\u7528 autocad_ensure_ready \u786E\u8BA4 bridge_version >= 1.0.0\uFF09\u5E94\u7528 gb_mechanical \u56FD\u6807\u56FE\u5C42\u4E0E SimSun \u5B57\u4F53\uFF0C\u7ED8\u5236\u5916\u5F84 140mm\u3001\u4E2D\u5FC3\u952E\u69FD\u5B54 \xD840mm\u3001PCD 105 \u5747\u5E03 6\xD7\xD811mm \u87BA\u6813\u5B54\u7684\u6CD5\u5170\u76D8\u89C6\u56FE\u53CA ANSI31 \u5256\u89C6\u56FE\uFF0C\u8865\u5145\u5C3A\u5BF8/\u5F15\u7EBF\u7403\u6807/BOM \u8868\u683C\u4E0E GB/T A3 \u56FE\u6846\uFF0C\u505A\u5B8C 8 \u9879\u5BA1\u56FE\u540E\u5BFC\u51FA SVG \u9884\u89C8\u3001\u539F\u751F PDF\u3001DWG \u4E0E DXF \u5230\u9879\u76EE\u76EE\u5F55\u3002',
+              titleEn: 'GB/T A3 Mechanical Drawing + Title Block + PDF',
+              descEn: 'GB layers, keyway/bolt circle, hatch, dims, BOM table, A3 frame & PDF plot',
+              promptEn: 'Use AutoCAD MCP Pro (check autocad_ensure_ready first) to apply gb_mechanical layers, draw a D140 flange with D40 keyway bore, 6x D11 bolt circle on PCD 105, ANSI31 section hatch, dimensions, balloons, BOM table, and GB A3 title block, then audit and export SVG, PDF, DWG, and DXF to the project directory.',
             },
             {
-              titleZh: '\u{1F50D} \u5F53\u524D\u56FE\u7EB8\u56FE\u5C42\u4E0E\u56FE\u5143\u5BA1\u67E5',
-              descZh: '\u7EDF\u8BA1\u5F53\u524D DWG \u56FE\u5C42\u3001\u5757\u3001\u56FE\u5143\u4E0E\u6587\u5B57\u6807\u6CE8\u5E76\u7ED9\u51FA\u89C4\u8303\u5EFA\u8BAE',
-              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D AutoCAD \u6253\u5F00\u56FE\u7EB8\u7684\u72B6\u6001\uFF1A\u7EDF\u8BA1\u6240\u6709\u56FE\u5C42\u3001\u4E3B\u8981\u56FE\u5143\u6570\u91CF\u3001\u6807\u6CE8\u4E0E\u6587\u5B57\u4FE1\u606F\uFF0C\u5E76\u68C0\u67E5\u662F\u5426\u5B58\u5728\u6742\u4E71\u56FE\u5C42\u6216\u5F02\u5E38\u5BF9\u8C61\u3002',
-              titleEn: 'Audit Active Drawing Layers & Entities',
-              descEn: 'Summarize layers, entity counts, blocks, and annotations',
-              promptEn: 'Inspect the active AutoCAD drawing: summarize layers, entity counts, blocks, and text/dimension annotations, and flag cleanup recommendations.',
+              titleZh: '\u{1F3E2} \u5EFA\u7B51\u5E73\u9762\u56FE + \u95E8\u7A97\u5C5E\u6027\u5757 + \u81EA\u52A8\u7B97\u91CF\u62A5\u8868',
+              descZh: '\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u3001\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u3001\u623F\u95F4\u9762\u79EF\u95ED\u5408\u7EBF\u3001\u81EA\u52A8\u7B97\u91CF CSV \u4E0E 1:50 PDF',
+              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u5E94\u7528 gb_architectural \u5EFA\u7B51\u56FE\u5C42\uFF0C\u7ED8\u5236\u4E00\u5957 9000\xD76000mm \u5DE5\u4F5C\u5BA4\u53CC\u7EBF\u5899\u4F53\u5E73\u9762\u56FE\uFF08\u81EA\u52A8\u5207\u5206\u95E8\u7A97\u6D1E\u53E3\u5E76\u586B\u5145\u5899\u4F53\uFF09\uFF0C\u521B\u5EFA\u5E76\u63D2\u5165\u5E26\u7F16\u7801\u5C5E\u6027\u7684\u95E8\u7A97\u56FE\u5757\uFF0C\u6807\u6CE8\u5404\u623F\u95F4\u95ED\u5408\u9762\u79EF\uFF0C\u8C03\u7528 autocad_quantity_takeoff \u5BFC\u51FA\u7B97\u91CF CSV \u4E0E\u56FE\u7EB8\u8868\u683C\uFF0C\u6700\u540E\u5EFA A3 1:50 \u9501\u5B9A\u89C6\u53E3\u5E76\u5BFC\u51FA PDF\u3002',
+              titleEn: 'Architectural Floor Plan & Quantity Takeoff',
+              descEn: 'Double-line walls, door/window blocks, room areas, CSV BOM & 1:50 PDF',
+              promptEn: 'Use AutoCAD MCP Pro to apply gb_architectural layers, draft a 9000x6000mm studio floor plan with hatched walls and door/window openings, insert attributed door/window blocks, compute room areas and export takeoff.csv via autocad_quantity_takeoff, and plot a 1:50 A3 layout PDF.',
             },
             {
-              titleZh: '\u{1F4D0} \u5B89\u5168\u53E6\u5B58\u526F\u672C\u5E76\u6309\u9700\u6C42\u6539\u56FE',
-              descZh: '\u5148\u5F15\u5BFC\u6211\u786E\u8BA4\u4FEE\u6539\u8981\u6C42\uFF0C\u4FEE\u6539\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u4E0D\u7834\u574F\u539F\u56FE',
-              promptZh: '\u8BF7\u5148\u68C0\u67E5\u5F53\u524D AutoCAD \u56FE\u7EB8\u6982\u89C8\u5E76\u8BE2\u95EE\u6211\u9700\u8981\u4FEE\u6539\u6216\u8865\u5145\u54EA\u4E9B\u56FE\u5F62/\u6807\u6CE8\uFF1B\u6240\u6709\u4FEE\u6539\u5B8C\u6210\u540E\u901A\u8FC7\u5B89\u5168\u53E6\u5B58\u526F\u672C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'Guided Drawing Edit (Safe Copy)',
-              descEn: 'Inspect first, confirm edits, and save safely to project folder',
-              promptEn: 'Inspect the active AutoCAD drawing and ask what geometry or annotations I want to edit; save the updated result as a safe copy in the project directory.',
+              titleZh: '\u{1F50D} 8 \u9879\u5BA1\u56FE\u4F53\u68C0\u3001\u5B89\u5168\u6E05\u7406\u4E0E\u5DE5\u7A0B\u91CF\u7EDF\u8BA1',
+              descZh: '\u68C0\u67E5\u91CD\u590D/\u96F6\u957F\u56FE\u5143\u3001\u56FE\u5C42\u89C4\u8303\u3001\u5F00\u653E\u8F6E\u5ED3\u3001\u672A\u89E3 Xref\u3001\u5F85\u6E05\u7406\u7B26\u53F7\u5E76\u5BFC\u51FA\u62A5\u544A',
+              promptZh: '\u8BF7\u8C03\u7528 autocad_audit_drawing \u5BF9\u5F53\u524D AutoCAD \u56FE\u7EB8\u6267\u884C 8 \u9879\u8D28\u91CF\u4F53\u68C0\uFF0C\u8F93\u51FA\u8BC4\u5206\u3001\u95EE\u9898\u53E5\u67C4\u6E05\u5355\u4E0E\u4F18\u5316\u5EFA\u8BAE\uFF1B\u5982\u9700\u6E05\u7406\u8BF7\u5148\u8C03\u7528 autocad_cleanup_drawing(dry_run=true) \u9884\u89C8\u8BA9\u6211\u786E\u8BA4\uFF0C\u5E76\u7528 autocad_quantity_takeoff \u7EDF\u8BA1\u56FE\u5C42\u957F\u5EA6/\u9762\u79EF\u4E0E\u56FE\u5757\u6570\u91CF\u3002',
+              titleEn: '8-Rule Drawing Audit, Safe Cleanup & BOM',
+              descEn: 'Score health, find duplicates/zero-length/open contours & export takeoff',
+              promptEn: 'Run autocad_audit_drawing on the active DWG for an 8-rule QA score and issue list, preview safe cleanup with autocad_cleanup_drawing(dry_run=true), and summarize layer metrics and block BOMs via autocad_quantity_takeoff.',
+            },
+            {
+              titleZh: '\u{1F4E6} \u65E0\u5934\u6279\u91CF\u5904\u7406\u79BB\u7EBF DWG \u56FE\u7EB8\uFF08PDF/DXF/\u5BA1\u56FE\uFF09',
+              descZh: '\u65E0\u9700\u6253\u5F00 AutoCAD \u754C\u9762\uFF0C\u76F4\u63A5\u901A\u8FC7 accoreconsole \u6279\u91CF\u51FA\u56FE\u3001\u4F53\u68C0\u6216\u8F6C\u6362 DXF',
+              promptZh: '\u8BF7\u4F7F\u7528 autocad_batch_process \u5BF9\u9879\u76EE\u76EE\u5F55\u4E0B\u7684 .dwg \u6587\u4EF6\u6267\u884C\u65E0\u5934\u6279\u91CF\u5904\u7406\uFF08\u5148\u8BE2\u95EE\u6211\u8981\u6267\u884C audit / takeoff / plot_pdf / export_dxf / purge \u54EA\u4E00\u79CD\uFF0C\u4EE5\u53CA\u7EB8\u5F20\u5927\u5C0F\u548C\u8F93\u51FA\u76EE\u5F55\uFF09\u3002',
+              titleEn: 'Headless Batch Process Closed DWGs',
+              descEn: 'Batch audit, takeoff, purge, DXF, or PDF plot via accoreconsole.exe',
+              promptEn: 'Use autocad_batch_process to run headless accoreconsole jobs (audit, takeoff, plot_pdf, export_dxf, or purge) across DWG files in the project directory after confirming the desired operation.',
             },
             {
               titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5236\u56FE\u9700\u6C42',
-              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 AutoCAD \u7ED8\u5236\u7684\u5185\u5BB9',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 AutoCAD \u7ED8\u5236\u6216\u5BA1\u67E5\u7684\u5185\u5BB9',
               promptZh: '',
               titleEn: 'Custom Drafting Task',
               descEn: 'Start with a blank prompt and describe your own drawing task',
@@ -28459,10 +28608,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             adapterId: 'autocad',
             cat: 'cad',
             tag: 'AutoCAD',
-            titleZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u5E76\u7ED8\u5236\u5E26\u5C3A\u5BF8\u6807\u6CE8\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u56FE',
-            titleEn: 'Layered 2D Flange Drawing with Dimensions',
-            promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u521B\u5EFA\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u56FE\u5C42\uFF0C\u7ED8\u5236\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u5747\u5E03 4\xD7\xD812 \u5B54\u7684\u4E8C\u7EF4\u6CD5\u5170\u76D8\u5E76\u6807\u597D\u5C3A\u5BF8\uFF0C\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u3002',
-            promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw an OD 120mm 4-hole flange with dimensions, and save a copy in the project folder.',
+            titleZh: 'GB/T A3 \u6CD5\u5170\u4E8C\u7EF4\u5DE5\u7A0B\u56FE + \u5BA1\u56FE\u7B97\u91CF\u4E0E PDF \u51FA\u56FE',
+            titleEn: 'GB/T A3 2D Flange Drawing, Audit & PDF Plot',
+            promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u8C03\u7528 autocad_ensure_ready \u68C0\u67E5\u8FDE\u63A5\uFF0C\u5E94\u7528 gb_mechanical \u56FD\u6807\u56FE\u5C42\uFF0C\u7ED8\u5236\u5916\u5F84 140mm\u3001\u952E\u69FD\u5B54 \xD840mm\u30016\xD7\xD811 \u87BA\u6813\u5B54\u4E0E ANSI31 \u5256\u89C6\u56FE\uFF0C\u8865\u5145\u6807\u6CE8/BOM \u8868\u4E0E A3 \u56FE\u6846\uFF0C\u5B8C\u6210 8 \u9879\u5BA1\u56FE\u4F53\u68C0\u5E76\u5BFC\u51FA PDF\u3001DWG \u4E0E DXF \u5230\u9879\u76EE\u76EE\u5F55\u3002',
+            promptEn: 'Use AutoCAD MCP Pro to verify autocad_ensure_ready, apply gb_mechanical layers, draw a D140 flange with keyway bore, 6-bolt circle, ANSI31 hatch, dimensions, BOM table, and GB A3 title block, audit, and export PDF/DWG/DXF.',
           },
           {
             adapterId: 'ansys-fluent',
@@ -30276,12 +30425,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         },
         autocad: {
           zh: [
-            '\u68C0\u67E5 AutoCAD\uFF08acad.exe\uFF09\u8FD0\u884C\u72B6\u6001\u3001\u8F6F\u4EF6\u5185\u63D2\u4EF6\u90E8\u7F72\u53CA\u4E0E\u5BBF\u4E3B\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\u3002',
-            '\u4FEE\u590D\u540E\u8C03\u7528\u53EA\u8BFB\u72B6\u6001\u68C0\u67E5\u4E0E connector_probe \u590D\u9A8C\u3002',
+            '\u8C03\u7528 autocad_ensure_ready \u4E0E autocad_status \u6838\u67E5 bridge_version >= 1.0.0\uFF08\u82E5\u4ECD\u4E3A\u65E7\u7248\u8BF7\u91CD\u542F AutoCAD \u52A0\u8F7D\u65B0\u7248 %APPDATA%\\Autodesk\\ApplicationPlugins\\EngiAxisAutoCADMCP.bundle\uFF09\u3002',
+            '\u68C0\u67E5 AutoCAD\uFF08acad.exe\uFF09\u8FD0\u884C\u72B6\u6001\u3001\u4E0E\u5BBF\u4E3B\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\uFF0C\u6216\u5728\u547D\u4EE4\u884C\u6267\u884C CADAGENTSTATUS / ENGIAXISAUTOCADSTATUS \u786E\u8BA4\u547D\u540D\u7BA1\u9053\u5C31\u7EEA\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 autocad_status \u4E0E connector_probe \u590D\u9A8C\u3002',
           ],
           en: [
-            'Check AutoCAD (acad.exe) process, in-app plugin deployment, and matching privilege level.',
-            'Re-verify with read-only status check and connector_probe.',
+            'Call autocad_ensure_ready and autocad_status to verify bridge_version >= 1.0.0 (restart AutoCAD once if an older DLL is loaded from %APPDATA%\\Autodesk\\ApplicationPlugins\\EngiAxisAutoCADMCP.bundle).',
+            'Check AutoCAD (acad.exe) process, matching privilege level, and run CADAGENTSTATUS / ENGIAXISAUTOCADSTATUS inside AutoCAD to confirm the named pipe.',
+            'Re-verify with autocad_status and connector_probe.',
           ],
         },
       };
@@ -39324,7 +39475,7 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   nx: ["nx", "ug", "siemens", "\u897F\u95E8\u5B50", "cam", "\u5200\u8DEF", "\u6570\u63A7", "\u540E\u5904\u7406", "gcode", "\u7206\u70B8\u56FE", "\u88C5\u914D\u5DE5\u7A0B\u56FE", "\u7403\u6807"],
   creo: ["creo", "ptc", "proe", "pro/e", "proengineer", "\u5DE5\u7A0B\u56FE", "\u51FA\u56FE", "\u5BA1\u56FE", "\u67E5\u56FE", "drw"],
   inventor: ["inventor", "autodesk"],
-  autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4"],
+  autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4", "\u5E73\u9762\u56FE", "\u5EFA\u7B51", "\u6237\u578B", "\u56FE\u5757", "\u56FE\u6846", "\u6807\u6CE8", "\u51FA\u56FE", "\u7B97\u91CF", "\u5BA1\u56FE", "\u673A\u68B0\u5236\u56FE", "2d", "drafting"],
   fusion: ["fusion", "fusion360", "autodesk"],
   eplan: ["eplan", "\u7535\u6C14", "\u7535\u6C14\u539F\u7406\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   abaqus: ["abaqus", "simulia", "fea", "\u6709\u9650\u5143"],

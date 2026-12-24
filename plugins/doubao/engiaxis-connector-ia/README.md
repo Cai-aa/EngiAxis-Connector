@@ -1,6 +1,6 @@
 # EngiAxis Connector — Industrial Automation Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · 工业自动化版 · `v1.9.5` · SKU `EA-CONN-IA`
+EngiAxis 工程连接器 · 工业自动化版 · `v1.10.0` · SKU `EA-CONN-IA`
 
 ## 核心特性 / Features
 
