@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "c34d8969d8a480746dfb55e8d2dc7824b60750cf",
+  "catalog": "catalog.json",
+  "catalogSha256": "35af2c7980d454c31f7e5df0a7110d78b313064e5e686647dab08128f0ca2d49",
+  "category": {
+    "id": "IA",
+    "zh-CN": "工业自动化",
+    "en": "Industrial Automation"
+  },
+  "modules": [
+    {
+      "id": "inovance-autoshop-plc",
+      "version": "0.12.0",
+      "directory": "MCP/Inovance-AutoShop-PLC",
+      "tree": "cd796d410c9a3d38ec6a62af9dd6b06829124c2e",
+      "entry": "start_mcp.py",
+      "health": "autoshop_health"
+    }
+  ]
+}

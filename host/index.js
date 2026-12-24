@@ -46,8 +46,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
     shortLabel: "IA",
-    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09\u7B49 5 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), CAXA 2D Exchange, and Inovance AutoShop offline-trial MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09、汇川 AutoShop（离线试用）等 6 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
     categories: ["ia"]
   },
   trio: {
@@ -68,8 +68,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA + IA)",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA + \u5DE5\u4E1A\u81EA\u52A8\u5316\uFF09",
     shortLabel: "CAD + CAE + EDA + IA",
-    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
-    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 30 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    descriptionEn: "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
+    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 31 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
     categories: ["cad", "cae", "eda", "ia"]
   }
 };
@@ -3201,7 +3201,7 @@ var SOFTWARE_CATALOG = [
       PYTHONUNBUFFERED: "1"
     })
   },
-  // ── Industrial Automation (IA, 4) ─────────────────────────────────────────
+  // ── Industrial Automation (IA, 5) ─────────────────────────────────────────
   {
     id: "siemens-tia-plc",
     title: "Siemens TIA PLC",
@@ -3406,6 +3406,59 @@ var SOFTWARE_CATALOG = [
         PYTHONUTF8: "1"
       };
     }
+  },
+  {
+    id: "inovance-autoshop-plc",
+    title: "Inovance AutoShop PLC (offline trial)",
+    titleZh: "汇川 AutoShop PLC（离线试用）",
+    subtitleEn: "Pinned H5U / H123U internal ladder & H5U ST",
+    subtitleZh: "固定版本内部梯形图与 H5U ST 离线编译",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    maxPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: "https://github.com/S2mon123/AI4-Industrial-Automation/tree/c34d8969d8a480746dfb55e8d2dc7824b60750cf/MCP/Inovance-AutoShop-PLC",
+    prerequisitesEn: "Offline trial. Windows x64, Python 3.12 x64, licensed AutoShop 4.12.0.0 with exact pinned file hashes and .NET 8 x86 runtime. No vendor binaries bundled. No AutoShop needed for tool discovery/CSV review. Community backend uses undocumented vendor interfaces, not an official SDK. No PLC connections/download or native InoTouchPad authoring. Call autoshop_health first.",
+    prerequisitesZh: "离线试用：Windows x64、Python 3.12 x64；原生功能需合法安装的 AutoShop 4.12.0.0（精确文件指纹）和 .NET 8 x86。无 AutoShop 仍可列工具和检查 CSV。社区后台使用未公开接口，不是官方 SDK，不分发厂商文件。不连接 PLC、不下载，不提供原生 InoTouchPad 制图。先调用 autoshop_health。",
+    supportedVersionsEn: "AutoShop 4.12.0.0 exact profile only; H5U / H3U / H3U-XA / H2U-XP / H1U-XP minimal internal LD. H5U ST separately tested. A8/other builds/physical runtime unverified.",
+    supportedVersionsZh: "仅 AutoShop 4.12.0.0 精确指纹；五型号最小内部 LD，H5U ST 单独验证。A8、其他 Build 和实机未验证。",
+    capabilities: [
+      "AutoShop MCP 0.12.0 (31 tools, single STDIO entry, offline trial)",
+      "Fresh bounded internal LD projects: parallel/series contacts, NC and OUT; custom two-network H5U/H3U tested",
+      "First initialization audit, two clean frozen-source builds, stable outputs and fresh-process native readback",
+      "H5U newly authored ST + MAIN CALL; real diagnostic failures; CPU catalogue recognition is not compatibility"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: "S2mon123",
+      githubRef: "c34d8969d8a480746dfb55e8d2dc7824b60750cf",
+      repoSubpath: "MCP/Inovance-AutoShop-PLC",
+      bundledDir: "inovance-autoshop-plc",
+      minSourceVersion: "0.12.0",
+      requiredSourceFiles: [
+        "start_mcp.py",
+        "requirements.txt",
+        "pyproject.toml",
+        "SKILL.md",
+        "native/worker-lock.json",
+        "native/profiles/autoshop-4.12.0.0.json",
+        "native/profiles/cpu-extensions-4.12.0.0.json",
+        "native/worker/InovanceAutoshop.Worker.exe",
+        "native/worker/InovanceAutoshop.Worker.dll",
+        "native/worker/InovanceAutoshop.Worker.deps.json",
+        "native/worker/InovanceAutoshop.Worker.runtimeconfig.json"
+      ]
+    },
+    launch: { kind: "python-script", scripts: ["start_mcp.py"], unbuffered: true },
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
+      AUTOSHOP_MCP_WORKSPACE: join3(homeDir, "workspaces", "inovance-autoshop-plc"),
+      ...process.env.AUTOSHOP_ROOT ? { AUTOSHOP_ROOT: process.env.AUTOSHOP_ROOT } : discoveredExecutable ? { AUTOSHOP_ROOT: pathApiFor(discoveredExecutable).dirname(discoveredExecutable) } : {},
+      PYTHONUNBUFFERED: "1",
+      PYTHONUTF8: "1"
+    })
   }
 ];
 function adapterCategories(spec) {
@@ -3462,7 +3515,8 @@ var HOST_SERVER_ALIASES = {
   "siemens-tia-plc": ["siemens-tia-plc", "siemens_tia_plc", "tia-plc", "siemens-plc", "plc-mcp"],
   "siemens-tia-hmi": ["siemens-tia-hmi", "siemens_tia_hmi", "tia-hmi", "siemens-hmi", "hmi-mcp", "wincc-mcp"],
   "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"],
-  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"]
+  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"],
+  "inovance-autoshop-plc": ["inovance-autoshop-plc", "inovance_autoshop_plc", "autoshop-mcp", "inovance-autoshop-mcp"]
 };
 function resolveAdapterHostServerNames(id) {
   return HOST_SERVER_ALIASES[id] ?? [id];
@@ -4864,6 +4918,12 @@ var ENV_DISCOVERY_RULES = {
       "dotnet.exe"
     ]
   },
+  "inovance-autoshop-plc": {
+    directKeys: ["AUTOSHOP_EXE"],
+    rootKeys: ["AUTOSHOP_ROOT"],
+    rootPatterns: [],
+    relativePaths: ["AutoShop.exe"]
+  },
   "caxa-cad-2d": {
     directKeys: ["CAXA_EXE", "CAXA_DRAFT_EXE"],
     rootKeys: ["CAXA_INSTALL_ROOT", "CAXA_ROOT"],
@@ -5417,6 +5477,12 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /\bvisual\s+studio\b/i,
     uninstallExcludePattern: /\b(?:tools\s+for\s+office|installer|redistributable|runtime|cuda|sdk|build\s+tools|code)\b/i,
     relativePaths: [win322.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
+  },
+  "inovance-autoshop-plc": {
+    exeNames: ["autoshop.exe"],
+    uninstallNamePattern: /autoshop/i,
+    relativePaths: ["AutoShop.exe"],
+    checkParentDir: false
   },
   "caxa-cad-2d": {
     exeNames: ["cdraft_m.exe"],
@@ -6120,6 +6186,9 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win322.join(programs, "dotnet", "dotnet.exe")
         ];
       }
+      case "inovance-autoshop-plc":
+        // Use AUTOSHOP_ROOT / AUTOSHOP_EXE or registered installation; do not guess a build.
+        return [];
       case "caxa-cad-2d": {
         const caxaParents = [
           win322.join(programs, "CAXA"),
@@ -6172,7 +6241,8 @@ var PATH_COMMANDS = {
   "siemens-tia-plc": "Siemens.Automation.Portal.exe",
   "siemens-tia-hmi": "Siemens.Automation.Portal.exe",
   "siemens-upper-computer": "devenv.exe",
-  "caxa-cad-2d": "CDRAFT_M.exe"
+  "caxa-cad-2d": "CDRAFT_M.exe",
+  "inovance-autoshop-plc": "AutoShop.exe"
 };
 function dedupeNormalizedPaths(paths) {
   const out = [];
@@ -15653,7 +15723,9 @@ ${probe.stderr ?? ""}`;
     const reqDeps = existsSync16(reqPath) ? parseRequirementsTxt(await readFile(reqPath, "utf8")) : [];
     const baseDeps = constrainFastMcpDependencies([...pyprojectDeps, ...reqDeps], pySources);
     const extraDeps = spec.source?.extraPythonDeps ?? [];
-    const deps = [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
+    const deps = spec.id === "inovance-autoshop-plc"
+      ? ["--require-hashes", "-r", reqPath]
+      : [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
     const venvPython = runtimePythonPath(this.runtimesDir, spec.id);
     const [staleProxy, chinaMirrorOk] = await Promise.all([
       detectStaleLocalProxy(),

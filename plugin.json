@@ -2,7 +2,7 @@
   "name": "engiaxis-connector-suite",
   "displayName": "EngiAxis Connector · Suite",
   "version": "1.9.5",
-  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+  "description": "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "检查本机已安装的 CAD / CAE / EDA / 工业自动化软件与授权状态",

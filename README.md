@@ -117,3 +117,7 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 ## 免责声明 / Trademark Notice
 
 EngiAxis Connector 为独立第三方集成工具，与上述工程软件厂商无隶属、赞助或官方授权关系；相关软件名称仅用于说明兼容性，其商标归各自权利人所有。
+
+## 汇川 AutoShop 离线试用候选
+
+新增独立 IA 条目与固定源码锁，覆盖本机 AutoShop 4.12.0.0 的五型号最小内部梯形图。当前为 PR 候选，完整宿主安装与市场发布尚未验收。参见 [实测、接入和发布门槛](docs/INOVANCE_AUTOMATION.zh.md)。

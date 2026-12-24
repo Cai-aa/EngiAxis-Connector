@@ -20,3 +20,7 @@
 ## 复核
 
 在所选模块根目录，用已安装依赖的解释器执行 `python tests/probe.py`。可用 [完整验收步骤](https://github.com/S2mon123/AI4-Industrial-Automation/blob/5dbef2e4aa3ddd507f80e33869259e8e73525dbb/VERIFICATION.zh-CN.md) 复核离线 PLC 生成、HMI 副本保护和 Modbus 回环。WinCC Classic 测试工程需已配置启动画面；多面板时采用 Hmi_List 返回的软件名称。现场设备、真实屏幕和五端分发需分别验收。
+
+## 汇川离线候选
+
+汇川 AutoShop 0.12.0 作为独立条目接入，使用自己的源码锁和受限兼容矩阵；不改变上述西门子版本与范围。见 [接入、实测及发布门槛](INOVANCE_AUTOMATION.zh.md)。

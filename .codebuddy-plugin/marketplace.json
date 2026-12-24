@@ -88,7 +88,7 @@
     {
       "name": "engiaxis-connector-suite",
       "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 30 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
-      "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+      "description_en": "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
       "source": "./plugins/workbuddy/engiaxis-connector-suite",
       "version": "1.9.5",
       "category": "mcp-app",
