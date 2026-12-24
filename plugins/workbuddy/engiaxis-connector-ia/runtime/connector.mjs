@@ -48,8 +48,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
     shortLabel: "IA",
-    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), CAXA 2D Exchange, and Inovance AutoShop offline-trial MCP servers to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09、汇川 AutoShop（离线试用）等 6 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09\u7B49 5 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
     categories: ["ia"]
   },
   trio: {
@@ -70,8 +70,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA + IA)",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA + \u5DE5\u4E1A\u81EA\u52A8\u5316\uFF09",
     shortLabel: "CAD + CAE + EDA + IA",
-    descriptionEn: "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
-    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 31 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 30 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
     categories: ["cad", "cae", "eda", "ia"]
   }
 };
@@ -1909,13 +1909,15 @@ function resolveAutoCadBundleDir(ctx) {
 function renderAutoCadPackageContentsXml(target) {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
-    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="CAD Agent Hub AutoCAD .NET Named-Pipe MCP Bridge" AppVersion="0.1.0" ProductType="Application">',
+    '<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" Name="EngiAxis AutoCAD MCP Bridge" Description="EngiAxis AutoCAD MCP Pro v1.0.0 Bridge" AppVersion="1.0.0" ProductType="Application">',
     '  <CompanyDetails Name="EngiAxis" />',
     `  <Components Description="AutoCAD ${target.year} (${target.tfm}) Bridge">`,
     `    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="${target.seriesMin}" SeriesMax="${target.seriesMax}" />`,
-    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="0.1.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="AutoCAD MCP Named-Pipe Bridge" LoadOnAutoCADStartup="True">',
+    '    <ComponentEntry AppName="EngiAxisAutoCADMCP" Version="1.0.0" ModuleName="./Contents/AutoCAD.Agent.dll" AppDescription="EngiAxis AutoCAD MCP Pro v1.0.0 Bridge" LoadOnAutoCADStartup="True">',
     '      <Commands GroupName="CADAGENTHUB">',
     '        <Command Local="CADAGENTSTATUS" Global="CADAGENTSTATUS" />',
+    '        <Command Local="ENGIAXISAUTOCADSTATUS" Global="ENGIAXISAUTOCADSTATUS" />',
+    '        <Command Local="CADAGENTBATCH" Global="CADAGENTBATCH" />',
     "      </Commands>",
     "    </ComponentEntry>",
     "  </Components>",
@@ -1951,8 +1953,13 @@ function autoCadDllNeedsRebuild(sourceDir, dllPath) {
     return true;
   try {
     const dllMtime = statSync(dllPath).mtimeMs;
-    for (const rel of ["plugin/Bridge.cs", "plugin/Drawing.cs", "plugin/WireJson.cs", "plugin/AutoCAD.Compatibility.props", "plugin/AutoCAD.Agent.csproj"]) {
-      const p = join2(sourceDir, ...rel.split("/"));
+    const pluginDir = join2(sourceDir, "plugin");
+    if (!existsSync2(pluginDir))
+      return true;
+    for (const entry of readdirSync(pluginDir)) {
+      if (!/\.(?:cs|props|csproj)$/iu.test(entry))
+        continue;
+      const p = join2(pluginDir, entry);
       if (existsSync2(p) && statSync(p).mtimeMs > dllMtime)
         return true;
     }
@@ -2228,7 +2235,7 @@ var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
 var SIEMENS_IA_GITHUB_OWNER = "S2mon123";
-var SIEMENS_IA_PINNED_REVISION = "5dbef2e4aa3ddd507f80e33869259e8e73525dbb";
+var SIEMENS_IA_PINNED_REVISION = "4075a146aa3af634b479393aa3f6cf31a45a9c96";
 var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${SIEMENS_IA_PINNED_REVISION}/MCP`;
 var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
@@ -2289,6 +2296,11 @@ function icemRootFromExecutable(executable) {
   const p = pathApiFor(executable);
   const binDir = p.dirname(executable);
   return /[\\/]bin$/iu.test(binDir) ? p.dirname(binDir) : binDir;
+}
+function nxRootFromExecutable(executable) {
+  const p = pathApiFor(executable);
+  const dir = p.dirname(executable);
+  return /[\\/](?:NXBIN|UGII)$/iu.test(dir) ? p.dirname(dir) : dir;
 }
 function aedtRootFromExecutable(executable) {
   const p = pathApiFor(executable);
@@ -2407,15 +2419,15 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/UG`,
     bridgePort: 48161,
-    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NX MCP v0.23.0 (compatible with v0.22.0+) supports parametric modeling, assemblies, NX CAM toolpath programming & confirmation-gated NC G-code (.nc/.tap) post-processing, exploded views, and complex assembly engineering drawings; NXOpen Python extension (NX_MCP_ALLOW_EXECUTE=1) is enabled by default.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1BNX MCP v0.23.0\uFF08\u5411\u4E0B\u517C\u5BB9 v0.22.0+\uFF09\u8986\u76D6\u53C2\u6570\u5316\u5EFA\u6A21\u3001\u88C5\u914D\u7EA6\u675F\u3001NX CAM \u6570\u63A7\u5200\u8DEF\u4E0E\u5B89\u5168\u786E\u8BA4\u95E8\u63A7 NC \u540E\u5904\u7406\uFF08.nc/.tap\uFF09\u3001\u7206\u70B8\u56FE\u53CA\u590D\u6742\u88C5\u914D\u5DE5\u7A0B\u56FE\u81EA\u52A8\u51FA\u56FE\uFF0C\u5E76\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u3002",
+    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NX MCP v1.0.0 includes full-spectrum NX CAM Pro automation across 9 domains (2.5D/3-axis milling with NCM & rest milling, true concave-hole FBM & hole making, 14-material cutting-data DB & one-click process planner, 3+2 indexed MCS, 4-axis rotary, 5-axis simultaneous & multi-blade, turning & mill-turn, 2/4-axis wire EDM, probing/generic motion/additive, toolpath audit, sim01\u2013sim18 machine library, G-code safety rules, and bilingual CNC Shop Docs deliverable pack), plus parametric modeling, assemblies, exploded views, and complex assembly engineering drawings; NXOpen Python extension (NX_MCP_ALLOW_EXECUTE=1) and guarded NC post-processing (NX_MCP_ENABLE_POSTPROCESS=1) are enabled by default.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1BNX MCP v1.0.0 \u5B8C\u6574\u8986\u76D6 9 \u5927 NX CAM \u52A0\u5DE5\u9886\u57DF\uFF082.5D/\u4E09\u8F74\u5168\u5DE5\u5E8F\u4E0E NCM/\u4E8C\u6B21\u5F00\u7C97\u3001\u7CBE\u51C6\u5185\u5B54\u8BC6\u522B\u4E0E\u5B54\u52A0\u5DE5\u300114 \u6750\u6599\u5207\u524A\u53C2\u6570\u5E93\u4E0E\u4E00\u952E\u5DE5\u827A\u7F16\u6392\u30013+2 \u5B9A\u8F74\u6362\u9762\u3001\u56DB\u8F74\u65CB\u8F6C\u3001\u4E94\u8F74\u8054\u52A8\u4E0E\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A\u4E0E\u8F66\u94E3\u590D\u5408\u30012/4 \u8F74\u7EBF\u5207\u5272\u3001\u5728\u673A\u63A2\u6D4B/\u901A\u7528\u70B9\u4F4D/\u589E\u6750\u5236\u9020\u3001\u5200\u8F68\u4F53\u68C0\u3001sim01\u2013sim18 \u673A\u5E8A\u4EFF\u771F\u5E93\u3001G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u53CA\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF09\uFF0C\u5E76\u7EE7\u627F\u53C2\u6570\u5316\u5EFA\u6A21\u3001\u88C5\u914D\u7EA6\u675F\u3001\u7206\u70B8\u56FE\u53CA\u590D\u6742\u88C5\u914D\u5DE5\u7A0B\u56FE\u81EA\u52A8\u51FA\u56FE\uFF1B\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u4E0E\u5B89\u5168\u786E\u8BA4\u95E8\u63A7 NC \u540E\u5904\u7406\uFF08NX_MCP_ENABLE_POSTPROCESS=1\uFF09\u3002",
     supportedVersionsEn: "NX 10\u201312 (UGII) & NX 1847\u20132506+ (NXBIN); NX 2412 verified baseline",
     supportedVersionsZh: "NX 10 / 11 / 12 \u53CA NX 1847 \u2013 2506+\uFF08NX 2412 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: [
-      "NX MCP v0.23.0 \xB7 NXOpen parametric modeling, assemblies, sheet metal & STEP / Parasolid export",
-      "NX CAM toolpaths: MCS/Workpiece setup, end/ball/bull-nose/drill tools, Cavity/Planar/Fixed Contour/Drilling ops, verified toolpath generation & guarded NC G-code (.nc/.tap) post-processing",
-      "Complex assembly engineering drawings: exploded views on sheets, auto-scaled GB/ISO ortho + iso + section/detail views, Parts List/BOM, auto-balloons, overall & fit dimensions, and PDF export",
-      "Expressions, stable topology selectors, assembly constraints & Animation Designer sequences"
+      "NX MCP v1.0.0 \xB7 Full-spectrum NX CAM Pro across 9 domains (14-material cutting-data DB, true concave hole vs boss FBM, one-click 3-axis process planner)",
+      "2.5D/3-axis milling (NCM helical/ramp/arc/cutcom, floor-wall, cavity, rest milling, Z-level, flowcut, deburring) & verified Hole Making (spot/drill/peck/bore/ream/rigid tap/thread mill)",
+      "Multi-axis & specialty CAM: 3+2 indexed MCS, 4-axis rotary, 5-axis simultaneous (Variable Contour/Swarf/Z-Level 5X), Multi-Blade, Turning/Mill-Turn, Wire EDM, Probing, Generic Motion & Additive",
+      "Quality audit, sim01\u2013sim18 machine library, G-code safety checks, bilingual CNC Shop Docs (HTML/CSV/JSON) & SHA-256 manufacturing pack + full CAD/assembly/drawing tools"
     ],
     iconFile: "nx.png",
     source: {
@@ -2423,24 +2435,40 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/UG",
       bundledDir: "nx",
-      minSourceVersion: "0.23.0",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
         "server.py",
         "nx_remote_ops.py",
         "nx_cam_toolpath.py",
-        "nx_assembly_drawing.py"
+        "nx_assembly_drawing.py",
+        "nx_cam/__init__.py",
+        "nx_cam/_helpers.py",
+        "nx_cam/material_db.py",
+        "nx_cam/geometry_fbm.py",
+        "nx_cam/context.py",
+        "nx_cam/tooling.py",
+        "nx_cam/milling_3axis.py",
+        "nx_cam/hole_making.py",
+        "nx_cam/process_planner.py",
+        "nx_cam/multi_axis.py",
+        "nx_cam/turning_millturn.py",
+        "nx_cam/wire_edm_special.py",
+        "nx_cam/verification_sim.py",
+        "nx_cam/post_and_shopdoc.py"
       ]
     },
     launch: {
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: ({ homeDir }) => ({
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
       NX_MCP_HOST: "127.0.0.1",
       NX_MCP_PORT: "48161",
+      NX_MCP_REMOTING_PORT: "48161",
       NX_MCP_ALLOW_EXECUTE: "1",
       NX_MCP_ENABLE_POSTPROCESS: "1",
       NX_MCP_WORKSPACE: join3(homeDir, "workspaces", "nx"),
+      ...executableEnv("UGII_BASE_DIR", discoveredExecutable, nxRootFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -2523,22 +2551,22 @@ var SOFTWARE_CATALOG = [
     id: "autocad",
     title: "AutoCAD",
     titleZh: "AutoCAD",
-    subtitleEn: "2D drafting and DWG annotation",
-    subtitleZh: "\u4E8C\u7EF4\u5DE5\u7A0B\u5236\u56FE\u4E0E\u6807\u6CE8",
+    subtitleEn: "2D mechanical & architectural drafting, audit & PDF plotting",
+    subtitleZh: "\u4E8C\u7EF4\u5236\u56FE\u3001\u5BA1\u56FE\u7B97\u91CF\u4E0E\u51FA\u56FE",
     category: "cad",
     integration: "source",
     runtime: "node",
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/AutoCAD`,
-    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically deploys the matching-version prebuilt AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins (zero .NET SDK required).",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u514D .NET SDK \u81EA\u52A8\u90E8\u7F72\u9884\u7F16\u8BD1\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u6216\u6267\u884C NETLOAD \u52A0\u8F7D AutoCAD.Agent.dll\uFF09\u3002",
+    prerequisitesEn: "Installed Windows AutoCAD 2019\u20132027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10). One-Click Connect installs Node.js MCP dependencies and automatically deploys the matching-version prebuilt AutoCAD Autoloader bundle in %APPDATA%/Autodesk/ApplicationPlugins (zero .NET SDK required), supporting both live drafting and headless accoreconsole.exe batch jobs.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows \u7248 AutoCAD 2019\u20132027\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\u3002\u4E00\u952E\u914D\u7F6E\u4F1A\u81EA\u52A8\u51C6\u5907 Node.js \u4F9D\u8D56\uFF0C\u5E76\u6309\u672C\u673A AutoCAD \u5E74\u4EFD\u514D .NET SDK \u81EA\u52A8\u90E8\u7F72\u9884\u7F16\u8BD1\u7528\u6237\u7EA7 Autoloader \u63D2\u4EF6\u5230 %APPDATA%/Autodesk/ApplicationPlugins\uFF08\u91CD\u542F AutoCAD \u81EA\u52A8\u52A0\u8F7D\uFF0C\u540C\u65F6\u652F\u6301\u5B9E\u65F6\u5236\u56FE\u4E0E\u65E0\u5934 accoreconsole.exe \u6279\u5904\u7406\uFF09\u3002",
     supportedVersionsEn: "2019 \u2013 2027 (.NET 4.7 / 4.8 / .NET 8 / .NET 10)",
     supportedVersionsZh: "2019 \u2013 2027\uFF08\u652F\u6301 .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09",
     capabilities: [
-      "AutoCAD MCP v0.1.2 (2019\u20132027 prebuilt multi-version .NET named-pipe bridge)",
-      "Multi-instance PID discovery & active drawing status",
-      "ModelSpace native 2D drafting (lines, circles, polylines, dimensions & layers)",
-      "Entity geometry readback by handle/layer & safe DWG copy export"
+      "AutoCAD MCP Pro v1.0.0 (38 tools: 2019\u20132027 prebuilt multi-version .NET bridge + headless accoreconsole batch)",
+      "2D geometry & annotations (lines, arcs, ellipses, bulged polylines, splines, hatch, centerlines, walls/openings, bolt circles/keyways, 7-type dimensions, MLeaders & native tables)",
+      "CRUD & drafting engine (rich query/filter, SVG preview, modify, move/copy/rotate/scale/mirror, rect/polar array, offset/fillet/chamfer/join/explode & guarded erase)",
+      "GB/T 14689 A0\u2013A4 title blocks, layers/styles/blocks/attributes, PaperSpace viewports, native PDF plotting, 8-rule drawing audit & quantity takeoff (CSV/JSON/MD)"
     ],
     iconFile: null,
     source: {
@@ -2546,21 +2574,27 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/AutoCAD",
       bundledDir: "autocad",
-      minSourceVersion: "0.1.2",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
+        "src/server.mjs",
+        "src/tools/drafting.mjs",
+        "src/tools/layouts.mjs",
+        "src/tools/audit.mjs",
         "plugin/AutoCAD.Compatibility.props",
         "plugin/WireJson.cs",
         "build-matrix.ps1",
         "plugin/prebuilt/2024-net48/AutoCAD.Agent.dll",
-        "plugin/prebuilt/2026-net8.0-windows/AutoCAD.Agent.dll"
+        "plugin/prebuilt/2026-net8.0-windows/AutoCAD.Agent.dll",
+        "plugin/prebuilt/2027-net10.0-windows/AutoCAD.Agent.dll"
       ]
     },
     launch: {
       kind: "node-script",
       entryScript: "src/server.mjs"
     },
-    buildEnv: ({ homeDir }) => ({
-      AUTOCAD_MCP_OUTPUT_DIR: join3(homeDir, "workspaces", "autocad")
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
+      AUTOCAD_MCP_OUTPUT_DIR: join3(homeDir, "workspaces", "autocad"),
+      ...executableEnv("AUTOCAD_EXE", discoveredExecutable)
     })
   },
   {
@@ -3203,7 +3237,7 @@ var SOFTWARE_CATALOG = [
       PYTHONUNBUFFERED: "1"
     })
   },
-  // ── Industrial Automation (IA, 5) ─────────────────────────────────────────
+  // ── Industrial Automation (IA, 4) ─────────────────────────────────────────
   {
     id: "siemens-tia-plc",
     title: "Siemens TIA PLC",
@@ -3218,12 +3252,13 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${IA_SIEMENS_REPO}/Siemens-TIA-PLC`,
     prerequisitesEn: "Windows x64 with .NET Framework 4.8 and Python 3.12 (auto-provisioned). Supports TIA Portal V21 / STEP 7 via local Openness (no Siemens DLLs bundled; set SIEMENS_TIA_V21_ROOT or select Portal V21 path). Starts in read-only/offline-safe mode by default; check plc_bridge_health first.",
     prerequisitesZh: "\u9700 Windows x64\u3001\u672C\u673A .NET Framework 4.8 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u652F\u6301\u535A\u9014 TIA Portal V21 / STEP 7\uFF08\u52A8\u6001\u52A0\u8F7D\u672C\u673A V21 API\uFF0C\u4E0D\u5206\u53D1\u5B98\u65B9 DLL\uFF1B\u53EF\u81EA\u52A8\u63A2\u6D4B\u6216\u624B\u52A8\u6307\u5B9A Portal V21 \u76EE\u5F55\uFF09\u3002\u9ED8\u8BA4\u4E0D\u6388\u4E88\u65E2\u6709\u5DE5\u7A0B\u5199\u6743\u9650\uFF0C\u8BF7\u5148\u6267\u884C plc_bridge_health\u3002",
-    supportedVersionsEn: "TIA Portal V21 / STEP 7 (Windows x64, .NET 4.8 bridge)",
-    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF08Windows x64\uFF0C\u672C\u673A .NET 4.8 \u6865\u63A5\uFF09",
+    supportedVersionsEn: "TIA Portal V21 / STEP 7; new SCL path tested on 2100.0.121.1 / S7-1214C V4.2 only (Windows x64, .NET 4.8)",
+    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF1B\u65B0\u589E SCL \u8DEF\u5F84\u4EC5\u5B9E\u6D4B 2100.0.121.1 / S7-1214C V4.2\uFF08Windows x64\uFF0C.NET 4.8\uFF09",
     capabilities: [
-      "Siemens TIA PLC MCP v2.2.0 (30 tools, unified STDIO service)",
+      "Siemens TIA PLC MCP v2.3.0 (33 tools, unified STDIO service)",
       "Editable ladder logic design JSON validation & interlock checking",
-      "Offline TIA Portal V21 project build, compile & native readback",
+      "Offline V21 LAD build and SCL source-to-project build, vendor compile and independent-process saved-project readback",
+      "Structured compile paths/severity/ancestry, real failure flags, bounded SCL dependency source export",
       "SHA-256 verified prebuilt .NET 4.8 Openness bridge (zero Siemens DLLs)"
     ],
     iconFile: null,
@@ -3233,14 +3268,15 @@ var SOFTWARE_CATALOG = [
       githubRef: SIEMENS_IA_PINNED_REVISION,
       repoSubpath: "MCP/Siemens-TIA-PLC",
       bundledDir: "siemens-tia-plc",
-      minSourceVersion: "2.2.0",
+      minSourceVersion: "2.3.0",
       requiredSourceFiles: [
         "start_mcp.py",
         "requirements.txt",
         "bridge.json",
         "tools.json",
         "SKILL.md",
-        "prebuilt/SiemensPlcMcp.exe"
+        "prebuilt/SiemensPlcMcp.exe",
+        "src/v21/packages.lock.json"
       ],
       bridgeManifestFile: "bridge.json"
     },
@@ -3408,59 +3444,6 @@ var SOFTWARE_CATALOG = [
         PYTHONUTF8: "1"
       };
     }
-  },
-  {
-    id: "inovance-autoshop-plc",
-    title: "Inovance AutoShop PLC (offline trial)",
-    titleZh: "汇川 AutoShop PLC（离线试用）",
-    subtitleEn: "Pinned H5U / H123U internal ladder & H5U ST",
-    subtitleZh: "固定版本内部梯形图与 H5U ST 离线编译",
-    category: "ia",
-    integration: "source",
-    runtime: "python",
-    minPythonMinor: 12,
-    maxPythonMinor: 12,
-    platformWindowsOnly: true,
-    sourceUrl: "https://github.com/S2mon123/AI4-Industrial-Automation/tree/c34d8969d8a480746dfb55e8d2dc7824b60750cf/MCP/Inovance-AutoShop-PLC",
-    prerequisitesEn: "Offline trial. Windows x64, Python 3.12 x64, licensed AutoShop 4.12.0.0 with exact pinned file hashes and .NET 8 x86 runtime. No vendor binaries bundled. No AutoShop needed for tool discovery/CSV review. Community backend uses undocumented vendor interfaces, not an official SDK. No PLC connections/download or native InoTouchPad authoring. Call autoshop_health first.",
-    prerequisitesZh: "离线试用：Windows x64、Python 3.12 x64；原生功能需合法安装的 AutoShop 4.12.0.0（精确文件指纹）和 .NET 8 x86。无 AutoShop 仍可列工具和检查 CSV。社区后台使用未公开接口，不是官方 SDK，不分发厂商文件。不连接 PLC、不下载，不提供原生 InoTouchPad 制图。先调用 autoshop_health。",
-    supportedVersionsEn: "AutoShop 4.12.0.0 exact profile only; H5U / H3U / H3U-XA / H2U-XP / H1U-XP minimal internal LD. H5U ST separately tested. A8/other builds/physical runtime unverified.",
-    supportedVersionsZh: "仅 AutoShop 4.12.0.0 精确指纹；五型号最小内部 LD，H5U ST 单独验证。A8、其他 Build 和实机未验证。",
-    capabilities: [
-      "AutoShop MCP 0.12.0 (31 tools, single STDIO entry, offline trial)",
-      "Fresh bounded internal LD projects: parallel/series contacts, NC and OUT; custom two-network H5U/H3U tested",
-      "First initialization audit, two clean frozen-source builds, stable outputs and fresh-process native readback",
-      "H5U newly authored ST + MAIN CALL; real diagnostic failures; CPU catalogue recognition is not compatibility"
-    ],
-    iconFile: null,
-    source: {
-      repo: "AI4-Industrial-Automation",
-      githubOwner: "S2mon123",
-      githubRef: "c34d8969d8a480746dfb55e8d2dc7824b60750cf",
-      repoSubpath: "MCP/Inovance-AutoShop-PLC",
-      bundledDir: "inovance-autoshop-plc",
-      minSourceVersion: "0.12.0",
-      requiredSourceFiles: [
-        "start_mcp.py",
-        "requirements.txt",
-        "pyproject.toml",
-        "SKILL.md",
-        "native/worker-lock.json",
-        "native/profiles/autoshop-4.12.0.0.json",
-        "native/profiles/cpu-extensions-4.12.0.0.json",
-        "native/worker/InovanceAutoshop.Worker.exe",
-        "native/worker/InovanceAutoshop.Worker.dll",
-        "native/worker/InovanceAutoshop.Worker.deps.json",
-        "native/worker/InovanceAutoshop.Worker.runtimeconfig.json"
-      ]
-    },
-    launch: { kind: "python-script", scripts: ["start_mcp.py"], unbuffered: true },
-    buildEnv: ({ homeDir, discoveredExecutable }) => ({
-      AUTOSHOP_MCP_WORKSPACE: join3(homeDir, "workspaces", "inovance-autoshop-plc"),
-      ...process.env.AUTOSHOP_ROOT ? { AUTOSHOP_ROOT: process.env.AUTOSHOP_ROOT } : discoveredExecutable ? { AUTOSHOP_ROOT: pathApiFor(discoveredExecutable).dirname(discoveredExecutable) } : {},
-      PYTHONUNBUFFERED: "1",
-      PYTHONUTF8: "1"
-    })
   }
 ];
 function adapterCategories(spec) {
@@ -3517,8 +3500,7 @@ var HOST_SERVER_ALIASES = {
   "siemens-tia-plc": ["siemens-tia-plc", "siemens_tia_plc", "tia-plc", "siemens-plc", "plc-mcp"],
   "siemens-tia-hmi": ["siemens-tia-hmi", "siemens_tia_hmi", "tia-hmi", "siemens-hmi", "hmi-mcp", "wincc-mcp"],
   "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"],
-  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"],
-  "inovance-autoshop-plc": ["inovance-autoshop-plc", "inovance_autoshop_plc", "autoshop-mcp", "inovance-autoshop-mcp"]
+  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"]
 };
 function resolveAdapterHostServerNames(id) {
   return HOST_SERVER_ALIASES[id] ?? [id];
@@ -4566,6 +4548,92 @@ var CASE_CATALOG = [
     "previewPromptEn": 'Run the "5-Inch FPV Drone 6-Layer Flight Controller PCB" workflow via KiCad MCP with full geometry, mesh/solve, and verification evidence...',
     "fullPromptZh": "\u8BF7\u5728\u65B0\u7684 UAV_Tutorial \u76EE\u5F55\u4E2D\u8BBE\u8BA1\u4E00\u5757 5 \u5BF8\u56DB\u65CB\u7FFC FPV \u98DE\u63A7\u7814\u7A76\u539F\u578B\u3002\n\u91C7\u7528 STM32F405RGT6\u3001ICM-42688-P\u3001SPI Flash \u548C BMP280\uFF1B\n\u652F\u6301 4\u20136S \u7535\u6C60\u8F93\u5165\u3001\u5916\u63A5\u56DB\u5408\u4E00 ESC\u3001ELRS/CRSF\u3001GPS\u3001\nUSB-C\u3001SWD\u3001\u8702\u9E23\u5668\u3001LED\uFF0C\u4EE5\u53CA\u6A21\u62DF OSD \u548C\u6570\u5B57\u56FE\u4F20\u4FE1\u53F7\u63A5\u53E3\u3002\n\n\u677F\u6846 40 \xD7 40 mm\uFF0C\u5B54\u8DDD 30.5 \xD7 30.5 mm\uFF0C\u5B54\u5F84 3.2 mm\u3002\n\u91C7\u7528\u516D\u5C42\u677F\u4E0E\u53CC\u9762\u8D34\u88C5\u3002\u6570\u5B57\u56FE\u4F20\u4F7F\u7528\u5916\u90E8 BEC\u3002\n\n\u5148\u68C0\u67E5\u5F53\u524D MCP \u7684\u5B9E\u9645\u80FD\u529B\uFF0C\u5EFA\u7ACB\u529F\u80FD\u6846\u56FE\u3001\u5668\u4EF6\u8868\u3001\u4F9B\u7535\u6811\u3001\nMCU \u5F15\u811A\u548C\u5B9A\u65F6\u5668\u8D44\u6E90\u8868\uFF0C\u518D\u9010\u6B65\u5EFA\u7ACB\u539F\u7406\u56FE\u4E0E PCB\u3002\n\u67E5\u8BE2\u539F\u5382\u8D44\u6599\u6838\u5BF9\u5173\u952E\u9488\u53F7\u548C\u5916\u56F4\u7535\u8DEF\uFF0C\u5E76\u4FDD\u7559\u8D44\u6599\u6765\u6E90\u3002\n\u6BCF\u4E2A\u9636\u6BB5\u4FDD\u5B58\u53EF\u6253\u5F00\u7684\u5DE5\u7A0B\u548C\u68C0\u67E5\u7ED3\u679C\u3002",
     "fullPromptEn": "\u8BF7\u5728\u65B0\u7684 UAV_Tutorial \u76EE\u5F55\u4E2D\u8BBE\u8BA1\u4E00\u5757 5 \u5BF8\u56DB\u65CB\u7FFC FPV \u98DE\u63A7\u7814\u7A76\u539F\u578B\u3002\n\u91C7\u7528 STM32F405RGT6\u3001ICM-42688-P\u3001SPI Flash \u548C BMP280\uFF1B\n\u652F\u6301 4\u20136S \u7535\u6C60\u8F93\u5165\u3001\u5916\u63A5\u56DB\u5408\u4E00 ESC\u3001ELRS/CRSF\u3001GPS\u3001\nUSB-C\u3001SWD\u3001\u8702\u9E23\u5668\u3001LED\uFF0C\u4EE5\u53CA\u6A21\u62DF OSD \u548C\u6570\u5B57\u56FE\u4F20\u4FE1\u53F7\u63A5\u53E3\u3002\n\n\u677F\u6846 40 \xD7 40 mm\uFF0C\u5B54\u8DDD 30.5 \xD7 30.5 mm\uFF0C\u5B54\u5F84 3.2 mm\u3002\n\u91C7\u7528\u516D\u5C42\u677F\u4E0E\u53CC\u9762\u8D34\u88C5\u3002\u6570\u5B57\u56FE\u4F20\u4F7F\u7528\u5916\u90E8 BEC\u3002\n\n\u5148\u68C0\u67E5\u5F53\u524D MCP \u7684\u5B9E\u9645\u80FD\u529B\uFF0C\u5EFA\u7ACB\u529F\u80FD\u6846\u56FE\u3001\u5668\u4EF6\u8868\u3001\u4F9B\u7535\u6811\u3001\nMCU \u5F15\u811A\u548C\u5B9A\u65F6\u5668\u8D44\u6E90\u8868\uFF0C\u518D\u9010\u6B65\u5EFA\u7ACB\u539F\u7406\u56FE\u4E0E PCB\u3002\n\u67E5\u8BE2\u539F\u5382\u8D44\u6599\u6838\u5BF9\u5173\u952E\u9488\u53F7\u548C\u5916\u56F4\u7535\u8DEF\uFF0C\u5E76\u4FDD\u7559\u8D44\u6599\u6765\u6E90\u3002\n\u6BCF\u4E2A\u9636\u6BB5\u4FDD\u5B58\u53EF\u6253\u5F00\u7684\u5DE5\u7A0B\u548C\u68C0\u67E5\u7ED3\u679C\u3002"
+  },
+  {
+    "id": "autocad-gb-mechanical-flange-drawing",
+    "category": "cad",
+    "adapterIds": [
+      "autocad"
+    ],
+    "softwares": [
+      "AutoCAD"
+    ],
+    "titleZh": "GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\u4E0E\u5168\u5957\u6807\u6CE8\u51FA\u56FE",
+    "titleEn": "GB/T A3 Flanged Bearing Housing 2D Drawing & PDF Plot",
+    "subtitleZh": "\u56FD\u6807\u56FE\u5C42\u3001\u5256\u9762\u586B\u5145\u3001\u87BA\u6813\u5B54/\u952E\u69FD\u3001\u5F15\u7EBF\u7403\u6807\u3001\u660E\u7EC6\u8868\u3001A3 \u56FE\u6846\u3001\u5BA1\u56FE\u4F53\u68C0\u4E0E PDF \u51FA\u56FE",
+    "subtitleEn": "GB layers, ANSI31 hatch, bolt circle/keyway, dimensions/balloons, BOM table, A3 title block, audit & PDF",
+    "difficultyZh": "\u4E8C\u7EF4\u7EFC\u5408\u51FA\u56FE",
+    "difficultyEn": "2D Engineering Drawing",
+    "stepsZh": "8 \u6B65 \xB7 \u7EA6 3 \u5206\u949F",
+    "stepsEn": "8 steps \xB7 ~3 min",
+    "deliverablesZh": [
+      "\u539F\u751F .dwg / .dxf",
+      "A3 \u77E2\u91CF .pdf",
+      "\u5BA1\u56FE\u62A5\u544A + \u660E\u7EC6\u8868"
+    ],
+    "deliverablesEn": [
+      "Native .dwg / .dxf",
+      "A3 vector .pdf",
+      "Audit report & BOM table"
+    ],
+    "metricsZh": [
+      "GB/T 14689 A3 \u56FE\u6846",
+      "8 \u9879\u5BA1\u56FE\u4F53\u68C0",
+      "\u65E0\u5934 PDF \u5BFC\u51FA"
+    ],
+    "metricsEn": [
+      "GB/T 14689 A3 frame",
+      "8-rule QA audit",
+      "Native PDF plot"
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 AutoCAD \u673A\u68B0\u5236\u56FE",
+    "previewPromptZh": "\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF0838 \u5DE5\u5177\uFF09\u7ED8\u5236\u4E00\u5F20\u5E26\u56FD\u6807 A3 \u56FE\u6846\u3001\u5256\u9762\u586B\u5145\u30016 \u5B54 PCD \u4E0E\u952E\u69FD\u3001\u5B8C\u6574\u5C3A\u5BF8\u6807\u6CE8\u3001\u5F15\u7EBF\u7403\u6807\u548C\u660E\u7EC6\u8868\u7684\u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\uFF0C\u5E76\u5B8C\u6210 8 \u9879\u5BA1\u56FE\u4E0E PDF \u51FA\u56FE\u3002",
+    "previewPromptEn": "Use AutoCAD MCP Pro to produce a GB/T A3 flanged bearing housing 2D drawing with hatch, bolt circle, keyway, dimensions, balloons, BOM table, QA audit, and PDF plot.",
+    "fullPromptZh": '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08autocad_* \u5DE5\u5177\uFF09\u5728\u5F53\u524D AutoCAD \u4E2D\u5B8C\u6574\u751F\u6210\u4E00\u5F20 GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\uFF0C\u5E76\u8F93\u51FA\u53EF\u4EA4\u4ED8\u6587\u4EF6\u5230 <OUTPUT_DIR>\u3002\n\n\u6267\u884C\u6B65\u9AA4\uFF1A\n1. \u5148\u8C03\u7528 autocad_ensure_ready(auto_launch=true) \u4E0E autocad_status \u786E\u8BA4 bridge_version >= 1.0.0\uFF0C\u5E76\u8BBE\u7F6E\u5355\u4F4D\u4E3A mm\u3002\n2. \u8C03\u7528 autocad_manage_layers(action="apply_preset", preset="gb_mechanical") \u5EFA\u7ACB\u56FD\u6807\u673A\u68B0\u56FE\u5C42\uFF1B\u8C03\u7528 autocad_manage_styles \u521B\u5EFA\u4E2D\u6587\u5B57\u4F53\u6837\u5F0F GB_CN\uFF08SimSun\uFF09\u4E0E\u6807\u6CE8\u6837\u5F0F GB_DIM\uFF08dimtxt=3.5, dimasz=2.5, dimdec=2\uFF09\u3002\n3. \u5728\u4E3B\u89C6\u56FE\u7ED8\u5236\u5916\u5F84 \xD8140mm\u3001\u4E2D\u5FC3\u952E\u69FD\u5B54 \xD840mm\uFF08key_width=12, key_depth=3.3\uFF09\u3001PCD 105mm \u5747\u5E03 6\xD7\xD811mm \u87BA\u6813\u5B54\u4E0E\u4E2D\u5FC3\u7EBF\uFF1B\u5728\u53F3\u4FA7\u7ED8\u5236 A-A \u5256\u9762\u89C6\u56FE\u5E76\u7528 autocad_draw_hatch(pattern="ANSI31") \u586B\u5145\u91D1\u5C5E\u5256\u9762\u533A\uFF1B\u7ED8\u5236 A-A \u5256\u5207\u7B26\u53F7\u3002\n4. \u4F7F\u7528 autocad_draw_dimensions \u6DFB\u52A0\u7EBF\u6027/\u76F4\u5F84/\u534A\u5F84\u5C3A\u5BF8\uFF0C\u4F7F\u7528 autocad_draw_leaders \u6DFB\u52A0 MLeader \u6280\u672F\u5F15\u7EBF\u4E0E\u7403\u6807\uFF0C\u4F7F\u7528 autocad_draw_table \u7ED8\u5236\u660E\u7EC6\u8868 BOM\u3002\n5. \u8C03\u7528 autocad_create_title_block(paper_size="A3", orientation="landscape", standard="GB") \u63D2\u5165\u5E26\u53EF\u7F16\u8F91\u5C5E\u6027\u7684 A3 \u56FD\u6807\u56FE\u6846\u5E76\u586B\u5199\u56FE\u540D\u3001\u56FE\u53F7\u3001\u6750\u6599\uFF08QT450-10\uFF09\u4E0E\u6BD4\u4F8B\u3002\n6. \u8C03\u7528 autocad_manage_layouts \u4E0E autocad_manage_viewports \u521B\u5EFA 1:1 / \u81EA\u9002\u5E94\u5E03\u5C40\u89C6\u53E3\u3002\n7. \u8C03\u7528 autocad_audit_drawing \u6267\u884C 8 \u9879\u4F53\u68C0\uFF1B\u82E5\u5B58\u5728\u96F6\u957F/\u91CD\u590D\u56FE\u5143\u5219\u5148\u9884\u89C8 cleanup_drawing(dry_run=true) \u518D\u6E05\u7406\u3002\n8. \u8C03\u7528 autocad_view_capture \u5BFC\u51FA preview.svg\u3001autocad_plot_pdf \u5BFC\u51FA flange_housing_A3.pdf\uFF0C\u5E76\u901A\u8FC7 autocad_save_copy \u53E6\u5B58 flange_housing.dwg \u4E0E flange_housing.dxf\u3002',
+    "fullPromptEn": "Use AutoCAD MCP Pro (autocad_* tools) to generate a complete GB/T A3 flanged bearing housing 2D engineering drawing into <OUTPUT_DIR>.\n\n1. Call autocad_ensure_ready(auto_launch=true) and autocad_status (verify bridge_version >= 1.0.0), set units to mm.\n2. Apply gb_mechanical layer preset; create SimSun text style GB_CN and dim style GB_DIM.\n3. Draw front view (OD 140mm, keyway bore D40mm, 6x D11 bolt circle on PCD 105mm, centerlines), section A-A side view with ANSI31 hatch, and section cut line.\n4. Add linear/diameter/radial dimensions, MLeader callouts & balloons, and a BOM Table.\n5. Insert GB/T A3 landscape title block with DRAWING_TITLE, DRAWING_NO, MATERIAL, and SCALE attributes.\n6. Create A3_SHEET layout and locked viewport.\n7. Run autocad_audit_drawing (preview/confirm cleanup if needed).\n8. Export SVG preview, native PDF, DWG, and DXF copies into <OUTPUT_DIR>."
+  },
+  {
+    "id": "autocad-arch-floorplan-takeoff",
+    "category": "cad",
+    "adapterIds": [
+      "autocad"
+    ],
+    "softwares": [
+      "AutoCAD"
+    ],
+    "titleZh": "\u5EFA\u7B51\u5E73\u9762\u6237\u578B\u56FE\u3001\u95E8\u7A97\u56FE\u5757\u4E0E\u9762\u79EF/\u7B97\u91CF\u62A5\u8868\u51FA\u56FE",
+    "titleEn": "Architectural Floor Plan, Door/Window Blocks & Area Takeoff",
+    "subtitleZh": "\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u3001\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u3001\u623F\u95F4\u9762\u79EF\u95ED\u5408\u7EBF\u4E0E\u81EA\u52A8\u7B97\u91CF CSV/\u8868\u683C\u30011:50 PDF \u51FA\u56FE",
+    "subtitleEn": "Double-line walls with door/window cutouts, attributed blocks, room area & BOM takeoff, and PDF plot",
+    "difficultyZh": "\u5EFA\u7B51\u5E73\u9762\u4E0E\u7B97\u91CF",
+    "difficultyEn": "Arch Plan & Takeoff",
+    "stepsZh": "7 \u6B65 \xB7 \u7EA6 3 \u5206\u949F",
+    "stepsEn": "7 steps \xB7 ~3 min",
+    "deliverablesZh": [
+      "\u5EFA\u7B51\u5E73\u9762 .dwg / .dxf",
+      "\u9762\u79EF\u4E0E\u95E8\u7A97\u7B97\u91CF .csv / .md",
+      "A3 \u5E03\u5C40 PDF"
+    ],
+    "deliverablesEn": [
+      "Floor plan .dwg / .dxf",
+      "Area & BOM .csv / .md",
+      "A3 layout PDF"
+    ],
+    "metricsZh": [
+      "\u53CC\u7EBF\u5899\u81EA\u52A8\u5F00\u6D1E\u586B\u5145",
+      "\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u7EDF\u8BA1",
+      "\u591A\u8FB9\u5F62\u9762\u79EF\u81EA\u52A8\u8BC6\u522B"
+    ],
+    "metricsEn": [
+      "Hatched split walls",
+      "Attributed door/window BOM",
+      "Auto room area labels"
+    ],
+    "sourceDoc": "EngiAxis \u5B98\u65B9\u7CBE\u9009\u6848\u4F8B \xB7 AutoCAD \u5EFA\u7B51\u5236\u56FE",
+    "previewPromptZh": "\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u7ED8\u5236\u4E00\u5957 9m \xD7 6m \u4E24\u5BA4\u5DE5\u4F5C\u5BA4\u5E73\u9762\u56FE\uFF08\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E + \u95E8\u7A97\u5C5E\u6027\u56FE\u5757 + \u623F\u95F4\u9762\u79EF\u6807\u6CE8\uFF09\uFF0C\u81EA\u52A8\u7EDF\u8BA1\u623F\u95F4\u9762\u79EF\u4E0E\u95E8\u7A97\u8868\u5BFC\u51FA CSV\uFF0C\u5E76\u6309 1:50 A3 \u5E03\u5C40\u5BFC\u51FA PDF\u3002",
+    "previewPromptEn": "Use AutoCAD MCP Pro to draft a 9m x 6m studio floor plan with hatched walls, door/window attributed blocks, room area schedules, CSV takeoff, and 1:50 A3 PDF export.",
+    "fullPromptZh": '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08autocad_* \u5DE5\u5177\uFF09\u7ED8\u5236\u4E00\u5957 9000 \xD7 6000 mm \u529E\u516C\u5DE5\u4F5C\u5BA4\u4E8C\u7EF4\u5E73\u9762\u56FE\uFF0C\u5E76\u8F93\u51FA\u6240\u6709\u4EA4\u4ED8\u6587\u4EF6\u5230 <OUTPUT_DIR>\u3002\n\n\u6267\u884C\u6B65\u9AA4\uFF1A\n1. \u8C03\u7528 autocad_ensure_ready(auto_launch=true) \u68C0\u67E5\u8FDE\u63A5\u5E76\u8BBE\u5355\u4F4D\u4E3A mm\u3002\n2. \u8C03\u7528 autocad_manage_layers(action="apply_preset", preset="gb_architectural") \u5EFA\u7ACB\u5EFA\u7B51\u56FE\u5C42\uFF08A-WALL / A-DOOR / A-WIND / A-AREA / A-TEXT / A-DIM\uFF09\uFF0C\u5E76\u521B\u5EFA\u4E2D\u6587\u5B57\u4F53\u6837\u5F0F\u3002\n3. \u8C03\u7528 autocad_draw_walls_and_openings \u7ED8\u5236 200mm \u539A\u5916\u5899\u4E0E 120mm \u5185\u9694\u5899\uFF0C\u81EA\u52A8\u5207\u5206\u5165\u6237\u95E8\uFF08900mm\uFF09\u3001\u5BA4\u5185\u95E8\uFF08800mm\uFF09\u4E0E\u5357\u5411\u7A97\uFF081800mm\uFF09\u5E76\u586B\u5145\u5899\u4F53\u3002\n4. \u4F7F\u7528 autocad_create_block \u5EFA\u7ACB\u5E26 DOOR_CODE / SIZE \u5C5E\u6027\u7684\u95E8\u7A97\u7B26\u53F7\u5757\u5E76\u7528 autocad_insert_block \u6279\u91CF\u63D2\u5165\uFF1B\u5728 A-AREA \u56FE\u5C42\u7ED8\u5236\u5BA2\u5385/\u4F1A\u8BAE\u5BA4/\u50A8\u85CF\u95F4\u95ED\u5408\u591A\u6BB5\u7EBF\uFF0C\u5E76\u5728\u5185\u90E8\u6807\u6CE8\u623F\u95F4\u540D\u79F0 MText\u3002\n5. \u6DFB\u52A0\u603B\u5C3A\u5BF8\u4E0E\u5206\u6BB5\u8F74\u7EBF\u5C3A\u5BF8\uFF08autocad_draw_dimensions\uFF09\u3002\n6. \u8C03\u7528 autocad_quantity_takeoff(export_path="<OUTPUT_DIR>/takeoff.csv", export_format="csv", insert_table_at=[9800, 5600]) \u751F\u6210\u623F\u95F4\u9762\u79EF\u4E0E\u95E8\u7A97\u7EDF\u8BA1\u62A5\u8868\u53CA\u56FE\u7EB8\u539F\u751F\u8868\u683C\u3002\n7. \u521B\u5EFA A3 \u6A2A\u5411\u5E03\u5C40\u4E0E 1:50 \u9501\u5B9A\u89C6\u53E3\uFF0C\u63D2\u5165 GB \u56FE\u6846\uFF0C\u6267\u884C autocad_audit_drawing\uFF0C\u5E76\u5BFC\u51FA floorplan.pdf\u3001floorplan.svg\u3001floorplan.dwg \u4E0E floorplan.dxf\u3002',
+    "fullPromptEn": "Use AutoCAD MCP Pro to draft a 9000 x 6000 mm studio floor plan and output deliverables to <OUTPUT_DIR>.\n\n1. Call autocad_ensure_ready(auto_launch=true) and set units to mm.\n2. Apply gb_architectural layers and create a Chinese TrueType text style.\n3. Use autocad_draw_walls_and_openings for 200mm exterior and 120mm interior walls with door and window openings plus wall hatch.\n4. Create and insert attributed door/window blocks; draw closed A-AREA room polylines with interior room labels.\n5. Add overall and interior dimensions.\n6. Run autocad_quantity_takeoff exporting takeoff.csv and inserting a native Table.\n7. Create an A3 landscape layout with a locked 1:50 viewport, GB title block, audit, and export PDF, SVG, DWG, and DXF."
   }
 ];
 var CASE_INDEX = new Map(CASE_CATALOG.map((c) => [c.id, c]));
@@ -4771,9 +4839,9 @@ var ENV_DISCOVERY_RULES = {
   },
   nx: {
     directKeys: ["NX_EXE"],
-    rootKeys: ["UGII_BASE_DIR"],
+    rootKeys: ["UGII_BASE_DIR", "UGII_ROOT_DIR"],
     rootPatterns: [],
-    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe")]
+    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe"), "ugraf.exe"]
   },
   creo: {
     directKeys: ["CREO_EXE", "CREO_PARAMETRIC_EXE"],
@@ -4920,12 +4988,6 @@ var ENV_DISCOVERY_RULES = {
       "dotnet.exe"
     ]
   },
-  "inovance-autoshop-plc": {
-    directKeys: ["AUTOSHOP_EXE"],
-    rootKeys: ["AUTOSHOP_ROOT"],
-    rootPatterns: [],
-    relativePaths: ["AutoShop.exe"]
-  },
   "caxa-cad-2d": {
     directKeys: ["CAXA_EXE", "CAXA_DRAFT_EXE"],
     rootKeys: ["CAXA_INSTALL_ROOT", "CAXA_ROOT"],
@@ -4991,14 +5053,18 @@ function environmentCandidates(id, env) {
   const rule = ENV_DISCOVERY_RULES[id];
   if (!rule)
     return [];
-  const direct = rule.directKeys.flatMap((key) => env[key] ? [env[key]] : []);
-  const patternRoots = Object.entries(env).filter(([key]) => rule.rootPatterns.some((pattern) => pattern.test(key))).map(([, val]) => val);
-  const roots = [...rule.rootKeys.map((key) => env[key]), ...patternRoots];
+  const cleanEnvValue = (value2) => value2 ? value2.trim().replace(/^"+|"+$/gu, "") : "";
+  const direct = rule.directKeys.flatMap((key) => {
+    const val = cleanEnvValue(env[key]);
+    return val ? [val] : [];
+  });
+  const patternRoots = Object.entries(env).filter(([key]) => rule.rootPatterns.some((pattern) => pattern.test(key))).map(([, val]) => cleanEnvValue(val)).filter(Boolean);
+  const roots = [...rule.rootKeys.map((key) => cleanEnvValue(env[key])).filter(Boolean), ...patternRoots];
   if (id === "creo") {
-    const expanded2 = roots.flatMap((root) => root ? creoParametricCandidatesFromRoot(root) : []);
+    const expanded2 = roots.flatMap((root) => creoParametricCandidatesFromRoot(root));
     return [.../* @__PURE__ */ new Set([...direct, ...expanded2])];
   }
-  const expanded = roots.flatMap((root) => root ? rule.relativePaths.map((rel) => win322.join(root, rel)) : []);
+  const expanded = roots.flatMap((root) => rule.relativePaths.map((rel) => win322.join(root, rel)));
   return [...direct, ...expanded];
 }
 function creoParametricCandidatesFromRoot(root) {
@@ -5123,13 +5189,16 @@ async function detectCreoFromWindowsRegistry(timeoutMs = 3e3) {
   if (process.platform !== "win32") {
     return { parametricCandidates: [], commonFilesCandidates: [] };
   }
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
   const queryHive = async (hive) => {
     try {
-      const { stdout } = await execFileAsync2(resolveWindowsRegExe(), ["query", hive, "/s"], {
+      const { stdout } = await execFileAsync2(regExe, ["query", hive, "/s"], {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
-        maxBuffer: 2 * 1024 * 1024
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
       });
       return stdout;
     } catch {
@@ -5184,6 +5253,7 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
   const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
   const queries = [
     ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "AcadLocation", "/reg:64"],
     ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "Location", "/reg:64"],
@@ -5195,7 +5265,8 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
-        maxBuffer: 2 * 1024 * 1024
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
       });
       return stdout;
     } catch {
@@ -5203,6 +5274,275 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
     }
   }));
   return parseAutoCadRegistryOutput(chunks.filter(Boolean).join("\n"));
+}
+function solidWorksExecutableCandidatesFromRoot(rawPath) {
+  const clean = extractPathFromWindowsRegValue(rawPath) ?? rawPath.trim().replace(/^"+|"+$/gu, "").replace(/[\\/]+$/u, "");
+  if (!clean || !/^[a-z]:\\/iu.test(clean))
+    return [];
+  if (/sldworks\.exe$/iu.test(clean))
+    return [clean];
+  if (/\.(?:exe|dll|ico)$/iu.test(clean)) {
+    const dir = win322.dirname(clean);
+    return [win322.join(dir, "SLDWORKS.exe"), win322.join(dir, "SOLIDWORKS", "SLDWORKS.exe")];
+  }
+  return [win322.join(clean, "SLDWORKS.exe"), win322.join(clean, "SOLIDWORKS", "SLDWORKS.exe")];
+}
+function parseSolidWorksRegistryOutput(raw) {
+  const roots = /* @__PURE__ */ new Set();
+  for (const line of raw.split(/\r?\n/u)) {
+    const folderMatch = /^\s*SolidWorks Folder\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (folderMatch?.[1]) {
+      const extracted = extractPathFromWindowsRegValue(folderMatch[1]);
+      if (extracted && /^[a-z]:\\/iu.test(extracted))
+        roots.add(extracted);
+      continue;
+    }
+    const defaultMatch = /^\s*\(Default\)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (defaultMatch?.[1]) {
+      const extracted = extractPathFromWindowsRegValue(defaultMatch[1]);
+      if (extracted && /^[a-z]:\\/iu.test(extracted) && /sldworks\.exe$/iu.test(extracted)) {
+        roots.add(extracted);
+      }
+    }
+  }
+  const extractYear = (p) => {
+    const m = /(?:^|[^0-9])(20(?:1[0-9]|2[0-9]|3[0-9]))(?:[^0-9]|$)/u.exec(p);
+    return m?.[1] ? Number.parseInt(m[1], 10) : 0;
+  };
+  const sortedRoots = [...roots].sort((a, b) => {
+    const diff = extractYear(b) - extractYear(a);
+    if (diff !== 0)
+      return diff;
+    return b.localeCompare(a, void 0, { numeric: true });
+  });
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const root of sortedRoots) {
+    for (const exe of solidWorksExecutableCandidatesFromRoot(root)) {
+      const norm = exe.toLowerCase();
+      if (seen.has(norm))
+        continue;
+      seen.add(norm);
+      out.push(exe);
+    }
+  }
+  return out;
+}
+async function detectSolidWorksFromWindowsRegistry(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
+  const queryReg = async (args) => {
+    try {
+      const { stdout } = await execFileAsync2(regExe, [...args], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
+      });
+      return stdout;
+    } catch {
+      return "";
+    }
+  };
+  const [sw64Raw, sw32Raw, setup64Raw, setup32Raw, clsidLmRaw, clsidCuRaw] = await Promise.all([
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks\\Setup", "/v", "SolidWorks Folder", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks\\Setup", "/v", "SolidWorks Folder", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Classes\\SldWorks.Application\\CLSID", "/reg:64"]),
+    queryReg(["query", "HKCU\\SOFTWARE\\Classes\\SldWorks.Application\\CLSID"])
+  ]);
+  const subkeyQueries = [];
+  const seenSubkeys = /* @__PURE__ */ new Set();
+  for (const [listing, regFlag] of [[sw64Raw, "/reg:64"], [sw32Raw, "/reg:32"]]) {
+    for (const line of listing.split(/\r?\n/u)) {
+      const key = line.trim();
+      if (!/^HKEY_/iu.test(key))
+        continue;
+      const parts = key.split("\\");
+      const leaf = parts[parts.length - 1] ?? "";
+      if (parts.length < 4 || !/^solidworks(?:\s|$)/iu.test(leaf))
+        continue;
+      const dedupeKey = `${regFlag}:${key.toLowerCase()}`;
+      if (seenSubkeys.has(dedupeKey))
+        continue;
+      seenSubkeys.add(dedupeKey);
+      subkeyQueries.push(["query", `${key}\\Setup`, "/v", "SolidWorks Folder", regFlag]);
+    }
+  }
+  const guidSet = /* @__PURE__ */ new Set();
+  for (const raw of [clsidLmRaw, clsidCuRaw]) {
+    const matches = raw.match(/\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}/giu);
+    if (!matches)
+      continue;
+    for (const guid of matches)
+      guidSet.add(guid.toLowerCase());
+  }
+  const clsidQueries = [];
+  for (const guid of guidSet) {
+    clsidQueries.push(["query", `HKLM\\SOFTWARE\\Classes\\CLSID\\${guid}\\LocalServer32`, "/reg:64"]);
+    clsidQueries.push(["query", `HKCU\\SOFTWARE\\Classes\\CLSID\\${guid}\\LocalServer32`]);
+  }
+  const detailChunks = await Promise.all([...subkeyQueries, ...clsidQueries].map(queryReg));
+  const combined = [setup64Raw, setup32Raw, ...detailChunks].filter(Boolean).join("\n");
+  return combined ? parseSolidWorksRegistryOutput(combined) : [];
+}
+function nxExecutableCandidatesFromPath(rawPath) {
+  const clean = extractPathFromWindowsRegValue(rawPath);
+  if (!clean || !/^[a-z]:\\/iu.test(clean))
+    return [];
+  if (/ugraf\.exe$/iu.test(clean))
+    return [clean];
+  if (/\.(?:exe|bat|cmd|dll)$/iu.test(clean)) {
+    const dir = win322.dirname(clean);
+    const parent = win322.dirname(dir);
+    return [
+      win322.join(dir, "ugraf.exe"),
+      win322.join(parent, "NXBIN", "ugraf.exe"),
+      win322.join(parent, "UGII", "ugraf.exe")
+    ];
+  }
+  if (/[\\/](?:NXBIN|UGII)$/iu.test(clean)) {
+    const base = win322.dirname(clean);
+    return [
+      win322.join(clean, "ugraf.exe"),
+      win322.join(base, "NXBIN", "ugraf.exe"),
+      win322.join(base, "UGII", "ugraf.exe")
+    ];
+  }
+  return [
+    win322.join(clean, "NXBIN", "ugraf.exe"),
+    win322.join(clean, "UGII", "ugraf.exe"),
+    win322.join(clean, "ugraf.exe")
+  ];
+}
+function parseNxRegistryOutput(raw) {
+  const entries = [];
+  const excludedPathPattern = /\\(?:license|licensing|splm|teamcenter|star-?ccm|flotherm|portal\s*v\d+)/iu;
+  const extractNxVersion = (text) => {
+    const nxMatch = /\bnx[\s_-]*(\d{2,4}(?:\.\d+)?)\b/iu.exec(text);
+    if (nxMatch?.[1])
+      return Number.parseFloat(nxMatch[1]) || 0;
+    const vMatch = /\bv(\d{2}(?:\.\d+)?)\b/iu.exec(text);
+    if (vMatch?.[1])
+      return Number.parseFloat(vMatch[1]) || 0;
+    return 0;
+  };
+  let currentKey = "";
+  for (const line of raw.split(/\r?\n/u)) {
+    const trimmed = line.trim();
+    if (/^HKEY_/iu.test(trimmed)) {
+      currentKey = trimmed;
+      continue;
+    }
+    const valMatch = /^\s*(.+?)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (!valMatch?.[1] || !valMatch[2])
+      continue;
+    const valName = valMatch[1].trim();
+    const valNameLower = valName.toLowerCase();
+    const keyLower = currentKey.toLowerCase();
+    const isUgiiEnv = valNameLower === "ugii_base_dir" || valNameLower === "ugii_root_dir";
+    const isInstalledApps = keyLower.includes("\\unigraphics solutions\\installedapplications") && /unigraphics|\bnx\b/iu.test(valName);
+    const isSiemensNxKey = /\\(?:siemens|ugs|unigraphics solutions)\\[^\\]*(?:nx|unigraphics)/iu.test(currentKey) && (valNameLower === "installdir" || valNameLower === "installlocation" || valNameLower === "installpath" || valNameLower === "rootdir" || valNameLower === "(default)");
+    const isUgPartAssoc = keyLower.includes("\\ugpartfile\\shell\\open\\command") && valNameLower === "(default)";
+    if (!isUgiiEnv && !isInstalledApps && !isSiemensNxKey && !isUgPartAssoc)
+      continue;
+    const extracted = extractPathFromWindowsRegValue(valMatch[2]);
+    if (!extracted || !/^[a-z]:\\/iu.test(extracted))
+      continue;
+    if (excludedPathPattern.test(extracted))
+      continue;
+    const version = extractNxVersion(extracted) || extractNxVersion(valName) || extractNxVersion(currentKey);
+    entries.push({ path: extracted, version });
+  }
+  entries.sort((a, b) => {
+    if (b.version !== a.version)
+      return b.version - a.version;
+    return b.path.localeCompare(a.path, void 0, { numeric: true });
+  });
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const entry of entries) {
+    for (const exe of nxExecutableCandidatesFromPath(entry.path)) {
+      const norm = exe.toLowerCase();
+      if (seen.has(norm))
+        continue;
+      seen.add(norm);
+      out.push(exe);
+    }
+  }
+  return out;
+}
+async function detectNxFromWindowsRegistry(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
+  const queryReg = async (args) => {
+    try {
+      const { stdout } = await execFileAsync2(regExe, [...args], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
+      });
+      return stdout;
+    } catch {
+      return "";
+    }
+  };
+  const [siemens64Raw, siemens32Raw, ugs64Raw, ugs32Raw, installedApps64Raw, installedApps32Raw, sysBaseRaw, sysRootRaw, userBaseRaw, userRootRaw, ugPartRaw] = await Promise.all([
+    queryReg(["query", "HKLM\\SOFTWARE\\Siemens", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Siemens", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\UGS", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\UGS", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Unigraphics Solutions\\InstalledApplications", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Unigraphics Solutions\\InstalledApplications", "/reg:32"]),
+    queryReg(["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "/v", "UGII_BASE_DIR", "/reg:64"]),
+    queryReg(["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "/v", "UGII_ROOT_DIR", "/reg:64"]),
+    queryReg(["query", "HKCU\\Environment", "/v", "UGII_BASE_DIR"]),
+    queryReg(["query", "HKCU\\Environment", "/v", "UGII_ROOT_DIR"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Classes\\UGpartfile\\shell\\open\\command", "/reg:64"])
+  ]);
+  const subkeyQueries = [];
+  const seenSubkeys = /* @__PURE__ */ new Set();
+  for (const [listing, regFlag] of [
+    [siemens64Raw, "/reg:64"],
+    [siemens32Raw, "/reg:32"],
+    [ugs64Raw, "/reg:64"],
+    [ugs32Raw, "/reg:32"]
+  ]) {
+    for (const line of listing.split(/\r?\n/u)) {
+      const key = line.trim();
+      if (!/^HKEY_/iu.test(key))
+        continue;
+      const parts = key.split("\\");
+      const leaf = parts[parts.length - 1] ?? "";
+      if (parts.length < 4 || !/^(?:nx|unigraphics)/iu.test(leaf))
+        continue;
+      const dedupeKey = `${regFlag}:${key.toLowerCase()}`;
+      if (seenSubkeys.has(dedupeKey))
+        continue;
+      seenSubkeys.add(dedupeKey);
+      subkeyQueries.push(["query", key, regFlag]);
+    }
+  }
+  const subkeyChunks = await Promise.all(subkeyQueries.map(queryReg));
+  const combined = [
+    installedApps64Raw,
+    installedApps32Raw,
+    sysBaseRaw,
+    sysRootRaw,
+    userBaseRaw,
+    userRootRaw,
+    ugPartRaw,
+    ...subkeyChunks
+  ].filter(Boolean).join("\n");
+  return combined ? parseNxRegistryOutput(combined) : [];
 }
 async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
@@ -5480,12 +5820,6 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallExcludePattern: /\b(?:tools\s+for\s+office|installer|redistributable|runtime|cuda|sdk|build\s+tools|code)\b/i,
     relativePaths: [win322.join("Common7", "IDE", "devenv.exe"), "devenv.exe"]
   },
-  "inovance-autoshop-plc": {
-    exeNames: ["autoshop.exe"],
-    uninstallNamePattern: /autoshop/i,
-    relativePaths: ["AutoShop.exe"],
-    checkParentDir: false
-  },
   "caxa-cad-2d": {
     exeNames: ["cdraft_m.exe"],
     uninstallNamePattern: /caxa.*(?:电子图板|draft|cad)|电子图板/i,
@@ -5591,14 +5925,28 @@ function peekAdapterAppRunning(id) {
 var COMMON_CUSTOM_PARENT_FOLDERS = [
   "Software",
   "Soft",
+  "Setup",
+  "Install",
+  "Installed",
+  "Programs",
+  "Program",
   "CAD",
   "CAE",
   "EDA",
   "Tools",
+  "Tool",
   "App",
   "Apps",
-  "Program",
-  "Engineering"
+  "Work",
+  "Engineering",
+  "Green",
+  "\u8F6F\u4EF6",
+  "\u5B89\u88C5",
+  "\u5DE5\u7A0B\u8F6F\u4EF6",
+  "\u4E09\u7EF4\u8F6F\u4EF6",
+  "\u673A\u68B0\u8F6F\u4EF6",
+  "CAD\u8F6F\u4EF6",
+  "Program Files (x86)"
 ];
 var WINDOWS_SNAPSHOT_TTL_MS = 15e3;
 var cachedWindowsSnapshot = null;
@@ -5806,13 +6154,17 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
     return inFlightWindowsSnapshot;
   }
   const exeListLiteral = ALL_TRACKED_APP_EXE_NAMES.map((name) => `'${name.replace(/'/g, "''")}'`).join(",");
+  const trackedProcNameLiteral = [...new Set(ALL_TRACKED_APP_EXE_NAMES.filter((name) => /\.exe$/iu.test(name)).map((name) => name.replace(/\.exe$/iu, "").toLowerCase()))].map((name) => `'${name.replace(/'/g, "''")}'`).join(",");
   const psScript = [
-    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+    "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)",
+    `$trackedProcNames = [System.Collections.Generic.HashSet[string]]::new([string[]]@(${trackedProcNameLiteral}), [System.StringComparer]::OrdinalIgnoreCase)`,
     "$procs = [System.Collections.Generic.List[object]]::new()",
     "foreach ($p in [System.Diagnostics.Process]::GetProcesses()) {",
     "  try {",
-    "    $fn = $p.MainModule.FileName",
-    "    if ($fn) { $procs.Add(@{ name = [System.IO.Path]::GetFileName($fn).ToLowerInvariant(); path = $fn }) }",
+    "    if ($trackedProcNames.Contains($p.ProcessName)) {",
+    "      $fn = $p.MainModule.FileName",
+    "      if ($fn) { $procs.Add(@{ name = [System.IO.Path]::GetFileName($fn).ToLowerInvariant(); path = $fn }) }",
+    "    }",
     "  } catch {} finally { $p.Dispose() }",
     "}",
     "$appPaths = [System.Collections.Generic.List[object]]::new()",
@@ -5878,18 +6230,31 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   ].join("\n");
   inFlightWindowsSnapshot = (async () => {
     try {
-      const { stdout } = await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+      const psExe = resolveWindowsPowerShellExe();
+      const { stdout } = await execFileAsync2(psExe, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         encoding: "utf8",
         windowsHide: true,
-        timeout: Math.max(timeoutMs, 5e3),
-        maxBuffer: 8 * 1024 * 1024
+        timeout: Math.max(timeoutMs, 12e3),
+        maxBuffer: 8 * 1024 * 1024,
+        env: buildWindowsSystemChildEnv(process.env, psExe)
       });
-      const parsed = JSON.parse(stdout.trim() || "{}");
+      const rawJson = stdout.replace(/^\uFEFF/u, "").trim();
+      const parsed = JSON.parse(rawJson || "{}");
+      const toObjectArray = (val) => Array.isArray(val) ? val : val && typeof val === "object" ? [val] : [];
+      const rawApps = parsed.applications && typeof parsed.applications === "object" && !Array.isArray(parsed.applications) ? parsed.applications : {};
+      const applications = {};
+      for (const [key, val] of Object.entries(rawApps)) {
+        if (Array.isArray(val)) {
+          applications[key] = val.filter((item) => typeof item === "string");
+        } else if (typeof val === "string") {
+          applications[key] = [val];
+        }
+      }
       const snapshot = {
-        processes: Array.isArray(parsed.processes) ? parsed.processes : [],
-        appPaths: Array.isArray(parsed.appPaths) ? parsed.appPaths : [],
-        uninstall: Array.isArray(parsed.uninstall) ? parsed.uninstall : [],
-        applications: parsed.applications && typeof parsed.applications === "object" ? parsed.applications : {}
+        processes: toObjectArray(parsed.processes),
+        appPaths: toObjectArray(parsed.appPaths),
+        uninstall: toObjectArray(parsed.uninstall),
+        applications
       };
       cachedWindowsSnapshot = {
         expiresAt: Date.now() + WINDOWS_SNAPSHOT_TTL_MS,
@@ -5914,9 +6279,9 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
     switch (id) {
       case "solidworks": {
         const corpDirs = sortNewestFirst([
-          ...subdirectories(programs).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
-          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir)))),
+          ...subdirectories(programs).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir)))),
           win322.join(programs, "SOLIDWORKS Corp"),
           win322.join(programs, "SolidWorks Corp")
         ]);
@@ -5945,16 +6310,23 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
         ]);
       }
       case "nx": {
-        const nxRoots = sortNewestFirst([
+        const nxNamePattern = /^(?:nx|ug)[\s_-]*\d|siemens.*nx|unigraphics/iu;
+        const nxNestedPattern = /^(?:nx|ug)[\s_-]*\d|siemens|unigraphics/iu;
+        const firstLevel = sortNewestFirst([
           ...subdirectories(win322.join(programs, "Siemens")),
           ...subdirectories(win322.join(drive, "Siemens")),
           ...subdirectories(win322.join(programs, "UGS")),
-          ...subdirectories(drive).filter((dir) => /^nx\s*\d|siemens.*nx/i.test(win322.basename(dir))),
+          ...subdirectories(win322.join(drive, "UGS")),
+          ...subdirectories(programs).filter((dir) => nxNamePattern.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => nxNamePattern.test(win322.basename(dir))),
           ...customParents.flatMap((parent) => [
             ...subdirectories(win322.join(parent, "Siemens")),
-            ...subdirectories(parent).filter((dir) => /^nx\s*\d|siemens.*nx|ug/i.test(win322.basename(dir)))
+            ...subdirectories(win322.join(parent, "UGS")),
+            ...subdirectories(parent).filter((dir) => nxNamePattern.test(win322.basename(dir)))
           ])
         ]);
+        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => nxNestedPattern.test(win322.basename(sub))));
+        const nxRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
         return nxRoots.flatMap((root) => [
           win322.join(root, "NXBIN", "ugraf.exe"),
           win322.join(root, "UGII", "ugraf.exe")
@@ -6188,9 +6560,6 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win322.join(programs, "dotnet", "dotnet.exe")
         ];
       }
-      case "inovance-autoshop-plc":
-        // Use AUTOSHOP_ROOT / AUTOSHOP_EXE or registered installation; do not guess a build.
-        return [];
       case "caxa-cad-2d": {
         const caxaParents = [
           win322.join(programs, "CAXA"),
@@ -6243,8 +6612,7 @@ var PATH_COMMANDS = {
   "siemens-tia-plc": "Siemens.Automation.Portal.exe",
   "siemens-tia-hmi": "Siemens.Automation.Portal.exe",
   "siemens-upper-computer": "devenv.exe",
-  "caxa-cad-2d": "CDRAFT_M.exe",
-  "inovance-autoshop-plc": "AutoShop.exe"
+  "caxa-cad-2d": "CDRAFT_M.exe"
 };
 function dedupeNormalizedPaths(paths) {
   const out = [];
@@ -6308,25 +6676,60 @@ function resolveExplicitExecutable(id, explicitPath) {
   }
   return void 0;
 }
+function findCommandInPath(command, env = process.env, platform2 = process.platform) {
+  const trimmedCmd = command.trim();
+  if (!trimmedCmd)
+    return [];
+  const pathValue = Object.entries(env).find(([key]) => key.toLowerCase() === "path")?.[1];
+  if (!pathValue)
+    return [];
+  const sep2 = platform2 === "win32" ? ";" : ":";
+  const rawDirs = pathValue.split(sep2).map((dir) => dir.trim().replace(/^"+|"+$/gu, "")).filter(Boolean);
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushIfFile = (candidate) => {
+    const norm = platform2 === "win32" ? candidate.replace(/\//g, "\\").toLowerCase() : candidate;
+    if (seen.has(norm))
+      return;
+    if (!isFile(candidate))
+      return;
+    seen.add(norm);
+    out.push(candidate);
+  };
+  if (platform2 === "win32") {
+    const hasExt = /\.[a-z0-9]+$/iu.test(trimmedCmd);
+    const pathextValue = Object.entries(env).find(([key]) => key.toLowerCase() === "pathext")?.[1];
+    const exts = hasExt ? [""] : pathextValue ? pathextValue.split(";").map((e) => e.trim().toLowerCase()).filter(Boolean) : [".com", ".exe", ".bat", ".cmd"];
+    for (const dir of rawDirs) {
+      for (const ext of exts) {
+        pushIfFile(win322.join(dir, `${trimmedCmd}${ext}`));
+      }
+    }
+  } else {
+    const posixCommand = trimmedCmd.replace(/\.(exe|bat)$/iu, "");
+    for (const dir of rawDirs) {
+      pushIfFile(nativeJoin(dir, posixCommand));
+    }
+  }
+  return out;
+}
 async function collectAutoDetectedExecutables(id, timeoutMs = 5e3) {
   const candidates = environmentCandidates(id, process.env);
-  const command = PATH_COMMANDS[id];
-  const locator = process.platform === "win32" ? "where.exe" : "which";
-  const posixCommand = command.replace(/\.(exe|bat)$/i, "");
-  try {
-    const { stdout } = await execFileAsync2(locator, [process.platform === "win32" ? command : posixCommand], {
-      windowsHide: true,
-      timeout: timeoutMs
-    });
-    candidates.push(...stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
-  } catch {
-  }
+  candidates.push(...findCommandInPath(PATH_COMMANDS[id], process.env));
   if (process.platform === "win32") {
-    const [snapshot, creoReg, autoCadReg] = await Promise.all([
+    const [snapshot, swReg, nxReg, creoReg, autoCadReg] = await Promise.all([
       collectWindowsDiscoverySnapshot(timeoutMs),
+      id === "solidworks" ? detectSolidWorksFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
+      id === "nx" ? detectNxFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
       id === "creo" ? detectCreoFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
       id === "autocad" ? detectAutoCadFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null)
     ]);
+    if (swReg) {
+      candidates.push(...swReg);
+    }
+    if (nxReg) {
+      candidates.push(...nxReg);
+    }
     candidates.push(...resolveWindowsSnapshotCandidates(id, snapshot, { includeDiskPatternScan: true }));
     if (creoReg) {
       candidates.push(...creoReg.parametricCandidates);
@@ -8811,7 +9214,7 @@ function installCreoAdvancedOverlay(sourceDir) {
 }
 
 // packages/core/dist/bridges/creoson.js
-import { execFile as execFile4, spawn as spawn3 } from "node:child_process";
+import { execFile as execFile4, execFileSync as execFileSync3, spawn as spawn3 } from "node:child_process";
 import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync9, mkdirSync as mkdirSync5, openSync, readdirSync as readdirSync3, readFileSync as readFileSync6, rmSync as rmSync4, statSync as statSync4, unlinkSync, writeFileSync as writeFileSync4 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
 import { basename as basename2, dirname as dirname9, isAbsolute, join as join9, resolve as resolve4 } from "node:path";
@@ -8949,6 +9352,42 @@ function resolveCreosonHomeDir(homeDir) {
 }
 function resolveCreosonConfigPath(homeDir) {
   return join9(resolveCreosonHomeDir(homeDir), "bridge-config.json");
+}
+function resolveCreoToolkitBuildStatusPath(homeDir) {
+  return join9(resolveCreosonHomeDir(homeDir), "toolkit-build-status.json");
+}
+function readCreoToolkitBuildStatus(homeDir) {
+  const statusPath = resolveCreoToolkitBuildStatusPath(homeDir);
+  if (!existsSync9(statusPath))
+    return void 0;
+  try {
+    const raw = readFileSync6(statusPath, "utf8").replace(/^\uFEFF/u, "");
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.ok !== "boolean" || typeof parsed.code !== "string" || typeof parsed.message !== "string") {
+      return void 0;
+    }
+    return {
+      ok: parsed.ok,
+      code: parsed.code,
+      message: parsed.message,
+      ...typeof parsed.creoCommonDir === "string" && parsed.creoCommonDir ? { creoCommonDir: parsed.creoCommonDir } : {},
+      ...typeof parsed.sdkRoot === "string" && parsed.sdkRoot ? { sdkRoot: parsed.sdkRoot } : {},
+      ...typeof parsed.sourceDir === "string" && parsed.sourceDir ? { sourceDir: parsed.sourceDir } : {},
+      ...typeof parsed.vcvars64 === "string" && parsed.vcvars64 ? { vcvars64: parsed.vcvars64 } : {},
+      ...typeof parsed.protocol === "number" && Number.isInteger(parsed.protocol) ? { protocol: parsed.protocol } : {},
+      updatedAt: typeof parsed.updatedAt === "string" && parsed.updatedAt ? parsed.updatedAt : (/* @__PURE__ */ new Date(0)).toISOString()
+    };
+  } catch {
+    return void 0;
+  }
+}
+function writeCreoToolkitBuildStatus(homeDir, status) {
+  try {
+    const statusPath = resolveCreoToolkitBuildStatusPath(homeDir);
+    mkdirSync5(dirname9(statusPath), { recursive: true });
+    writeFileSync4(statusPath, JSON.stringify(status, null, 2), "utf8");
+  } catch {
+  }
 }
 function probeLocalTcpPort(port, timeoutMs = 300) {
   return new Promise((resolvePromise) => {
@@ -9589,27 +10028,7 @@ function inspectCreoPrerequisites(options) {
       statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u7279\u5F81\u6811\u5EFA\u6A21/\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
       statusEn: "Ready (26 native tools unlocked: feature-tree modeling & helical sweep + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
     });
-  } else if (toolkitHelper) {
-    checks.push({
-      id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u5F85\u5347\u7EA7 v5\uFF09",
-      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Upgrade to v5)",
-      ok: false,
-      optional: true,
-      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v5 \u89E3\u9501\u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8/GD&T/BOM\u7403\u6807\u4E0E\u5168\u91CF\u5BA1\u56FE\u7B49 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
-      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v5 for native section/detail views, auto annotations, GD&T & BOM balloons)`
-    });
-  } else if (toolkitSdkDir) {
-    checks.push({
-      id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
-      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
-      ok: false,
-      optional: true,
-      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
-      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 26 native modeling & drawing tools (requires VS C++ Build Tools)'
-    });
-  } else {
+  } else if (!toolkitSdkDir) {
     checks.push({
       id: "creo-native-modeling",
       labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
@@ -9619,6 +10038,104 @@ function inspectCreoPrerequisites(options) {
       statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 142 \u4E2A CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
       statusEn: "Pro/TOOLKIT SDK not installed (142 CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 26 native modeling & drawing tools)"
     });
+  } else {
+    const msvc = detectMsvcBuildToolsSync(env, { scanStandardRoots: options.scanStandardRoots });
+    const lastBuild = readCreoToolkitBuildStatus(options.homeDir);
+    const matchingFailure = lastBuild && !lastBuild.ok && (lastBuild.code === "compile-failed" || lastBuild.code === "missing-winsdk") && (!lastBuild.creoCommonDir || creoCommonDir && resolve4(lastBuild.creoCommonDir).toLowerCase() === resolve4(creoCommonDir).toLowerCase()) ? lastBuild : void 0;
+    const upgradeZhPrefix = toolkitHelper ? `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u5F85\u5347\u7EA7 v5\uFF09\uFF0C` : "";
+    const upgradeEnPrefix = toolkitHelper ? `Older protocol v${toolkitHelper.protocol} detected (upgrade to v5), ` : "";
+    const labelZh = toolkitHelper ? "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u5F85\u5347\u7EA7 v5\uFF09" : "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09";
+    const labelEn = toolkitHelper ? "Pro/TOOLKIT Native Modeling & Drawings (Upgrade to v5)" : "Pro/TOOLKIT Native Modeling & Drawings (Optional)";
+    const baseAiContext = {
+      ...creoCommonDir ? { creoCommonDir } : {},
+      sdkRoot: toolkitSdkDir,
+      ...options.sourceDir ? { sourceDir: options.sourceDir } : {},
+      ...toolkitHelper ? { currentProtocol: String(toolkitHelper.protocol) } : {},
+      ...msvc.vcvars64 ? { vcvars64: msvc.vcvars64 } : {},
+      ...msvc.vsInstallDir ? { vsInstallDir: msvc.vsInstallDir } : {},
+      ...msvc.windowsSdkVersion ? { windowsSdkVersion: msvc.windowsSdkVersion } : {}
+    };
+    if (!msvc.hasCompiler) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 26 native modeling & drawing tools yet`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1",
+        actionLabelEn: "\u2726 Ask AI to Install VS C++ & Build",
+        aiContext: {
+          ...baseAiContext,
+          issue: "missing-msvc",
+          ...matchingFailure?.message ? { lastError: matchingFailure.message } : {}
+        }
+      });
+    } else if (!msvc.hasWindowsSdk) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 26 native modeling & drawing tools yet`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1",
+        actionLabelEn: "\u2726 Ask AI to Install Windows SDK & Build",
+        aiContext: {
+          ...baseAiContext,
+          issue: "missing-winsdk",
+          ...matchingFailure?.message ? { lastError: matchingFailure.message } : {}
+        }
+      });
+    } else if (matchingFailure) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u4E0A\u6B21\u81EA\u52A8\u7F16\u8BD1\u5931\u8D25\uFF1A${matchingFailure.message}`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but the last automatic build failed: ${matchingFailure.message}`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u6392\u67E5\u5E76\u7F16\u8BD1 Pro/TOOLKIT",
+        actionLabelEn: "\u2726 Ask AI to Fix & Build Pro/TOOLKIT",
+        aiContext: {
+          ...baseAiContext,
+          issue: matchingFailure.code,
+          lastError: matchingFailure.message
+        }
+      });
+    } else if (toolkitHelper) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
+        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 26 native tools)`,
+        actionKind: "reconfigure-toolkit",
+        actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5",
+        actionLabelEn: "Build & Upgrade to v5"
+      });
+    } else {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
+        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 26 native modeling & drawing tools',
+        actionKind: "reconfigure-toolkit",
+        actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501",
+        actionLabelEn: "Build & Unlock Now"
+      });
+    }
   }
   return checks;
 }
@@ -9712,11 +10229,166 @@ function mirrorCreoToolkitHelperFiles(srcExe, destDir) {
     return void 0;
   }
 }
+var VS_YEARS = ["2022", "18", "2026", "2019"];
+var VS_EDITIONS = ["BuildTools", "Community", "Professional", "Enterprise", "Preview"];
+var VSWHERE_CACHE_TTL_MS = 5e3;
+var cachedVswhereEntry;
+function clearMsvcDetectionCache() {
+  cachedVswhereEntry = void 0;
+}
+function dedupePathsCaseInsensitive(paths) {
+  const seen = /* @__PURE__ */ new Set();
+  const result = [];
+  for (const raw of paths) {
+    const trimmed = raw?.trim();
+    if (!trimmed)
+      continue;
+    const key = resolve4(trimmed).toLowerCase();
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+  return result;
+}
+function compareDottedVersionsDesc(a, b) {
+  const pa = a.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const pb = b.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const diff = (pb[i] ?? 0) - (pa[i] ?? 0);
+    if (diff !== 0)
+      return diff;
+  }
+  return b.localeCompare(a);
+}
+function hasVcX64ToolsInVsRoot(vsRoot) {
+  const vcvars = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+  if (!existsSync9(vcvars))
+    return false;
+  const msvcRoot = join9(vsRoot, "VC", "Tools", "MSVC");
+  if (!isDirectory(msvcRoot))
+    return false;
+  for (const ver of safeReaddir(msvcRoot)) {
+    const hostX64 = join9(msvcRoot, ver, "bin", "Hostx64", "x64");
+    if (existsSync9(join9(hostX64, "cl.exe")) && existsSync9(join9(hostX64, "dumpbin.exe"))) {
+      return true;
+    }
+    const hostX86 = join9(msvcRoot, ver, "bin", "Hostx86", "x64");
+    if (existsSync9(join9(hostX86, "cl.exe")) && existsSync9(join9(hostX86, "dumpbin.exe"))) {
+      return true;
+    }
+  }
+  return false;
+}
+function detectWindowsSdkX64(env, scanStandardRoots) {
+  const libEnv = env.LIB ?? env.Lib ?? "";
+  for (const rawDir of libEnv.split(";")) {
+    const dir = rawDir.trim().replace(/^"+|"+$/g, "");
+    if (dir && existsSync9(join9(dir, "ws2_32.lib"))) {
+      return { hasWindowsSdk: true };
+    }
+  }
+  const sdkRoots = [];
+  const envSdkDir = env.WindowsSdkDir?.trim();
+  if (envSdkDir)
+    sdkRoots.push(join9(envSdkDir, "Lib"));
+  const pf86Bases = dedupePathsCaseInsensitive([
+    env["ProgramFiles(x86)"]?.trim(),
+    ...scanStandardRoots ? ["C:\\Program Files (x86)", "D:\\Program Files (x86)"] : []
+  ]);
+  for (const base of pf86Bases) {
+    sdkRoots.push(join9(base, "Windows Kits", "10", "Lib"));
+  }
+  for (const libRoot of sdkRoots) {
+    if (!isDirectory(libRoot))
+      continue;
+    const versions = safeReaddir(libRoot).filter((name) => /^\d+\.\d+/u.test(name)).sort(compareDottedVersionsDesc);
+    for (const ver of versions) {
+      if (existsSync9(join9(libRoot, ver, "um", "x64", "ws2_32.lib"))) {
+        return { hasWindowsSdk: true, version: ver };
+      }
+    }
+  }
+  return { hasWindowsSdk: false };
+}
+function detectMsvcBuildToolsSync(env = process.env, options) {
+  const scanStandard = options?.scanStandardRoots !== false;
+  const allowVswhere = options?.allowVswhere ?? scanStandard;
+  const clOnPath = hasClOnPath(env);
+  let vsInstallDir;
+  let vcvars64;
+  if (!clOnPath) {
+    const pfBases = dedupePathsCaseInsensitive([
+      env.ProgramFiles?.trim(),
+      env["ProgramFiles(x86)"]?.trim(),
+      ...scanStandard ? ["C:\\Program Files", "C:\\Program Files (x86)", "D:\\Program Files", "D:\\Program Files (x86)"] : []
+    ]);
+    outer: for (const base of pfBases) {
+      for (const year of VS_YEARS) {
+        for (const edition of VS_EDITIONS) {
+          const candidateRoot = join9(base, "Microsoft Visual Studio", year, edition);
+          if (hasVcX64ToolsInVsRoot(candidateRoot)) {
+            vsInstallDir = candidateRoot;
+            vcvars64 = join9(candidateRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+            break outer;
+          }
+        }
+      }
+    }
+    if (!vcvars64 && allowVswhere) {
+      const pf86Bases = dedupePathsCaseInsensitive([
+        env["ProgramFiles(x86)"]?.trim(),
+        ...scanStandard ? ["C:\\Program Files (x86)", "D:\\Program Files (x86)"] : []
+      ]);
+      for (const base of pf86Bases) {
+        const vswhere = join9(base, "Microsoft Visual Studio", "Installer", "vswhere.exe");
+        if (!existsSync9(vswhere))
+          continue;
+        const now = Date.now();
+        let vsRoot;
+        if (!options?.skipCache && cachedVswhereEntry && cachedVswhereEntry.vswherePath.toLowerCase() === vswhere.toLowerCase() && now - cachedVswhereEntry.at < VSWHERE_CACHE_TTL_MS) {
+          vsRoot = cachedVswhereEntry.vsRoot;
+        } else {
+          try {
+            const stdout = execFileSync3(vswhere, [
+              "-latest",
+              "-products",
+              "*",
+              "-requires",
+              "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+              "-property",
+              "installationPath"
+            ], { timeout: 2500, windowsHide: true, encoding: "buffer" });
+            vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
+          } catch {
+            vsRoot = void 0;
+          }
+          cachedVswhereEntry = { vswherePath: vswhere, vsRoot, at: now };
+        }
+        if (vsRoot && hasVcX64ToolsInVsRoot(vsRoot)) {
+          vsInstallDir = vsRoot;
+          vcvars64 = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+          break;
+        }
+      }
+    }
+  }
+  const sdk = detectWindowsSdkX64(env, scanStandard);
+  return {
+    hasCompiler: clOnPath || Boolean(vcvars64),
+    hasWindowsSdk: sdk.hasWindowsSdk,
+    ...vcvars64 ? { vcvars64 } : {},
+    ...vsInstallDir ? { vsInstallDir } : {},
+    ...sdk.version ? { windowsSdkVersion: sdk.version } : {},
+    clOnPath
+  };
+}
 async function discoverMsvcVcvars64(env = process.env) {
-  const pf86 = env["ProgramFiles(x86)"]?.trim() || "C:\\Program Files (x86)";
-  const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
-  const vswhere = join9(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe");
-  if (existsSync9(vswhere)) {
+  const hasExplicitPf = Boolean(env.ProgramFiles?.trim() || env["ProgramFiles(x86)"]?.trim());
+  const pf86 = env["ProgramFiles(x86)"]?.trim() || (hasExplicitPf ? "" : "C:\\Program Files (x86)");
+  const vswhere = pf86 ? join9(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe") : "";
+  if (vswhere && existsSync9(vswhere)) {
     try {
       const { stdout } = await execFileAsync3(vswhere, [
         "-latest",
@@ -9728,20 +10400,24 @@ async function discoverMsvcVcvars64(env = process.env) {
         "installationPath"
       ], { timeout: 8e3, windowsHide: true, encoding: "buffer" });
       const vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
-      if (vsRoot) {
-        const vcvars = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync9(vcvars))
-          return vcvars;
+      if (vsRoot && hasVcX64ToolsInVsRoot(vsRoot)) {
+        return join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
       }
     } catch {
     }
   }
-  for (const base of [pf, pf86]) {
-    for (const year of ["2022", "2019"]) {
-      for (const edition of ["BuildTools", "Community", "Professional", "Enterprise"]) {
-        const vcvars = join9(base, "Microsoft Visual Studio", year, edition, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync9(vcvars))
-          return vcvars;
+  const pfBases = dedupePathsCaseInsensitive([
+    env.ProgramFiles?.trim(),
+    env["ProgramFiles(x86)"]?.trim(),
+    ...!hasExplicitPf ? ["C:\\Program Files", "C:\\Program Files (x86)", "D:\\Program Files", "D:\\Program Files (x86)"] : []
+  ]);
+  for (const base of pfBases) {
+    for (const year of VS_YEARS) {
+      for (const edition of VS_EDITIONS) {
+        const candidateRoot = join9(base, "Microsoft Visual Studio", year, edition);
+        if (hasVcX64ToolsInVsRoot(candidateRoot)) {
+          return join9(candidateRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        }
       }
     }
   }
@@ -9758,11 +10434,13 @@ function hasClOnPath(env = process.env) {
   return false;
 }
 async function ensureCreoToolkitHelperBuilt(options) {
+  clearMsvcDetectionCache();
   const platform2 = options.platform ?? process.platform;
   if (platform2 !== "win32") {
-    return { ok: false, built: false, skipped: true, message: "Creo Pro/TOOLKIT helper is Windows-only." };
+    return { ok: false, built: false, skipped: true, code: "unsupported-platform", message: "Creo Pro/TOOLKIT helper is Windows-only." };
   }
   const env = options.env ?? process.env;
+  const hasExplicitPf = Boolean(env.ProgramFiles?.trim() || env["ProgramFiles(x86)"]?.trim());
   const nativeCacheDir = join9(resolveCreosonHomeDir(options.homeDir), "native");
   const sourceBuildDir = join9(options.sourceDir, "build", "native");
   let creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env);
@@ -9783,51 +10461,127 @@ async function ensureCreoToolkitHelperBuilt(options) {
       return true;
     return resolve4(info.proCommMsgExe).toLowerCase() === resolve4(expectedProComm).toLowerCase();
   };
+  const recordStatus = (ok, code, message, extra) => {
+    writeCreoToolkitBuildStatus(options.homeDir, {
+      ok,
+      code,
+      message,
+      ...creoCommonDir ? { creoCommonDir } : {},
+      ...extra?.sdkRoot ? { sdkRoot: extra.sdkRoot } : {},
+      sourceDir: options.sourceDir,
+      ...extra?.vcvars64 ? { vcvars64: extra.vcvars64 } : {},
+      ...typeof extra?.protocol === "number" ? { protocol: extra.protocol } : {},
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  };
   const existingInSource = inspectCreoToolkitHelper(join9(sourceBuildDir, "creo_skeleton.exe"));
   if (existingInSource && existingInSource.protocol >= 5 && matchesCurrentCreo(existingInSource)) {
     mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
+    const msg = `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { protocol: existingInSource.protocol });
     return {
       ok: true,
       built: false,
+      code: "ok",
+      ...creoCommonDir ? { creoCommonDir } : {},
       helper: existingInSource,
-      message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
+      message: msg
     };
   }
   const existingInCache = inspectCreoToolkitHelper(join9(nativeCacheDir, "creo_skeleton.exe"));
   if (existingInCache && existingInCache.protocol >= 5 && matchesCurrentCreo(existingInCache)) {
     const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
     const helper = copied ?? existingInCache;
+    const msg = `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { protocol: helper.protocol });
     return {
       ok: true,
       built: false,
+      code: "ok",
+      ...creoCommonDir ? { creoCommonDir } : {},
       helper,
-      message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
+      message: msg
     };
   }
   const buildScript = join9(options.sourceDir, "native", "build-toolkit.ps1");
   if (!existsSync9(buildScript)) {
-    return { ok: false, built: false, skipped: true, message: "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002" };
+    const msg = "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002";
+    recordStatus(false, "missing-build-script", msg);
+    return { ok: false, built: false, skipped: true, code: "missing-build-script", ...creoCommonDir ? { creoCommonDir } : {}, message: msg };
   }
   const sdkRoot = discoverCreoToolkitSdk(creoCommonDir);
   if (!creoCommonDir || !sdkRoot) {
-    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Creo Pro/TOOLKIT C SDK\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+    const msg = "\u672A\u68C0\u6D4B\u5230 Creo Pro/TOOLKIT C SDK\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-sdk", msg);
+    return { ok: false, built: false, skipped: true, code: "missing-sdk", ...creoCommonDir ? { creoCommonDir } : {}, message: msg };
   }
-  const vcvars64 = hasClOnPath(env) ? void 0 : await discoverMsvcVcvars64(env);
-  if (!vcvars64 && !hasClOnPath(env)) {
-    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+  const clOnPath = hasClOnPath(env);
+  const vcvars64 = clOnPath ? void 0 : await discoverMsvcVcvars64(env);
+  if (!vcvars64 && !clOnPath) {
+    const msg = "\u672A\u68C0\u6D4B\u5230 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-msvc", msg, { sdkRoot });
+    return {
+      ok: false,
+      built: false,
+      skipped: true,
+      code: "missing-msvc",
+      sdkRoot,
+      creoCommonDir,
+      message: msg
+    };
+  }
+  const winSdk = detectWindowsSdkX64(env, !hasExplicitPf);
+  if (!winSdk.hasWindowsSdk) {
+    const msg = "\u672A\u68C0\u6D4B\u5230 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-winsdk", msg, { sdkRoot, vcvars64 });
+    return {
+      ok: false,
+      built: false,
+      skipped: true,
+      code: "missing-winsdk",
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
+      message: msg
+    };
   }
   try {
+    const psExe = resolveWindowsPowerShellExe();
     if (vcvars64) {
-      const cmdLine = `call "${vcvars64}" >nul && powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
-      await execFileAsync3("cmd.exe", ["/d", "/c", cmdLine], {
-        cwd: options.sourceDir,
-        env,
-        timeout: 12e4,
-        windowsHide: true,
-        encoding: "buffer"
-      });
+      mkdirSync5(nativeCacheDir, { recursive: true });
+      const runnerCmd = join9(nativeCacheDir, `build-toolkit-${process.pid}-${Date.now()}.cmd`);
+      const runnerBody = [
+        "@echo off",
+        'call "%EA_VCVARS64%" >nul',
+        "if errorlevel 1 exit /b %errorlevel%",
+        '"%EA_PS_EXE%" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%EA_BUILD_SCRIPT%" -SdkRoot "%EA_SDK_ROOT%" -CreoCommonFiles "%EA_CREO_COMMON%"',
+        "exit /b %errorlevel%",
+        ""
+      ].join("\r\n");
+      writeFileSync4(runnerCmd, runnerBody, "utf8");
+      try {
+        await execFileAsync3("cmd.exe", ["/d", "/c", "call", runnerCmd], {
+          cwd: options.sourceDir,
+          env: {
+            ...env,
+            EA_VCVARS64: vcvars64,
+            EA_PS_EXE: psExe,
+            EA_BUILD_SCRIPT: buildScript,
+            EA_SDK_ROOT: sdkRoot,
+            EA_CREO_COMMON: creoCommonDir
+          },
+          timeout: 12e4,
+          windowsHide: true,
+          encoding: "buffer"
+        });
+      } finally {
+        try {
+          rmSync4(runnerCmd, { force: true });
+        } catch {
+        }
+      }
     } else {
-      await execFileAsync3(resolveWindowsPowerShellExe(), [
+      await execFileAsync3(psExe, [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
@@ -9848,20 +10602,44 @@ async function ensureCreoToolkitHelperBuilt(options) {
     }
     const builtInfo = inspectCreoToolkitHelper(join9(sourceBuildDir, "creo_skeleton.exe"));
     if (!builtInfo) {
-      return { ok: false, built: false, message: "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002" };
+      const msg2 = "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002";
+      recordStatus(false, "compile-failed", msg2, { sdkRoot, vcvars64 });
+      return {
+        ok: false,
+        built: false,
+        code: "compile-failed",
+        sdkRoot,
+        creoCommonDir,
+        ...vcvars64 ? { vcvars64 } : {},
+        message: msg2
+      };
     }
     mirrorCreoToolkitHelperFiles(builtInfo.executable, nativeCacheDir);
+    const msg = `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { sdkRoot, vcvars64, protocol: builtInfo.protocol });
     return {
       ok: true,
       built: true,
+      code: "ok",
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
       helper: builtInfo,
-      message: `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`
+      message: msg
     };
   } catch (err2) {
+    const summary = summarizeSubprocessError(err2);
+    const errCode = /LNK1104[^\n]*(?:ws2_32|kernel32|user32|ucrt|msvcrt)|C1083[^\n]*(?:winsock2|windows\.h|stdio\.h|stddef\.h)/iu.test(summary) ? "missing-winsdk" : "compile-failed";
+    const msg = `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u5931\u8D25\uFF1A${summary}`;
+    recordStatus(false, errCode, msg, { sdkRoot, vcvars64 });
     return {
       ok: false,
       built: false,
-      message: `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u8DF3\u8FC7\uFF1A${summarizeSubprocessError(err2)}`
+      code: errCode,
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
+      message: msg
     };
   }
 }
@@ -15376,10 +16154,11 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
+    let toolkitHelperResult;
     if (id === "creo") {
       const creoExe = detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0;
       if (this.config.autoInstallInAppPlugins !== false) {
-        await ensureCreoToolkitHelperBuilt({
+        toolkitHelperResult = await ensureCreoToolkitHelperBuilt({
           homeDir: this.config.homeDir,
           sourceDir: resolvedSource.sourceDir,
           creoExecutable: creoExe
@@ -15487,6 +16266,7 @@ ${probe.stderr ?? ""}`;
       record: record2,
       probe,
       ...bridgeResult ? { bridgeResult } : {},
+      ...toolkitHelperResult ? { toolkitHelperResult } : {},
       ...inAppPluginResult ? { inAppPluginResult } : {}
     };
   }
@@ -15725,9 +16505,7 @@ ${probe.stderr ?? ""}`;
     const reqDeps = existsSync16(reqPath) ? parseRequirementsTxt(await readFile(reqPath, "utf8")) : [];
     const baseDeps = constrainFastMcpDependencies([...pyprojectDeps, ...reqDeps], pySources);
     const extraDeps = spec.source?.extraPythonDeps ?? [];
-    const deps = spec.id === "inovance-autoshop-plc"
-      ? ["--require-hashes", "-r", reqPath]
-      : [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
+    const deps = [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
     const venvPython = runtimePythonPath(this.runtimesDir, spec.id);
     const [staleProxy, chinaMirrorOk] = await Promise.all([
       detectStaleLocalProxy(),
@@ -17586,6 +18364,214 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.3",
+    date: "2026-12-24",
+    headlineZh: "\u4FEE\u590D Creo Pro/TOOLKIT \u81EA\u52A8\u7F16\u8BD1\u8C03\u7528 vcvars64.bat \u7684 Windows \u5F15\u53F7\u8F6C\u4E49\u95EE\u9898",
+    headlineEn: "Fix Windows cmd.exe Quoting When Auto-Building Creo Pro/TOOLKIT via vcvars64.bat",
+    summaryZh: "\u4FEE\u590D\u672C\u673A\u5DF2\u5B89\u88C5 Visual Studio C++ \u751F\u6210\u5DE5\u5177\uFF08\u5982 C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\uFF09\u65F6\uFF0C\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u52A9\u624B\u56E0 cmd.exe \u5F15\u53F7\u8F6C\u4E49\u5BFC\u81F4\u300C\u4E0D\u662F\u5185\u90E8\u6216\u5916\u90E8\u547D\u4EE4\u300D\u5931\u8D25\u7684\u95EE\u9898\u3002\u5347\u7EA7\u540E\u5728 Creo \u8BE6\u60C5\u9762\u677F\u70B9\u51FB\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u5168\u81EA\u52A8\u7F16\u8BD1\u5E76\u5347\u7EA7\u81F3\u534F\u8BAE v5\u3002",
+    summaryEn: "Fixes automatic Pro/TOOLKIT native helper compilation failing under Windows paths containing spaces and (x86) due to cmd.exe quote escaping around vcvars64.bat. After updating, click Reconfigure in the Creo detail panel to auto-build and upgrade to protocol v5.",
+    highlights: [
+      {
+        tagZh: "\u7F16\u8BD1\u4FEE\u590D",
+        tagEn: "Build Fix",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u901A\u8FC7\u4E34\u65F6 .cmd \u811A\u672C\u4E0E\u73AF\u5883\u53D8\u91CF\u5B89\u5168\u8C03\u7528 vcvars64.bat",
+        titleEn: "Safely Invoke vcvars64.bat via Temporary .cmd Wrapper & Environment Variables",
+        detailZh: "\u5C06\u81EA\u52A8\u7F16\u8BD1\u8C03\u7528\u65B9\u5F0F\u4ECE\u5185\u8054 cmd.exe /c \u5B57\u7B26\u4E32\u6539\u4E3A\u7EAF ASCII \u4E34\u65F6 .cmd \u811A\u672C\u5E76\u901A\u8FC7\u73AF\u5883\u53D8\u91CF\u4F20\u53C2\uFF0C\u5F7B\u5E95\u89E3\u51B3\u542B\u7A7A\u683C\u4E0E\u62EC\u53F7\u8DEF\u5F84\uFF08\u5982 Program Files (x86)\uFF09\u7684\u5F15\u53F7\u8F6C\u4E49\u5931\u8D25\u95EE\u9898\uFF0C\u540C\u65F6\u4FEE\u6B63 AI \u4FEE\u590D\u63D0\u793A\u4E2D\u7684\u624B\u52A8\u7F16\u8BD1\u53C2\u8003\u547D\u4EE4\u3002",
+        detailEn: "Replaces the inline cmd.exe /c command string with a temporary ASCII .cmd wrapper passing paths through environment variables, fixing failures on paths with spaces or parentheses (such as Program Files (x86)), and updates the manual CMD reference command inside the AI fix prompt."
+      }
+    ]
+  },
+  {
+    version: "1.11.2",
+    date: "2026-12-24",
+    headlineZh: "\u897F\u95E8\u5B50\u535A\u9014 PLC \u5347\u7EA7\u81F3 MCP v2.3.0\uFF0833 \u5DE5\u5177 \xB7 \u65B0\u589E SCL \u79BB\u7EBF\u6784\u5EFA\u3001\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\u4E0E\u6E90\u4F9D\u8D56\u5BFC\u51FA\uFF09",
+    headlineEn: "Siemens TIA PLC Upgraded to MCP v2.3.0 (33 Tools \xB7 Offline SCL Build, Structured Compile Diagnostics & Dependency Source Export)",
+    summaryZh: "\u81F4\u8C22\u793E\u533A\u8D21\u732E\u8005 @S2mon123\uFF01\u672C\u6B21\u5C06\u5DE5\u4E1A\u81EA\u52A8\u5316\uFF08IA\uFF09\u4E0E\u5168\u80FD\u7248\uFF08Suite\uFF09\u4E2D\u7684\u897F\u95E8\u5B50\u535A\u9014 PLC \u9002\u914D\u5668\u5347\u7EA7\u81F3\u9501\u5B9A\u7248\u672C MCP v2.3.0\uFF0833 \u4E2A\u5DE5\u5177\uFF09\uFF0C\u65B0\u589E\u79BB\u7EBF SCL \u6E90\u7801\u5EFA\u5DE5\u7A0B\u4E0E\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB\u3001\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\u62A5\u544A\u53CA SCL \u6E90\u7801\u4F9D\u8D56\u5BFC\u51FA\u80FD\u529B\uFF0C\u540C\u65F6\u4FDD\u6301 HMI \u4E0E\u4E0A\u4F4D\u673A 2.2.0 \u7A33\u5B9A\u4E0D\u53D8\u3002",
+    summaryEn: "Special thanks to @S2mon123! Upgrades the Siemens TIA PLC adapter in IA and Suite editions to pinned MCP v2.3.0 (33 tools), adding offline SCL source-to-project build with independent-process readback, structured compile diagnostics, and bounded SCL dependency source export while keeping HMI and Upper Computer unchanged at v2.2.0.",
+    highlights: [
+      {
+        tagZh: "PLC 2.3.0 \xB7 SCL",
+        tagEn: "PLC 2.3.0 \xB7 SCL",
+        tone: "accent",
+        editions: ["ia", "suite"],
+        titleZh: "\u65B0\u589E\u79BB\u7EBF SCL \u5EFA\u5DE5\u7A0B\u4E0E\u72EC\u7ACB\u8FDB\u7A0B\u91CD\u5F00\u6821\u9A8C\uFF08plc_build_scl_offline\uFF09",
+        titleEn: "Offline SCL Build & Independent-Process Readback (plc_build_scl_offline)",
+        detailZh: "\u652F\u6301\u5728 create \u6A21\u5F0F\u4E0B\u4ECE UTF-8 .scl \u6E90\u6587\u4EF6\u65B0\u5EFA\u672C\u5730\u79BB\u7EBF TIA Portal V21 \u5DE5\u7A0B\uFF0C\u4F9D\u6B21\u6267\u884C\u539F\u5382\u8F6F\u4EF6\u7F16\u8BD1\u3001\u4FDD\u5B58\u5173\u95ED\u3001\u72EC\u7ACB\u539F\u751F\u8FDB\u7A0B\u91CD\u5F00\u5E76\u6BD4\u5BF9\u5BFC\u51FA\u6E90\u6587\u672C\u4E00\u81F4\u6027\uFF08\u5B9E\u6D4B\u8986\u76D6 TIA V21 2100.0.121.1 / S7-1214C V4.2\uFF09\uFF1B\u5185\u7F6E\u5E76\u53D1\u4E92\u65A5\u9501\u62D2\u7EDD\u540C\u65F6\u8FD0\u884C\u7684 SCL \u4EFB\u52A1\u3002",
+        detailEn: "Creates fresh offline TIA Portal V21 projects from UTF-8 .scl files in create mode, running native software compile, save/close, and independent-process reopen source comparison (verified on TIA V21 2100.0.121.1 / S7-1214C V4.2), with concurrency locking to reject overlapping SCL jobs."
+      },
+      {
+        tagZh: "\u8BCA\u65AD / \u4F9D\u8D56\u5BFC\u51FA",
+        tagEn: "Diagnostics & Export",
+        tone: "ok",
+        editions: ["ia", "suite"],
+        titleZh: "\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\uFF08plc_compile_report\uFF09\u4E0E SCL \u4F9D\u8D56\u5BFC\u51FA\uFF08plc_export_source_bundle\uFF09",
+        titleEn: "Structured Compile Diagnostics (plc_compile_report) & SCL Source Bundle Export",
+        detailZh: "\u65B0\u589E plc_compile_report \u4E0E plc_export_source_bundle\uFF0C\u4FDD\u7559\u5B8C\u6574\u8BCA\u65AD\u8DEF\u5F84\u3001\u4E25\u91CD\u7EA7\u522B\u4E0E\u5C42\u7EA7\u5F52\u5C5E\u5E76\u5728\u771F\u5B9E\u7F16\u8BD1\u9519\u8BEF\u65F6\u8FD4\u56DE COMPILE_FAILED \u5931\u8D25\u6807\u8BC6\uFF1B\u540C\u6B65\u66F4\u65B0 ia-connector \u9886\u57DF\u6280\u80FD\u3001\u7248\u672C\u9501\u5B9A\u6E05\u5355\u4E0E\u4E94\u7AEF\u6821\u9A8C\u811A\u672C\u3002",
+        detailEn: "Adds plc_compile_report and plc_export_source_bundle preserving diagnostic paths, severity, and ancestry while surfacing real COMPILE_FAILED errors; updates ia-connector skill rules, pinned lockfiles, and cross-host verification checks."
+      }
+    ]
+  },
+  {
+    version: "1.11.1",
+    date: "2026-12-24",
+    headlineZh: "Creo Pro/TOOLKIT \u7F16\u8BD1\u73AF\u5883\u81EA\u52A8\u63A2\u6D4B\u4E0E\u4E00\u952E AI \u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u5E76\u7F16\u8BD1",
+    headlineEn: "Creo Pro/TOOLKIT Build Toolchain Detection & One-Click AI VS C++ Build Tools Install + Compile",
+    summaryZh: "\u5F53\u672C\u673A\u5DF2\u5B89\u88C5 Creo Pro/TOOLKIT SDK \u4F46\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\u6216 Windows 10/11 SDK \u65F6\uFF0C\u8FDE\u63A5\u5668\u73B0\u5728\u4F1A\u7CBE\u786E\u8BC6\u522B\u7F3A\u5931\u9879\u5E76\u4FDD\u7559\u6700\u8FD1\u4E00\u6B21\u7F16\u8BD1\u62A5\u9519\uFF0C\u540C\u65F6\u5728 Creo \u8BE6\u60C5\u9762\u677F\u63D0\u4F9B\u4E00\u952E\u300C\u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1\u300D\u5165\u53E3\uFF0C\u786E\u8BA4\u540E\u901A\u8FC7\u5FAE\u8F6F\u5B98\u65B9\u5B89\u88C5\u5305\u8865\u9F50\u73AF\u5883\u5E76\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
+    summaryEn: "When the Creo Pro/TOOLKIT SDK is installed but Visual Studio C++ x64 Build Tools or the Windows 10/11 SDK are missing, Connector now pinpoints the exact blocker, surfaces the last compiler error, and provides a one-click AI install & build action in the Creo detail panel to install official Microsoft build tools (with user confirmation) and unlock the 26 native modeling & drawing tools.",
+    highlights: [
+      {
+        tagZh: "\u7F16\u8BD1\u73AF\u5883\u63A2\u6D4B",
+        tagEn: "Toolchain Detection",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u81EA\u52A8\u8BC6\u522B VS C++ \u751F\u6210\u5DE5\u5177\u3001Windows SDK \u4E0E\u4E0A\u6B21\u7F16\u8BD1\u62A5\u9519",
+        titleEn: "Automatic VS C++ Build Tools, Windows SDK & Last Build Error Detection",
+        detailZh: "\u65B0\u589E\u540C\u6B65\u63A2\u6D4B Visual Studio 2019\u20132026\uFF08\u542B BuildTools/Community/Professional/Enterprise\uFF09\u7684 cl.exe / vcvars64.bat \u4E0E Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u5E76\u5C06 Pro/TOOLKIT \u6784\u5EFA/\u8DF3\u8FC7/\u5931\u8D25\u72B6\u6001\u6301\u4E45\u5316\u81F3 toolkit-build-status.json\uFF0C\u5728\u7CBE\u7B80\u4E0E\u5C55\u5F00\u68C0\u67E5\u89C6\u56FE\u4E2D\u5747\u6E05\u6670\u8BF4\u660E\u5C1A\u672A\u7F16\u8BD1\u7684\u539F\u56E0\u3002",
+        detailEn: "Adds synchronous detection for cl.exe / vcvars64.bat across Visual Studio 2019\u20132026 editions and Windows 10/11 SDK (ws2_32.lib), persists Pro/TOOLKIT build/skip/failure outcomes to toolkit-build-status.json, and clearly explains why native tools are not yet compiled in both compact and expanded checklist views."
+      },
+      {
+        tagZh: "\u4E00\u952E AI \u4FEE\u590D",
+        tagEn: "One-Click AI Fix",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u2726 \u4E00\u952E\u8BA9 AI \u5B89\u88C5 VS 2022 \u751F\u6210\u5DE5\u5177\u5E76\u5B8C\u6210\u7F16\u8BD1\u590D\u9A8C",
+        titleEn: "\u2726 One-Click AI Install of VS 2022 Build Tools & Closed-Loop Verification",
+        detailZh: "\u4EC5\u5728\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E14\u539F\u751F\u52A9\u624B\u672A\u5C31\u7EEA\u65F6\u5C55\u793A\u300C\u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1 / \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1 / \u6392\u67E5\u5E76\u7F16\u8BD1 Pro/TOOLKIT\u300D\u5165\u53E3\uFF08\u672A\u5B89\u88C5 SDK \u6216\u5DF2\u5C31\u7EEA v5 \u65F6\u4FDD\u6301\u754C\u9762\u5B89\u9759\uFF09\uFF0C\u9644\u5E26\u8DEF\u5F84\u5FEB\u7167\u4E0E\u5206\u6B65\u4FEE\u590D\u6D41\u7A0B\uFF08\u53EA\u8BFB\u9884\u68C0 \u2192 \u786E\u8BA4\u540E\u7ECF\u5FAE\u8F6F\u5B98\u65B9 winget \u6216 vs_BuildTools.exe \u5B89\u88C5 \u2192 connector_setup \u7F16\u8BD1 \u2192 connector_probe \u590D\u9A8C\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09\u3002",
+        detailEn: "Shows targeted AI fix actions only when the Pro/TOOLKIT SDK is present and the native helper is missing or failed (stays quiet otherwise), attaching a redacted snapshot and step-by-step workflow (read-only precheck \u2192 confirmation-gated official winget / vs_BuildTools.exe install \u2192 connector_setup compile \u2192 connector_probe verification for the 26 native tools)."
+      }
+    ]
+  },
+  {
+    version: "1.11.0",
+    date: "2026-12-24",
+    headlineZh: "Siemens NX CAM Pro v1.0.0 \u5168\u573A\u666F\u5347\u7EA7\uFF08130 \u5DE5\u5177 \xB7 \u8986\u76D6 9 \u5927\u52A0\u5DE5\u9886\u57DF \xB7 \u4E00\u952E\u667A\u80FD\u7F16\u7A0B\u4E0E CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF09",
+    headlineEn: "Siemens NX CAM Pro v1.0.0 Full-Spectrum Upgrade (130 Tools \xB7 All 9 Machining Domains \xB7 One-Click Process Planner & Shop Docs Pack)",
+    summaryZh: "\u5C06 UG / Siemens NX \u5168\u9762\u5347\u7EA7\u81F3 v1.0.0\uFF08130 \u4E2A\u5DE5\u5177\uFF09\uFF0C\u5B8C\u6574\u8986\u76D6\u771F\u5B9E\u51E0\u4F55\u7279\u5F81\u4F53\u68C0\u300114 \u79CD\u6750\u6599\u5207\u524A\u53C2\u6570\u5E93\u30012.5D/3 \u8F74\u5168\u5DE5\u5E8F\u4E0E\u975E\u5207\u524A\u79FB\u52A8\u3001Hole Making \u5B54\u52A0\u5DE5\u3001\u4E00\u952E\u4E09\u8F74\u667A\u80FD\u5DE5\u827A\u89C4\u5212\u30013+2 \u5B9A\u8F74\u4E0E\u56DB\u4E94\u8F74\u8054\u52A8\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A/\u8F66\u94E3\u590D\u5408\u3001\u7EBF\u5207\u5272/\u5728\u673A\u63A2\u6D4B/\u589E\u6750\u7194\u8986\uFF0C\u4EE5\u53CA G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u4E0E\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF0C\u5DF2\u5B8C\u6210\u672C\u673A Siemens NX 2412 \u56DB\u9636\u6BB5\u7AEF\u5230\u7AEF\u5B9E\u673A\u9A8C\u8BC1\u3002",
+    summaryEn: "Upgrades UG / Siemens NX to v1.0.0 (130 tools) spanning true geometric feature analysis, a 14-material cutting-parameter DB, 2.5D/3-axis milling with non-cutting moves, Hole Making, one-click 3-axis process planning, 3+2 indexed & 4/5-axis simultaneous, multi-blade, turning/mill-turn, wire EDM/probing/additive, plus G-code safety auditing and bilingual CNC Shop Docs delivery packs \u2014 verified end-to-end on Siemens NX 2412.",
+    highlights: [
+      {
+        tagZh: "\u7279\u5F81\u4F53\u68C0 / \u6750\u6599\u5E93",
+        tagEn: "FBM & Material DB",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u771F\u5B9E\u5916\u6CD5\u5411\u5B54/\u51F8\u53F0\u8BC6\u522B\u4E0E 14 \u79CD\u6750\u6599\u5207\u524A\u53C2\u6570\u5E93",
+        titleEn: "Outward-Normal Hole vs. Boss FBM & 14-Material Cutting Database",
+        detailZh: "\u65B0\u589E analyze_cam_part_features\u3001list_cam_materials \u4E0E recommend_cam_cutting_parameters\uFF0C\u901A\u8FC7\u5916\u6CD5\u5411\u70B9\u79EF\u4E25\u683C\u533A\u5206\u5185\u51F9\u5B54\u4E0E\u5916\u51F8\u53F0\uFF0C\u81EA\u52A8\u5339\u914D ISO \u516C\u5236\u653B\u4E1D\u5E95\u5B54\u3001\u8BC6\u522B\u5185\u5706\u89D2\u4E0E\u9661\u5CED/\u5E73\u5766\u9762\uFF0C\u5E76\u6309 14 \u79CD\u5E38\u7528\u5DE5\u7A0B\u6750\u6599\u81EA\u52A8\u8BA1\u7B97\u8F6C\u901F\u3001\u8FDB\u7ED9\u3001\u5207\u6DF1\u4E0E\u5544\u94BB\u53C2\u6570\u3002",
+        detailEn: "Adds analyze_cam_part_features, list_cam_materials, and recommend_cam_cutting_parameters using outward-normal dot products to separate concave holes from convex bosses, match ISO metric tap drills, detect internal corner radii and steep/shallow faces, and compute S/F/ap/ae across 14 engineering materials."
+      },
+      {
+        tagZh: "\u4E00\u952E\u667A\u80FD\u7F16\u7A0B",
+        tagEn: "Auto Process Plan",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u4E00\u952E\u4E09\u8F74\u5DE5\u827A\u89C4\u5212 + 2.5D/3 \u8F74\u4E0E Hole Making \u5168\u5DE5\u5E8F",
+        titleEn: "One-Click 3-Axis Process Planner, Milling NCM & Hole Making",
+        detailZh: "\u65B0\u589E plan_cam_machining_process\uFF08\u652F\u6301\u5148\u9884\u89C8\u518D\u6267\u884C\uFF09\u3001create_cam_3axis_operation\u3001configure_cam_non_cutting_moves \u4E0E create_cam_hole_operation\uFF0C\u81EA\u52A8\u5EFA\u7ACB G54\u3001\u5168\u7CFB\u5200\u5177\u53CA\u9762\u94E3/\u5F00\u7C97/\u4E8C\u7C97/\u5E95\u58C1\u7CBE/\u7B49\u9AD8\u7CBE/\u5B9A\u5FC3/\u5544\u94BB/\u653B\u4E1D/\u5012\u89D2\u5168\u94FE\u6761\u5200\u8DEF\u5E76\u652F\u6301\u87BA\u65CB/\u659C\u5761/\u5706\u5F27\u8FDB\u9000\u5200\u4E0E\u5200\u8865\uFF1B\u5DF2\u5728 NX 2412 \u5B9E\u673A\u58F3\u4F53\u4E0A\u8DD1\u901A 9/9 \u5DE5\u5E8F\u51FA\u5200\u8F68\u9A8C\u6536\u3002",
+        detailEn: "Adds plan_cam_machining_process (preview or execute), create_cam_3axis_operation, configure_cam_non_cutting_moves, and create_cam_hole_operation to automatically create G54 MCS, tooling, and ordered facing/rough/rest/floor-wall/Z-level/spot/peck/tap/deburr toolpaths with helical/ramp/arc NCM and cutcom \u2014 verified 9/9 toolpaths live on NX 2412."
+      },
+      {
+        tagZh: "\u591A\u8F74 / \u8F66\u94E3 / \u7EBF\u5207\u5272",
+        tagEn: "5-Axis, Turn & WEDM",
+        tone: "info",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "3+2 \u5B9A\u8F74\u3001\u56DB\u4E94\u8F74\u8054\u52A8\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u94E3\u590D\u5408\u4E0E\u7EBF\u5207\u5272\u5168\u8986\u76D6",
+        titleEn: "3+2 Indexing, 4/5-Axis, Multi-Blade, Turning/Mill-Turn & Wire EDM",
+        detailZh: "\u65B0\u589E create_cam_3plus2_setup\u3001create_cam_rotary_operation\u3001create_cam_5axis_operation\uFF08\u53EF\u53D8\u8F6E\u5ED3/\u5F15\u5BFC\u66F2\u7EBF/\u4FA7\u5203 Swarf/\u4E94\u8F74\u7B49\u9AD8\u4E0E\u53BB\u6BDB\u523A\uFF09\u3001create_cam_multiblade_operation\u3001\u8F66\u524A/\u8F66\u94E3\u590D\u5408\u4E0A\u4E0B\u6587\u4E0E\u5DE5\u5E8F\u30012/4 \u8F74\u7EBF\u5207\u5272\u3001\u5728\u673A\u63A2\u6D4B\u3001\u901A\u7528\u70B9\u4F4D\u8FD0\u52A8\u4E0E\u589E\u6750\u7194\u8986\uFF0C\u5E76\u5185\u7F6E sim01\u2013sim18 \u4EFF\u771F\u673A\u5E8A\u679A\u4E3E\u4E0E\u5B89\u5168\u6302\u8F7D\uFF08\u9ED8\u8BA4 dry_run\uFF09\u3002",
+        detailEn: "Adds 3+2 tilted MCS setups, 4-axis rotary, 5-axis simultaneous (Variable Contour, Guiding Curves, Swarf, Z-Level 5X, Multi-Axis Deburring), multi-blade (impeller/blisk), turning/mill-turn contexts and ops, 2/4-axis Wire EDM, probing, generic motion, additive deposition, and sim01\u2013sim18 machine enumeration with dry-run mounting."
+      },
+      {
+        tagZh: "\u5BA1\u8BA1\u4E0E\u4EA4\u4ED8\u5305",
+        tagEn: "Audit & Shop Docs",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u3001\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4E0E\u4E00\u952E\u52A0\u5DE5\u4EA4\u4ED8\u5305",
+        titleEn: "G-Code Safety Audit, Bilingual Setup Sheet & Manufacturing Pack",
+        detailZh: "\u65B0\u589E audit_cam_toolpaths\u3001inspect_cam_nc_output\u3001generate_cam_shop_docs \u4E0E export_cam_manufacturing_pack\uFF0C\u81EA\u52A8\u6267\u884C\u91CD\u590D\u5200\u53F7/\u96F6\u957F\u5200\u8F68/M30-M02/G54/G43-H/\u4E3B\u8F74\u5148\u542F/\u5B89\u5168\u5FEB\u79FB\u4E0E\u884C\u7A0B\u6781\u503C\u6821\u9A8C\uFF0C\u4E00\u952E\u5BFC\u51FA .nc\u3001.cls\u3001\u96F6 CDN \u53CC\u8BED HTML/CSV/JSON \u7A0B\u5E8F\u5355\u3001manifest.json \u4E0E SHA256SUMS.txt\uFF0C\u5E76\u81EA\u52A8\u517C\u5BB9 UTF-8 / GB18030 \u4E2D\u6587\u6CE8\u91CA\u3002",
+        detailEn: "Adds audit_cam_toolpaths, inspect_cam_nc_output, generate_cam_shop_docs, and export_cam_manufacturing_pack checking duplicate T-numbers, toolpath lengths, M30/M02, G54\u2013G59, G43/H, spindle-before-cut, rapid Z floor, and axis limits while exporting .nc, .cls, zero-CDN bilingual HTML/CSV/JSON setup sheets, manifest.json, and SHA256SUMS.txt with automatic UTF-8 / GB18030 decoding."
+      }
+    ]
+  },
+  {
+    version: "1.10.1",
+    date: "2026-12-24",
+    headlineZh: "\u589E\u5F3A SolidWorks \u4E0E Siemens NX \u81EA\u52A8\u68C0\u6D4B\uFF08\u652F\u6301\u81EA\u5B9A\u4E49\u8DEF\u5F84\u4E0E NX 12\uFF09\xB7 \u5168\u9762\u63D0\u901F\u8F6F\u4EF6\u626B\u63CF",
+    headlineEn: "Enhanced SolidWorks & Siemens NX Auto-Detection (Custom Paths & Classic NX 12) \xB7 Faster Software Discovery",
+    summaryZh: "\u65B0\u589E SolidWorks \u4E0E Siemens NX \u4E13\u7528 Windows \u5382\u5546\u6CE8\u518C\u8868\u63A2\u6D4B\uFF0C\u652F\u6301\u7ECF\u5178 NX 10\u201312\uFF08UGII_ROOT_DIR\uFF09\u4E0E Setup / Install / \u4E2D\u6587\u8F6F\u4EF6\u76EE\u5F55\u7B49\u81EA\u5B9A\u4E49\u5B89\u88C5\u8DEF\u5F84\uFF0C\u540C\u65F6\u6D88\u9664\u5168\u91CF\u626B\u63CF\u5E76\u53D1\u5B50\u8FDB\u7A0B\u98CE\u66B4\u5E76\u52A0\u56FA\u7CFB\u7EDF\u5FEB\u7167\u7A33\u5B9A\u6027\uFF0C\u5F7B\u5E95\u4FEE\u590D\u5DF2\u5B89\u88C5\u8F6F\u4EF6\u8BEF\u62A5\u300C\u672A\u68C0\u6D4B\u5230\u5B89\u88C5\u300D\u7684\u95EE\u9898\u3002",
+    summaryEn: "Adds dedicated Windows vendor registry discovery for SolidWorks and Siemens NX (including classic NX 10\u201312 UGII_ROOT_DIR), expands custom install directory scanning (Setup, Install, UGS/UG folders, and localized folders), replaces concurrent where.exe spawns with in-process PATH lookup, and hardens the Windows discovery snapshot.",
+    highlights: [
+      {
+        tagZh: "SW / NX \u63A2\u6D4B",
+        tagEn: "SW / NX Discovery",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "SolidWorks \u4E0E Siemens NX \u4E13\u7528\u6CE8\u518C\u8868\u53CA\u7ECF\u5178 NX 12 \u63A2\u6D4B",
+        titleEn: "Dedicated SolidWorks & Siemens NX Registry Discovery (incl. NX 12)",
+        detailZh: "\u76F4\u63A5\u8BFB\u53D6 SolidWorks \u5382\u5546\u5B89\u88C5\u952E\u4E0E COM LocalServer32\u3001Siemens NX / Unigraphics InstalledApplications \u53CA\u7CFB\u7EDF/\u7528\u6237\u6CE8\u518C\u8868\u4E2D\u7684 UGII_BASE_DIR \u4E0E UGII_ROOT_DIR\uFF0C\u65E0\u9700\u4F9D\u8D56 PowerShell \u5373\u53EF\u7CBE\u51C6\u5B9A\u4F4D\u4EFB\u610F\u81EA\u5B9A\u4E49\u8DEF\u5F84\u4E0B\u7684 SolidWorks \u4E0E NX 10\u201312 / 1847\u20132506+ \u5B89\u88C5\u3002",
+        detailEn: "Directly queries SolidWorks Setup and COM LocalServer32 keys, Siemens NX and Unigraphics InstalledApplications, and system/user UGII_BASE_DIR and UGII_ROOT_DIR registry values without relying on PowerShell, reliably locating SolidWorks and NX 10\u201312 / 1847\u20132506+ in custom directories."
+      },
+      {
+        tagZh: "\u81EA\u5B9A\u4E49\u8DEF\u5F84",
+        tagEn: "Custom Folders",
+        tone: "ok",
+        titleZh: "\u6269\u5C55\u5E38\u89C1\u975E\u9ED8\u8BA4\u5B89\u88C5\u76EE\u5F55\u626B\u63CF\u8303\u56F4",
+        titleEn: "Broader Custom Install Directory Coverage",
+        detailZh: "\u65B0\u589E\u5BF9 Setup\u3001Install\u3001Programs\u3001Work\u3001\u8F6F\u4EF6\u3001\u5B89\u88C5\u7B49\u5E38\u89C1\u7236\u76EE\u5F55\u4EE5\u53CA UGS / UG12 \u5D4C\u5957\u76EE\u5F55\u7684\u81EA\u52A8\u626B\u63CF\uFF0C\u4FEE\u590D\u5982 E:\\setup\\SW2024\\SOLIDWORKS\\\u3001E:\\setup\\NX 12.0 \u7B49\u975E\u6807\u51C6\u8DEF\u5F84\u8BEF\u62A5\u300C\u672A\u68C0\u6D4B\u5230\u5B89\u88C5\u300D\u7684\u95EE\u9898\u3002",
+        detailEn: "Expands filesystem fallback scanning to cover Setup, Install, Programs, Work, localized software folders, and nested UGS/UG layouts so installations such as E:\\setup\\SW2024\\SOLIDWORKS\\ and E:\\setup\\NX 12.0 are detected automatically."
+      },
+      {
+        tagZh: "\u626B\u63CF\u63D0\u901F\u52A0\u56FA",
+        tagEn: "Faster & Resilient",
+        tone: "info",
+        titleZh: "\u6D88\u9664\u5E76\u53D1\u8FDB\u7A0B\u98CE\u66B4\u5E76\u52A0\u56FA Windows \u53D1\u73B0\u5FEB\u7167",
+        titleEn: "Eliminated Process Storm & Hardened Windows Snapshot",
+        detailZh: "\u5C06 30 \u8DEF\u5E76\u53D1 where.exe \u5B50\u8FDB\u7A0B\u6539\u4E3A\u8FDB\u7A0B\u5185 PATH \u68C0\u7D22\uFF0CWindows \u5FEB\u7167\u5148\u6309\u76EE\u6807\u8FDB\u7A0B\u8FC7\u6EE4\u518D\u8BFB\u53D6\u8DEF\u5F84\u5E76\u653E\u5BBD\u51B7\u542F\u52A8\u8D85\u65F6\u4E0A\u9650\uFF0812 \u79D2\uFF09\uFF0C\u5927\u5E45\u7F29\u77ED\u5168\u91CF\u626B\u63CF\u8017\u65F6\u5E76\u63D0\u5347\u53D7\u9650\u4F01\u4E1A\u73AF\u5883\u4E0B\u7684\u8BC6\u522B\u6210\u529F\u7387\u3002",
+        detailEn: "Replaces 30 concurrent where.exe subprocesses with in-process PATH lookup, pre-filters Windows processes before reading executable paths, raises cold-start snapshot timeout to 12 seconds, and adds SystemRoot/WINDIR fallback and BOM-safe JSON parsing."
+      }
+    ]
+  },
+  {
+    version: "1.10.0",
+    date: "2026-12-24",
+    headlineZh: "AutoCAD MCP Pro v1.0.0 \u5168\u9762\u5347\u7EA7\uFF0838 \u4E2A\u4E8C\u7EF4\u5236\u56FE/\u5BA1\u56FE\u7B97\u91CF/\u51FA\u56FE\u5DE5\u5177\uFF09\xB7 \u65B0\u589E\u673A\u68B0\u4E0E\u5EFA\u7B51 2D \u7CBE\u9009\u6848\u4F8B",
+    headlineEn: "AutoCAD MCP Pro v1.0.0 (38 2D Drafting, Audit, Takeoff & Plotting Tools) \xB7 New Mechanical & Architectural 2D Cases",
+    summaryZh: "\u5C06 AutoCAD \u8FDE\u63A5\u80FD\u529B\u4ECE 5 \u4E2A\u57FA\u7840\u56FE\u5143\u5DE5\u5177\u5168\u9762\u5347\u7EA7\u81F3 38 \u4E2A\u4E13\u4E1A\u4E8C\u7EF4\u5236\u56FE\u3001\u7F16\u8F91\u3001\u56FE\u5757\u5C5E\u6027\u3001GB/T 14689 \u56FE\u6846\u5E03\u5C40\u3001\u539F\u751F PDF \u51FA\u56FE\u30018 \u9879\u5BA1\u56FE\u7B97\u91CF\u4E0E\u65E0\u5934\u6279\u5904\u7406\u5DE5\u5177\uFF1B\u5185\u7F6E AutoCAD 2019\u20132027 \u5168\u7CFB\u5217 11 \u5957\u514D SDK \u9884\u7F16\u8BD1 .NET \u6865\u63A5\u7EC4\u4EF6\uFF0C\u5E76\u65B0\u589E\u673A\u68B0\u4E0E\u5EFA\u7B51 2D \u7CBE\u9009\u6848\u4F8B\u3002",
+    summaryEn: "Upgrades AutoCAD support from 5 basic tools to 38 professional 2D drafting, editing, block/attribute, GB/T 14689 title block, PaperSpace layout/viewport, native PDF plotting, 8-rule audit/quantity takeoff, and headless batch tools, backed by 11 prebuilt .NET bridges (AutoCAD 2019\u20132027) and 2 new 2D cases.",
+    highlights: [
+      {
+        tagZh: "38 \u5DE5\u5177\u5236\u56FE",
+        tagEn: "38 Drafting Tools",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u5168\u80FD\u4E8C\u7EF4\u5236\u56FE\u3001\u6CE8\u91CA\u6807\u6CE8\u4E0E\u7F16\u8F91\u4FEE\u6539\u5F15\u64CE",
+        titleEn: "Complete 2D Drafting, Annotation & Editing Engine",
+        detailZh: "\u652F\u6301\u7EBF/\u5706/\u5F27/\u692D\u5706/\u5E26\u51F8\u5EA6\u591A\u6BB5\u7EBF/\u5706\u89D2\u77E9\u5F62/\u591A\u8FB9\u5F62/\u6837\u6761\u7B49\u5168\u91CF\u4E8C\u7EF4\u56FE\u5143\u3001\u5256\u9762\u4E0E\u5B9E\u4F53\u586B\u5145\uFF08ANSI31/SOLID \u7B49\uFF09\u3001\u81EA\u52A8\u4E2D\u5FC3\u7EBF\u3001\u53CC\u7EBF\u5EFA\u7B51\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u4E0E\u95E8\u7A97\u7B26\u53F7\u3001\u673A\u68B0\u7279\u5F81\uFF08\u87BA\u6813\u5B54\u9635/\u8170\u5F62\u69FD/\u952E\u69FD\u5B54/\u9F7F\u8F6E\u793A\u610F/\u5256\u5207\u7B26\u53F7\uFF09\u3001\u4E2D\u6587\u5B57\u4F53\u4E0E 7 \u7C7B\u5DE5\u7A0B\u6807\u6CE8/MLeader \u5F15\u7EBF\u7403\u6807/\u539F\u751F\u8868\u683C\uFF0C\u4EE5\u53CA\u6279\u91CF\u4FEE\u6539/\u53D8\u6362/\u9635\u5217/\u504F\u79FB/\u5706\u89D2/\u5012\u89D2/\u5408\u5E76/\u70B8\u5F00\u4E0E\u53D7\u4FDD\u62A4\u5220\u9664\u3002",
+        detailEn: "Supports lines, circles, arcs, ellipses, bulged polylines, filleted rectangles, polygons, splines, SOLID/ANSI31 hatches, centerlines, hatched split architectural walls with doors/windows, mechanical features (bolt circles, slots, keyways, gear schematics, section cuts), Chinese TrueType text, 7 dimension types, MLeaders/balloons, native tables, and full edit/transform/array/offset/fillet/chamfer/join/explode plus guarded erase."
+      },
+      {
+        tagZh: "\u5BA1\u56FE\u4E0E\u51FA\u56FE",
+        tagEn: "Audit & Plot",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u56FE\u5757\u5C5E\u6027\u3001GB/T 14689 \u56FE\u6846\u30018 \u9879\u5BA1\u56FE\u7B97\u91CF\u4E0E\u65E0\u5934\u6279\u91CF\u51FA\u56FE",
+        titleEn: "Blocks/Attributes, GB/T 14689 Frames, 8-Rule Audit & Headless Batch",
+        detailZh: "\u652F\u6301\u53EF\u7F16\u8F91\u5C5E\u6027\u56FE\u5757\u5B9A\u4E49\u4E0E\u6279\u91CF\u8BFB\u5199\u3001A0\u2013A4 \u56FD\u6807\u4E0E ISO \u56FE\u6846\u6807\u9898\u680F\u3001\u56FE\u7EB8\u7A7A\u95F4\u5E03\u5C40\u4E0E\u9501\u5B9A\u89C6\u53E3\u3001\u539F\u751F PDF/DXF/SVG \u5BFC\u51FA\u30018 \u9879\u5BA1\u56FE\u4F53\u68C0\u8BC4\u5206\u4E0E\u5B89\u5168\u6E05\u7406\u3001\u56FE\u5C42\u957F\u5EA6/\u623F\u95F4\u9762\u79EF/\u56FE\u5757 BOM \u7B97\u91CF\u5BFC\u51FA\uFF08CSV/JSON/MD\uFF09\uFF0C\u4EE5\u53CA\u514D\u5F00\u754C\u9762\u7684 accoreconsole.exe \u79BB\u7EBF DWG \u6279\u91CF\u4EFB\u52A1\uFF08\u5BA1\u56FE/\u7B97\u91CF/\u6E05\u7406/DXF/PDF\uFF09\u3002",
+        detailEn: "Adds attributed block CRUD, parametric A0\u2013A4 GB/ISO title blocks, PaperSpace layouts and locked viewports, native PDF/DXF/SVG exports, an 8-rule drawing QA audit with safe cleanup, layer/room/BOM quantity takeoff (CSV/JSON/MD), and headless accoreconsole.exe batch jobs across closed DWG files."
+      },
+      {
+        tagZh: "\u6865\u63A5\u4E0E\u6848\u4F8B",
+        tagEn: "Bridge & Cases",
+        tone: "info",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "AutoCAD 2019\u20132027 \u514D SDK \u9884\u7F16\u8BD1\u6865\u63A5\u5347\u7EA7\u4E0E 2 \u4E2A\u65B0 2D \u6848\u4F8B",
+        titleEn: "Prebuilt AutoCAD 2019\u20132027 Bridges & 2 New 2D Cases",
+        detailZh: "\u5185\u7F6E 11 \u5957\u514D SDK \u9884\u7F16\u8BD1 .NET \u6865\u63A5\u7EC4\u4EF6\uFF08\u81EA\u52A8\u9002\u914D .NET 4.7 / 4.8 / .NET 8 / .NET 10\uFF09\uFF0C\u652F\u6301\u81EA\u52A8\u62C9\u8D77\u3001\u539F\u751F Application Context \u8C03\u5EA6\u3001SDI=1 \u5355\u6587\u6863\u6A21\u5F0F\u517C\u5BB9\u53CA\u4E0D\u91CD\u547D\u540D\u72EC\u7ACB\u53E6\u5B58\u526F\u672C\uFF1B\u6848\u4F8B\u7A7A\u95F4\u4E0E\u6280\u80FD\u5F15\u5BFC\u65B0\u589E\u300CGB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u4E8C\u7EF4\u5DE5\u7A0B\u56FE\u300D\u4E0E\u300C\u5EFA\u7B51\u5E73\u9762\u6237\u578B\u56FE\u4E0E\u9762\u79EF/\u95E8\u7A97\u7B97\u91CF\u300D\u4E24\u4E2A\u7AEF\u5230\u7AEF 2D \u6848\u4F8B\u3002",
+        detailEn: "Ships 11 prebuilt .NET bridges (covering .NET 4.7 / 4.8 / .NET 8 / .NET 10) with auto-launch, native Application Context dispatch, SDI=1 single-document compatibility, and detached non-renaming Save Copy. Adds two curated 2D workflows: GB/T A3 Flanged Bearing Housing Drawing and Architectural Floor Plan & Area/Door-Window Takeoff."
+      }
+    ]
+  },
+  {
     version: "1.9.5",
     date: "2026-12-23",
     headlineZh: "\u4F18\u5316\u300CAI \u8BCA\u65AD\u6392\u67E5\u300D\u89E6\u53D1\u673A\u5236\uFF1A\u5E38\u6001\u5168\u9762\u6536\u655B\uFF0C\u4EC5\u5728\u771F\u5B9E\u62A5\u9519\u65F6\u6309\u9700\u51FA\u73B0",
@@ -18891,7 +19877,9 @@ var CASE_COVERS = {
   "workbench-cantilever-beam": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20216%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2318181b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2327272a%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2024%200%20L%200%200%200%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.08)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22384%22%20height%3D%22216%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dc2626%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2252%22%20y%3D%2254%22%20width%3D%2216%22%20height%3D%2296%22%20fill%3D%22%2352525b%22%2F%3E%3Cpath%20d%3D%22M68%2086%20Q195%2088%20318%20118%20L318%20138%20Q195%20108%2068%20106%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M312%2062%20L312%20108%22%20stroke%3D%22%23f87171%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22312%2C115%20305%2C103%20319%2C103%22%20fill%3D%22%23f87171%22%2F%3E%3Ctext%20x%3D%22276%22%20y%3D%2255%22%20fill%3D%22%23fca5a5%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%3EF%20%3D%20100%20N%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22182%22%20fill%3D%22%23ffffff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%3EAnsys%20Mechanical%20%C2%B7%20%E4%B8%89%E7%BB%B4%E7%9F%A9%E5%BD%A2%E6%82%AC%E8%87%82%E6%A2%81%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22200%22%20fill%3D%22rgba(255%2C255%2C255%2C0.74)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2210.5%22%3E200%C3%9720%C3%9710%20mm%20%C2%B7%20100%20N%20%E9%9D%99%E5%8A%9B%E4%B8%8E%E7%90%86%E8%AE%BA%E8%A7%A3%E6%9E%90%E6%A0%A1%E6%A0%B8%3C%2Ftext%3E%3C%2Fsvg%3E",
   "sw-engineering-drawing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.09)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="20" width="332" height="142" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/><rect x="252" y="132" width="106" height="30" fill="rgba(15,23,42,0.7)" stroke="rgba(148,163,184,0.45)" stroke-width="1"/><line x1="252" y1="147" x2="358" y2="147" stroke="rgba(148,163,184,0.35)" stroke-width="1"/><rect x="52" y="96" width="118" height="22" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="24" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="111" cy="74" r="12" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="111" y1="38" x2="111" y2="128" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><line x1="42" y1="74" x2="180" y2="74" stroke="rgba(248,113,113,0.7)" stroke-width="1" stroke-dasharray="6 3"/><rect x="210" y="50" width="94" height="62" fill="none" stroke="#38bdf8" stroke-width="1.8"/><line x1="238" y1="50" x2="238" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><line x1="276" y1="50" x2="276" y2="112" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2"/><text x="260" y="143" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="8.5">A3 GB \xB7 1st Angle</text><text x="260" y="157" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="8.5">GD&amp;T A|B|C \xB7 \xD825 H7</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">SolidWorks \xB7 \u53C2\u6570\u5316\u8F74\u627F\u5EA7\u4E0E A3 \u5DE5\u7A0B\u56FE</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u4E09\u89C6\u56FE + \u5256\u89C6 A-A + GD&amp;T + PDF/DWG \u5BFC\u51FA</text></svg>')}`,
   "nx-parametric-bracket": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="100%" stop-color="#1c2541"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="26" y="28" width="112" height="122" rx="6" fill="rgba(15,23,42,0.78)" stroke="rgba(56,189,248,0.4)" stroke-width="1.2"/><text x="36" y="46" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600">Feature Tree</text><text x="36" y="64" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Expressions (10)</text><text x="36" y="80" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Base_Pad</text><text x="36" y="96" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Upright_Wall</text><text x="36" y="112" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Bore_Cut (\xD824)</text><text x="36" y="128" fill="#e2e8f0" font-family="monospace" font-size="8.5">\u251C\u2500 Hole_Pattern (4x)</text><text x="36" y="144" fill="#34d399" font-family="monospace" font-size="8.5">\u2514\u2500 Edge_Blend \u2713</text><path d="M178 134 L322 134 L322 114 L218 114 L218 38 L194 38 L194 114 L178 114 Z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/><polygon points="218,74 268,114 218,114" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.6"/><circle cx="206" cy="64" r="9" fill="#0b132b" stroke="#34d399" stroke-width="2"/><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Siemens NX \xB7 \u53C2\u6570\u5316 L \u578B\u652F\u67B6\u7279\u5F81\u6811</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u8868\u8FBE\u5F0F\u9A71\u52A8 + \u53EF\u7F16\u8F91\u539F\u751F\u7279\u5F81 + \u6539\u53C2\u5173\u8054\u91CD\u5EFA</text></svg>')}`,
-  "fluent-elbow-mixing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><path d="M54 128 L166 128 Q214 128 214 80 L214 36" fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/><path d="M214 86 L326 86" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/><path d="M62 128 L164 128 Q214 128 214 78 L214 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-dasharray="6 4"/><text x="48" y="102" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Cold 293K</text><text x="276" y="72" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Hot 333K</text><text x="228" y="48" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Outlet</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ansys Fluent \xB7 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u5168\u6D41\u7A0B</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">Watertight \u7F51\u683C + \u8FB9\u754C\u5C42 + SST k-\u03C9 + \u5B88\u6052\u5BA1\u8BA1</text></svg>')}`
+  "fluent-elbow-mixing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><path d="M54 128 L166 128 Q214 128 214 80 L214 36" fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/><path d="M214 86 L326 86" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/><path d="M62 128 L164 128 Q214 128 214 78 L214 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-dasharray="6 4"/><text x="48" y="102" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Cold 293K</text><text x="276" y="72" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Hot 333K</text><text x="228" y="48" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">Outlet</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Ansys Fluent \xB7 90\xB0 \u6DF7\u5408\u5F2F\u7BA1 CFD \u5168\u6D41\u7A0B</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">Watertight \u7F51\u683C + \u8FB9\u754C\u5C42 + SST k-\u03C9 + \u5B88\u6052\u5BA1\u8BA1</text></svg>')}`,
+  "autocad-gb-mechanical-flange-drawing": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#180d14"/><stop offset="100%" stop-color="#2a1622"/></linearGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(244,114,182,0.08)" stroke-width="1"/></pattern><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(148,163,184,0.5)" stroke-width="1.2"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="20" y="16" width="344" height="148" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="1.4"/><circle cx="110" cy="86" r="46" fill="none" stroke="#f8fafc" stroke-width="2"/><circle cx="110" cy="86" r="33" fill="none" stroke="#f87171" stroke-width="1.1" stroke-dasharray="6 3 2 3"/><circle cx="110" cy="86" r="15" fill="none" stroke="#f8fafc" stroke-width="1.8"/><rect x="105" y="66" width="10" height="7" fill="#180d14" stroke="#f8fafc" stroke-width="1.4"/><circle cx="143" cy="86" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="126.5" cy="114.6" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="93.5" cy="114.6" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="77" cy="86" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="93.5" cy="57.4" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="126.5" cy="57.4" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><line x1="54" y1="86" x2="166" y2="86" stroke="#f87171" stroke-width="1" stroke-dasharray="6 3 2 3"/><line x1="110" y1="30" x2="110" y2="142" stroke="#f87171" stroke-width="1" stroke-dasharray="6 3 2 3"/><rect x="204" y="40" width="22" height="31" fill="url(#hatch)" stroke="#f8fafc" stroke-width="1.6"/><rect x="204" y="101" width="22" height="31" fill="url(#hatch)" stroke="#f8fafc" stroke-width="1.6"/><rect x="226" y="68" width="28" height="36" fill="none" stroke="#f8fafc" stroke-width="1.5"/><rect x="266" y="130" width="98" height="34" fill="rgba(24,13,20,0.85)" stroke="rgba(226,232,240,0.5)" stroke-width="1"/><line x1="266" y1="147" x2="364" y2="147" stroke="rgba(226,232,240,0.35)" stroke-width="1"/><text x="272" y="142" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="8.5">GB/T 14689 \xB7 A3</text><text x="272" y="158" fill="#34d399" font-family="system-ui,sans-serif" font-size="8">Audit OK \xB7 PDF</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">AutoCAD \xB7 GB/T A3 \u6CD5\u5170\u8F74\u627F\u5EA7\u5DE5\u7A0B\u56FE</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u952E\u69FD/6\u5B54/\u5256\u9762\u586B\u5145 + BOM \u8868 + 8 \u9879\u5BA1\u56FE\u4E0E PDF</text></svg>')}`,
+  "autocad-arch-floorplan-takeoff": `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#1b263b"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/></pattern></defs><rect width="384" height="216" fill="url(#g)"/><rect width="384" height="216" fill="url(#grid)"/><rect x="44" y="28" width="212" height="122" fill="rgba(15,23,42,0.5)" stroke="#e2e8f0" stroke-width="6"/><line x1="162" y1="28" x2="162" y2="104" stroke="#e2e8f0" stroke-width="4.5"/><line x1="162" y1="128" x2="162" y2="150" stroke="#e2e8f0" stroke-width="4.5"/><line x1="162" y1="104" x2="184" y2="104" stroke="#fbbf24" stroke-width="1.6"/><path d="M184 104 A 22 22 0 0 1 162 126" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 2"/><rect x="82" y="147" width="44" height="6" fill="#0d1b2a" stroke="#38bdf8" stroke-width="1.6"/><line x1="82" y1="150" x2="126" y2="150" stroke="#38bdf8" stroke-width="1"/><rect x="272" y="34" width="88" height="104" rx="4" fill="rgba(15,23,42,0.78)" stroke="rgba(52,211,153,0.45)" stroke-width="1.2"/><text x="280" y="52" fill="#34d399" font-family="system-ui,sans-serif" font-size="9" font-weight="600">Takeoff CSV</text><text x="280" y="70" fill="#e2e8f0" font-family="monospace" font-size="8">\u529E\u516C\u533A 31.2 m\xB2</text><text x="280" y="86" fill="#e2e8f0" font-family="monospace" font-size="8">\u4F1A\u8BAE\u5BA4 18.6 m\xB2</text><text x="280" y="104" fill="#fbbf24" font-family="monospace" font-size="8">DOOR_900 \xD7 2</text><text x="280" y="120" fill="#38bdf8" font-family="monospace" font-size="8">WIND_1800 \xD7 1</text><text x="72" y="92" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10">\u529E\u516C\u533A</text><text x="186" y="82" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10">\u4F1A\u8BAE\u5BA4</text><text x="20" y="182" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="600">AutoCAD \xB7 \u5EFA\u7B51\u5E73\u9762\u56FE\u4E0E\u9762\u79EF/\u95E8\u7A97\u7B97\u91CF</text><text x="20" y="200" fill="rgba(255,255,255,0.74)" font-family="system-ui,sans-serif" font-size="10.5">\u53CC\u7EBF\u5899\u81EA\u52A8\u5F00\u6D1E + \u5C5E\u6027\u56FE\u5757 + CSV \u7B97\u91CF\u4E0E 1:50 PDF</text></svg>')}`
 };
 function caseCoversForEdition(edition) {
   const out = {};
@@ -19125,7 +20113,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.9.5";
+var CONNECTOR_VERSION = "1.11.3";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -21001,6 +21989,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-weight: 500;
       background: var(--ea-ok-soft);
       color: var(--ea-ok);
+    }
+    .modal-check-opt-callout {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--ea-surface-2);
+      border: 1px solid var(--ea-border);
+    }
+    .modal-check-opt-text {
+      font-size: 11.8px;
+      color: var(--ea-muted);
+      line-height: 1.5;
+      word-break: break-word;
     }
     /* Interactive Chat Launch Composer (inside #detailModal) */
     .launch-sec {
@@ -27629,12 +28630,20 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use Siemens NX to create a bearing block part (bearing_block.prt): 100x60x20mm base, D46x25mm center boss with D24 through-hole, 4x D8 corner holes, and R2 edge blends. Verify body count & bounding box, save to the project folder, and export STEP.',
             },
             {
-              titleZh: '\u{1F6E0}\uFE0F NX CAM \u6570\u63A7\u5200\u8DEF\u4E0E NC \u540E\u5904\u7406',
-              descZh: '\u81EA\u52A8\u914D\u7F6E G54/\u6BDB\u576F\u3001\u5E73\u5E95\u5200/\u7403\u5200/\u94BB\u5934\u3001\u578B\u8154\u94E3+\u8F6E\u5ED3\u7CBE\u52A0\u5DE5+\u5544\u94BB\u5200\u8DEF\u5E76\u8F93\u51FA .nc',
-              promptZh: '\u8BF7\u4F7F\u7528 UG / Siemens NX \u4E3A\u5F53\u524D\u5DE5\u4F5C\u96F6\u4EF6\u914D\u7F6E CAM \u5200\u8DEF\uFF1A\u5148\u8C03\u7528 initialize_cam_setup \u548C create_cam_milling_context \u5EFA\u7ACB G54 \u52A0\u5DE5\u5750\u6807\u7CFB\u4E0E 2mm \u6BDB\u576F\u4F59\u91CF\uFF0C\u518D\u901A\u8FC7 create_cam_cutting_tool \u521B\u5EFA T1 \xD812 \u5E73\u5E95\u94E3\u5200\u3001T2 \xD86 \u7403\u5934\u5200\u548C T3 \xD88 \u94BB\u5934\uFF0C\u901A\u8FC7 create_cam_standard_operation \u4F9D\u6B21\u914D\u7F6E\u578B\u8154\u94E3\u7C97\u52A0\u5DE5(\u5207\u6DF1 2mm/\u6B65\u8DDD 50%/\u4F59\u91CF 0.3mm)\u3001\u56FA\u5B9A\u8F6E\u5ED3\u94E3\u7CBE\u52A0\u5DE5(\u6B65\u8DDD 15%/\u96F6\u4F59\u91CF)\u548C \xD88 \u81EA\u52A8\u627E\u5B54\u5544\u94BB(\u5544\u6DF1 3mm)\uFF0C\u8C03\u7528 generate_cam_toolpath \u548C inspect_cam_operations \u6838\u9A8C\u5200\u8DEF\u957F\u5EA6\u4E0E\u52A0\u5DE5\u65F6\u95F4\uFF0C\u786E\u8BA4\u65E0\u8BEF\u540E\u67E5\u8BE2\u53EF\u7528\u540E\u5904\u7406\u5668\u5E76\u8F93\u51FA part_machining.nc \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'NX CAM Toolpaths & NC Post-Processing',
-              descEn: 'Set up G54 MCS/stock, cutters, Cavity/Fixed Contour/Drilling ops & post .nc',
-              promptEn: 'Use Siemens NX CAM tools on the active part: run initialize_cam_setup and create_cam_milling_context (G54 MCS + 2mm AutoBlock stock), create T01 D12 end mill, T02 D6 ball mill, and T03 D8 drill via create_cam_cutting_tool, configure Cavity Mill roughing (2mm cut depth, 50% stepover, 0.3mm stock), Fixed Contour finishing (15% stepover), and auto-detected D8 Peck Drilling via create_cam_standard_operation, generate & inspect toolpaths, and post-process to part_machining.nc.',
+              titleZh: '\u{1F6E0}\uFE0F NX CAM \u4E09\u8F74\u4E00\u952E\u667A\u80FD\u7F16\u7A0B\u4E0E\u5DE5\u827A\u5355\u4EA4\u4ED8\u5305',
+              descZh: '\u81EA\u52A8\u8BC6\u522B\u5185\u5B54/\u51F8\u53F0\u4E0E\u5706\u89D2\uFF0C\u6309\u6750\u6599\u5E93\u751F\u6210\u7C97/\u4E8C\u7C97/\u7CBE/\u5B54\u5200\u8DEF\u3001\u4F53\u68C0\u62A5\u544A\u3001NC \u4E0E\u53CC\u8BED\u7A0B\u5E8F\u5355',
+              promptZh: '\u8BF7\u4F7F\u7528 UG / Siemens NX CAM Pro \u5904\u7406\u5F53\u524D\u96F6\u4EF6\uFF1A\u5148\u8C03\u7528 analyze_cam_part_features \u4F53\u68C0\u51E0\u4F55\u7279\u5F81\uFF08\u4E25\u683C\u533A\u5206\u5185\u5B54\u4E0E\u5916\u51F8\u53F0\u3001\u8BC6\u522B\u6700\u5C0F\u5706\u89D2\u4E0E\u653B\u4E1D\u5E95\u5B54\uFF09\uFF0C\u518D\u8C03\u7528 plan_cam_machining_process(material="AL6061", execute=true, include_finishing=true, include_holes=true) \u81EA\u52A8\u5EFA\u7ACB G54 \u5750\u6807\u7CFB\u3001\u5200\u5177\u53CA\u7C97/\u4E8C\u7C97/\u7CBE/\u5B54\u5168\u5957\u5200\u8DEF\u5E76\u8BA1\u7B97\u5200\u8F68\uFF0C\u8C03\u7528 audit_cam_toolpaths \u5B8C\u6210\u5200\u8F68\u4F53\u68C0\uFF0C\u6700\u540E\u8C03\u7528 export_cam_manufacturing_pack(machine_type="MILL_3_AXIS") \u8F93\u51FA .nc\u3001.cls\u3001\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\uFF08HTML/CSV/JSON\uFF09\u4E0E SHA256SUMS.txt\u3002',
+              titleEn: 'NX CAM 3-Axis Auto-Plan & Manufacturing Pack',
+              descEn: 'Auto FBM (hole vs boss), material DB, rough/rest/finish/hole ops, audit, NC & shop docs',
+              promptEn: 'Use Siemens NX CAM Pro on the active part: run analyze_cam_part_features (true concave holes vs bosses, corner radii, tap-drill matches), then run plan_cam_machining_process(material="AL6061", execute=true, include_finishing=true, include_holes=true) to build G54 MCS, cutters, and ordered toolpaths, audit via audit_cam_toolpaths, and export NC + CLSF + bilingual Shop Docs + SHA256SUMS via export_cam_manufacturing_pack(machine_type="MILL_3_AXIS").',
+            },
+            {
+              titleZh: '\u{1F300} NX CAM 3+2 \u5B9A\u8F74 / \u56DB\u4E94\u8F74\u8054\u52A8\u4E0E\u8F66\u94E3\u590D\u5408',
+              descZh: '\u652F\u6301\u503E\u659C\u5C40\u90E8\u5750\u6807\u7CFB\u3001\u53EF\u53D8\u8F6E\u5ED3/\u4FA7\u5203\u4E94\u8F74\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A\u4E0E 2/4 \u8F74\u7EBF\u5207\u5272',
+              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D NX \u96F6\u4EF6\u51E0\u4F55\u7279\u5F81\uFF0C\u6839\u636E\u96F6\u4EF6\u7C7B\u578B\u81EA\u52A8\u9009\u62E9 3+2 \u503E\u659C\u5750\u6807\u7CFB\uFF08create_cam_3plus2_setup\uFF09+ \u4E94\u8F74\u8054\u52A8\uFF08create_cam_5axis_operation: variable_contour / swarf_drive\uFF09\u6216\u8F66\u94E3\u590D\u5408\uFF08create_cam_millturn_context + create_cam_turning_operation\uFF09\u6216\u7EBF\u5207\u5272\uFF08create_cam_wedm_context\uFF09\uFF0C\u5E76\u63A8\u8350\u5339\u914D\u7684 sim01\u2013sim18 \u5185\u7F6E\u4EFF\u771F\u673A\u5E8A\u3002',
+              titleEn: 'NX CAM 3+2, 4/5-Axis, Turning & Wire EDM',
+              descEn: 'Tilted MCS, variable contour/swarf, multi-blade, turning/mill-turn, WEDM & sim library',
+              promptEn: 'Inspect the active Siemens NX part and set up the right multi-axis or specialty CAM workflow (create_cam_3plus2_setup + create_cam_5axis_operation for multi-axis parts, create_cam_millturn_context + create_cam_turning_operation for rotational shafts, or create_cam_wedm_context for wire EDM plates), and list matching sim01-sim18 simulation machines via list_builtin_sim_machines.',
             },
             {
               titleZh: '\u{1F4D0} \u590D\u6742\u88C5\u914D\u4F53\u5DE5\u7A0B\u56FE\uFF08\u7206\u70B8\u56FE + \u660E\u7EC6\u8868 + \u7403\u6807 + PDF\uFF09',
@@ -27673,32 +28682,40 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         if (id === 'autocad') {
           return [
             {
-              titleZh: '\u{1F680} \u5FEB\u901F\u4E8C\u7EF4\u51FA\u56FE\u6F14\u793A\uFF08\u6CD5\u5170\u76D8\u6B63\u89C6\u56FE\uFF09',
-              descZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u3001\u753B\u8F6E\u5ED3/\u4E2D\u5FC3\u7EBF/4\u5B54\u4E0E\u5C3A\u5BF8\u6807\u6CE8\u5E76\u53E6\u5B58 DWG',
-              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u5728\u5F53\u524D\u56FE\u7EB8\u4E2D\u5EFA\u7ACB\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u4E09\u4E2A\u56FE\u5C42\uFF0C\u7ED8\u5236\u4E00\u4E2A\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u4E0A\u5747\u5E03 4 \u4E2A \xD812 \u87BA\u6813\u5B54\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u6B63\u89C6\u56FE\u5E76\u52A0\u4E0A\u6E05\u6670\u5C3A\u5BF8\u6807\u6CE8\uFF0C\u6700\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'Quick 2D Drawing Demo (Flange View)',
-              descEn: 'Create layers, draw a 4-hole flange with dimensions & save copy',
-              promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw a 2D front view of an OD 120mm flange with D40 center hole and 4x D12 holes on PCD 85 with clear dimensions, and save a copy into the project directory.',
+              titleZh: '\u{1F680} \u56FD\u6807 A3 \u673A\u68B0\u6CD5\u5170\u5DE5\u7A0B\u56FE + \u56FE\u6846 + PDF \u51FA\u56FE',
+              descZh: '\u5EFA\u56FD\u6807\u56FE\u5C42/\u5B57\u4F53\u3001\u753B\u952E\u69FD\u5B54\u4E0E\u87BA\u6813\u5B54\u9635\u5217\u3001\u5256\u9762\u586B\u5145\u3001\u6807\u6CE8/\u660E\u7EC6\u8868\u3001A3 \u56FE\u6846\u5E76\u5BFC\u51FA PDF',
+              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro\uFF08\u5148\u8C03\u7528 autocad_ensure_ready \u786E\u8BA4 bridge_version >= 1.0.0\uFF09\u5E94\u7528 gb_mechanical \u56FD\u6807\u56FE\u5C42\u4E0E SimSun \u5B57\u4F53\uFF0C\u7ED8\u5236\u5916\u5F84 140mm\u3001\u4E2D\u5FC3\u952E\u69FD\u5B54 \xD840mm\u3001PCD 105 \u5747\u5E03 6\xD7\xD811mm \u87BA\u6813\u5B54\u7684\u6CD5\u5170\u76D8\u89C6\u56FE\u53CA ANSI31 \u5256\u89C6\u56FE\uFF0C\u8865\u5145\u5C3A\u5BF8/\u5F15\u7EBF\u7403\u6807/BOM \u8868\u683C\u4E0E GB/T A3 \u56FE\u6846\uFF0C\u505A\u5B8C 8 \u9879\u5BA1\u56FE\u540E\u5BFC\u51FA SVG \u9884\u89C8\u3001\u539F\u751F PDF\u3001DWG \u4E0E DXF \u5230\u9879\u76EE\u76EE\u5F55\u3002',
+              titleEn: 'GB/T A3 Mechanical Drawing + Title Block + PDF',
+              descEn: 'GB layers, keyway/bolt circle, hatch, dims, BOM table, A3 frame & PDF plot',
+              promptEn: 'Use AutoCAD MCP Pro (check autocad_ensure_ready first) to apply gb_mechanical layers, draw a D140 flange with D40 keyway bore, 6x D11 bolt circle on PCD 105, ANSI31 section hatch, dimensions, balloons, BOM table, and GB A3 title block, then audit and export SVG, PDF, DWG, and DXF to the project directory.',
             },
             {
-              titleZh: '\u{1F50D} \u5F53\u524D\u56FE\u7EB8\u56FE\u5C42\u4E0E\u56FE\u5143\u5BA1\u67E5',
-              descZh: '\u7EDF\u8BA1\u5F53\u524D DWG \u56FE\u5C42\u3001\u5757\u3001\u56FE\u5143\u4E0E\u6587\u5B57\u6807\u6CE8\u5E76\u7ED9\u51FA\u89C4\u8303\u5EFA\u8BAE',
-              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D AutoCAD \u6253\u5F00\u56FE\u7EB8\u7684\u72B6\u6001\uFF1A\u7EDF\u8BA1\u6240\u6709\u56FE\u5C42\u3001\u4E3B\u8981\u56FE\u5143\u6570\u91CF\u3001\u6807\u6CE8\u4E0E\u6587\u5B57\u4FE1\u606F\uFF0C\u5E76\u68C0\u67E5\u662F\u5426\u5B58\u5728\u6742\u4E71\u56FE\u5C42\u6216\u5F02\u5E38\u5BF9\u8C61\u3002',
-              titleEn: 'Audit Active Drawing Layers & Entities',
-              descEn: 'Summarize layers, entity counts, blocks, and annotations',
-              promptEn: 'Inspect the active AutoCAD drawing: summarize layers, entity counts, blocks, and text/dimension annotations, and flag cleanup recommendations.',
+              titleZh: '\u{1F3E2} \u5EFA\u7B51\u5E73\u9762\u56FE + \u95E8\u7A97\u5C5E\u6027\u5757 + \u81EA\u52A8\u7B97\u91CF\u62A5\u8868',
+              descZh: '\u53CC\u7EBF\u5899\u4F53\u81EA\u52A8\u5F00\u6D1E\u3001\u95E8\u7A97\u5C5E\u6027\u56FE\u5757\u3001\u623F\u95F4\u9762\u79EF\u95ED\u5408\u7EBF\u3001\u81EA\u52A8\u7B97\u91CF CSV \u4E0E 1:50 PDF',
+              promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u5E94\u7528 gb_architectural \u5EFA\u7B51\u56FE\u5C42\uFF0C\u7ED8\u5236\u4E00\u5957 9000\xD76000mm \u5DE5\u4F5C\u5BA4\u53CC\u7EBF\u5899\u4F53\u5E73\u9762\u56FE\uFF08\u81EA\u52A8\u5207\u5206\u95E8\u7A97\u6D1E\u53E3\u5E76\u586B\u5145\u5899\u4F53\uFF09\uFF0C\u521B\u5EFA\u5E76\u63D2\u5165\u5E26\u7F16\u7801\u5C5E\u6027\u7684\u95E8\u7A97\u56FE\u5757\uFF0C\u6807\u6CE8\u5404\u623F\u95F4\u95ED\u5408\u9762\u79EF\uFF0C\u8C03\u7528 autocad_quantity_takeoff \u5BFC\u51FA\u7B97\u91CF CSV \u4E0E\u56FE\u7EB8\u8868\u683C\uFF0C\u6700\u540E\u5EFA A3 1:50 \u9501\u5B9A\u89C6\u53E3\u5E76\u5BFC\u51FA PDF\u3002',
+              titleEn: 'Architectural Floor Plan & Quantity Takeoff',
+              descEn: 'Double-line walls, door/window blocks, room areas, CSV BOM & 1:50 PDF',
+              promptEn: 'Use AutoCAD MCP Pro to apply gb_architectural layers, draft a 9000x6000mm studio floor plan with hatched walls and door/window openings, insert attributed door/window blocks, compute room areas and export takeoff.csv via autocad_quantity_takeoff, and plot a 1:50 A3 layout PDF.',
             },
             {
-              titleZh: '\u{1F4D0} \u5B89\u5168\u53E6\u5B58\u526F\u672C\u5E76\u6309\u9700\u6C42\u6539\u56FE',
-              descZh: '\u5148\u5F15\u5BFC\u6211\u786E\u8BA4\u4FEE\u6539\u8981\u6C42\uFF0C\u4FEE\u6539\u540E\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u4E0D\u7834\u574F\u539F\u56FE',
-              promptZh: '\u8BF7\u5148\u68C0\u67E5\u5F53\u524D AutoCAD \u56FE\u7EB8\u6982\u89C8\u5E76\u8BE2\u95EE\u6211\u9700\u8981\u4FEE\u6539\u6216\u8865\u5145\u54EA\u4E9B\u56FE\u5F62/\u6807\u6CE8\uFF1B\u6240\u6709\u4FEE\u6539\u5B8C\u6210\u540E\u901A\u8FC7\u5B89\u5168\u53E6\u5B58\u526F\u672C\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'Guided Drawing Edit (Safe Copy)',
-              descEn: 'Inspect first, confirm edits, and save safely to project folder',
-              promptEn: 'Inspect the active AutoCAD drawing and ask what geometry or annotations I want to edit; save the updated result as a safe copy in the project directory.',
+              titleZh: '\u{1F50D} 8 \u9879\u5BA1\u56FE\u4F53\u68C0\u3001\u5B89\u5168\u6E05\u7406\u4E0E\u5DE5\u7A0B\u91CF\u7EDF\u8BA1',
+              descZh: '\u68C0\u67E5\u91CD\u590D/\u96F6\u957F\u56FE\u5143\u3001\u56FE\u5C42\u89C4\u8303\u3001\u5F00\u653E\u8F6E\u5ED3\u3001\u672A\u89E3 Xref\u3001\u5F85\u6E05\u7406\u7B26\u53F7\u5E76\u5BFC\u51FA\u62A5\u544A',
+              promptZh: '\u8BF7\u8C03\u7528 autocad_audit_drawing \u5BF9\u5F53\u524D AutoCAD \u56FE\u7EB8\u6267\u884C 8 \u9879\u8D28\u91CF\u4F53\u68C0\uFF0C\u8F93\u51FA\u8BC4\u5206\u3001\u95EE\u9898\u53E5\u67C4\u6E05\u5355\u4E0E\u4F18\u5316\u5EFA\u8BAE\uFF1B\u5982\u9700\u6E05\u7406\u8BF7\u5148\u8C03\u7528 autocad_cleanup_drawing(dry_run=true) \u9884\u89C8\u8BA9\u6211\u786E\u8BA4\uFF0C\u5E76\u7528 autocad_quantity_takeoff \u7EDF\u8BA1\u56FE\u5C42\u957F\u5EA6/\u9762\u79EF\u4E0E\u56FE\u5757\u6570\u91CF\u3002',
+              titleEn: '8-Rule Drawing Audit, Safe Cleanup & BOM',
+              descEn: 'Score health, find duplicates/zero-length/open contours & export takeoff',
+              promptEn: 'Run autocad_audit_drawing on the active DWG for an 8-rule QA score and issue list, preview safe cleanup with autocad_cleanup_drawing(dry_run=true), and summarize layer metrics and block BOMs via autocad_quantity_takeoff.',
+            },
+            {
+              titleZh: '\u{1F4E6} \u65E0\u5934\u6279\u91CF\u5904\u7406\u79BB\u7EBF DWG \u56FE\u7EB8\uFF08PDF/DXF/\u5BA1\u56FE\uFF09',
+              descZh: '\u65E0\u9700\u6253\u5F00 AutoCAD \u754C\u9762\uFF0C\u76F4\u63A5\u901A\u8FC7 accoreconsole \u6279\u91CF\u51FA\u56FE\u3001\u4F53\u68C0\u6216\u8F6C\u6362 DXF',
+              promptZh: '\u8BF7\u4F7F\u7528 autocad_batch_process \u5BF9\u9879\u76EE\u76EE\u5F55\u4E0B\u7684 .dwg \u6587\u4EF6\u6267\u884C\u65E0\u5934\u6279\u91CF\u5904\u7406\uFF08\u5148\u8BE2\u95EE\u6211\u8981\u6267\u884C audit / takeoff / plot_pdf / export_dxf / purge \u54EA\u4E00\u79CD\uFF0C\u4EE5\u53CA\u7EB8\u5F20\u5927\u5C0F\u548C\u8F93\u51FA\u76EE\u5F55\uFF09\u3002',
+              titleEn: 'Headless Batch Process Closed DWGs',
+              descEn: 'Batch audit, takeoff, purge, DXF, or PDF plot via accoreconsole.exe',
+              promptEn: 'Use autocad_batch_process to run headless accoreconsole jobs (audit, takeoff, plot_pdf, export_dxf, or purge) across DWG files in the project directory after confirming the desired operation.',
             },
             {
               titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u5236\u56FE\u9700\u6C42',
-              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 AutoCAD \u7ED8\u5236\u7684\u5185\u5BB9',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u76F4\u63A5\u8F93\u5165\u4F60\u60F3\u8BA9 AutoCAD \u7ED8\u5236\u6216\u5BA1\u67E5\u7684\u5185\u5BB9',
               promptZh: '',
               titleEn: 'Custom Drafting Task',
               descEn: 'Start with a blank prompt and describe your own drawing task',
@@ -27759,6 +28776,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               titleEn: 'Inspect Active PLC Blocks & Tags',
               descEn: 'Read blocks, tag tables, and output writers without saving',
               promptEn: 'Call plc_bridge_health and plc_health, then inspect PLC blocks and tag tables of the open test project and explain each output writer (read-only).',
+            },
+            {
+              titleZh: '\u{1F9E9} \u79BB\u7EBF SCL \u5EFA\u5DE5\u7A0B\u4E0E\u7F16\u8BD1\u56DE\u8BFB\u6821\u9A8C\uFF08v2.3.0\uFF09',
+              descZh: '\u5728\u5168\u65B0\u672C\u5730\u76EE\u5F55\u4ECE UTF-8 .scl \u6587\u4EF6\u6784\u5EFA\u79BB\u7EBF V21 \u5DE5\u7A0B\u5E76\u6267\u884C\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 plc_bridge_health \u786E\u8BA4\u897F\u95E8\u5B50\u535A\u9014 PLC 2.3.0 \u6865\u63A5\u72B6\u6001\uFF0C\u518D\u4F7F\u7528 plc_build_scl_offline\uFF08create \u6A21\u5F0F\uFF09\u57FA\u4E8E\u5DE5\u4F5C\u76EE\u5F55\u4E2D\u7684 UTF-8 .scl \u6E90\u6587\u4EF6\u5728\u5168\u65B0\u672C\u5730\u7EDD\u5BF9\u76EE\u5F55\u65B0\u5EFA\u79BB\u7EBF V21 \u5DE5\u7A0B\uFF0C\u6267\u884C\u539F\u5382\u7F16\u8BD1\u3001\u4FDD\u5B58\u5173\u95ED\u5E76\u5B8C\u6210\u72EC\u7ACB\u8FDB\u7A0B\u56DE\u8BFB\u6BD4\u5BF9\uFF08\u82E5\u51FA\u73B0 COMPILE_FAILED \u8BF7\u5B8C\u6574\u4FDD\u7559\u539F\u5382\u8BCA\u65AD\u4FE1\u606F\uFF09\u3002',
+              titleEn: 'Offline SCL Build & Compile Readback (v2.3.0)',
+              descEn: 'Build a fresh offline V21 project from a UTF-8 .scl file and verify readback',
+              promptEn: 'Call plc_bridge_health first to confirm Siemens TIA PLC 2.3.0 readiness, then run plc_build_scl_offline (create mode) with a UTF-8 .scl file into a new local absolute directory, compile, save/close, and verify independent-process readback (report any COMPILE_FAILED diagnostics verbatim).',
             },
             {
               titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 PLC \u903B\u8F91\u9700\u6C42',
@@ -28531,10 +29556,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             adapterId: 'autocad',
             cat: 'cad',
             tag: 'AutoCAD',
-            titleZh: '\u81EA\u52A8\u5EFA\u56FE\u5C42\u5E76\u7ED8\u5236\u5E26\u5C3A\u5BF8\u6807\u6CE8\u7684\u6CD5\u5170\u76D8\u4E8C\u7EF4\u56FE',
-            titleEn: 'Layered 2D Flange Drawing with Dimensions',
-            promptZh: '\u8BF7\u4F7F\u7528 AutoCAD \u521B\u5EFA\u300C\u8F6E\u5ED3\u7EBF\u300D\u300C\u4E2D\u5FC3\u7EBF\u300D\u300C\u5C3A\u5BF8\u6807\u6CE8\u300D\u56FE\u5C42\uFF0C\u7ED8\u5236\u5916\u5F84 120mm\u3001\u4E2D\u5FC3\u5B54 40mm\u3001PCD 85 \u5747\u5E03 4\xD7\xD812 \u5B54\u7684\u4E8C\u7EF4\u6CD5\u5170\u76D8\u5E76\u6807\u597D\u5C3A\u5BF8\uFF0C\u53E6\u5B58\u526F\u672C\u5230\u9879\u76EE\u76EE\u5F55\u3002',
-            promptEn: 'Use AutoCAD to create Outline, Centerline, and Dimension layers, draw an OD 120mm 4-hole flange with dimensions, and save a copy in the project folder.',
+            titleZh: 'GB/T A3 \u6CD5\u5170\u4E8C\u7EF4\u5DE5\u7A0B\u56FE + \u5BA1\u56FE\u7B97\u91CF\u4E0E PDF \u51FA\u56FE',
+            titleEn: 'GB/T A3 2D Flange Drawing, Audit & PDF Plot',
+            promptZh: '\u8BF7\u4F7F\u7528 AutoCAD MCP Pro \u8C03\u7528 autocad_ensure_ready \u68C0\u67E5\u8FDE\u63A5\uFF0C\u5E94\u7528 gb_mechanical \u56FD\u6807\u56FE\u5C42\uFF0C\u7ED8\u5236\u5916\u5F84 140mm\u3001\u952E\u69FD\u5B54 \xD840mm\u30016\xD7\xD811 \u87BA\u6813\u5B54\u4E0E ANSI31 \u5256\u89C6\u56FE\uFF0C\u8865\u5145\u6807\u6CE8/BOM \u8868\u4E0E A3 \u56FE\u6846\uFF0C\u5B8C\u6210 8 \u9879\u5BA1\u56FE\u4F53\u68C0\u5E76\u5BFC\u51FA PDF\u3001DWG \u4E0E DXF \u5230\u9879\u76EE\u76EE\u5F55\u3002',
+            promptEn: 'Use AutoCAD MCP Pro to verify autocad_ensure_ready, apply gb_mechanical layers, draw a D140 flange with keyway bore, 6-bolt circle, ANSI31 hatch, dimensions, BOM table, and GB A3 title block, audit, and export PDF/DWG/DXF.',
           },
           {
             adapterId: 'ansys-fluent',
@@ -28852,6 +29877,24 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const prereqHtml = prereq ? ('<div class="modal-prereq">' + esc(prereq) + '</div>') : '';
         const checklistItems = Array.isArray(a.setupChecklist) ? a.setupChecklist : [];
         const missingRequiredChecks = checklistItems.filter(function (item) { return item && !item.ok && !item.optional; });
+        const actionableOptionalChecks = checklistItems.filter(function (item) {
+          return item && item.optional && !item.ok && (item.actionKind === 'ai-fix-toolkit' || item.actionKind === 'reconfigure-toolkit');
+        });
+        const optActionsHtml = actionableOptionalChecks.map(function (item) {
+          const st = isZh ? (item.statusZh || item.statusEn || '') : (item.statusEn || item.statusZh || '');
+          const btnLbl = isZh ? (item.actionLabelZh || item.actionLabelEn || '') : (item.actionLabelEn || item.actionLabelZh || '');
+          const isAi = item.actionKind === 'ai-fix-toolkit';
+          const actAttr = isAi
+            ? ('data-modal-action="ai-fix-check" data-id="' + esc(a.id) + '" data-check-id="' + esc(item.id) + '"')
+            : ('data-modal-action="reconfigure" data-id="' + esc(a.id) + '"');
+          const btnCls = isAi ? 'btn sm ai-diag' : 'btn sm';
+          return '<div class="modal-check-opt-callout">'
+            + '<div class="modal-check-opt-text">' + esc(st) + '</div>'
+            + (btnLbl
+                ? ('<div class="modal-error-actions" style="margin-top:6px"><button type="button" class="' + btnCls + '" ' + actAttr + (busy && !isAi ? ' disabled' : '') + '>' + esc(btnLbl) + '</button></div>')
+                : '')
+            + '</div>';
+        }).join('');
         let checklistHtml = '';
         if (checklistItems.length > 0) {
           if (missingRequiredChecks.length === 0 && a.bridgeReady === true) {
@@ -28866,7 +29909,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                   }
                   return '<span class="modal-check-pill" style="background:var(--ea-surface-2);color:var(--ea-muted)" title="' + esc(st) + '">\u25CB ' + esc(lbl) + '</span>';
                 }).join('')
-              + '</div></div>';
+              + '</div>'
+              + optActionsHtml
+              + '</div>';
           } else {
             const hasMiss = missingRequiredChecks.length > 0;
             const headText = hasMiss
@@ -28904,6 +29949,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '<div class="modal-checklist-head"><span>' + esc(headText) + '</span></div>'
               + '<div class="modal-checklist-rows">' + rowsHtml + '</div>'
               + guidesHtml
+              + optActionsHtml
               + (canAiFixMissing
                   ? ('<div class="modal-error-actions">'
                     + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
@@ -30217,11 +31263,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '\u68C0\u67E5 Creo \u5B89\u88C5\u76EE\u5F55\u7684 x86e_win64\\\\obj\\\\pro_comm_msg.exe\u3001J-Link \u63A5\u53E3 pfcasync.jar\u300164 \u4F4D Java \u4EE5\u53CA ~/.engiaxis-connector/bridges/creoson \u76EE\u5F55\u4E0B\u7684 bridge-config.json \u4E0E\u65E5\u5FD7\u3002',
             '\u68C0\u67E5\u7AEF\u53E3 127.0.0.1:9056 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u51FA\u73B0 XToolkitBusy\uFF0C\u786E\u8BA4 Creo \u672A\u505C\u7559\u5728\u5F39\u7A97\u6216\u8349\u7ED8\uFF08Sketch\uFF09/\u7279\u5F81\u7F16\u8F91\u6A21\u5F0F\u3002',
             '\u4FEE\u590D\u540E\u8C03\u7528 creo_session_health \u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
+            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
           ],
           en: [
             'Check pro_comm_msg.exe, J-Link pfcasync.jar, 64-bit Java, and ~/.engiaxis-connector/bridges/creoson logs/bridge-config.json.',
             'Verify 127.0.0.1:9056 listening state and ensure Creo is idle (no blocking dialogs or Sketch edit mode causing XToolkitBusy).',
             'Re-verify with creo_session_health and connector_probe.',
+            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 26 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
           ],
         },
         solidworks: {
@@ -30348,12 +31396,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         },
         autocad: {
           zh: [
-            '\u68C0\u67E5 AutoCAD\uFF08acad.exe\uFF09\u8FD0\u884C\u72B6\u6001\u3001\u8F6F\u4EF6\u5185\u63D2\u4EF6\u90E8\u7F72\u53CA\u4E0E\u5BBF\u4E3B\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\u3002',
-            '\u4FEE\u590D\u540E\u8C03\u7528\u53EA\u8BFB\u72B6\u6001\u68C0\u67E5\u4E0E connector_probe \u590D\u9A8C\u3002',
+            '\u8C03\u7528 autocad_ensure_ready \u4E0E autocad_status \u6838\u67E5 bridge_version >= 1.0.0\uFF08\u82E5\u4ECD\u4E3A\u65E7\u7248\u8BF7\u91CD\u542F AutoCAD \u52A0\u8F7D\u65B0\u7248 %APPDATA%\\Autodesk\\ApplicationPlugins\\EngiAxisAutoCADMCP.bundle\uFF09\u3002',
+            '\u68C0\u67E5 AutoCAD\uFF08acad.exe\uFF09\u8FD0\u884C\u72B6\u6001\u3001\u4E0E\u5BBF\u4E3B\u4E00\u81F4\u7684\u6743\u9650\u7EA7\u522B\uFF0C\u6216\u5728\u547D\u4EE4\u884C\u6267\u884C CADAGENTSTATUS / ENGIAXISAUTOCADSTATUS \u786E\u8BA4\u547D\u540D\u7BA1\u9053\u5C31\u7EEA\u3002',
+            '\u4FEE\u590D\u540E\u8C03\u7528 autocad_status \u4E0E connector_probe \u590D\u9A8C\u3002',
           ],
           en: [
-            'Check AutoCAD (acad.exe) process, in-app plugin deployment, and matching privilege level.',
-            'Re-verify with read-only status check and connector_probe.',
+            'Call autocad_ensure_ready and autocad_status to verify bridge_version >= 1.0.0 (restart AutoCAD once if an older DLL is loaded from %APPDATA%\\Autodesk\\ApplicationPlugins\\EngiAxisAutoCADMCP.bundle).',
+            'Check AutoCAD (acad.exe) process, matching privilege level, and run CADAGENTSTATUS / ENGIAXISAUTOCADSTATUS inside AutoCAD to confirm the named pipe.',
+            'Re-verify with autocad_status and connector_probe.',
           ],
         },
       };
@@ -30508,7 +31558,182 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
-      async function runAdapterAction(action, id) {
+      function buildAiCheckFixPrompt(adapter, checkItem) {
+        const swId = (adapter && adapter.id) ? String(adapter.id) : 'creo';
+        const swName = adapter ? adapterName(adapter) : swId;
+        const ctx = (checkItem && checkItem.aiContext && typeof checkItem.aiContext === 'object') ? checkItem.aiContext : {};
+        const issue = String(ctx.issue || 'missing-msvc');
+        const sdkRoot = String(ctx.sdkRoot || '');
+        const creoCommonDir = String(ctx.creoCommonDir || '');
+        const launch = (adapter && adapter.launch && typeof adapter.launch === 'object') ? adapter.launch : null;
+        const sourceDir = String(ctx.sourceDir || (launch && launch.cwd) || '');
+        const vcvars64 = String(ctx.vcvars64 || '');
+        const vsInstallDir = String(ctx.vsInstallDir || '');
+        const windowsSdkVersion = String(ctx.windowsSdkVersion || '');
+        const lastError = String(ctx.lastError || '');
+        const buildScriptPath = sourceDir ? (sourceDir.replace(/[\\\\/]+$/, '') + '\\\\native\\\\build-toolkit.ps1') : 'native\\\\build-toolkit.ps1';
+        const toolCount = (adapter && typeof adapter.toolCount === 'number') ? adapter.toolCount : 0;
+        const safeEnvLines = [];
+        if (launch && launch.env && typeof launch.env === 'object') {
+          const envKeys = Object.keys(launch.env);
+          for (let i = 0; i < envKeys.length; i += 1) {
+            const k = envKeys[i];
+            if (/TOKEN|SECRET|PASSWORD|LICENSE|PRIVATE|AUTH/i.test(k)) continue;
+            if (/^(?:CREO|CREOSON|PRO_|ENGIAXIS_CREO)/i.test(k)) {
+              safeEnvLines.push('  - ' + k + '=' + String(launch.env[k]));
+            }
+          }
+        }
+        const issueLabel = issue === 'missing-winsdk'
+          ? (isZh ? '\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09' : 'Missing Windows 10/11 SDK (ws2_32.lib)')
+          : (issue === 'compile-failed'
+              ? (isZh ? 'Pro/TOOLKIT \u539F\u751F\u52A9\u624B\u4E0A\u6B21\u81EA\u52A8\u7F16\u8BD1\u5931\u8D25' : 'Last Pro/TOOLKIT native helper build failed')
+              : (isZh ? '\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09' : 'Missing Visual Studio C++ x64 Build Tools (cl.exe / vcvars64.bat)'));
+        const statusText = checkItem
+          ? String(isZh ? (checkItem.statusZh || checkItem.statusEn || '') : (checkItem.statusEn || checkItem.statusZh || ''))
+          : '';
+        const modifyCmd = vsInstallDir
+          ? ('"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "' + vsInstallDir + '" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart')
+          : '"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "<vsInstallDir>" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart';
+        const directBuildCmd = 'call "' + (vcvars64 || '<vcvars64.bat>') + '" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + buildScriptPath + '" -SdkRoot "' + (sdkRoot || '<sdkRoot>') + '" -CreoCommonFiles "' + (creoCommonDir || '<creoCommonDir>') + '"';
+
+        const lines = isZh
+          ? [
+              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
+              '',
+              '\u3010\u5F53\u524D\u73AF\u5883\u5FEB\u7167\u3011',
+              '- Connector \u7248\u672C\uFF1Av' + CURRENT_VERSION + '\uFF08' + EDITION_SKU + ' / \u5BBF\u4E3B\uFF1A' + PRIMARY_HOST + ' / OS\uFF1A' + CLIENT_OS + '\uFF09',
+              '- \u5F53\u524D\u8BCA\u65AD\u7ED3\u8BBA\uFF1A' + issueLabel,
+              '- Creo \u8DEF\u5F84\uFF1A' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || '\u672A\u8BBE\u7F6E'),
+              '- Creo Common Files\uFF1A' + (creoCommonDir || '\u672A\u63D0\u4F9B'),
+              '- Pro/TOOLKIT SDK\uFF1A' + (sdkRoot || '\u672A\u63D0\u4F9B'),
+              '- Creo MCP \u6E90\u7801\u76EE\u5F55\uFF1A' + (sourceDir || '\u672A\u63D0\u4F9B'),
+              '- \u7F16\u8BD1\u811A\u672C\uFF1A' + buildScriptPath,
+              '- \u5F53\u524D\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177\u6570\uFF1A' + toolCount + (isConnected(adapter || {}) ? '\uFF08\u5DF2\u8FDE\u63A5\uFF09' : ''),
+            ]
+          : [
+              'Please fix the Pro/TOOLKIT native modeling & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 26 native tools.',
+              '',
+              '[Environment Snapshot]',
+              '- Connector: v' + CURRENT_VERSION + ' (' + EDITION_SKU + ' | Host: ' + PRIMARY_HOST + ' | OS: ' + CLIENT_OS + ')',
+              '- Detected Issue: ' + issueLabel,
+              '- Creo Path: ' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || 'unset'),
+              '- Creo Common Files: ' + (creoCommonDir || 'unavailable'),
+              '- Pro/TOOLKIT SDK: ' + (sdkRoot || 'unavailable'),
+              '- Creo MCP Source Dir: ' + (sourceDir || 'unavailable'),
+              '- Build Script: ' + buildScriptPath,
+              '- Current MCP Tools: ' + toolCount + (isConnected(adapter || {}) ? ' (connected)' : ''),
+            ];
+        if (vcvars64) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 vcvars64.bat\uFF1A' : '- Detected vcvars64.bat: ') + vcvars64);
+        if (vsInstallDir) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 VS \u5B89\u88C5\u76EE\u5F55\uFF1A' : '- Detected VS Install Dir: ') + vsInstallDir);
+        if (windowsSdkVersion) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 Windows SDK \u7248\u672C\uFF1A' : '- Detected Windows SDK Version: ') + windowsSdkVersion);
+        if (statusText) lines.push((isZh ? '- \u9762\u677F\u68C0\u67E5\u8BE6\u60C5\uFF1A' : '- Checklist Status: ') + statusText);
+        if (safeEnvLines.length > 0) {
+          lines.push(isZh ? '- \u76F8\u5173\u73AF\u5883\u53D8\u91CF\uFF1A' : '- Relevant Environment Variables:');
+          for (let i = 0; i < safeEnvLines.length; i += 1) lines.push(safeEnvLines[i]);
+        }
+        if (lastError) {
+          lines.push('', isZh ? '\u3010\u4E0A\u6B21\u7F16\u8BD1\u62A5\u9519\u3011' : '[Last Build Error]', lastError);
+        }
+
+        if (isZh) {
+          lines.push(
+            '',
+            '\u3010\u5206\u6B65\u4FEE\u590D\u6D41\u7A0B\u3011',
+            '\u6B65\u9AA4 1\uFF08\u53EA\u8BFB\u9884\u68C0\uFF09\uFF1A',
+            '- \u68C0\u67E5 vswhere.exe\uFF1A"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath',
+            '- \u68C0\u67E5 cl.exe / dumpbin.exe\u3001Windows Kits\\\\10\\\\Lib\\\\*\\\\um\\\\x64\\\\ws2_32.lib\u3001\u76EE\u6807\u78C1\u76D8\u5269\u4F59\u7A7A\u95F4\uFF08\u5EFA\u8BAE\u81F3\u5C11 6 GB\uFF09\u4EE5\u53CA winget.exe \u662F\u5426\u53EF\u7528\u3002',
+            '- \u82E5\u672C\u673A\u5176\u5B9E\u5DF2\u5B89\u88C5 MSVC x64 \u4E0E Windows SDK\uFF08\u4F8B\u5982\u5B89\u88C5\u5728\u81EA\u5B9A\u4E49\u76D8\u7B26\uFF09\uFF0C\u8DF3\u8FC7\u6B65\u9AA4 2 \u76F4\u63A5\u8FDB\u5165\u6B65\u9AA4 3\u3002',
+            '',
+            '\u6B65\u9AA4 2\uFF08\u82E5\u7F3A\u5C11 VS C++ \u751F\u6210\u5DE5\u5177\u6216 Windows SDK\uFF0C\u8BF7\u5148\u5F81\u5F97\u6211\u786E\u8BA4\u540E\u518D\u5B89\u88C5\uFF09\uFF1A',
+            '- \u5B89\u88C5\u5FAE\u8F6F\u5B98\u65B9\u514D\u8D39 Visual Studio 2022 Build Tools\uFF08\u4E0B\u8F7D\u7EA6 2\u20134 GB\uFF0C\u5360\u7528\u78C1\u76D8\u7EA6 5\u20138 GB\uFF0C\u8017\u65F6 5\u201310 \u5206\u949F\uFF0C\u5B89\u88C5\u65F6\u53EF\u80FD\u5F39\u51FA Windows UAC \u6743\u9650\u786E\u8BA4\u6846\uFF09\u3002',
+            '- \u9996\u9009\u5B98\u65B9 winget \u547D\u4EE4\uFF1A',
+            '  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-package-agreements --accept-source-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"',
+            '- \u82E5 winget \u4E0D\u53EF\u7528\uFF0C\u4ECE\u5FAE\u8F6F\u5B98\u65B9\u5730\u5740\u4E0B\u8F7D https://aka.ms/vs/17/release/vs_BuildTools.exe \u5230 %TEMP%\\\\vs_BuildTools.exe\uFF0C\u5E76\u6267\u884C\uFF1A',
+            '  "%TEMP%\\\\vs_BuildTools.exe" --wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
+            '- \u82E5\u672C\u673A\u5DF2\u5B89\u88C5 Visual Studio \u4F46\u4EC5\u7F3A\u5C11 C++ \u5DE5\u4F5C\u8D1F\u8F7D\u6216 Windows 10/11 SDK\uFF0C\u6267\u884C\uFF1A',
+            '  ' + modifyCmd,
+            '',
+            '\u6B65\u9AA4 3\uFF08\u7F16\u8BD1 creo_skeleton.exe v5 \u5E76\u540C\u6B65\u8FDE\u63A5\u5668\uFF09\uFF1A',
+            '- \u5148\u8C03\u7528 connector_setup\uFF08\u53C2\u6570 software_id="creo", sync_host="' + PRIMARY_HOST + '"\uFF09\uFF0C\u8BA9\u8FDE\u63A5\u5668\u81EA\u52A8\u8BC6\u522B vcvars64.bat\u3001\u8FD0\u884C native\\\\build-toolkit.ps1\u3001\u62F7\u8D1D creo_skeleton.exe / creo_skeleton.json / ucore/udata DLL\uFF0C\u5E76\u5199\u5165 --toolkit-skeleton-helper \u542F\u52A8\u53C2\u6570\u3002',
+            '- \u82E5\u81EA\u52A8\u7F16\u8BD1\u4ECD\u62A5\u9519\uFF0C\u8BF7\u5728 CMD \u4E2D\uFF08\u6216\u4FDD\u5B58\u4E3A\u4E34\u65F6 .cmd \u6587\u4EF6\u540E\u8FD0\u884C\uFF09\u6267\u884C\u4EE5\u4E0B\u547D\u4EE4\u67E5\u770B\u5B8C\u6574\u7F16\u8BD1\u5668 stdout/stderr\uFF0C\u4FEE\u590D\u95EE\u9898\u540E\u518D\u91CD\u8DD1 connector_setup\uFF1A',
+            '  ' + directBuildCmd,
+            '',
+            '\u6B65\u9AA4 4\uFF08\u95ED\u73AF\u590D\u9A8C\uFF09\uFF1A',
+            '- \u9A8C\u8BC1\u7F16\u8BD1\u4EA7\u7269 creo_skeleton.exe protocol \u8FD4\u56DE protocol >= 5\uFF0C\u4E14 creo_skeleton.json \u4E2D\u7684 pro_comm_msg_exe \u4E0E\u5F53\u524D Creo \u4E00\u81F4\u3002',
+            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 26 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_native_extrude\u3001creo_native_drawing_section_view\u3001creo_native_drawing_auto_annotate\uFF09\u3002',
+            '',
+            '\u3010\u5B89\u5168\u7EA6\u675F\u3011',
+            '1. \u5F00\u59CB\u7EA6 2\u20134 GB \u4E0B\u8F7D\u6216\u89E6\u53D1 UAC \u63D0\u6743\u5B89\u88C5\u524D\uFF0C\u5FC5\u987B\u5148\u5411\u6211\u7B80\u8981\u8BF4\u660E\u5E76\u83B7\u5F97\u786E\u8BA4\u3002',
+            '2. \u4EC5\u5141\u8BB8\u4F7F\u7528\u5FAE\u8F6F\u5B98\u65B9 winget \u6216 https://aka.ms/vs/17/release/vs_BuildTools.exe\uFF0C\u4E25\u7981\u4E0B\u8F7D\u7B2C\u4E09\u65B9\u4FEE\u6539\u5305\u3002',
+            '3. \u4E25\u7981\u672A\u7ECF\u6211\u786E\u8BA4\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684 PTC Creo \u6216\u4FEE\u6539\u5F53\u524D\u6253\u5F00\u7684\u6A21\u578B\u3002',
+            '4. \u82E5\u5F53\u524D\u5BF9\u8BDD\u6CA1\u6709\u672C\u673A\u547D\u4EE4\u6267\u884C\u6743\u9650\uFF0C\u8BF7\u76F4\u63A5\u8F93\u51FA\u53EF\u590D\u5236\u7684\u5206\u6B65 PowerShell \u547D\u4EE4\u4F9B\u6211\u5728\u7BA1\u7406\u5458\u7EC8\u7AEF\u8FD0\u884C\uFF0C\u5B8C\u6210\u540E\u63D0\u9192\u6211\u56DE\u5230\u9762\u677F\u70B9\u51FB\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u3002',
+          );
+        } else {
+          lines.push(
+            '',
+            '[Step-by-Step Repair Plan]',
+            'Step 1 (Read-only precheck):',
+            '- Check vswhere.exe: "%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath',
+            '- Check cl.exe / dumpbin.exe, Windows Kits\\\\10\\\\Lib\\\\*\\\\um\\\\x64\\\\ws2_32.lib, free disk space (>= 6 GB recommended), and winget.exe availability.',
+            '- If MSVC x64 and Windows SDK are already installed in a custom path, skip Step 2 and go straight to Step 3.',
+            '',
+            'Step 2 (Install Visual Studio 2022 Build Tools / Windows SDK \u2014 ask for my confirmation first):',
+            '- Explain the ~2\u20134 GB download, ~5\u20138 GB disk usage, 5\u201310 min install time, and possible Windows UAC prompt before starting.',
+            '- Preferred official winget command:',
+            '  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-package-agreements --accept-source-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"',
+            '- Official fallback if winget is unavailable: download https://aka.ms/vs/17/release/vs_BuildTools.exe to %TEMP%\\\\vs_BuildTools.exe and run:',
+            '  "%TEMP%\\\\vs_BuildTools.exe" --wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
+            '- If Visual Studio is already installed and only missing the C++ workload or Windows 10/11 SDK:',
+            '  ' + modifyCmd,
+            '',
+            'Step 3 (Build creo_skeleton.exe v5 and sync Connector):',
+            '- Run connector_setup with software_id="creo" and sync_host="' + PRIMARY_HOST + '" so EngiAxis Connector discovers vcvars64.bat, runs native\\\\build-toolkit.ps1, mirrors creo_skeleton.exe / creo_skeleton.json / ucore/udata DLLs, and configures --toolkit-skeleton-helper.',
+            '- If compilation fails, run this inside CMD (or via a temporary .cmd file \u2014 avoid nested cmd.exe /c quote escaping) to inspect full compiler stdout/stderr, resolve the issue, and re-run connector_setup:',
+            '  ' + directBuildCmd,
+            '',
+            'Step 4 (Closed-loop verification):',
+            '- Verify creo_skeleton.exe protocol outputs protocol >= 5 and creo_skeleton.json matches this Creo pro_comm_msg_exe.',
+            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 26 (e.g. creo_native_extrude, creo_native_drawing_section_view, creo_native_drawing_auto_annotate).',
+            '',
+            '[Safety Guardrails]',
+            '1. Ask for user confirmation before starting the ~2\u20134 GB download or UAC-elevated install.',
+            '2. Use ONLY official Microsoft installers (winget or https://aka.ms/vs/17/release/vs_BuildTools.exe).',
+            '3. Never close running PTC Creo or modify user CAD models without confirmation.',
+            '4. If you lack local shell permissions, output copyable step-by-step PowerShell commands for an Administrator terminal and remind me to click Reconfigure afterward.',
+          );
+        }
+        return lines.join('\\n');
+      }
+
+      function launchAiCheckFix(id, checkId) {
+        try {
+          const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+          const adapter = list.find(function (x) { return x && x.id === id; }) || { id: id, title: id, titleZh: id };
+          const checks = Array.isArray(adapter.setupChecklist) ? adapter.setupChecklist : [];
+          const checkItem = checks.find(function (c) { return c && c.id === checkId; }) || null;
+          const prompt = buildAiCheckFixPrompt(adapter, checkItem);
+          const label = adapterName(adapter);
+          selectedAdapterId = null;
+          renderDetailModal();
+          toast(isZh ? '\u6B63\u5728\u5411 AI \u53D1\u9001 Pro/TOOLKIT \u73AF\u5883\u4FEE\u590D\u6307\u4EE4...' : 'Sending Pro/TOOLKIT build fix instructions to AI...');
+          sendPromptToHost(prompt).then(function () {
+            toast(t('aiDiagnoseSentToast'));
+            appendLog((isZh ? '\u5DF2\u53D1\u8D77 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1: ' : 'Launched AI VS C++ & Pro/TOOLKIT build: ') + label);
+          }).catch(function () {
+            copyTextWithFallback(prompt, function () {
+              toast(t('aiDiagnoseCopiedToast'));
+            });
+            appendLog((isZh ? '\u5BBF\u4E3B\u4E0D\u652F\u6301\u76F4\u63A5\u53D1\u9001\u4FEE\u590D\u6307\u4EE4\uFF0C\u5DF2\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F: ' : 'Host cannot dispatch directly; copied build fix prompt: ') + label);
+          });
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : String(err);
+          toast((isZh ? 'AI \u4FEE\u590D\u542F\u52A8\u5931\u8D25: ' : 'Failed to start AI repair: ') + msg);
+          appendLog('AI \u4FEE\u590D\u542F\u52A8\u5F02\u5E38: ' + msg);
+        }
+      }
+
+      async function runAdapterAction(action, id, checkId) {
         if (!id) return;
         if (action === 'detail') {
           chatLaunchState = null;
@@ -30533,6 +31758,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         if (action === 'ai-diagnose') {
           launchAiDiagnose(id);
+          return;
+        }
+        if (action === 'ai-fix-check') {
+          launchAiCheckFix(id, checkId);
           return;
         }
 
@@ -30589,8 +31818,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               }
               const pluginRes = res.data.inAppPluginResult;
               const bridgeRes = res.data.bridgeResult;
+              const toolkitRes = res.data.toolkitHelperResult;
               const hostDshErr = res.data.hostSync && res.data.hostSync.dshError;
               const setupBridgeAi = Boolean(bridgeRes && !bridgeRes.ok) && isAiDiagnosableFailure(findAdapterById(id) || { id: id }, { action: 'start-bridge', message: bridgeRes && bridgeRes.message });
+              if (toolkitRes && toolkitRes.message) {
+                appendLog(id + ' Pro/TOOLKIT: ' + toolkitRes.message);
+              }
               if (hostDshErr) {
                 bridgeFeedbackBySoftware[id] = { ok: false, real: true, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + hostDshErr };
                 appendLog(id + ' \u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr);
@@ -30607,7 +31840,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 showErrorBanner(bridgeRes.message, { softwareId: id, action: action, bridge: bridgeRes, aiEligible: setupBridgeAi });
               } else {
                 hideErrorBanner();
+                let toolkitHint = '';
+                if (toolkitRes && toolkitRes.built) {
+                  toolkitHint = isZh ? ' \xB7 \u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u52A9\u624B' : ' \xB7 Built Pro/TOOLKIT native helper';
+                } else if (toolkitRes && !toolkitRes.ok && (toolkitRes.code === 'missing-msvc' || toolkitRes.code === 'missing-winsdk' || toolkitRes.code === 'compile-failed')) {
+                  toolkitHint = isZh ? ' \xB7 Pro/TOOLKIT \u5F85\u8865\u9F50\u7F16\u8BD1\u73AF\u5883' : ' \xB7 Pro/TOOLKIT build needs setup';
+                }
                 toast(id + ' \u5DF2\u8FDE\u63A5 (' + names.length + ' ' + t('toolsUnit') + ')'
+                  + toolkitHint
                   + (pluginRes && pluginRes.ok ? ' \xB7 \u5DF2\u81EA\u52A8\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6' : '')
                   + (PRIMARY_HOST === 'workbuddy' ? (isZh ? ' \xB7 \u8BF7\u5230 WorkBuddy MCP \u7BA1\u7406\u70B9\u300C\u4FE1\u4EFB\u300D' : ' \xB7 Click Trust in WorkBuddy MCP Manager') : ''));
               }
@@ -33546,7 +34786,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         const btn = e.target.closest('button[data-modal-action]');
         if (btn) {
-          runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'));
+          runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'), btn.getAttribute('data-check-id'));
         }
       });
 
@@ -39396,7 +40636,7 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   nx: ["nx", "ug", "siemens", "\u897F\u95E8\u5B50", "cam", "\u5200\u8DEF", "\u6570\u63A7", "\u540E\u5904\u7406", "gcode", "\u7206\u70B8\u56FE", "\u88C5\u914D\u5DE5\u7A0B\u56FE", "\u7403\u6807"],
   creo: ["creo", "ptc", "proe", "pro/e", "proengineer", "\u5DE5\u7A0B\u56FE", "\u51FA\u56FE", "\u5BA1\u56FE", "\u67E5\u56FE", "drw"],
   inventor: ["inventor", "autodesk"],
-  autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4"],
+  autocad: ["autocad", "acad", "dwg", "dxf", "\u4E8C\u7EF4", "\u5E73\u9762\u56FE", "\u5EFA\u7B51", "\u6237\u578B", "\u56FE\u5757", "\u56FE\u6846", "\u6807\u6CE8", "\u51FA\u56FE", "\u7B97\u91CF", "\u5BA1\u56FE", "\u673A\u68B0\u5236\u56FE", "2d", "drafting"],
   fusion: ["fusion", "fusion360", "autodesk"],
   eplan: ["eplan", "\u7535\u6C14", "\u7535\u6C14\u539F\u7406\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   abaqus: ["abaqus", "simulia", "fea", "\u6709\u9650\u5143"],
@@ -41557,6 +42797,7 @@ var ConnectorMcpServer = class {
         record: outcome.record,
         probe: outcome.probe,
         ...outcome.bridgeResult ? { bridgeResult: outcome.bridgeResult } : {},
+        ...outcome.toolkitHelperResult ? { toolkitHelperResult: outcome.toolkitHelperResult } : {},
         ...outcome.inAppPluginResult ? { inAppPluginResult: outcome.inAppPluginResult } : {},
         ...hostSync ? { hostSync } : {}
       });
@@ -42773,7 +44014,7 @@ async function pickNativeDirectory(title, initialDir) {
 }
 
 // packages/mcp-server/src/sidecar-server.ts
-import { execFileSync as execFileSync3 } from "node:child_process";
+import { execFileSync as execFileSync4 } from "node:child_process";
 import { timingSafeEqual as timingSafeEqual3 } from "node:crypto";
 import { existsSync as existsSync25, readFileSync as readFileSync20 } from "node:fs";
 import { createServer as createServer3 } from "node:http";
@@ -42841,7 +44082,7 @@ function execAgentApi(args, env, projectId) {
   if (projectId) childEnv.ANTIGRAVITY_PROJECT_ID = projectId;
   const file = exe || "agentapi";
   const execArgs = exe ? ["agentapi", ...args] : [...args];
-  const out = execFileSync3(file, execArgs, { encoding: "utf8", env: childEnv, windowsHide: true });
+  const out = execFileSync4(file, execArgs, { encoding: "utf8", env: childEnv, windowsHide: true });
   return out.trim() ? JSON.parse(out) : {};
 }
 async function startSidecarServer(config, options = {}) {

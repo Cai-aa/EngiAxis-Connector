@@ -1,15 +1,15 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
 
-> 版本 `v1.9.5` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.11.3` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 > ✅ **多版本并存与独立激活**：各 `engiaxis-connector-*` 版本均拥有独立的侧边栏入口、路由与分版本授权存储（`~/.engiaxis-connector/licenses/<edition>.key`），支持在同一 DeepSeek Harness 内同时安装多个版本（如同时装 `cad` + `eda`）并各自独立激活，互不冲突；购买 `suite` / `trio` 高版本时仍可自动覆盖所含单科版本。
-> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.9.5` 即可立即安装最新版（或使用 Releases 离线包）。
+> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.11.3` 即可立即安装最新版（或使用 Releases 离线包）。
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与软件授权管理。
 
 ## 核心功能
 
-- **原生侧边栏工作区**：在 DeepSeek Harness 左侧导航栏新增 **EngiAxis 连接器** 入口，完整呈现「软件连接」「案例空间（19 个精选工程案例）」「授权激活与多宿主同步」。
+- **原生侧边栏工作区**：在 DeepSeek Harness 左侧导航栏新增 **EngiAxis 连接器** 入口，完整呈现「软件连接」「案例空间（21 个精选工程案例）」「授权激活与多宿主同步」。
 - **实时联动 `mcp-manager`**：一键配置自动隔离创建 Python/Node 运行环境、执行 stdio 工具握手探测，并通过带版本校验的 `mcp-manager` Settings 实时挂载，无需重启即可在对话中调用工程工具。
 - **一键发送到当前对话**：在案例空间解锁完整工程提示词后，可一键直发当前 DeepSeek Harness 会话执行并自动切换回对话界面。
 - **内置 Agent 工具与工程 Skill**：进程内直接提供 `connector_status`、`connector_setup`、`connector_probe`、`connector_toggle`、`connector_uninstall`、`connector_list_cases`、`connector_get_case_prompt`、`connector_sync_host` 及配套领域规范 Skill。
@@ -24,7 +24,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 | **UG / Siemens NX** (UG / Siemens NX) | `nx` | CAD | 已接入 | 复杂造型与数控编程 |
 | **Creo Parametric** (Creo Parametric) | `creo` | CAD | 已接入 | 参数化实体与机构设计 |
 | **Inventor** (Inventor) | `inventor` | CAD | 规划中 | 三维机械与钣金设计 |
-| **AutoCAD** (AutoCAD) | `autocad` | CAD | 已接入 | 二维工程制图与标注 |
+| **AutoCAD** (AutoCAD) | `autocad` | CAD | 已接入 | 二维制图、审图算量与出图 |
 | **Autodesk Fusion** (Autodesk Fusion) | `fusion` | CAD | 规划中 | 自由造型与制造加工 |
 | **EPLAN** (EPLAN) | `eplan` | CAD | 已接入 | 电气原理图与布线设计 |
 | **Abaqus** (Abaqus) | `abaqus` | CAE | 已接入 | 非线性结构有限元 |

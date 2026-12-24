@@ -1,11 +1,11 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.9.5",
+  "version": "1.11.3",
   "sku": "EA-CONN-SUITE",
   "edition": "suite",
   "host": "doubao",
   "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 30 款 CAD、CAE、EDA 与工业自动化工程软件列表。",
-  "description_en": "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
+  "description_en": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "author": {
     "name": "EngiAxis"
   },

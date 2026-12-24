@@ -6,12 +6,12 @@
   "env": {
     "ENGIAXIS_EDITION": "suite",
     "ENGIAXIS_PRIMARY_HOST": "antigravity",
-    "ENGIAXIS_CONNECTOR_VERSION": "1.9.5",
+    "ENGIAXIS_CONNECTOR_VERSION": "1.11.3",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",
   "display_name": "EngiAxis Connector",
-  "description": "Engineering connector bundle for CAD, CAE, EDA and Industrial Automation, including the Inovance AutoShop offline trial.",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false

@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
-  "revision": "c34d8969d8a480746dfb55e8d2dc7824b60750cf",
+  "revision": "9a5a7332fc51e79300c2c98cb9f259026a31d876",
   "catalog": "catalog.json",
-  "catalogSha256": "35af2c7980d454c31f7e5df0a7110d78b313064e5e686647dab08128f0ca2d49",
+  "catalogSha256": "0eb7fac8306a3551f24b89e7e4d3ea3ba1aa80d8fd239aadd1fe4c90e2a26ad9",
   "category": {
     "id": "IA",
     "zh-CN": "工业自动化",
@@ -11,11 +11,19 @@
   "modules": [
     {
       "id": "inovance-autoshop-plc",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "directory": "MCP/Inovance-AutoShop-PLC",
-      "tree": "cd796d410c9a3d38ec6a62af9dd6b06829124c2e",
+      "tree": "42ba209ad829d167d18831390fb44d453073dbfb",
       "entry": "start_mcp.py",
       "health": "autoshop_health"
     }
-  ]
+  ],
+  "proposal_status": "DRAFT_REMOTE_SOURCE_VERIFIED_NATIVE_EXECUTION_BLOCKED",
+  "native_execution": "BLOCKED_PENDING_INDEPENDENT_SECURITY_AND_VENDOR_REVIEW",
+  "connector_review_baseline": {
+    "version": "1.11.3",
+    "revision": "18809c4a42616d8301cb733ad7b1f4f855ed051d"
+  },
+  "comment": "Review-only metadata, not an active host registration or permission grant. Source was fetched by immutable SHA and verified; security and vendor approval remain blocked.",
+  "source_tarball_sha256": "b24bbb3d776013acbcc73d17275ae470caa024800505da00264acda6ce7816a9"
 }
