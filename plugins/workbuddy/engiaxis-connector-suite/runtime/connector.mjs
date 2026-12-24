@@ -2235,7 +2235,7 @@ var CAD_REPO = "https://github.com/Cai-aa/CAD-Agent-Hub/tree/main/MCP";
 var CAE_REPO = "https://github.com/Cai-aa/CAE-Agent-Hub/tree/main/MCP";
 var EDA_REPO = "https://github.com/Cai-aa/EDA-Agent-Hub/tree/main/MCP";
 var SIEMENS_IA_GITHUB_OWNER = "S2mon123";
-var SIEMENS_IA_PINNED_REVISION = "5dbef2e4aa3ddd507f80e33869259e8e73525dbb";
+var SIEMENS_IA_PINNED_REVISION = "4075a146aa3af634b479393aa3f6cf31a45a9c96";
 var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${SIEMENS_IA_PINNED_REVISION}/MCP`;
 var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
@@ -3231,12 +3231,13 @@ var SOFTWARE_CATALOG = [
     sourceUrl: `${IA_SIEMENS_REPO}/Siemens-TIA-PLC`,
     prerequisitesEn: "Windows x64 with .NET Framework 4.8 and Python 3.12 (auto-provisioned). Supports TIA Portal V21 / STEP 7 via local Openness (no Siemens DLLs bundled; set SIEMENS_TIA_V21_ROOT or select Portal V21 path). Starts in read-only/offline-safe mode by default; check plc_bridge_health first.",
     prerequisitesZh: "\u9700 Windows x64\u3001\u672C\u673A .NET Framework 4.8 \u4E0E\u9694\u79BB Python 3.12\uFF08\u4E00\u952E\u81EA\u52A8\u914D\u7F6E\uFF09\u3002\u652F\u6301\u535A\u9014 TIA Portal V21 / STEP 7\uFF08\u52A8\u6001\u52A0\u8F7D\u672C\u673A V21 API\uFF0C\u4E0D\u5206\u53D1\u5B98\u65B9 DLL\uFF1B\u53EF\u81EA\u52A8\u63A2\u6D4B\u6216\u624B\u52A8\u6307\u5B9A Portal V21 \u76EE\u5F55\uFF09\u3002\u9ED8\u8BA4\u4E0D\u6388\u4E88\u65E2\u6709\u5DE5\u7A0B\u5199\u6743\u9650\uFF0C\u8BF7\u5148\u6267\u884C plc_bridge_health\u3002",
-    supportedVersionsEn: "TIA Portal V21 / STEP 7 (Windows x64, .NET 4.8 bridge)",
-    supportedVersionsZh: "TIA Portal V21 / STEP 7\uFF08Windows x64\uFF0C\u672C\u673A .NET 4.8 \u6865\u63A5\uFF09",
+    supportedVersionsEn: "TIA Portal V21 / STEP 7; new SCL path tested on 2100.0.121.1 / S7-1214C V4.2 only (Windows x64, .NET 4.8)",
+    supportedVersionsZh: "TIA Portal V21 / STEP 7；新增 SCL 路径仅实测 2100.0.121.1 / S7-1214C V4.2（Windows x64，.NET 4.8）",
     capabilities: [
-      "Siemens TIA PLC MCP v2.2.0 (30 tools, unified STDIO service)",
+      "Siemens TIA PLC MCP v2.3.0 (33 tools, unified STDIO service)",
       "Editable ladder logic design JSON validation & interlock checking",
-      "Offline TIA Portal V21 project build, compile & native readback",
+      "Offline V21 LAD build and SCL source-to-project build, vendor compile and independent-process saved-project readback",
+      "Structured compile paths/severity/ancestry, real failure flags, bounded SCL dependency source export",
       "SHA-256 verified prebuilt .NET 4.8 Openness bridge (zero Siemens DLLs)"
     ],
     iconFile: null,
@@ -3246,14 +3247,15 @@ var SOFTWARE_CATALOG = [
       githubRef: SIEMENS_IA_PINNED_REVISION,
       repoSubpath: "MCP/Siemens-TIA-PLC",
       bundledDir: "siemens-tia-plc",
-      minSourceVersion: "2.2.0",
+      minSourceVersion: "2.3.0",
       requiredSourceFiles: [
         "start_mcp.py",
         "requirements.txt",
         "bridge.json",
         "tools.json",
         "SKILL.md",
-        "prebuilt/SiemensPlcMcp.exe"
+        "prebuilt/SiemensPlcMcp.exe",
+        "src/v21/packages.lock.json"
       ],
       bridgeManifestFile: "bridge.json"
     },

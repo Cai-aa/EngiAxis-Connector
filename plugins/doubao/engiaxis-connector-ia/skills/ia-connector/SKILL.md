@@ -16,6 +16,9 @@ description: Engineering conventions and safety rules for Industrial Automation 
 - For global-Bool ladder logic, write editable `design.json` and validate with `plc_check_lad_design` before calling `plc_build_lad_design` into a fresh offline directory. For complex FB/DB/technology objects, use `plc_build_logic_plan`.
 - For existing project maintenance, inspect via `plc_health` and `plc_software_summary`, export blocks to a fresh local directory for diffing before import, and always compile + inspect native readback.
 
+- In PLC 2.3.0, use `plc_build_scl_offline` only in `create` mode with a UTF-8 `.scl` file and a NEW local absolute output directory. Success requires vendor compilation, save/close and a distinct native worker reopening the AP21; the tested SCL scope is two synthetic FCs on V21 2100.0.121.1 / S7-1214C V4.2. SCL jobs reject concurrent requests and never automatically retry.
+- For an already open authorized test AP21, `plc_compile_report` requires `write` mode and the exact target, preserving diagnostic paths/severity/ancestry; any `COMPILE_FAILED` or `isError=true` must be reported with its original diagnostic text. `plc_export_source_bundle` accepts SCL blocks, writes only a new directory, optionally includes dependencies and reports actual file size/SHA-256. Sample dependency evidence does not prove arbitrary library closure, other CPU/builds or physical runtime.
+
 ## Siemens TIA HMI (`siemens-tia-hmi`)
 - Call `hmi_bridge_health` first, then `Hmi_List` to verify exact project paths and targets; always use `targets[].name` (the WinCC software name) as `hmiName` rather than guessing the device name.
 - Export target screens/templates and keep the original SimaticML XML as a reference baseline.

@@ -1,0 +1,13 @@
+{
+  "connector_base": "85f3877",
+  "source_revision": "4075a146aa3af634b479393aa3f6cf31a45a9c96",
+  "source_catalog_sha256": "ef657ce912d1da8766dc0ebb79dfc1dd4da8221e7f211d23a5aab2f30e36fd04",
+  "source_trees": "MATCH_LOCAL_GIT_OBJECTS",
+  "runtime_host_mirrors": 20,
+  "syntax_and_registration": "PASS",
+  "actual_cli_status_isolated_home": "PASS",
+  "full_licensed_host_install": "NOT RUN",
+  "market_publication": "NOT RUN",
+  "native_source_acceptance": "https://github.com/S2mon123/AI4-Industrial-Automation/blob/4075a146aa3af634b479393aa3f6cf31a45a9c96/MCP/Siemens-TIA-PLC/docs/evidence/siemens-2.3.0.json",
+  "production_configuration_changed": false
+}
