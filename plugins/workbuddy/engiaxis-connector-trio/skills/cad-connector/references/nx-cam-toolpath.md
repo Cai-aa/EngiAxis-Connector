@@ -1,41 +1,33 @@
-# Siemens NX CAM Toolpath (刀路) Workflow Guide (`nx-mcp` v0.23.0)
+# Siemens NX CAM Pro Workflow Guide (`nx-mcp` v1.0.0 · All 9 Domains)
 
-Use this reference when automating 2.5D/3-axis CNC milling, hole making, toolpath verification, and NC G-code post-processing in Siemens NX via EngiAxis Connector.
+Use this reference when automating Siemens NX CAM across 2.5D/3-axis milling, Hole Making, 3+2 indexed multi-sided setups, 4-axis rotary, 5-axis simultaneous, multi-blade (impeller/blisk), turning/mill-turn, 2/4-axis wire EDM, probing, generic motion, additive deposition, toolpath audit, simulation, and shop-floor deliverable packs.
 
-## Recommended 4-Stage Pipeline
+## Domain Tool Matrix
 
-### Stage 1 — Inspect Geometry & Initialize Non-Template CAM Context
-1. Call `ping`, `get_part_summary`, and `inspect_work_part_geometry` to obtain solid body indices and XYZ stock dimensions in mm.
-2. Call `initialize_cam_setup(template_name="mill_planar", switch_to_manufacturing=True)`.
-3. Call `create_cam_milling_context`:
-   - Set `origin` (e.g. top-center or corner of stock), orthogonal `x_axis` / `y_axis`, and `fixture_offset` (`1` = G54, `2` = G55).
-   - Assign `part_body_indices` (e.g. `[0]`) and either explicit `blank_body_indices` or AutoBlock `blank_offset` / `blank_offsets`.
-   - Always parent subsequent operations under the returned non-template `program_name` (`MCP_PROGRAM`), `method_name` (`MCP_METHOD`), and `geometry_name` (`MCP_WORKPIECE`).
+| Domain | Key Tools |
+| :--- | :--- |
+| **Feature Analysis & Material DB** | `analyze_cam_part_features` (true concave hole vs convex boss outward-normal classification, tap-drill matches, corner radii, steep/shallow faces, rotational symmetry), `list_cam_materials` (14 materials), `recommend_cam_cutting_parameters` |
+| **Multi-MCS Context & Lifecycle** | `create_cam_mcs_setup` (G54–G59 / tilted MCS + AutoBlock/Offset/Cylinder/explicit blank + clearance plane), `list_cam_mcs_setups`, `manage_cam_operation` (suppress/unsuppress/rename/delete/copy/move), `create_cam_milling_context` |
+| **Full-Spectrum Tooling** | `create_cam_tool_pro` (mill, ball, bull-nose, face, chamfer, T-slot, dovetail, barrel, lollipop, thread mill, spot/center/twist/step drill, counterbore, countersink, reamer, boring bar, tap, OD/ID turning, grooving, parting, OD/ID threading, touch probe, wire electrode, deposition head), `inspect_cam_tools`, `create_cam_cutting_tool` |
+| **2.5D / 3-Axis Milling + NCM** | `create_cam_3axis_operation` (`face_milling`, `floor_wall`, `pocketing`, `wall_profiling`, `planar_mill`, `planar_profile`, `groove_milling`, `planar_deburring`, `cavity_mill`, `adaptive_roughing`, `plunge_milling`, `rest_milling`, `zlevel_profile`, `zlevel_undercut`, `area_mill`, `fixed_contour`, `contour_surface_area`, `streamline`, `curve_drive`, `flow_mill_single`/`multiple`/`ref_tool`, `deburring_3axis`), `configure_cam_non_cutting_moves` (helical/ramp/arc/plunge, safe clearance, transfer, G41/G42 cutcom) |
+| **Hole Making** | `create_cam_hole_operation` (`spot_drilling`, `drilling`, `peck_drilling`, `sequential_drilling`, `spot_facing`, `hole_milling`, `boss_milling`, `countersinking`, `counterboring`, `chamfer_hole`, `radial_groove_milling`, `boring_reaming`, `tapping`, `thread_milling`) using true concave-hole filtering & NX 2412 `CycleTable.AxialStepover` |
+| **One-Click Process Planner** | `plan_cam_machining_process` (`execute=False` preview, `execute=True` builds MCS + tools + complete ordered rough → rest → floor/wall → Z-level → spot → peck → tap → chamfer chain & generates toolpaths) |
+| **3+2 / 4-Axis / 5-Axis / Multi-Blade** | `create_cam_3plus2_setup`, `create_cam_rotary_operation` (`rotary_roughing`, `rotary_floor`, `rotary_deburring`, `turn_milling`), `create_cam_5axis_operation` (`variable_contour`, `variable_guiding_curves`, `variable_streamline`, `swarf_drive`, `contour_profile`, `zlevel_5axis`, `multi_axis_roughing`, `multi_axis_deburring`, `tube_rough`, `tube_finish`), `create_cam_multiblade_operation` (`impeller_*`, `blisk_*`) |
+| **Turning & Mill-Turn** | `create_cam_turning_context`, `create_cam_turning_operation` (`facing`, `rough_turn_od`, `finish_turn_od`, `rough_bore_id`, `finish_bore_id`, `groove_od`/`id`/`face`, `thread_od`/`id`, `part_off`, `centerline_drill`), `create_cam_millturn_context` |
+| **Wire EDM & Special** | `create_cam_wedm_context`, `create_cam_wedm_operation` (`internal_trim`, `external_trim`, `nocore`, `open_profile`), `create_cam_probing_operation`, `create_cam_generic_motion`, `create_cam_additive_operation` |
+| **Audit, Sim, Post & Shop Docs** | `audit_cam_toolpaths`, `list_builtin_sim_machines` (`sim01`–`sim18`), `mount_builtin_sim_machine` (safe `dry_run=True` default), `list_cam_postprocessors`, `inspect_cam_nc_output` (G-code safety rules: M30/M02, G54–G59, G43/H match, spindle-before-cut, rapid Z floor, machine limits), `generate_cam_shop_docs` (zero-CDN bilingual HTML + CSV + JSON), `export_cam_manufacturing_pack` (NC + CLSF + Shop Docs + `manifest.json` + `SHA256SUMS.txt`), `postprocess_cam_program_locked` |
 
-### Stage 2 — Create Parameterized Cutting Tools (`create_cam_cutting_tool`)
-Create dedicated, numbered cutters (`flute_length <= overall_length`):
-- **Roughing End Mill**: `tool_type="end_mill"`, `diameter=12.0`, `flute_length=36.0`, `overall_length=80.0`, `flute_count=4`, `tool_number=1`
-- **Finishing Ball Mill**: `tool_type="ball_mill"`, `diameter=6.0`, `flute_length=18.0`, `overall_length=60.0`, `flute_count=2`, `tool_number=2` (auto `corner_radius = 3.0`)
-- **Bull-Nose Mill**: `tool_type="bull_nose"`, `diameter=10.0`, `corner_radius=1.0`, `tool_number=3`
-- **Twist / Spot Drill**: `tool_type="drill"`, `diameter=8.0`, `tip_angle_deg=118.0`, `flute_length=40.0`, `overall_length=85.0`, `tool_number=4`
-*(Pre-v0.23.0 fallback: use `create_cam_mill_tool` for end mills and `run_python` if `create_cam_cutting_tool` is not listed in the active server tools.)*
+## Safety Discipline
 
-### Stage 3 — Create & Configure Operations (`create_cam_standard_operation`)
-Build operations in shop-floor machining sequence with explicit speeds & feeds (disabling feed inheritance):
-1. **Top Facing / Planar Milling (`operation_type="planar_mill"`)**: `depth_per_cut=1.5`, `stepover_percent=65.0`, `spindle_rpm=4500`, `cut_feed=1000`.
-2. **3D Roughing (`operation_type="cavity_mill"`)**: `depth_per_cut=2.0`, `stepover_percent=50.0`, `cut_pattern="follow_part"`, `part_stock=0.3`, `floor_stock=0.2`, `spindle_rpm=6000`, `cut_feed=1200`, `engage_feed=400`.
-3. **3D Contour Finishing (`operation_type="fixed_contour"` or `"zlevel_profile"`)**: `stepover_percent=15.0` (or `stepover_mm=0.8`), `part_stock=0.0`, `spindle_rpm=8000`, `cut_feed=900`.
-4. **Hole Making (`operation_type="drilling"`)**: `auto_detect_holes=True`, `hole_diameter=8.0` (or explicit `hole_face_selectors`), `peck_depth=3.0`, `total_depth=25.0`, `spindle_rpm=2200`, `cut_feed=240`.
-
-### Stage 4 — Generate, Inspect & Post-Process to NC G-Code
-1. Call `generate_cam_toolpath(backend="auto")` (automatically falls back to `UF_PARAM_generate` if NX high-level foreground generation returns empty).
-2. Call `inspect_cam_operations` / `inspect_cam_operation_details` and verify `all_have_toolpaths == true` plus non-zero `toolpath_length` and `cutting_time_minutes`.
-3. Call `list_cam_postprocessors` to inspect installed `machine_type` postprocessors (or `export_cam_clsf` for neutral CLSF).
-4. Call `postprocess_cam_program_locked(file_name="part_machining.nc", machine_type="MILL_3_AXIS", confirmation="I_HAVE_VERIFIED_MACHINE_KINEMATICS_AND_POST")` and verify G/M codes, axis motion bounds, and `M30`/`M02` termination via `inspect_cam_nc_output`. Always remind the operator to run independent machine simulation and dry-run verification before shop-floor cutting.
+- Always preview with `plan_cam_machining_process(execute=False)` or `mount_builtin_sim_machine(dry_run=True)` before mutating complex shop setups.
+- Postprocessing requires `NX_MCP_ENABLE_POSTPROCESS=1` AND exact confirmation string `I_HAVE_VERIFIED_MACHINE_KINEMATICS_AND_POST`.
+- Every exported NC program & Shop Doc carries `production_certified: false` — operators must perform machine simulation, tool-length verification, and reduced-feed dry-run before shop-floor cutting.
 
 ## One-Line Copyable Prompt Examples
 
-- **中文（三轴粗精铣 + 自动找孔啄钻 + NC 后处理）**：
-  `请检查当前 NX 零件几何包围盒，使用 initialize_cam_setup 和 create_cam_milling_context 配置 G54 加工坐标系与 2mm 毛坯余量，通过 create_cam_cutting_tool 创建 T1 Ø12 平底铣刀、T2 Ø6 球头刀和 T3 Ø8 钻头，通过 create_cam_standard_operation 依次建立型腔铣开粗（切深 2mm/步距 50%/余量 0.3mm）、固定轮廓铣精加工（步距 15%/零余量）和 Ø8 自动找孔啄钻（啄深 3mm），调用 generate_cam_toolpath 与 inspect_cam_operations 核验刀路长度与时间后，用 MILL_3_AXIS 输出 part_machining.nc 并回读 G 代码摘要。`
-- **English (3-Axis Rough + Contour Finish + Peck Drill + NC Post)**:
-  `Inspect the active Siemens NX work part, initialize CAM setup with G54 MCS and 2mm AutoBlock stock via create_cam_milling_context, create T01 D12 end mill, T02 D6 ball mill, and T03 D8 drill via create_cam_cutting_tool, configure Cavity Mill roughing (2mm cut depth, 50% stepover, 0.3mm stock), Fixed Contour finishing (15% stepover, 0 stock), and auto-detected D8 Peck Drilling (3mm peck) via create_cam_standard_operation, generate & inspect toolpaths, and post-process to part_machining.nc.`
+- **三轴智能规划 + 体检 + 工艺单交付包**：
+  `请先调用 analyze_cam_part_features 体检当前 NX 零件（区分内孔与外凸台、识别圆角与陡峭面），再用 plan_cam_machining_process(material="AL6061", execute=true) 自动创建 G54 坐标系、刀具与粗/二粗/精/孔加工全套刀路，调用 audit_cam_toolpaths 完成刀轨体检后，用 MILL_3_AXIS 导出含 NC、CLSF、双语程序单 HTML/CSV 与 SHA256SUMS.txt 的加工交付包。`
+- **3+2 定轴 + 五轴联动**：
+  `请为当前 NX 零件建立 G54 主坐标系与倾斜 30° 的 3+2 局部坐标系（create_cam_3plus2_setup），创建球头刀与鼓形刀，并分别配置 variable_contour（前倾 10° / 侧倾 5°）与 swarf_drive 五轴精加工工序。`
+- **车铣复合 / 线切割**：
+  `请初始化车铣复合上下文（create_cam_millturn_context），创建 OD 车刀、切槽刀与螺纹刀，并依次建立端面、粗车、精车、切槽、车螺纹与切断工序。`

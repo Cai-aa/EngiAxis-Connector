@@ -2295,6 +2295,11 @@ function icemRootFromExecutable(executable) {
   const binDir = p.dirname(executable);
   return /[\\/]bin$/iu.test(binDir) ? p.dirname(binDir) : binDir;
 }
+function nxRootFromExecutable(executable) {
+  const p = pathApiFor(executable);
+  const dir = p.dirname(executable);
+  return /[\\/](?:NXBIN|UGII)$/iu.test(dir) ? p.dirname(dir) : dir;
+}
 function aedtRootFromExecutable(executable) {
   const p = pathApiFor(executable);
   const dir = p.dirname(executable);
@@ -2412,15 +2417,15 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/UG`,
     bridgePort: 48161,
-    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NX MCP v0.23.0 (compatible with v0.22.0+) supports parametric modeling, assemblies, NX CAM toolpath programming & confirmation-gated NC G-code (.nc/.tap) post-processing, exploded views, and complex assembly engineering drawings; NXOpen Python extension (NX_MCP_ALLOW_EXECUTE=1) is enabled by default.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1BNX MCP v0.23.0\uFF08\u5411\u4E0B\u517C\u5BB9 v0.22.0+\uFF09\u8986\u76D6\u53C2\u6570\u5316\u5EFA\u6A21\u3001\u88C5\u914D\u7EA6\u675F\u3001NX CAM \u6570\u63A7\u5200\u8DEF\u4E0E\u5B89\u5168\u786E\u8BA4\u95E8\u63A7 NC \u540E\u5904\u7406\uFF08.nc/.tap\uFF09\u3001\u7206\u70B8\u56FE\u53CA\u590D\u6742\u88C5\u914D\u5DE5\u7A0B\u56FE\u81EA\u52A8\u51FA\u56FE\uFF0C\u5E76\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u3002",
+    prerequisitesEn: "Installed Siemens NX. One-Click Connect automatically deploys the user-level NX auto-start remoting DLL (port 48161, preserving any existing UGII_USER_DIR customization root); restart NX once to activate. NX MCP v1.0.0 includes full-spectrum NX CAM Pro automation across 9 domains (2.5D/3-axis milling with NCM & rest milling, true concave-hole FBM & hole making, 14-material cutting-data DB & one-click process planner, 3+2 indexed MCS, 4-axis rotary, 5-axis simultaneous & multi-blade, turning & mill-turn, 2/4-axis wire EDM, probing/generic motion/additive, toolpath audit, sim01\u2013sim18 machine library, G-code safety rules, and bilingual CNC Shop Docs deliverable pack), plus parametric modeling, assemblies, exploded views, and complex assembly engineering drawings; NXOpen Python extension (NX_MCP_ALLOW_EXECUTE=1) and guarded NC post-processing (NX_MCP_ENABLE_POSTPROCESS=1) are enabled by default.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Siemens NX\u3002\u70B9\u51FB\u300C\u4E00\u952E\u914D\u7F6E\u63A5\u5165\u300D\u4F1A\u81EA\u52A8\u90E8\u7F72\u7528\u6237\u7EA7 NX \u81EA\u542F\u52A8\u6865\u63A5 DLL\uFF08\u7AEF\u53E3 48161\uFF0C\u517C\u5BB9\u5DF2\u6709 UGII_USER_DIR \u5B9A\u5236\u76EE\u5F55\uFF09\uFF0C\u91CD\u542F NX \u5373\u53EF\u81EA\u52A8\u52A0\u8F7D\uFF1BNX MCP v1.0.0 \u5B8C\u6574\u8986\u76D6 9 \u5927 NX CAM \u52A0\u5DE5\u9886\u57DF\uFF082.5D/\u4E09\u8F74\u5168\u5DE5\u5E8F\u4E0E NCM/\u4E8C\u6B21\u5F00\u7C97\u3001\u7CBE\u51C6\u5185\u5B54\u8BC6\u522B\u4E0E\u5B54\u52A0\u5DE5\u300114 \u6750\u6599\u5207\u524A\u53C2\u6570\u5E93\u4E0E\u4E00\u952E\u5DE5\u827A\u7F16\u6392\u30013+2 \u5B9A\u8F74\u6362\u9762\u3001\u56DB\u8F74\u65CB\u8F6C\u3001\u4E94\u8F74\u8054\u52A8\u4E0E\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A\u4E0E\u8F66\u94E3\u590D\u5408\u30012/4 \u8F74\u7EBF\u5207\u5272\u3001\u5728\u673A\u63A2\u6D4B/\u901A\u7528\u70B9\u4F4D/\u589E\u6750\u5236\u9020\u3001\u5200\u8F68\u4F53\u68C0\u3001sim01\u2013sim18 \u673A\u5E8A\u4EFF\u771F\u5E93\u3001G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u53CA\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF09\uFF0C\u5E76\u7EE7\u627F\u53C2\u6570\u5316\u5EFA\u6A21\u3001\u88C5\u914D\u7EA6\u675F\u3001\u7206\u70B8\u56FE\u53CA\u590D\u6742\u88C5\u914D\u5DE5\u7A0B\u56FE\u81EA\u52A8\u51FA\u56FE\uFF1B\u9ED8\u8BA4\u542F\u7528 NXOpen Python \u6269\u5C55\uFF08NX_MCP_ALLOW_EXECUTE=1\uFF09\u4E0E\u5B89\u5168\u786E\u8BA4\u95E8\u63A7 NC \u540E\u5904\u7406\uFF08NX_MCP_ENABLE_POSTPROCESS=1\uFF09\u3002",
     supportedVersionsEn: "NX 10\u201312 (UGII) & NX 1847\u20132506+ (NXBIN); NX 2412 verified baseline",
     supportedVersionsZh: "NX 10 / 11 / 12 \u53CA NX 1847 \u2013 2506+\uFF08NX 2412 \u57FA\u7EBF\u9A8C\u8BC1\uFF09",
     capabilities: [
-      "NX MCP v0.23.0 \xB7 NXOpen parametric modeling, assemblies, sheet metal & STEP / Parasolid export",
-      "NX CAM toolpaths: MCS/Workpiece setup, end/ball/bull-nose/drill tools, Cavity/Planar/Fixed Contour/Drilling ops, verified toolpath generation & guarded NC G-code (.nc/.tap) post-processing",
-      "Complex assembly engineering drawings: exploded views on sheets, auto-scaled GB/ISO ortho + iso + section/detail views, Parts List/BOM, auto-balloons, overall & fit dimensions, and PDF export",
-      "Expressions, stable topology selectors, assembly constraints & Animation Designer sequences"
+      "NX MCP v1.0.0 \xB7 Full-spectrum NX CAM Pro across 9 domains (14-material cutting-data DB, true concave hole vs boss FBM, one-click 3-axis process planner)",
+      "2.5D/3-axis milling (NCM helical/ramp/arc/cutcom, floor-wall, cavity, rest milling, Z-level, flowcut, deburring) & verified Hole Making (spot/drill/peck/bore/ream/rigid tap/thread mill)",
+      "Multi-axis & specialty CAM: 3+2 indexed MCS, 4-axis rotary, 5-axis simultaneous (Variable Contour/Swarf/Z-Level 5X), Multi-Blade, Turning/Mill-Turn, Wire EDM, Probing, Generic Motion & Additive",
+      "Quality audit, sim01\u2013sim18 machine library, G-code safety checks, bilingual CNC Shop Docs (HTML/CSV/JSON) & SHA-256 manufacturing pack + full CAD/assembly/drawing tools"
     ],
     iconFile: "nx.png",
     source: {
@@ -2428,24 +2433,40 @@ var SOFTWARE_CATALOG = [
       localRepoAliases: ["CAD-Agent-HUb"],
       repoSubpath: "MCP/UG",
       bundledDir: "nx",
-      minSourceVersion: "0.23.0",
+      minSourceVersion: "1.0.0",
       requiredSourceFiles: [
         "server.py",
         "nx_remote_ops.py",
         "nx_cam_toolpath.py",
-        "nx_assembly_drawing.py"
+        "nx_assembly_drawing.py",
+        "nx_cam/__init__.py",
+        "nx_cam/_helpers.py",
+        "nx_cam/material_db.py",
+        "nx_cam/geometry_fbm.py",
+        "nx_cam/context.py",
+        "nx_cam/tooling.py",
+        "nx_cam/milling_3axis.py",
+        "nx_cam/hole_making.py",
+        "nx_cam/process_planner.py",
+        "nx_cam/multi_axis.py",
+        "nx_cam/turning_millturn.py",
+        "nx_cam/wire_edm_special.py",
+        "nx_cam/verification_sim.py",
+        "nx_cam/post_and_shopdoc.py"
       ]
     },
     launch: {
       kind: "python-script",
       scripts: ["server.py", "mcp_server.py"]
     },
-    buildEnv: ({ homeDir }) => ({
+    buildEnv: ({ homeDir, discoveredExecutable }) => ({
       NX_MCP_HOST: "127.0.0.1",
       NX_MCP_PORT: "48161",
+      NX_MCP_REMOTING_PORT: "48161",
       NX_MCP_ALLOW_EXECUTE: "1",
       NX_MCP_ENABLE_POSTPROCESS: "1",
       NX_MCP_WORKSPACE: join3(homeDir, "workspaces", "nx"),
+      ...executableEnv("UGII_BASE_DIR", discoveredExecutable, nxRootFromExecutable),
       PYTHONUNBUFFERED: "1"
     })
   },
@@ -17962,6 +17983,56 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.0",
+    date: "2026-12-24",
+    headlineZh: "Siemens NX CAM Pro v1.0.0 \u5168\u573A\u666F\u5347\u7EA7\uFF08130 \u5DE5\u5177 \xB7 \u8986\u76D6 9 \u5927\u52A0\u5DE5\u9886\u57DF \xB7 \u4E00\u952E\u667A\u80FD\u7F16\u7A0B\u4E0E CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF09",
+    headlineEn: "Siemens NX CAM Pro v1.0.0 Full-Spectrum Upgrade (130 Tools \xB7 All 9 Machining Domains \xB7 One-Click Process Planner & Shop Docs Pack)",
+    summaryZh: "\u5C06 UG / Siemens NX \u5168\u9762\u5347\u7EA7\u81F3 v1.0.0\uFF08130 \u4E2A\u5DE5\u5177\uFF09\uFF0C\u5B8C\u6574\u8986\u76D6\u771F\u5B9E\u51E0\u4F55\u7279\u5F81\u4F53\u68C0\u300114 \u79CD\u6750\u6599\u5207\u524A\u53C2\u6570\u5E93\u30012.5D/3 \u8F74\u5168\u5DE5\u5E8F\u4E0E\u975E\u5207\u524A\u79FB\u52A8\u3001Hole Making \u5B54\u52A0\u5DE5\u3001\u4E00\u952E\u4E09\u8F74\u667A\u80FD\u5DE5\u827A\u89C4\u5212\u30013+2 \u5B9A\u8F74\u4E0E\u56DB\u4E94\u8F74\u8054\u52A8\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A/\u8F66\u94E3\u590D\u5408\u3001\u7EBF\u5207\u5272/\u5728\u673A\u63A2\u6D4B/\u589E\u6750\u7194\u8986\uFF0C\u4EE5\u53CA G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u4E0E\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF0C\u5DF2\u5B8C\u6210\u672C\u673A Siemens NX 2412 \u56DB\u9636\u6BB5\u7AEF\u5230\u7AEF\u5B9E\u673A\u9A8C\u8BC1\u3002",
+    summaryEn: "Upgrades UG / Siemens NX to v1.0.0 (130 tools) spanning true geometric feature analysis, a 14-material cutting-parameter DB, 2.5D/3-axis milling with non-cutting moves, Hole Making, one-click 3-axis process planning, 3+2 indexed & 4/5-axis simultaneous, multi-blade, turning/mill-turn, wire EDM/probing/additive, plus G-code safety auditing and bilingual CNC Shop Docs delivery packs \u2014 verified end-to-end on Siemens NX 2412.",
+    highlights: [
+      {
+        tagZh: "\u7279\u5F81\u4F53\u68C0 / \u6750\u6599\u5E93",
+        tagEn: "FBM & Material DB",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u771F\u5B9E\u5916\u6CD5\u5411\u5B54/\u51F8\u53F0\u8BC6\u522B\u4E0E 14 \u79CD\u6750\u6599\u5207\u524A\u53C2\u6570\u5E93",
+        titleEn: "Outward-Normal Hole vs. Boss FBM & 14-Material Cutting Database",
+        detailZh: "\u65B0\u589E analyze_cam_part_features\u3001list_cam_materials \u4E0E recommend_cam_cutting_parameters\uFF0C\u901A\u8FC7\u5916\u6CD5\u5411\u70B9\u79EF\u4E25\u683C\u533A\u5206\u5185\u51F9\u5B54\u4E0E\u5916\u51F8\u53F0\uFF0C\u81EA\u52A8\u5339\u914D ISO \u516C\u5236\u653B\u4E1D\u5E95\u5B54\u3001\u8BC6\u522B\u5185\u5706\u89D2\u4E0E\u9661\u5CED/\u5E73\u5766\u9762\uFF0C\u5E76\u6309 14 \u79CD\u5E38\u7528\u5DE5\u7A0B\u6750\u6599\u81EA\u52A8\u8BA1\u7B97\u8F6C\u901F\u3001\u8FDB\u7ED9\u3001\u5207\u6DF1\u4E0E\u5544\u94BB\u53C2\u6570\u3002",
+        detailEn: "Adds analyze_cam_part_features, list_cam_materials, and recommend_cam_cutting_parameters using outward-normal dot products to separate concave holes from convex bosses, match ISO metric tap drills, detect internal corner radii and steep/shallow faces, and compute S/F/ap/ae across 14 engineering materials."
+      },
+      {
+        tagZh: "\u4E00\u952E\u667A\u80FD\u7F16\u7A0B",
+        tagEn: "Auto Process Plan",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u4E00\u952E\u4E09\u8F74\u5DE5\u827A\u89C4\u5212 + 2.5D/3 \u8F74\u4E0E Hole Making \u5168\u5DE5\u5E8F",
+        titleEn: "One-Click 3-Axis Process Planner, Milling NCM & Hole Making",
+        detailZh: "\u65B0\u589E plan_cam_machining_process\uFF08\u652F\u6301\u5148\u9884\u89C8\u518D\u6267\u884C\uFF09\u3001create_cam_3axis_operation\u3001configure_cam_non_cutting_moves \u4E0E create_cam_hole_operation\uFF0C\u81EA\u52A8\u5EFA\u7ACB G54\u3001\u5168\u7CFB\u5200\u5177\u53CA\u9762\u94E3/\u5F00\u7C97/\u4E8C\u7C97/\u5E95\u58C1\u7CBE/\u7B49\u9AD8\u7CBE/\u5B9A\u5FC3/\u5544\u94BB/\u653B\u4E1D/\u5012\u89D2\u5168\u94FE\u6761\u5200\u8DEF\u5E76\u652F\u6301\u87BA\u65CB/\u659C\u5761/\u5706\u5F27\u8FDB\u9000\u5200\u4E0E\u5200\u8865\uFF1B\u5DF2\u5728 NX 2412 \u5B9E\u673A\u58F3\u4F53\u4E0A\u8DD1\u901A 9/9 \u5DE5\u5E8F\u51FA\u5200\u8F68\u9A8C\u6536\u3002",
+        detailEn: "Adds plan_cam_machining_process (preview or execute), create_cam_3axis_operation, configure_cam_non_cutting_moves, and create_cam_hole_operation to automatically create G54 MCS, tooling, and ordered facing/rough/rest/floor-wall/Z-level/spot/peck/tap/deburr toolpaths with helical/ramp/arc NCM and cutcom \u2014 verified 9/9 toolpaths live on NX 2412."
+      },
+      {
+        tagZh: "\u591A\u8F74 / \u8F66\u94E3 / \u7EBF\u5207\u5272",
+        tagEn: "5-Axis, Turn & WEDM",
+        tone: "info",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "3+2 \u5B9A\u8F74\u3001\u56DB\u4E94\u8F74\u8054\u52A8\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u94E3\u590D\u5408\u4E0E\u7EBF\u5207\u5272\u5168\u8986\u76D6",
+        titleEn: "3+2 Indexing, 4/5-Axis, Multi-Blade, Turning/Mill-Turn & Wire EDM",
+        detailZh: "\u65B0\u589E create_cam_3plus2_setup\u3001create_cam_rotary_operation\u3001create_cam_5axis_operation\uFF08\u53EF\u53D8\u8F6E\u5ED3/\u5F15\u5BFC\u66F2\u7EBF/\u4FA7\u5203 Swarf/\u4E94\u8F74\u7B49\u9AD8\u4E0E\u53BB\u6BDB\u523A\uFF09\u3001create_cam_multiblade_operation\u3001\u8F66\u524A/\u8F66\u94E3\u590D\u5408\u4E0A\u4E0B\u6587\u4E0E\u5DE5\u5E8F\u30012/4 \u8F74\u7EBF\u5207\u5272\u3001\u5728\u673A\u63A2\u6D4B\u3001\u901A\u7528\u70B9\u4F4D\u8FD0\u52A8\u4E0E\u589E\u6750\u7194\u8986\uFF0C\u5E76\u5185\u7F6E sim01\u2013sim18 \u4EFF\u771F\u673A\u5E8A\u679A\u4E3E\u4E0E\u5B89\u5168\u6302\u8F7D\uFF08\u9ED8\u8BA4 dry_run\uFF09\u3002",
+        detailEn: "Adds 3+2 tilted MCS setups, 4-axis rotary, 5-axis simultaneous (Variable Contour, Guiding Curves, Swarf, Z-Level 5X, Multi-Axis Deburring), multi-blade (impeller/blisk), turning/mill-turn contexts and ops, 2/4-axis Wire EDM, probing, generic motion, additive deposition, and sim01\u2013sim18 machine enumeration with dry-run mounting."
+      },
+      {
+        tagZh: "\u5BA1\u8BA1\u4E0E\u4EA4\u4ED8\u5305",
+        tagEn: "Audit & Shop Docs",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "G \u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\u3001\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\u4E0E\u4E00\u952E\u52A0\u5DE5\u4EA4\u4ED8\u5305",
+        titleEn: "G-Code Safety Audit, Bilingual Setup Sheet & Manufacturing Pack",
+        detailZh: "\u65B0\u589E audit_cam_toolpaths\u3001inspect_cam_nc_output\u3001generate_cam_shop_docs \u4E0E export_cam_manufacturing_pack\uFF0C\u81EA\u52A8\u6267\u884C\u91CD\u590D\u5200\u53F7/\u96F6\u957F\u5200\u8F68/M30-M02/G54/G43-H/\u4E3B\u8F74\u5148\u542F/\u5B89\u5168\u5FEB\u79FB\u4E0E\u884C\u7A0B\u6781\u503C\u6821\u9A8C\uFF0C\u4E00\u952E\u5BFC\u51FA .nc\u3001.cls\u3001\u96F6 CDN \u53CC\u8BED HTML/CSV/JSON \u7A0B\u5E8F\u5355\u3001manifest.json \u4E0E SHA256SUMS.txt\uFF0C\u5E76\u81EA\u52A8\u517C\u5BB9 UTF-8 / GB18030 \u4E2D\u6587\u6CE8\u91CA\u3002",
+        detailEn: "Adds audit_cam_toolpaths, inspect_cam_nc_output, generate_cam_shop_docs, and export_cam_manufacturing_pack checking duplicate T-numbers, toolpath lengths, M30/M02, G54\u2013G59, G43/H, spindle-before-cut, rapid Z floor, and axis limits while exporting .nc, .cls, zero-CDN bilingual HTML/CSV/JSON setup sheets, manifest.json, and SHA256SUMS.txt with automatic UTF-8 / GB18030 decoding."
+      }
+    ]
+  },
+  {
     version: "1.10.1",
     date: "2026-12-24",
     headlineZh: "\u589E\u5F3A SolidWorks \u4E0E Siemens NX \u81EA\u52A8\u68C0\u6D4B\uFF08\u652F\u6301\u81EA\u5B9A\u4E49\u8DEF\u5F84\u4E0E NX 12\uFF09\xB7 \u5168\u9762\u63D0\u901F\u8F6F\u4EF6\u626B\u63CF",
@@ -19580,7 +19651,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.10.1";
+var CONNECTOR_VERSION = "1.11.0";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -28080,12 +28151,20 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use Siemens NX to create a bearing block part (bearing_block.prt): 100x60x20mm base, D46x25mm center boss with D24 through-hole, 4x D8 corner holes, and R2 edge blends. Verify body count & bounding box, save to the project folder, and export STEP.',
             },
             {
-              titleZh: '\u{1F6E0}\uFE0F NX CAM \u6570\u63A7\u5200\u8DEF\u4E0E NC \u540E\u5904\u7406',
-              descZh: '\u81EA\u52A8\u914D\u7F6E G54/\u6BDB\u576F\u3001\u5E73\u5E95\u5200/\u7403\u5200/\u94BB\u5934\u3001\u578B\u8154\u94E3+\u8F6E\u5ED3\u7CBE\u52A0\u5DE5+\u5544\u94BB\u5200\u8DEF\u5E76\u8F93\u51FA .nc',
-              promptZh: '\u8BF7\u4F7F\u7528 UG / Siemens NX \u4E3A\u5F53\u524D\u5DE5\u4F5C\u96F6\u4EF6\u914D\u7F6E CAM \u5200\u8DEF\uFF1A\u5148\u8C03\u7528 initialize_cam_setup \u548C create_cam_milling_context \u5EFA\u7ACB G54 \u52A0\u5DE5\u5750\u6807\u7CFB\u4E0E 2mm \u6BDB\u576F\u4F59\u91CF\uFF0C\u518D\u901A\u8FC7 create_cam_cutting_tool \u521B\u5EFA T1 \xD812 \u5E73\u5E95\u94E3\u5200\u3001T2 \xD86 \u7403\u5934\u5200\u548C T3 \xD88 \u94BB\u5934\uFF0C\u901A\u8FC7 create_cam_standard_operation \u4F9D\u6B21\u914D\u7F6E\u578B\u8154\u94E3\u7C97\u52A0\u5DE5(\u5207\u6DF1 2mm/\u6B65\u8DDD 50%/\u4F59\u91CF 0.3mm)\u3001\u56FA\u5B9A\u8F6E\u5ED3\u94E3\u7CBE\u52A0\u5DE5(\u6B65\u8DDD 15%/\u96F6\u4F59\u91CF)\u548C \xD88 \u81EA\u52A8\u627E\u5B54\u5544\u94BB(\u5544\u6DF1 3mm)\uFF0C\u8C03\u7528 generate_cam_toolpath \u548C inspect_cam_operations \u6838\u9A8C\u5200\u8DEF\u957F\u5EA6\u4E0E\u52A0\u5DE5\u65F6\u95F4\uFF0C\u786E\u8BA4\u65E0\u8BEF\u540E\u67E5\u8BE2\u53EF\u7528\u540E\u5904\u7406\u5668\u5E76\u8F93\u51FA part_machining.nc \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
-              titleEn: 'NX CAM Toolpaths & NC Post-Processing',
-              descEn: 'Set up G54 MCS/stock, cutters, Cavity/Fixed Contour/Drilling ops & post .nc',
-              promptEn: 'Use Siemens NX CAM tools on the active part: run initialize_cam_setup and create_cam_milling_context (G54 MCS + 2mm AutoBlock stock), create T01 D12 end mill, T02 D6 ball mill, and T03 D8 drill via create_cam_cutting_tool, configure Cavity Mill roughing (2mm cut depth, 50% stepover, 0.3mm stock), Fixed Contour finishing (15% stepover), and auto-detected D8 Peck Drilling via create_cam_standard_operation, generate & inspect toolpaths, and post-process to part_machining.nc.',
+              titleZh: '\u{1F6E0}\uFE0F NX CAM \u4E09\u8F74\u4E00\u952E\u667A\u80FD\u7F16\u7A0B\u4E0E\u5DE5\u827A\u5355\u4EA4\u4ED8\u5305',
+              descZh: '\u81EA\u52A8\u8BC6\u522B\u5185\u5B54/\u51F8\u53F0\u4E0E\u5706\u89D2\uFF0C\u6309\u6750\u6599\u5E93\u751F\u6210\u7C97/\u4E8C\u7C97/\u7CBE/\u5B54\u5200\u8DEF\u3001\u4F53\u68C0\u62A5\u544A\u3001NC \u4E0E\u53CC\u8BED\u7A0B\u5E8F\u5355',
+              promptZh: '\u8BF7\u4F7F\u7528 UG / Siemens NX CAM Pro \u5904\u7406\u5F53\u524D\u96F6\u4EF6\uFF1A\u5148\u8C03\u7528 analyze_cam_part_features \u4F53\u68C0\u51E0\u4F55\u7279\u5F81\uFF08\u4E25\u683C\u533A\u5206\u5185\u5B54\u4E0E\u5916\u51F8\u53F0\u3001\u8BC6\u522B\u6700\u5C0F\u5706\u89D2\u4E0E\u653B\u4E1D\u5E95\u5B54\uFF09\uFF0C\u518D\u8C03\u7528 plan_cam_machining_process(material="AL6061", execute=true, include_finishing=true, include_holes=true) \u81EA\u52A8\u5EFA\u7ACB G54 \u5750\u6807\u7CFB\u3001\u5200\u5177\u53CA\u7C97/\u4E8C\u7C97/\u7CBE/\u5B54\u5168\u5957\u5200\u8DEF\u5E76\u8BA1\u7B97\u5200\u8F68\uFF0C\u8C03\u7528 audit_cam_toolpaths \u5B8C\u6210\u5200\u8F68\u4F53\u68C0\uFF0C\u6700\u540E\u8C03\u7528 export_cam_manufacturing_pack(machine_type="MILL_3_AXIS") \u8F93\u51FA .nc\u3001.cls\u3001\u53CC\u8BED CNC \u7A0B\u5E8F\u5355\uFF08HTML/CSV/JSON\uFF09\u4E0E SHA256SUMS.txt\u3002',
+              titleEn: 'NX CAM 3-Axis Auto-Plan & Manufacturing Pack',
+              descEn: 'Auto FBM (hole vs boss), material DB, rough/rest/finish/hole ops, audit, NC & shop docs',
+              promptEn: 'Use Siemens NX CAM Pro on the active part: run analyze_cam_part_features (true concave holes vs bosses, corner radii, tap-drill matches), then run plan_cam_machining_process(material="AL6061", execute=true, include_finishing=true, include_holes=true) to build G54 MCS, cutters, and ordered toolpaths, audit via audit_cam_toolpaths, and export NC + CLSF + bilingual Shop Docs + SHA256SUMS via export_cam_manufacturing_pack(machine_type="MILL_3_AXIS").',
+            },
+            {
+              titleZh: '\u{1F300} NX CAM 3+2 \u5B9A\u8F74 / \u56DB\u4E94\u8F74\u8054\u52A8\u4E0E\u8F66\u94E3\u590D\u5408',
+              descZh: '\u652F\u6301\u503E\u659C\u5C40\u90E8\u5750\u6807\u7CFB\u3001\u53EF\u53D8\u8F6E\u5ED3/\u4FA7\u5203\u4E94\u8F74\u3001\u53F6\u8F6E\u53F6\u7247\u3001\u8F66\u524A\u4E0E 2/4 \u8F74\u7EBF\u5207\u5272',
+              promptZh: '\u8BF7\u68C0\u67E5\u5F53\u524D NX \u96F6\u4EF6\u51E0\u4F55\u7279\u5F81\uFF0C\u6839\u636E\u96F6\u4EF6\u7C7B\u578B\u81EA\u52A8\u9009\u62E9 3+2 \u503E\u659C\u5750\u6807\u7CFB\uFF08create_cam_3plus2_setup\uFF09+ \u4E94\u8F74\u8054\u52A8\uFF08create_cam_5axis_operation: variable_contour / swarf_drive\uFF09\u6216\u8F66\u94E3\u590D\u5408\uFF08create_cam_millturn_context + create_cam_turning_operation\uFF09\u6216\u7EBF\u5207\u5272\uFF08create_cam_wedm_context\uFF09\uFF0C\u5E76\u63A8\u8350\u5339\u914D\u7684 sim01\u2013sim18 \u5185\u7F6E\u4EFF\u771F\u673A\u5E8A\u3002',
+              titleEn: 'NX CAM 3+2, 4/5-Axis, Turning & Wire EDM',
+              descEn: 'Tilted MCS, variable contour/swarf, multi-blade, turning/mill-turn, WEDM & sim library',
+              promptEn: 'Inspect the active Siemens NX part and set up the right multi-axis or specialty CAM workflow (create_cam_3plus2_setup + create_cam_5axis_operation for multi-axis parts, create_cam_millturn_context + create_cam_turning_operation for rotational shafts, or create_cam_wedm_context for wire EDM plates), and list matching sim01-sim18 simulation machines via list_builtin_sim_machines.',
             },
             {
               titleZh: '\u{1F4D0} \u590D\u6742\u88C5\u914D\u4F53\u5DE5\u7A0B\u56FE\uFF08\u7206\u70B8\u56FE + \u660E\u7EC6\u8868 + \u7403\u6807 + PDF\uFF09',

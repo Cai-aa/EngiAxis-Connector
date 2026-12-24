@@ -1,0 +1,40 @@
+[project]
+name = "nx-mcp"
+version = "1.0.0"
+description = "MCP server driving a live Siemens NX session over a non-blocking local remoting bridge, with full-spectrum NX CAM Pro automation."
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==1.26.0",
+]
+
+[project.scripts]
+nx-mcp = "nx_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nx_mcp", "nx_mcp.nx_cam"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+nx_mcp = "."
+"nx_mcp.nx_cam" = "nx_cam"
+
+[tool.setuptools.package-data]
+nx_mcp = [
+    "requirements.txt",
+    "dotnet_bridge/*.cs",
+    "dotnet_bridge/*.ps1",
+    "dotnet_bridge/bin/NXMcPRemotingServer.dll",
+    "dotnet_bridge/bin/NXMcPSimulationRuntimeV3.dll",
+    "dotnet_bridge/bin/NXRemoteClient.exe",
+    "config/*.example.json",
+    "config/machine_profiles/*.json",
+]
+
+[tool.nx-mcp]
+# The in-NX bridge (nx_mcp_plugin.py) uses only the Python standard library so it
+# runs under NX's embedded Python 3.11 with no extra installs. Only mcp_server.py
+# needs the `mcp` package, in your own Python env.

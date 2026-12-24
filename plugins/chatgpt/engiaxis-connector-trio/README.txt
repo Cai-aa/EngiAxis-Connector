@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Trio Edition (CAD + CAE + EDA)
 EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）
-SKU: EA-CONN-TRIO | Version: v1.10.1 | Target: chatgpt-desktop
+SKU: EA-CONN-TRIO | Version: v1.11.0 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:
