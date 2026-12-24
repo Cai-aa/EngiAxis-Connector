@@ -9212,7 +9212,7 @@ function installCreoAdvancedOverlay(sourceDir) {
 }
 
 // packages/core/dist/bridges/creoson.js
-import { execFile as execFile4, spawn as spawn3 } from "node:child_process";
+import { execFile as execFile4, execFileSync as execFileSync3, spawn as spawn3 } from "node:child_process";
 import { copyFileSync as copyFileSync2, createWriteStream, existsSync as existsSync9, mkdirSync as mkdirSync5, openSync, readdirSync as readdirSync3, readFileSync as readFileSync6, rmSync as rmSync4, statSync as statSync4, unlinkSync, writeFileSync as writeFileSync4 } from "node:fs";
 import { createConnection as createConnection2 } from "node:net";
 import { basename as basename2, dirname as dirname9, isAbsolute, join as join9, resolve as resolve4 } from "node:path";
@@ -9350,6 +9350,42 @@ function resolveCreosonHomeDir(homeDir) {
 }
 function resolveCreosonConfigPath(homeDir) {
   return join9(resolveCreosonHomeDir(homeDir), "bridge-config.json");
+}
+function resolveCreoToolkitBuildStatusPath(homeDir) {
+  return join9(resolveCreosonHomeDir(homeDir), "toolkit-build-status.json");
+}
+function readCreoToolkitBuildStatus(homeDir) {
+  const statusPath = resolveCreoToolkitBuildStatusPath(homeDir);
+  if (!existsSync9(statusPath))
+    return void 0;
+  try {
+    const raw = readFileSync6(statusPath, "utf8").replace(/^\uFEFF/u, "");
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.ok !== "boolean" || typeof parsed.code !== "string" || typeof parsed.message !== "string") {
+      return void 0;
+    }
+    return {
+      ok: parsed.ok,
+      code: parsed.code,
+      message: parsed.message,
+      ...typeof parsed.creoCommonDir === "string" && parsed.creoCommonDir ? { creoCommonDir: parsed.creoCommonDir } : {},
+      ...typeof parsed.sdkRoot === "string" && parsed.sdkRoot ? { sdkRoot: parsed.sdkRoot } : {},
+      ...typeof parsed.sourceDir === "string" && parsed.sourceDir ? { sourceDir: parsed.sourceDir } : {},
+      ...typeof parsed.vcvars64 === "string" && parsed.vcvars64 ? { vcvars64: parsed.vcvars64 } : {},
+      ...typeof parsed.protocol === "number" && Number.isInteger(parsed.protocol) ? { protocol: parsed.protocol } : {},
+      updatedAt: typeof parsed.updatedAt === "string" && parsed.updatedAt ? parsed.updatedAt : (/* @__PURE__ */ new Date(0)).toISOString()
+    };
+  } catch {
+    return void 0;
+  }
+}
+function writeCreoToolkitBuildStatus(homeDir, status) {
+  try {
+    const statusPath = resolveCreoToolkitBuildStatusPath(homeDir);
+    mkdirSync5(dirname9(statusPath), { recursive: true });
+    writeFileSync4(statusPath, JSON.stringify(status, null, 2), "utf8");
+  } catch {
+  }
 }
 function probeLocalTcpPort(port, timeoutMs = 300) {
   return new Promise((resolvePromise) => {
@@ -9990,27 +10026,7 @@ function inspectCreoPrerequisites(options) {
       statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u7279\u5F81\u6811\u5EFA\u6A21/\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
       statusEn: "Ready (26 native tools unlocked: feature-tree modeling & helical sweep + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
     });
-  } else if (toolkitHelper) {
-    checks.push({
-      id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u5F85\u5347\u7EA7 v5\uFF09",
-      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Upgrade to v5)",
-      ok: false,
-      optional: true,
-      statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5347\u7EA7\u81F3 v5 \u89E3\u9501\u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8/GD&T/BOM\u7403\u6807\u4E0E\u5168\u91CF\u5BA1\u56FE\u7B49 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
-      statusEn: `Older protocol v${toolkitHelper.protocol} detected (click "Reconfigure" to upgrade to v5 for native section/detail views, auto annotations, GD&T & BOM balloons)`
-    });
-  } else if (toolkitSdkDir) {
-    checks.push({
-      id: "creo-native-modeling",
-      labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
-      labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
-      ok: false,
-      optional: true,
-      statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u9700 VS C++ \u751F\u6210\u5DE5\u5177\uFF09",
-      statusEn: 'Pro/TOOLKIT SDK detected; click "Reconfigure" to auto-build 26 native modeling & drawing tools (requires VS C++ Build Tools)'
-    });
-  } else {
+  } else if (!toolkitSdkDir) {
     checks.push({
       id: "creo-native-modeling",
       labelZh: "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09",
@@ -10020,6 +10036,104 @@ function inspectCreoPrerequisites(options) {
       statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 142 \u4E2A CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
       statusEn: "Pro/TOOLKIT SDK not installed (142 CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 26 native modeling & drawing tools)"
     });
+  } else {
+    const msvc = detectMsvcBuildToolsSync(env, { scanStandardRoots: options.scanStandardRoots });
+    const lastBuild = readCreoToolkitBuildStatus(options.homeDir);
+    const matchingFailure = lastBuild && !lastBuild.ok && (lastBuild.code === "compile-failed" || lastBuild.code === "missing-winsdk") && (!lastBuild.creoCommonDir || creoCommonDir && resolve4(lastBuild.creoCommonDir).toLowerCase() === resolve4(creoCommonDir).toLowerCase()) ? lastBuild : void 0;
+    const upgradeZhPrefix = toolkitHelper ? `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08\u5F85\u5347\u7EA7 v5\uFF09\uFF0C` : "";
+    const upgradeEnPrefix = toolkitHelper ? `Older protocol v${toolkitHelper.protocol} detected (upgrade to v5), ` : "";
+    const labelZh = toolkitHelper ? "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u5F85\u5347\u7EA7 v5\uFF09" : "Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u53EF\u9009\uFF09";
+    const labelEn = toolkitHelper ? "Pro/TOOLKIT Native Modeling & Drawings (Upgrade to v5)" : "Pro/TOOLKIT Native Modeling & Drawings (Optional)";
+    const baseAiContext = {
+      ...creoCommonDir ? { creoCommonDir } : {},
+      sdkRoot: toolkitSdkDir,
+      ...options.sourceDir ? { sourceDir: options.sourceDir } : {},
+      ...toolkitHelper ? { currentProtocol: String(toolkitHelper.protocol) } : {},
+      ...msvc.vcvars64 ? { vcvars64: msvc.vcvars64 } : {},
+      ...msvc.vsInstallDir ? { vsInstallDir: msvc.vsInstallDir } : {},
+      ...msvc.windowsSdkVersion ? { windowsSdkVersion: msvc.windowsSdkVersion } : {}
+    };
+    if (!msvc.hasCompiler) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 26 native modeling & drawing tools yet`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1",
+        actionLabelEn: "\u2726 Ask AI to Install VS C++ & Build",
+        aiContext: {
+          ...baseAiContext,
+          issue: "missing-msvc",
+          ...matchingFailure?.message ? { lastError: matchingFailure.message } : {}
+        }
+      });
+    } else if (!msvc.hasWindowsSdk) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 26 native modeling & drawing tools yet`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1",
+        actionLabelEn: "\u2726 Ask AI to Install Windows SDK & Build",
+        aiContext: {
+          ...baseAiContext,
+          issue: "missing-winsdk",
+          ...matchingFailure?.message ? { lastError: matchingFailure.message } : {}
+        }
+      });
+    } else if (matchingFailure) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u4E0A\u6B21\u81EA\u52A8\u7F16\u8BD1\u5931\u8D25\uFF1A${matchingFailure.message}`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but the last automatic build failed: ${matchingFailure.message}`,
+        actionKind: "ai-fix-toolkit",
+        actionLabelZh: "\u2726 \u8BA9 AI \u6392\u67E5\u5E76\u7F16\u8BD1 Pro/TOOLKIT",
+        actionLabelEn: "\u2726 Ask AI to Fix & Build Pro/TOOLKIT",
+        aiContext: {
+          ...baseAiContext,
+          issue: matchingFailure.code,
+          lastError: matchingFailure.message
+        }
+      });
+    } else if (toolkitHelper) {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
+        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 26 native tools)`,
+        actionKind: "reconfigure-toolkit",
+        actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5",
+        actionLabelEn: "Build & Upgrade to v5"
+      });
+    } else {
+      checks.push({
+        id: "creo-native-modeling",
+        labelZh,
+        labelEn,
+        ok: false,
+        optional: true,
+        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
+        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 26 native modeling & drawing tools',
+        actionKind: "reconfigure-toolkit",
+        actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501",
+        actionLabelEn: "Build & Unlock Now"
+      });
+    }
   }
   return checks;
 }
@@ -10113,11 +10227,166 @@ function mirrorCreoToolkitHelperFiles(srcExe, destDir) {
     return void 0;
   }
 }
+var VS_YEARS = ["2022", "18", "2026", "2019"];
+var VS_EDITIONS = ["BuildTools", "Community", "Professional", "Enterprise", "Preview"];
+var VSWHERE_CACHE_TTL_MS = 5e3;
+var cachedVswhereEntry;
+function clearMsvcDetectionCache() {
+  cachedVswhereEntry = void 0;
+}
+function dedupePathsCaseInsensitive(paths) {
+  const seen = /* @__PURE__ */ new Set();
+  const result = [];
+  for (const raw of paths) {
+    const trimmed = raw?.trim();
+    if (!trimmed)
+      continue;
+    const key = resolve4(trimmed).toLowerCase();
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+  return result;
+}
+function compareDottedVersionsDesc(a, b) {
+  const pa = a.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const pb = b.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const diff = (pb[i] ?? 0) - (pa[i] ?? 0);
+    if (diff !== 0)
+      return diff;
+  }
+  return b.localeCompare(a);
+}
+function hasVcX64ToolsInVsRoot(vsRoot) {
+  const vcvars = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+  if (!existsSync9(vcvars))
+    return false;
+  const msvcRoot = join9(vsRoot, "VC", "Tools", "MSVC");
+  if (!isDirectory(msvcRoot))
+    return false;
+  for (const ver of safeReaddir(msvcRoot)) {
+    const hostX64 = join9(msvcRoot, ver, "bin", "Hostx64", "x64");
+    if (existsSync9(join9(hostX64, "cl.exe")) && existsSync9(join9(hostX64, "dumpbin.exe"))) {
+      return true;
+    }
+    const hostX86 = join9(msvcRoot, ver, "bin", "Hostx86", "x64");
+    if (existsSync9(join9(hostX86, "cl.exe")) && existsSync9(join9(hostX86, "dumpbin.exe"))) {
+      return true;
+    }
+  }
+  return false;
+}
+function detectWindowsSdkX64(env, scanStandardRoots) {
+  const libEnv = env.LIB ?? env.Lib ?? "";
+  for (const rawDir of libEnv.split(";")) {
+    const dir = rawDir.trim().replace(/^"+|"+$/g, "");
+    if (dir && existsSync9(join9(dir, "ws2_32.lib"))) {
+      return { hasWindowsSdk: true };
+    }
+  }
+  const sdkRoots = [];
+  const envSdkDir = env.WindowsSdkDir?.trim();
+  if (envSdkDir)
+    sdkRoots.push(join9(envSdkDir, "Lib"));
+  const pf86Bases = dedupePathsCaseInsensitive([
+    env["ProgramFiles(x86)"]?.trim(),
+    ...scanStandardRoots ? ["C:\\Program Files (x86)", "D:\\Program Files (x86)"] : []
+  ]);
+  for (const base of pf86Bases) {
+    sdkRoots.push(join9(base, "Windows Kits", "10", "Lib"));
+  }
+  for (const libRoot of sdkRoots) {
+    if (!isDirectory(libRoot))
+      continue;
+    const versions = safeReaddir(libRoot).filter((name) => /^\d+\.\d+/u.test(name)).sort(compareDottedVersionsDesc);
+    for (const ver of versions) {
+      if (existsSync9(join9(libRoot, ver, "um", "x64", "ws2_32.lib"))) {
+        return { hasWindowsSdk: true, version: ver };
+      }
+    }
+  }
+  return { hasWindowsSdk: false };
+}
+function detectMsvcBuildToolsSync(env = process.env, options) {
+  const scanStandard = options?.scanStandardRoots !== false;
+  const allowVswhere = options?.allowVswhere ?? scanStandard;
+  const clOnPath = hasClOnPath(env);
+  let vsInstallDir;
+  let vcvars64;
+  if (!clOnPath) {
+    const pfBases = dedupePathsCaseInsensitive([
+      env.ProgramFiles?.trim(),
+      env["ProgramFiles(x86)"]?.trim(),
+      ...scanStandard ? ["C:\\Program Files", "C:\\Program Files (x86)", "D:\\Program Files", "D:\\Program Files (x86)"] : []
+    ]);
+    outer: for (const base of pfBases) {
+      for (const year of VS_YEARS) {
+        for (const edition of VS_EDITIONS) {
+          const candidateRoot = join9(base, "Microsoft Visual Studio", year, edition);
+          if (hasVcX64ToolsInVsRoot(candidateRoot)) {
+            vsInstallDir = candidateRoot;
+            vcvars64 = join9(candidateRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+            break outer;
+          }
+        }
+      }
+    }
+    if (!vcvars64 && allowVswhere) {
+      const pf86Bases = dedupePathsCaseInsensitive([
+        env["ProgramFiles(x86)"]?.trim(),
+        ...scanStandard ? ["C:\\Program Files (x86)", "D:\\Program Files (x86)"] : []
+      ]);
+      for (const base of pf86Bases) {
+        const vswhere = join9(base, "Microsoft Visual Studio", "Installer", "vswhere.exe");
+        if (!existsSync9(vswhere))
+          continue;
+        const now = Date.now();
+        let vsRoot;
+        if (!options?.skipCache && cachedVswhereEntry && cachedVswhereEntry.vswherePath.toLowerCase() === vswhere.toLowerCase() && now - cachedVswhereEntry.at < VSWHERE_CACHE_TTL_MS) {
+          vsRoot = cachedVswhereEntry.vsRoot;
+        } else {
+          try {
+            const stdout = execFileSync3(vswhere, [
+              "-latest",
+              "-products",
+              "*",
+              "-requires",
+              "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+              "-property",
+              "installationPath"
+            ], { timeout: 2500, windowsHide: true, encoding: "buffer" });
+            vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
+          } catch {
+            vsRoot = void 0;
+          }
+          cachedVswhereEntry = { vswherePath: vswhere, vsRoot, at: now };
+        }
+        if (vsRoot && hasVcX64ToolsInVsRoot(vsRoot)) {
+          vsInstallDir = vsRoot;
+          vcvars64 = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+          break;
+        }
+      }
+    }
+  }
+  const sdk = detectWindowsSdkX64(env, scanStandard);
+  return {
+    hasCompiler: clOnPath || Boolean(vcvars64),
+    hasWindowsSdk: sdk.hasWindowsSdk,
+    ...vcvars64 ? { vcvars64 } : {},
+    ...vsInstallDir ? { vsInstallDir } : {},
+    ...sdk.version ? { windowsSdkVersion: sdk.version } : {},
+    clOnPath
+  };
+}
 async function discoverMsvcVcvars64(env = process.env) {
-  const pf86 = env["ProgramFiles(x86)"]?.trim() || "C:\\Program Files (x86)";
-  const pf = env.ProgramFiles?.trim() || "C:\\Program Files";
-  const vswhere = join9(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe");
-  if (existsSync9(vswhere)) {
+  const hasExplicitPf = Boolean(env.ProgramFiles?.trim() || env["ProgramFiles(x86)"]?.trim());
+  const pf86 = env["ProgramFiles(x86)"]?.trim() || (hasExplicitPf ? "" : "C:\\Program Files (x86)");
+  const vswhere = pf86 ? join9(pf86, "Microsoft Visual Studio", "Installer", "vswhere.exe") : "";
+  if (vswhere && existsSync9(vswhere)) {
     try {
       const { stdout } = await execFileAsync3(vswhere, [
         "-latest",
@@ -10129,20 +10398,24 @@ async function discoverMsvcVcvars64(env = process.env) {
         "installationPath"
       ], { timeout: 8e3, windowsHide: true, encoding: "buffer" });
       const vsRoot = decodeWindowsBuffer(stdout).split(/\r?\n/u).map((s) => s.trim()).find(Boolean);
-      if (vsRoot) {
-        const vcvars = join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync9(vcvars))
-          return vcvars;
+      if (vsRoot && hasVcX64ToolsInVsRoot(vsRoot)) {
+        return join9(vsRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
       }
     } catch {
     }
   }
-  for (const base of [pf, pf86]) {
-    for (const year of ["2022", "2019"]) {
-      for (const edition of ["BuildTools", "Community", "Professional", "Enterprise"]) {
-        const vcvars = join9(base, "Microsoft Visual Studio", year, edition, "VC", "Auxiliary", "Build", "vcvars64.bat");
-        if (existsSync9(vcvars))
-          return vcvars;
+  const pfBases = dedupePathsCaseInsensitive([
+    env.ProgramFiles?.trim(),
+    env["ProgramFiles(x86)"]?.trim(),
+    ...!hasExplicitPf ? ["C:\\Program Files", "C:\\Program Files (x86)", "D:\\Program Files", "D:\\Program Files (x86)"] : []
+  ]);
+  for (const base of pfBases) {
+    for (const year of VS_YEARS) {
+      for (const edition of VS_EDITIONS) {
+        const candidateRoot = join9(base, "Microsoft Visual Studio", year, edition);
+        if (hasVcX64ToolsInVsRoot(candidateRoot)) {
+          return join9(candidateRoot, "VC", "Auxiliary", "Build", "vcvars64.bat");
+        }
       }
     }
   }
@@ -10159,11 +10432,13 @@ function hasClOnPath(env = process.env) {
   return false;
 }
 async function ensureCreoToolkitHelperBuilt(options) {
+  clearMsvcDetectionCache();
   const platform2 = options.platform ?? process.platform;
   if (platform2 !== "win32") {
-    return { ok: false, built: false, skipped: true, message: "Creo Pro/TOOLKIT helper is Windows-only." };
+    return { ok: false, built: false, skipped: true, code: "unsupported-platform", message: "Creo Pro/TOOLKIT helper is Windows-only." };
   }
   const env = options.env ?? process.env;
+  const hasExplicitPf = Boolean(env.ProgramFiles?.trim() || env["ProgramFiles(x86)"]?.trim());
   const nativeCacheDir = join9(resolveCreosonHomeDir(options.homeDir), "native");
   const sourceBuildDir = join9(options.sourceDir, "build", "native");
   let creoCommonDir = discoverCreoCommonFiles(options.creoExecutable, env);
@@ -10184,42 +10459,94 @@ async function ensureCreoToolkitHelperBuilt(options) {
       return true;
     return resolve4(info.proCommMsgExe).toLowerCase() === resolve4(expectedProComm).toLowerCase();
   };
+  const recordStatus = (ok, code, message, extra) => {
+    writeCreoToolkitBuildStatus(options.homeDir, {
+      ok,
+      code,
+      message,
+      ...creoCommonDir ? { creoCommonDir } : {},
+      ...extra?.sdkRoot ? { sdkRoot: extra.sdkRoot } : {},
+      sourceDir: options.sourceDir,
+      ...extra?.vcvars64 ? { vcvars64: extra.vcvars64 } : {},
+      ...typeof extra?.protocol === "number" ? { protocol: extra.protocol } : {},
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  };
   const existingInSource = inspectCreoToolkitHelper(join9(sourceBuildDir, "creo_skeleton.exe"));
   if (existingInSource && existingInSource.protocol >= 5 && matchesCurrentCreo(existingInSource)) {
     mirrorCreoToolkitHelperFiles(existingInSource.executable, nativeCacheDir);
+    const msg = `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { protocol: existingInSource.protocol });
     return {
       ok: true,
       built: false,
+      code: "ok",
+      ...creoCommonDir ? { creoCommonDir } : {},
       helper: existingInSource,
-      message: `\u5DF2\u590D\u7528 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${existingInSource.protocol}\uFF09\u3002`
+      message: msg
     };
   }
   const existingInCache = inspectCreoToolkitHelper(join9(nativeCacheDir, "creo_skeleton.exe"));
   if (existingInCache && existingInCache.protocol >= 5 && matchesCurrentCreo(existingInCache)) {
     const copied = mirrorCreoToolkitHelperFiles(existingInCache.executable, sourceBuildDir);
     const helper = copied ?? existingInCache;
+    const msg = `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { protocol: helper.protocol });
     return {
       ok: true,
       built: false,
+      code: "ok",
+      ...creoCommonDir ? { creoCommonDir } : {},
       helper,
-      message: `\u5DF2\u4ECE\u672C\u5730\u7F13\u5B58\u6062\u590D Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\uFF08\u534F\u8BAE v${helper.protocol}\uFF09\u3002`
+      message: msg
     };
   }
   const buildScript = join9(options.sourceDir, "native", "build-toolkit.ps1");
   if (!existsSync9(buildScript)) {
-    return { ok: false, built: false, skipped: true, message: "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002" };
+    const msg = "\u5F53\u524D Creo MCP \u6E90\u7801\u4E0D\u542B native/build-toolkit.ps1\u3002";
+    recordStatus(false, "missing-build-script", msg);
+    return { ok: false, built: false, skipped: true, code: "missing-build-script", ...creoCommonDir ? { creoCommonDir } : {}, message: msg };
   }
   const sdkRoot = discoverCreoToolkitSdk(creoCommonDir);
   if (!creoCommonDir || !sdkRoot) {
-    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Creo Pro/TOOLKIT C SDK\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+    const msg = "\u672A\u68C0\u6D4B\u5230 Creo Pro/TOOLKIT C SDK\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-sdk", msg);
+    return { ok: false, built: false, skipped: true, code: "missing-sdk", ...creoCommonDir ? { creoCommonDir } : {}, message: msg };
   }
-  const vcvars64 = hasClOnPath(env) ? void 0 : await discoverMsvcVcvars64(env);
-  if (!vcvars64 && !hasClOnPath(env)) {
-    return { ok: false, built: false, skipped: true, message: "\u672A\u68C0\u6D4B\u5230 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002" };
+  const clOnPath = hasClOnPath(env);
+  const vcvars64 = clOnPath ? void 0 : await discoverMsvcVcvars64(env);
+  if (!vcvars64 && !clOnPath) {
+    const msg = "\u672A\u68C0\u6D4B\u5230 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-msvc", msg, { sdkRoot });
+    return {
+      ok: false,
+      built: false,
+      skipped: true,
+      code: "missing-msvc",
+      sdkRoot,
+      creoCommonDir,
+      message: msg
+    };
+  }
+  const winSdk = detectWindowsSdkX64(env, !hasExplicitPf);
+  if (!winSdk.hasWindowsSdk) {
+    const msg = "\u672A\u68C0\u6D4B\u5230 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u8DF3\u8FC7\u53EF\u9009\u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u3002";
+    recordStatus(false, "missing-winsdk", msg, { sdkRoot, vcvars64 });
+    return {
+      ok: false,
+      built: false,
+      skipped: true,
+      code: "missing-winsdk",
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
+      message: msg
+    };
   }
   try {
+    const psExe = resolveWindowsPowerShellExe();
     if (vcvars64) {
-      const cmdLine = `call "${vcvars64}" >nul && powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
+      const cmdLine = `call "${vcvars64}" >nul && "${psExe}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
       await execFileAsync3("cmd.exe", ["/d", "/c", cmdLine], {
         cwd: options.sourceDir,
         env,
@@ -10228,7 +10555,7 @@ async function ensureCreoToolkitHelperBuilt(options) {
         encoding: "buffer"
       });
     } else {
-      await execFileAsync3(resolveWindowsPowerShellExe(), [
+      await execFileAsync3(psExe, [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
@@ -10249,20 +10576,44 @@ async function ensureCreoToolkitHelperBuilt(options) {
     }
     const builtInfo = inspectCreoToolkitHelper(join9(sourceBuildDir, "creo_skeleton.exe"));
     if (!builtInfo) {
-      return { ok: false, built: false, message: "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002" };
+      const msg2 = "Pro/TOOLKIT \u7F16\u8BD1\u5B8C\u6210\u4F46\u672A\u751F\u6210\u6709\u6548\u7684 creo_skeleton.exe / creo_skeleton.json\u3002";
+      recordStatus(false, "compile-failed", msg2, { sdkRoot, vcvars64 });
+      return {
+        ok: false,
+        built: false,
+        code: "compile-failed",
+        sdkRoot,
+        creoCommonDir,
+        ...vcvars64 ? { vcvars64 } : {},
+        message: msg2
+      };
     }
     mirrorCreoToolkitHelperFiles(builtInfo.executable, nativeCacheDir);
+    const msg = `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`;
+    recordStatus(true, "ok", msg, { sdkRoot, vcvars64, protocol: builtInfo.protocol });
     return {
       ok: true,
       built: true,
+      code: "ok",
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
       helper: builtInfo,
-      message: `\u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\uFF08\u534F\u8BAE v${builtInfo.protocol}\uFF09\u3002`
+      message: msg
     };
   } catch (err2) {
+    const summary = summarizeSubprocessError(err2);
+    const errCode = /LNK1104[^\n]*(?:ws2_32|kernel32|user32|ucrt|msvcrt)|C1083[^\n]*(?:winsock2|windows\.h|stdio\.h|stddef\.h)/iu.test(summary) ? "missing-winsdk" : "compile-failed";
+    const msg = `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u5931\u8D25\uFF1A${summary}`;
+    recordStatus(false, errCode, msg, { sdkRoot, vcvars64 });
     return {
       ok: false,
       built: false,
-      message: `\u53EF\u9009 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u52A9\u624B\u7F16\u8BD1\u8DF3\u8FC7\uFF1A${summarizeSubprocessError(err2)}`
+      code: errCode,
+      sdkRoot,
+      creoCommonDir,
+      ...vcvars64 ? { vcvars64 } : {},
+      message: msg
     };
   }
 }
@@ -15777,10 +16128,11 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
+    let toolkitHelperResult;
     if (id === "creo") {
       const creoExe = detected.installed && isAbsolute6(detected.detail) ? detected.detail : void 0;
       if (this.config.autoInstallInAppPlugins !== false) {
-        await ensureCreoToolkitHelperBuilt({
+        toolkitHelperResult = await ensureCreoToolkitHelperBuilt({
           homeDir: this.config.homeDir,
           sourceDir: resolvedSource.sourceDir,
           creoExecutable: creoExe
@@ -15888,6 +16240,7 @@ ${probe.stderr ?? ""}`;
       record: record2,
       probe,
       ...bridgeResult ? { bridgeResult } : {},
+      ...toolkitHelperResult ? { toolkitHelperResult } : {},
       ...inAppPluginResult ? { inAppPluginResult } : {}
     };
   }
@@ -17985,6 +18338,36 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.1",
+    date: "2026-12-24",
+    headlineZh: "Creo Pro/TOOLKIT \u7F16\u8BD1\u73AF\u5883\u81EA\u52A8\u63A2\u6D4B\u4E0E\u4E00\u952E AI \u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u5E76\u7F16\u8BD1",
+    headlineEn: "Creo Pro/TOOLKIT Build Toolchain Detection & One-Click AI VS C++ Build Tools Install + Compile",
+    summaryZh: "\u5F53\u672C\u673A\u5DF2\u5B89\u88C5 Creo Pro/TOOLKIT SDK \u4F46\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\u6216 Windows 10/11 SDK \u65F6\uFF0C\u8FDE\u63A5\u5668\u73B0\u5728\u4F1A\u7CBE\u786E\u8BC6\u522B\u7F3A\u5931\u9879\u5E76\u4FDD\u7559\u6700\u8FD1\u4E00\u6B21\u7F16\u8BD1\u62A5\u9519\uFF0C\u540C\u65F6\u5728 Creo \u8BE6\u60C5\u9762\u677F\u63D0\u4F9B\u4E00\u952E\u300C\u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1\u300D\u5165\u53E3\uFF0C\u786E\u8BA4\u540E\u901A\u8FC7\u5FAE\u8F6F\u5B98\u65B9\u5B89\u88C5\u5305\u8865\u9F50\u73AF\u5883\u5E76\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\u3002",
+    summaryEn: "When the Creo Pro/TOOLKIT SDK is installed but Visual Studio C++ x64 Build Tools or the Windows 10/11 SDK are missing, Connector now pinpoints the exact blocker, surfaces the last compiler error, and provides a one-click AI install & build action in the Creo detail panel to install official Microsoft build tools (with user confirmation) and unlock the 26 native modeling & drawing tools.",
+    highlights: [
+      {
+        tagZh: "\u7F16\u8BD1\u73AF\u5883\u63A2\u6D4B",
+        tagEn: "Toolchain Detection",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u81EA\u52A8\u8BC6\u522B VS C++ \u751F\u6210\u5DE5\u5177\u3001Windows SDK \u4E0E\u4E0A\u6B21\u7F16\u8BD1\u62A5\u9519",
+        titleEn: "Automatic VS C++ Build Tools, Windows SDK & Last Build Error Detection",
+        detailZh: "\u65B0\u589E\u540C\u6B65\u63A2\u6D4B Visual Studio 2019\u20132026\uFF08\u542B BuildTools/Community/Professional/Enterprise\uFF09\u7684 cl.exe / vcvars64.bat \u4E0E Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u5E76\u5C06 Pro/TOOLKIT \u6784\u5EFA/\u8DF3\u8FC7/\u5931\u8D25\u72B6\u6001\u6301\u4E45\u5316\u81F3 toolkit-build-status.json\uFF0C\u5728\u7CBE\u7B80\u4E0E\u5C55\u5F00\u68C0\u67E5\u89C6\u56FE\u4E2D\u5747\u6E05\u6670\u8BF4\u660E\u5C1A\u672A\u7F16\u8BD1\u7684\u539F\u56E0\u3002",
+        detailEn: "Adds synchronous detection for cl.exe / vcvars64.bat across Visual Studio 2019\u20132026 editions and Windows 10/11 SDK (ws2_32.lib), persists Pro/TOOLKIT build/skip/failure outcomes to toolkit-build-status.json, and clearly explains why native tools are not yet compiled in both compact and expanded checklist views."
+      },
+      {
+        tagZh: "\u4E00\u952E AI \u4FEE\u590D",
+        tagEn: "One-Click AI Fix",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u2726 \u4E00\u952E\u8BA9 AI \u5B89\u88C5 VS 2022 \u751F\u6210\u5DE5\u5177\u5E76\u5B8C\u6210\u7F16\u8BD1\u590D\u9A8C",
+        titleEn: "\u2726 One-Click AI Install of VS 2022 Build Tools & Closed-Loop Verification",
+        detailZh: "\u4EC5\u5728\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E14\u539F\u751F\u52A9\u624B\u672A\u5C31\u7EEA\u65F6\u5C55\u793A\u300C\u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1 / \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1 / \u6392\u67E5\u5E76\u7F16\u8BD1 Pro/TOOLKIT\u300D\u5165\u53E3\uFF08\u672A\u5B89\u88C5 SDK \u6216\u5DF2\u5C31\u7EEA v5 \u65F6\u4FDD\u6301\u754C\u9762\u5B89\u9759\uFF09\uFF0C\u9644\u5E26\u8DEF\u5F84\u5FEB\u7167\u4E0E\u5206\u6B65\u4FEE\u590D\u6D41\u7A0B\uFF08\u53EA\u8BFB\u9884\u68C0 \u2192 \u786E\u8BA4\u540E\u7ECF\u5FAE\u8F6F\u5B98\u65B9 winget \u6216 vs_BuildTools.exe \u5B89\u88C5 \u2192 connector_setup \u7F16\u8BD1 \u2192 connector_probe \u590D\u9A8C\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09\u3002",
+        detailEn: "Shows targeted AI fix actions only when the Pro/TOOLKIT SDK is present and the native helper is missing or failed (stays quiet otherwise), attaching a redacted snapshot and step-by-step workflow (read-only precheck \u2192 confirmation-gated official winget / vs_BuildTools.exe install \u2192 connector_setup compile \u2192 connector_probe verification for the 26 native tools)."
+      }
+    ]
+  },
+  {
     version: "1.11.0",
     date: "2026-12-24",
     headlineZh: "Siemens NX CAM Pro v1.0.0 \u5168\u573A\u666F\u5347\u7EA7\uFF08130 \u5DE5\u5177 \xB7 \u8986\u76D6 9 \u5927\u52A0\u5DE5\u9886\u57DF \xB7 \u4E00\u952E\u667A\u80FD\u7F16\u7A0B\u4E0E CNC \u7A0B\u5E8F\u5355\u4EA4\u4ED8\u5305\uFF09",
@@ -19654,7 +20037,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.11.0";
+var CONNECTOR_VERSION = "1.11.1";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -21530,6 +21913,19 @@ function renderMcpAppHtml(edition, surface, options = {}) {
       font-weight: 500;
       background: var(--ea-ok-soft);
       color: var(--ea-ok);
+    }
+    .modal-check-opt-callout {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--ea-surface-2);
+      border: 1px solid var(--ea-border);
+    }
+    .modal-check-opt-text {
+      font-size: 11.8px;
+      color: var(--ea-muted);
+      line-height: 1.5;
+      word-break: break-word;
     }
     /* Interactive Chat Launch Composer (inside #detailModal) */
     .launch-sec {
@@ -29397,6 +29793,24 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const prereqHtml = prereq ? ('<div class="modal-prereq">' + esc(prereq) + '</div>') : '';
         const checklistItems = Array.isArray(a.setupChecklist) ? a.setupChecklist : [];
         const missingRequiredChecks = checklistItems.filter(function (item) { return item && !item.ok && !item.optional; });
+        const actionableOptionalChecks = checklistItems.filter(function (item) {
+          return item && item.optional && !item.ok && (item.actionKind === 'ai-fix-toolkit' || item.actionKind === 'reconfigure-toolkit');
+        });
+        const optActionsHtml = actionableOptionalChecks.map(function (item) {
+          const st = isZh ? (item.statusZh || item.statusEn || '') : (item.statusEn || item.statusZh || '');
+          const btnLbl = isZh ? (item.actionLabelZh || item.actionLabelEn || '') : (item.actionLabelEn || item.actionLabelZh || '');
+          const isAi = item.actionKind === 'ai-fix-toolkit';
+          const actAttr = isAi
+            ? ('data-modal-action="ai-fix-check" data-id="' + esc(a.id) + '" data-check-id="' + esc(item.id) + '"')
+            : ('data-modal-action="reconfigure" data-id="' + esc(a.id) + '"');
+          const btnCls = isAi ? 'btn sm ai-diag' : 'btn sm';
+          return '<div class="modal-check-opt-callout">'
+            + '<div class="modal-check-opt-text">' + esc(st) + '</div>'
+            + (btnLbl
+                ? ('<div class="modal-error-actions" style="margin-top:6px"><button type="button" class="' + btnCls + '" ' + actAttr + (busy && !isAi ? ' disabled' : '') + '>' + esc(btnLbl) + '</button></div>')
+                : '')
+            + '</div>';
+        }).join('');
         let checklistHtml = '';
         if (checklistItems.length > 0) {
           if (missingRequiredChecks.length === 0 && a.bridgeReady === true) {
@@ -29411,7 +29825,9 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                   }
                   return '<span class="modal-check-pill" style="background:var(--ea-surface-2);color:var(--ea-muted)" title="' + esc(st) + '">\u25CB ' + esc(lbl) + '</span>';
                 }).join('')
-              + '</div></div>';
+              + '</div>'
+              + optActionsHtml
+              + '</div>';
           } else {
             const hasMiss = missingRequiredChecks.length > 0;
             const headText = hasMiss
@@ -29449,6 +29865,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               + '<div class="modal-checklist-head"><span>' + esc(headText) + '</span></div>'
               + '<div class="modal-checklist-rows">' + rowsHtml + '</div>'
               + guidesHtml
+              + optActionsHtml
               + (canAiFixMissing
                   ? ('<div class="modal-error-actions">'
                     + '<button type="button" class="btn sm ai-diag" data-modal-action="ai-diagnose" data-id="' + esc(a.id) + '">'
@@ -30762,11 +31179,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '\u68C0\u67E5 Creo \u5B89\u88C5\u76EE\u5F55\u7684 x86e_win64\\\\obj\\\\pro_comm_msg.exe\u3001J-Link \u63A5\u53E3 pfcasync.jar\u300164 \u4F4D Java \u4EE5\u53CA ~/.engiaxis-connector/bridges/creoson \u76EE\u5F55\u4E0B\u7684 bridge-config.json \u4E0E\u65E5\u5FD7\u3002',
             '\u68C0\u67E5\u7AEF\u53E3 127.0.0.1:9056 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u51FA\u73B0 XToolkitBusy\uFF0C\u786E\u8BA4 Creo \u672A\u505C\u7559\u5728\u5F39\u7A97\u6216\u8349\u7ED8\uFF08Sketch\uFF09/\u7279\u5F81\u7F16\u8F91\u6A21\u5F0F\u3002',
             '\u4FEE\u590D\u540E\u8C03\u7528 creo_session_health \u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
+            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
           ],
           en: [
             'Check pro_comm_msg.exe, J-Link pfcasync.jar, 64-bit Java, and ~/.engiaxis-connector/bridges/creoson logs/bridge-config.json.',
             'Verify 127.0.0.1:9056 listening state and ensure Creo is idle (no blocking dialogs or Sketch edit mode causing XToolkitBusy).',
             'Re-verify with creo_session_health and connector_probe.',
+            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 26 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
           ],
         },
         solidworks: {
@@ -31055,7 +31474,182 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
-      async function runAdapterAction(action, id) {
+      function buildAiCheckFixPrompt(adapter, checkItem) {
+        const swId = (adapter && adapter.id) ? String(adapter.id) : 'creo';
+        const swName = adapter ? adapterName(adapter) : swId;
+        const ctx = (checkItem && checkItem.aiContext && typeof checkItem.aiContext === 'object') ? checkItem.aiContext : {};
+        const issue = String(ctx.issue || 'missing-msvc');
+        const sdkRoot = String(ctx.sdkRoot || '');
+        const creoCommonDir = String(ctx.creoCommonDir || '');
+        const launch = (adapter && adapter.launch && typeof adapter.launch === 'object') ? adapter.launch : null;
+        const sourceDir = String(ctx.sourceDir || (launch && launch.cwd) || '');
+        const vcvars64 = String(ctx.vcvars64 || '');
+        const vsInstallDir = String(ctx.vsInstallDir || '');
+        const windowsSdkVersion = String(ctx.windowsSdkVersion || '');
+        const lastError = String(ctx.lastError || '');
+        const buildScriptPath = sourceDir ? (sourceDir.replace(/[\\\\/]+$/, '') + '\\\\native\\\\build-toolkit.ps1') : 'native\\\\build-toolkit.ps1';
+        const toolCount = (adapter && typeof adapter.toolCount === 'number') ? adapter.toolCount : 0;
+        const safeEnvLines = [];
+        if (launch && launch.env && typeof launch.env === 'object') {
+          const envKeys = Object.keys(launch.env);
+          for (let i = 0; i < envKeys.length; i += 1) {
+            const k = envKeys[i];
+            if (/TOKEN|SECRET|PASSWORD|LICENSE|PRIVATE|AUTH/i.test(k)) continue;
+            if (/^(?:CREO|CREOSON|PRO_|ENGIAXIS_CREO)/i.test(k)) {
+              safeEnvLines.push('  - ' + k + '=' + String(launch.env[k]));
+            }
+          }
+        }
+        const issueLabel = issue === 'missing-winsdk'
+          ? (isZh ? '\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09' : 'Missing Windows 10/11 SDK (ws2_32.lib)')
+          : (issue === 'compile-failed'
+              ? (isZh ? 'Pro/TOOLKIT \u539F\u751F\u52A9\u624B\u4E0A\u6B21\u81EA\u52A8\u7F16\u8BD1\u5931\u8D25' : 'Last Pro/TOOLKIT native helper build failed')
+              : (isZh ? '\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09' : 'Missing Visual Studio C++ x64 Build Tools (cl.exe / vcvars64.bat)'));
+        const statusText = checkItem
+          ? String(isZh ? (checkItem.statusZh || checkItem.statusEn || '') : (checkItem.statusEn || checkItem.statusZh || ''))
+          : '';
+        const modifyCmd = vsInstallDir
+          ? ('"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "' + vsInstallDir + '" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart')
+          : '"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "<vsInstallDir>" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart';
+        const directBuildCmd = 'cmd.exe /d /c "call \\"' + (vcvars64 || '<vcvars64.bat>') + '\\" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\"' + buildScriptPath + '\\" -SdkRoot \\"' + (sdkRoot || '<sdkRoot>') + '\\" -CreoCommonFiles \\"' + (creoCommonDir || '<creoCommonDir>') + '\\""';
+
+        const lines = isZh
+          ? [
+              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
+              '',
+              '\u3010\u5F53\u524D\u73AF\u5883\u5FEB\u7167\u3011',
+              '- Connector \u7248\u672C\uFF1Av' + CURRENT_VERSION + '\uFF08' + EDITION_SKU + ' / \u5BBF\u4E3B\uFF1A' + PRIMARY_HOST + ' / OS\uFF1A' + CLIENT_OS + '\uFF09',
+              '- \u5F53\u524D\u8BCA\u65AD\u7ED3\u8BBA\uFF1A' + issueLabel,
+              '- Creo \u8DEF\u5F84\uFF1A' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || '\u672A\u8BBE\u7F6E'),
+              '- Creo Common Files\uFF1A' + (creoCommonDir || '\u672A\u63D0\u4F9B'),
+              '- Pro/TOOLKIT SDK\uFF1A' + (sdkRoot || '\u672A\u63D0\u4F9B'),
+              '- Creo MCP \u6E90\u7801\u76EE\u5F55\uFF1A' + (sourceDir || '\u672A\u63D0\u4F9B'),
+              '- \u7F16\u8BD1\u811A\u672C\uFF1A' + buildScriptPath,
+              '- \u5F53\u524D\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177\u6570\uFF1A' + toolCount + (isConnected(adapter || {}) ? '\uFF08\u5DF2\u8FDE\u63A5\uFF09' : ''),
+            ]
+          : [
+              'Please fix the Pro/TOOLKIT native modeling & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 26 native tools.',
+              '',
+              '[Environment Snapshot]',
+              '- Connector: v' + CURRENT_VERSION + ' (' + EDITION_SKU + ' | Host: ' + PRIMARY_HOST + ' | OS: ' + CLIENT_OS + ')',
+              '- Detected Issue: ' + issueLabel,
+              '- Creo Path: ' + String((adapter && (adapter.appDetail || adapter.customExecutablePath)) || 'unset'),
+              '- Creo Common Files: ' + (creoCommonDir || 'unavailable'),
+              '- Pro/TOOLKIT SDK: ' + (sdkRoot || 'unavailable'),
+              '- Creo MCP Source Dir: ' + (sourceDir || 'unavailable'),
+              '- Build Script: ' + buildScriptPath,
+              '- Current MCP Tools: ' + toolCount + (isConnected(adapter || {}) ? ' (connected)' : ''),
+            ];
+        if (vcvars64) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 vcvars64.bat\uFF1A' : '- Detected vcvars64.bat: ') + vcvars64);
+        if (vsInstallDir) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 VS \u5B89\u88C5\u76EE\u5F55\uFF1A' : '- Detected VS Install Dir: ') + vsInstallDir);
+        if (windowsSdkVersion) lines.push((isZh ? '- \u5DF2\u68C0\u6D4B\u5230 Windows SDK \u7248\u672C\uFF1A' : '- Detected Windows SDK Version: ') + windowsSdkVersion);
+        if (statusText) lines.push((isZh ? '- \u9762\u677F\u68C0\u67E5\u8BE6\u60C5\uFF1A' : '- Checklist Status: ') + statusText);
+        if (safeEnvLines.length > 0) {
+          lines.push(isZh ? '- \u76F8\u5173\u73AF\u5883\u53D8\u91CF\uFF1A' : '- Relevant Environment Variables:');
+          for (let i = 0; i < safeEnvLines.length; i += 1) lines.push(safeEnvLines[i]);
+        }
+        if (lastError) {
+          lines.push('', isZh ? '\u3010\u4E0A\u6B21\u7F16\u8BD1\u62A5\u9519\u3011' : '[Last Build Error]', lastError);
+        }
+
+        if (isZh) {
+          lines.push(
+            '',
+            '\u3010\u5206\u6B65\u4FEE\u590D\u6D41\u7A0B\u3011',
+            '\u6B65\u9AA4 1\uFF08\u53EA\u8BFB\u9884\u68C0\uFF09\uFF1A',
+            '- \u68C0\u67E5 vswhere.exe\uFF1A"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath',
+            '- \u68C0\u67E5 cl.exe / dumpbin.exe\u3001Windows Kits\\\\10\\\\Lib\\\\*\\\\um\\\\x64\\\\ws2_32.lib\u3001\u76EE\u6807\u78C1\u76D8\u5269\u4F59\u7A7A\u95F4\uFF08\u5EFA\u8BAE\u81F3\u5C11 6 GB\uFF09\u4EE5\u53CA winget.exe \u662F\u5426\u53EF\u7528\u3002',
+            '- \u82E5\u672C\u673A\u5176\u5B9E\u5DF2\u5B89\u88C5 MSVC x64 \u4E0E Windows SDK\uFF08\u4F8B\u5982\u5B89\u88C5\u5728\u81EA\u5B9A\u4E49\u76D8\u7B26\uFF09\uFF0C\u8DF3\u8FC7\u6B65\u9AA4 2 \u76F4\u63A5\u8FDB\u5165\u6B65\u9AA4 3\u3002',
+            '',
+            '\u6B65\u9AA4 2\uFF08\u82E5\u7F3A\u5C11 VS C++ \u751F\u6210\u5DE5\u5177\u6216 Windows SDK\uFF0C\u8BF7\u5148\u5F81\u5F97\u6211\u786E\u8BA4\u540E\u518D\u5B89\u88C5\uFF09\uFF1A',
+            '- \u5B89\u88C5\u5FAE\u8F6F\u5B98\u65B9\u514D\u8D39 Visual Studio 2022 Build Tools\uFF08\u4E0B\u8F7D\u7EA6 2\u20134 GB\uFF0C\u5360\u7528\u78C1\u76D8\u7EA6 5\u20138 GB\uFF0C\u8017\u65F6 5\u201310 \u5206\u949F\uFF0C\u5B89\u88C5\u65F6\u53EF\u80FD\u5F39\u51FA Windows UAC \u6743\u9650\u786E\u8BA4\u6846\uFF09\u3002',
+            '- \u9996\u9009\u5B98\u65B9 winget \u547D\u4EE4\uFF1A',
+            '  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-package-agreements --accept-source-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"',
+            '- \u82E5 winget \u4E0D\u53EF\u7528\uFF0C\u4ECE\u5FAE\u8F6F\u5B98\u65B9\u5730\u5740\u4E0B\u8F7D https://aka.ms/vs/17/release/vs_BuildTools.exe \u5230 %TEMP%\\\\vs_BuildTools.exe\uFF0C\u5E76\u6267\u884C\uFF1A',
+            '  "%TEMP%\\\\vs_BuildTools.exe" --wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
+            '- \u82E5\u672C\u673A\u5DF2\u5B89\u88C5 Visual Studio \u4F46\u4EC5\u7F3A\u5C11 C++ \u5DE5\u4F5C\u8D1F\u8F7D\u6216 Windows 10/11 SDK\uFF0C\u6267\u884C\uFF1A',
+            '  ' + modifyCmd,
+            '',
+            '\u6B65\u9AA4 3\uFF08\u7F16\u8BD1 creo_skeleton.exe v5 \u5E76\u540C\u6B65\u8FDE\u63A5\u5668\uFF09\uFF1A',
+            '- \u5148\u8C03\u7528 connector_setup\uFF08\u53C2\u6570 software_id="creo", sync_host="' + PRIMARY_HOST + '"\uFF09\uFF0C\u8BA9\u8FDE\u63A5\u5668\u81EA\u52A8\u8BC6\u522B vcvars64.bat\u3001\u8FD0\u884C native\\\\build-toolkit.ps1\u3001\u62F7\u8D1D creo_skeleton.exe / creo_skeleton.json / ucore/udata DLL\uFF0C\u5E76\u5199\u5165 --toolkit-skeleton-helper \u542F\u52A8\u53C2\u6570\u3002',
+            '- \u82E5\u81EA\u52A8\u7F16\u8BD1\u4ECD\u62A5\u9519\uFF0C\u76F4\u63A5\u6267\u884C\u4EE5\u4E0B\u547D\u4EE4\u67E5\u770B\u5B8C\u6574\u7F16\u8BD1\u5668 stdout/stderr\uFF0C\u4FEE\u590D\u95EE\u9898\u540E\u518D\u91CD\u8DD1 connector_setup\uFF1A',
+            '  ' + directBuildCmd,
+            '',
+            '\u6B65\u9AA4 4\uFF08\u95ED\u73AF\u590D\u9A8C\uFF09\uFF1A',
+            '- \u9A8C\u8BC1\u7F16\u8BD1\u4EA7\u7269 creo_skeleton.exe protocol \u8FD4\u56DE protocol >= 5\uFF0C\u4E14 creo_skeleton.json \u4E2D\u7684 pro_comm_msg_exe \u4E0E\u5F53\u524D Creo \u4E00\u81F4\u3002',
+            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 26 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_native_extrude\u3001creo_native_drawing_section_view\u3001creo_native_drawing_auto_annotate\uFF09\u3002',
+            '',
+            '\u3010\u5B89\u5168\u7EA6\u675F\u3011',
+            '1. \u5F00\u59CB\u7EA6 2\u20134 GB \u4E0B\u8F7D\u6216\u89E6\u53D1 UAC \u63D0\u6743\u5B89\u88C5\u524D\uFF0C\u5FC5\u987B\u5148\u5411\u6211\u7B80\u8981\u8BF4\u660E\u5E76\u83B7\u5F97\u786E\u8BA4\u3002',
+            '2. \u4EC5\u5141\u8BB8\u4F7F\u7528\u5FAE\u8F6F\u5B98\u65B9 winget \u6216 https://aka.ms/vs/17/release/vs_BuildTools.exe\uFF0C\u4E25\u7981\u4E0B\u8F7D\u7B2C\u4E09\u65B9\u4FEE\u6539\u5305\u3002',
+            '3. \u4E25\u7981\u672A\u7ECF\u6211\u786E\u8BA4\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684 PTC Creo \u6216\u4FEE\u6539\u5F53\u524D\u6253\u5F00\u7684\u6A21\u578B\u3002',
+            '4. \u82E5\u5F53\u524D\u5BF9\u8BDD\u6CA1\u6709\u672C\u673A\u547D\u4EE4\u6267\u884C\u6743\u9650\uFF0C\u8BF7\u76F4\u63A5\u8F93\u51FA\u53EF\u590D\u5236\u7684\u5206\u6B65 PowerShell \u547D\u4EE4\u4F9B\u6211\u5728\u7BA1\u7406\u5458\u7EC8\u7AEF\u8FD0\u884C\uFF0C\u5B8C\u6210\u540E\u63D0\u9192\u6211\u56DE\u5230\u9762\u677F\u70B9\u51FB\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u3002',
+          );
+        } else {
+          lines.push(
+            '',
+            '[Step-by-Step Repair Plan]',
+            'Step 1 (Read-only precheck):',
+            '- Check vswhere.exe: "%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath',
+            '- Check cl.exe / dumpbin.exe, Windows Kits\\\\10\\\\Lib\\\\*\\\\um\\\\x64\\\\ws2_32.lib, free disk space (>= 6 GB recommended), and winget.exe availability.',
+            '- If MSVC x64 and Windows SDK are already installed in a custom path, skip Step 2 and go straight to Step 3.',
+            '',
+            'Step 2 (Install Visual Studio 2022 Build Tools / Windows SDK \u2014 ask for my confirmation first):',
+            '- Explain the ~2\u20134 GB download, ~5\u20138 GB disk usage, 5\u201310 min install time, and possible Windows UAC prompt before starting.',
+            '- Preferred official winget command:',
+            '  winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-package-agreements --accept-source-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"',
+            '- Official fallback if winget is unavailable: download https://aka.ms/vs/17/release/vs_BuildTools.exe to %TEMP%\\\\vs_BuildTools.exe and run:',
+            '  "%TEMP%\\\\vs_BuildTools.exe" --wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
+            '- If Visual Studio is already installed and only missing the C++ workload or Windows 10/11 SDK:',
+            '  ' + modifyCmd,
+            '',
+            'Step 3 (Build creo_skeleton.exe v5 and sync Connector):',
+            '- Run connector_setup with software_id="creo" and sync_host="' + PRIMARY_HOST + '" so EngiAxis Connector discovers vcvars64.bat, runs native\\\\build-toolkit.ps1, mirrors creo_skeleton.exe / creo_skeleton.json / ucore/udata DLLs, and configures --toolkit-skeleton-helper.',
+            '- If compilation fails, run directly to inspect full compiler stdout/stderr, resolve the issue, and re-run connector_setup:',
+            '  ' + directBuildCmd,
+            '',
+            'Step 4 (Closed-loop verification):',
+            '- Verify creo_skeleton.exe protocol outputs protocol >= 5 and creo_skeleton.json matches this Creo pro_comm_msg_exe.',
+            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 26 (e.g. creo_native_extrude, creo_native_drawing_section_view, creo_native_drawing_auto_annotate).',
+            '',
+            '[Safety Guardrails]',
+            '1. Ask for user confirmation before starting the ~2\u20134 GB download or UAC-elevated install.',
+            '2. Use ONLY official Microsoft installers (winget or https://aka.ms/vs/17/release/vs_BuildTools.exe).',
+            '3. Never close running PTC Creo or modify user CAD models without confirmation.',
+            '4. If you lack local shell permissions, output copyable step-by-step PowerShell commands for an Administrator terminal and remind me to click Reconfigure afterward.',
+          );
+        }
+        return lines.join('\\n');
+      }
+
+      function launchAiCheckFix(id, checkId) {
+        try {
+          const list = (state && Array.isArray(state.adapters)) ? state.adapters : [];
+          const adapter = list.find(function (x) { return x && x.id === id; }) || { id: id, title: id, titleZh: id };
+          const checks = Array.isArray(adapter.setupChecklist) ? adapter.setupChecklist : [];
+          const checkItem = checks.find(function (c) { return c && c.id === checkId; }) || null;
+          const prompt = buildAiCheckFixPrompt(adapter, checkItem);
+          const label = adapterName(adapter);
+          selectedAdapterId = null;
+          renderDetailModal();
+          toast(isZh ? '\u6B63\u5728\u5411 AI \u53D1\u9001 Pro/TOOLKIT \u73AF\u5883\u4FEE\u590D\u6307\u4EE4...' : 'Sending Pro/TOOLKIT build fix instructions to AI...');
+          sendPromptToHost(prompt).then(function () {
+            toast(t('aiDiagnoseSentToast'));
+            appendLog((isZh ? '\u5DF2\u53D1\u8D77 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1: ' : 'Launched AI VS C++ & Pro/TOOLKIT build: ') + label);
+          }).catch(function () {
+            copyTextWithFallback(prompt, function () {
+              toast(t('aiDiagnoseCopiedToast'));
+            });
+            appendLog((isZh ? '\u5BBF\u4E3B\u4E0D\u652F\u6301\u76F4\u63A5\u53D1\u9001\u4FEE\u590D\u6307\u4EE4\uFF0C\u5DF2\u81EA\u52A8\u590D\u5236\u5230\u526A\u8D34\u677F: ' : 'Host cannot dispatch directly; copied build fix prompt: ') + label);
+          });
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : String(err);
+          toast((isZh ? 'AI \u4FEE\u590D\u542F\u52A8\u5931\u8D25: ' : 'Failed to start AI repair: ') + msg);
+          appendLog('AI \u4FEE\u590D\u542F\u52A8\u5F02\u5E38: ' + msg);
+        }
+      }
+
+      async function runAdapterAction(action, id, checkId) {
         if (!id) return;
         if (action === 'detail') {
           chatLaunchState = null;
@@ -31080,6 +31674,10 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         if (action === 'ai-diagnose') {
           launchAiDiagnose(id);
+          return;
+        }
+        if (action === 'ai-fix-check') {
+          launchAiCheckFix(id, checkId);
           return;
         }
 
@@ -31136,8 +31734,12 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               }
               const pluginRes = res.data.inAppPluginResult;
               const bridgeRes = res.data.bridgeResult;
+              const toolkitRes = res.data.toolkitHelperResult;
               const hostDshErr = res.data.hostSync && res.data.hostSync.dshError;
               const setupBridgeAi = Boolean(bridgeRes && !bridgeRes.ok) && isAiDiagnosableFailure(findAdapterById(id) || { id: id }, { action: 'start-bridge', message: bridgeRes && bridgeRes.message });
+              if (toolkitRes && toolkitRes.message) {
+                appendLog(id + ' Pro/TOOLKIT: ' + toolkitRes.message);
+              }
               if (hostDshErr) {
                 bridgeFeedbackBySoftware[id] = { ok: false, real: true, message: (isZh ? '\u5BBF\u4E3B MCP \u542F\u52A8\u5F02\u5E38\uFF1A' : 'Host MCP error: ') + hostDshErr };
                 appendLog(id + ' \u5BBF\u4E3B\u8FDE\u63A5\u5F02\u5E38: ' + hostDshErr);
@@ -31154,7 +31756,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
                 showErrorBanner(bridgeRes.message, { softwareId: id, action: action, bridge: bridgeRes, aiEligible: setupBridgeAi });
               } else {
                 hideErrorBanner();
+                let toolkitHint = '';
+                if (toolkitRes && toolkitRes.built) {
+                  toolkitHint = isZh ? ' \xB7 \u5DF2\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u52A9\u624B' : ' \xB7 Built Pro/TOOLKIT native helper';
+                } else if (toolkitRes && !toolkitRes.ok && (toolkitRes.code === 'missing-msvc' || toolkitRes.code === 'missing-winsdk' || toolkitRes.code === 'compile-failed')) {
+                  toolkitHint = isZh ? ' \xB7 Pro/TOOLKIT \u5F85\u8865\u9F50\u7F16\u8BD1\u73AF\u5883' : ' \xB7 Pro/TOOLKIT build needs setup';
+                }
                 toast(id + ' \u5DF2\u8FDE\u63A5 (' + names.length + ' ' + t('toolsUnit') + ')'
+                  + toolkitHint
                   + (pluginRes && pluginRes.ok ? ' \xB7 \u5DF2\u81EA\u52A8\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6' : '')
                   + (PRIMARY_HOST === 'workbuddy' ? (isZh ? ' \xB7 \u8BF7\u5230 WorkBuddy MCP \u7BA1\u7406\u70B9\u300C\u4FE1\u4EFB\u300D' : ' \xB7 Click Trust in WorkBuddy MCP Manager') : ''));
               }
@@ -34093,7 +34702,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
         const btn = e.target.closest('button[data-modal-action]');
         if (btn) {
-          runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'));
+          runAdapterAction(btn.getAttribute('data-modal-action'), btn.getAttribute('data-id'), btn.getAttribute('data-check-id'));
         }
       });
 
@@ -42104,6 +42713,7 @@ var ConnectorMcpServer = class {
         record: outcome.record,
         probe: outcome.probe,
         ...outcome.bridgeResult ? { bridgeResult: outcome.bridgeResult } : {},
+        ...outcome.toolkitHelperResult ? { toolkitHelperResult: outcome.toolkitHelperResult } : {},
         ...outcome.inAppPluginResult ? { inAppPluginResult: outcome.inAppPluginResult } : {},
         ...hostSync ? { hostSync } : {}
       });
@@ -43320,7 +43930,7 @@ async function pickNativeDirectory(title, initialDir) {
 }
 
 // packages/mcp-server/src/sidecar-server.ts
-import { execFileSync as execFileSync3 } from "node:child_process";
+import { execFileSync as execFileSync4 } from "node:child_process";
 import { timingSafeEqual as timingSafeEqual3 } from "node:crypto";
 import { existsSync as existsSync25, readFileSync as readFileSync20 } from "node:fs";
 import { createServer as createServer3 } from "node:http";
@@ -43388,7 +43998,7 @@ function execAgentApi(args, env, projectId) {
   if (projectId) childEnv.ANTIGRAVITY_PROJECT_ID = projectId;
   const file = exe || "agentapi";
   const execArgs = exe ? ["agentapi", ...args] : [...args];
-  const out = execFileSync3(file, execArgs, { encoding: "utf8", env: childEnv, windowsHide: true });
+  const out = execFileSync4(file, execArgs, { encoding: "utf8", env: childEnv, windowsHide: true });
   return out.trim() ? JSON.parse(out) : {};
 }
 async function startSidecarServer(config, options = {}) {

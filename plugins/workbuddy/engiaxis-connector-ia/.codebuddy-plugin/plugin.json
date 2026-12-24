@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engiaxis-connector-ia",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）与 CAXA 电子图板（2D 交换）等 5 款工业自动化软件。",
   "description_en": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
   "author": {
