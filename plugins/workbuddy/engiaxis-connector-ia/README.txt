@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Industrial Automation Edition
 EngiAxis 工程连接器 · 工业自动化版
-SKU: EA-CONN-IA | Version: v1.11.2 | Target: workbuddy
+SKU: EA-CONN-IA | Version: v1.11.3 | Target: workbuddy
 ====================================================================
 
 Included Engineering Software Adapters:

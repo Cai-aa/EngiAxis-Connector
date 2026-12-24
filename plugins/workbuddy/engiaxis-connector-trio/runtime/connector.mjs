@@ -10548,14 +10548,38 @@ async function ensureCreoToolkitHelperBuilt(options) {
   try {
     const psExe = resolveWindowsPowerShellExe();
     if (vcvars64) {
-      const cmdLine = `call "${vcvars64}" >nul && "${psExe}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${buildScript}" -SdkRoot "${sdkRoot}" -CreoCommonFiles "${creoCommonDir}"`;
-      await execFileAsync3("cmd.exe", ["/d", "/c", cmdLine], {
-        cwd: options.sourceDir,
-        env,
-        timeout: 12e4,
-        windowsHide: true,
-        encoding: "buffer"
-      });
+      mkdirSync5(nativeCacheDir, { recursive: true });
+      const runnerCmd = join9(nativeCacheDir, `build-toolkit-${process.pid}-${Date.now()}.cmd`);
+      const runnerBody = [
+        "@echo off",
+        'call "%EA_VCVARS64%" >nul',
+        "if errorlevel 1 exit /b %errorlevel%",
+        '"%EA_PS_EXE%" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%EA_BUILD_SCRIPT%" -SdkRoot "%EA_SDK_ROOT%" -CreoCommonFiles "%EA_CREO_COMMON%"',
+        "exit /b %errorlevel%",
+        ""
+      ].join("\r\n");
+      writeFileSync4(runnerCmd, runnerBody, "utf8");
+      try {
+        await execFileAsync3("cmd.exe", ["/d", "/c", "call", runnerCmd], {
+          cwd: options.sourceDir,
+          env: {
+            ...env,
+            EA_VCVARS64: vcvars64,
+            EA_PS_EXE: psExe,
+            EA_BUILD_SCRIPT: buildScript,
+            EA_SDK_ROOT: sdkRoot,
+            EA_CREO_COMMON: creoCommonDir
+          },
+          timeout: 12e4,
+          windowsHide: true,
+          encoding: "buffer"
+        });
+      } finally {
+        try {
+          rmSync4(runnerCmd, { force: true });
+        } catch {
+        }
+      }
     } else {
       await execFileAsync3(psExe, [
         "-NoProfile",
@@ -18340,6 +18364,26 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.3",
+    date: "2026-12-24",
+    headlineZh: "\u4FEE\u590D Creo Pro/TOOLKIT \u81EA\u52A8\u7F16\u8BD1\u8C03\u7528 vcvars64.bat \u7684 Windows \u5F15\u53F7\u8F6C\u4E49\u95EE\u9898",
+    headlineEn: "Fix Windows cmd.exe Quoting When Auto-Building Creo Pro/TOOLKIT via vcvars64.bat",
+    summaryZh: "\u4FEE\u590D\u672C\u673A\u5DF2\u5B89\u88C5 Visual Studio C++ \u751F\u6210\u5DE5\u5177\uFF08\u5982 C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\uFF09\u65F6\uFF0C\u81EA\u52A8\u7F16\u8BD1 Pro/TOOLKIT \u539F\u751F\u52A9\u624B\u56E0 cmd.exe \u5F15\u53F7\u8F6C\u4E49\u5BFC\u81F4\u300C\u4E0D\u662F\u5185\u90E8\u6216\u5916\u90E8\u547D\u4EE4\u300D\u5931\u8D25\u7684\u95EE\u9898\u3002\u5347\u7EA7\u540E\u5728 Creo \u8BE6\u60C5\u9762\u677F\u70B9\u51FB\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u5168\u81EA\u52A8\u7F16\u8BD1\u5E76\u5347\u7EA7\u81F3\u534F\u8BAE v5\u3002",
+    summaryEn: "Fixes automatic Pro/TOOLKIT native helper compilation failing under Windows paths containing spaces and (x86) due to cmd.exe quote escaping around vcvars64.bat. After updating, click Reconfigure in the Creo detail panel to auto-build and upgrade to protocol v5.",
+    highlights: [
+      {
+        tagZh: "\u7F16\u8BD1\u4FEE\u590D",
+        tagEn: "Build Fix",
+        tone: "ok",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "\u901A\u8FC7\u4E34\u65F6 .cmd \u811A\u672C\u4E0E\u73AF\u5883\u53D8\u91CF\u5B89\u5168\u8C03\u7528 vcvars64.bat",
+        titleEn: "Safely Invoke vcvars64.bat via Temporary .cmd Wrapper & Environment Variables",
+        detailZh: "\u5C06\u81EA\u52A8\u7F16\u8BD1\u8C03\u7528\u65B9\u5F0F\u4ECE\u5185\u8054 cmd.exe /c \u5B57\u7B26\u4E32\u6539\u4E3A\u7EAF ASCII \u4E34\u65F6 .cmd \u811A\u672C\u5E76\u901A\u8FC7\u73AF\u5883\u53D8\u91CF\u4F20\u53C2\uFF0C\u5F7B\u5E95\u89E3\u51B3\u542B\u7A7A\u683C\u4E0E\u62EC\u53F7\u8DEF\u5F84\uFF08\u5982 Program Files (x86)\uFF09\u7684\u5F15\u53F7\u8F6C\u4E49\u5931\u8D25\u95EE\u9898\uFF0C\u540C\u65F6\u4FEE\u6B63 AI \u4FEE\u590D\u63D0\u793A\u4E2D\u7684\u624B\u52A8\u7F16\u8BD1\u53C2\u8003\u547D\u4EE4\u3002",
+        detailEn: "Replaces the inline cmd.exe /c command string with a temporary ASCII .cmd wrapper passing paths through environment variables, fixing failures on paths with spaces or parentheses (such as Program Files (x86)), and updates the manual CMD reference command inside the AI fix prompt."
+      }
+    ]
+  },
+  {
     version: "1.11.2",
     date: "2026-12-24",
     headlineZh: "\u897F\u95E8\u5B50\u535A\u9014 PLC \u5347\u7EA7\u81F3 MCP v2.3.0\uFF0833 \u5DE5\u5177 \xB7 \u65B0\u589E SCL \u79BB\u7EBF\u6784\u5EFA\u3001\u7ED3\u6784\u5316\u7F16\u8BD1\u8BCA\u65AD\u4E0E\u6E90\u4F9D\u8D56\u5BFC\u51FA\uFF09",
@@ -20069,7 +20113,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.11.2";
+var CONNECTOR_VERSION = "1.11.3";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -31551,7 +31595,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         const modifyCmd = vsInstallDir
           ? ('"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "' + vsInstallDir + '" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart')
           : '"%ProgramFiles(x86)%\\\\Microsoft Visual Studio\\\\Installer\\\\vs_installer.exe" modify --installPath "<vsInstallDir>" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart';
-        const directBuildCmd = 'cmd.exe /d /c "call \\"' + (vcvars64 || '<vcvars64.bat>') + '\\" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\"' + buildScriptPath + '\\" -SdkRoot \\"' + (sdkRoot || '<sdkRoot>') + '\\" -CreoCommonFiles \\"' + (creoCommonDir || '<creoCommonDir>') + '\\""';
+        const directBuildCmd = 'call "' + (vcvars64 || '<vcvars64.bat>') + '" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + buildScriptPath + '" -SdkRoot "' + (sdkRoot || '<sdkRoot>') + '" -CreoCommonFiles "' + (creoCommonDir || '<creoCommonDir>') + '"';
 
         const lines = isZh
           ? [
@@ -31612,7 +31656,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             '\u6B65\u9AA4 3\uFF08\u7F16\u8BD1 creo_skeleton.exe v5 \u5E76\u540C\u6B65\u8FDE\u63A5\u5668\uFF09\uFF1A',
             '- \u5148\u8C03\u7528 connector_setup\uFF08\u53C2\u6570 software_id="creo", sync_host="' + PRIMARY_HOST + '"\uFF09\uFF0C\u8BA9\u8FDE\u63A5\u5668\u81EA\u52A8\u8BC6\u522B vcvars64.bat\u3001\u8FD0\u884C native\\\\build-toolkit.ps1\u3001\u62F7\u8D1D creo_skeleton.exe / creo_skeleton.json / ucore/udata DLL\uFF0C\u5E76\u5199\u5165 --toolkit-skeleton-helper \u542F\u52A8\u53C2\u6570\u3002',
-            '- \u82E5\u81EA\u52A8\u7F16\u8BD1\u4ECD\u62A5\u9519\uFF0C\u76F4\u63A5\u6267\u884C\u4EE5\u4E0B\u547D\u4EE4\u67E5\u770B\u5B8C\u6574\u7F16\u8BD1\u5668 stdout/stderr\uFF0C\u4FEE\u590D\u95EE\u9898\u540E\u518D\u91CD\u8DD1 connector_setup\uFF1A',
+            '- \u82E5\u81EA\u52A8\u7F16\u8BD1\u4ECD\u62A5\u9519\uFF0C\u8BF7\u5728 CMD \u4E2D\uFF08\u6216\u4FDD\u5B58\u4E3A\u4E34\u65F6 .cmd \u6587\u4EF6\u540E\u8FD0\u884C\uFF09\u6267\u884C\u4EE5\u4E0B\u547D\u4EE4\u67E5\u770B\u5B8C\u6574\u7F16\u8BD1\u5668 stdout/stderr\uFF0C\u4FEE\u590D\u95EE\u9898\u540E\u518D\u91CD\u8DD1 connector_setup\uFF1A',
             '  ' + directBuildCmd,
             '',
             '\u6B65\u9AA4 4\uFF08\u95ED\u73AF\u590D\u9A8C\uFF09\uFF1A',
@@ -31645,7 +31689,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             'Step 3 (Build creo_skeleton.exe v5 and sync Connector):',
             '- Run connector_setup with software_id="creo" and sync_host="' + PRIMARY_HOST + '" so EngiAxis Connector discovers vcvars64.bat, runs native\\\\build-toolkit.ps1, mirrors creo_skeleton.exe / creo_skeleton.json / ucore/udata DLLs, and configures --toolkit-skeleton-helper.',
-            '- If compilation fails, run directly to inspect full compiler stdout/stderr, resolve the issue, and re-run connector_setup:',
+            '- If compilation fails, run this inside CMD (or via a temporary .cmd file \u2014 avoid nested cmd.exe /c quote escaping) to inspect full compiler stdout/stderr, resolve the issue, and re-run connector_setup:',
             '  ' + directBuildCmd,
             '',
             'Step 4 (Closed-loop verification):',
