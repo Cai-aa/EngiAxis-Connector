@@ -4816,9 +4816,9 @@ var ENV_DISCOVERY_RULES = {
   },
   nx: {
     directKeys: ["NX_EXE"],
-    rootKeys: ["UGII_BASE_DIR"],
+    rootKeys: ["UGII_BASE_DIR", "UGII_ROOT_DIR"],
     rootPatterns: [],
-    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe")]
+    relativePaths: [win322.join("NXBIN", "ugraf.exe"), win322.join("UGII", "ugraf.exe"), "ugraf.exe"]
   },
   creo: {
     directKeys: ["CREO_EXE", "CREO_PARAMETRIC_EXE"],
@@ -5030,14 +5030,18 @@ function environmentCandidates(id, env) {
   const rule = ENV_DISCOVERY_RULES[id];
   if (!rule)
     return [];
-  const direct = rule.directKeys.flatMap((key) => env[key] ? [env[key]] : []);
-  const patternRoots = Object.entries(env).filter(([key]) => rule.rootPatterns.some((pattern) => pattern.test(key))).map(([, val]) => val);
-  const roots = [...rule.rootKeys.map((key) => env[key]), ...patternRoots];
+  const cleanEnvValue = (value2) => value2 ? value2.trim().replace(/^"+|"+$/gu, "") : "";
+  const direct = rule.directKeys.flatMap((key) => {
+    const val = cleanEnvValue(env[key]);
+    return val ? [val] : [];
+  });
+  const patternRoots = Object.entries(env).filter(([key]) => rule.rootPatterns.some((pattern) => pattern.test(key))).map(([, val]) => cleanEnvValue(val)).filter(Boolean);
+  const roots = [...rule.rootKeys.map((key) => cleanEnvValue(env[key])).filter(Boolean), ...patternRoots];
   if (id === "creo") {
-    const expanded2 = roots.flatMap((root) => root ? creoParametricCandidatesFromRoot(root) : []);
+    const expanded2 = roots.flatMap((root) => creoParametricCandidatesFromRoot(root));
     return [.../* @__PURE__ */ new Set([...direct, ...expanded2])];
   }
-  const expanded = roots.flatMap((root) => root ? rule.relativePaths.map((rel) => win322.join(root, rel)) : []);
+  const expanded = roots.flatMap((root) => rule.relativePaths.map((rel) => win322.join(root, rel)));
   return [...direct, ...expanded];
 }
 function creoParametricCandidatesFromRoot(root) {
@@ -5162,13 +5166,16 @@ async function detectCreoFromWindowsRegistry(timeoutMs = 3e3) {
   if (process.platform !== "win32") {
     return { parametricCandidates: [], commonFilesCandidates: [] };
   }
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
   const queryHive = async (hive) => {
     try {
-      const { stdout } = await execFileAsync2(resolveWindowsRegExe(), ["query", hive, "/s"], {
+      const { stdout } = await execFileAsync2(regExe, ["query", hive, "/s"], {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
-        maxBuffer: 2 * 1024 * 1024
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
       });
       return stdout;
     } catch {
@@ -5223,6 +5230,7 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
   if (process.platform !== "win32")
     return [];
   const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
   const queries = [
     ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "AcadLocation", "/reg:64"],
     ["query", "HKLM\\SOFTWARE\\Autodesk\\AutoCAD", "/s", "/v", "Location", "/reg:64"],
@@ -5234,7 +5242,8 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
         encoding: "utf8",
         windowsHide: true,
         timeout: timeoutMs,
-        maxBuffer: 2 * 1024 * 1024
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
       });
       return stdout;
     } catch {
@@ -5242,6 +5251,275 @@ async function detectAutoCadFromWindowsRegistry(timeoutMs = 3e3) {
     }
   }));
   return parseAutoCadRegistryOutput(chunks.filter(Boolean).join("\n"));
+}
+function solidWorksExecutableCandidatesFromRoot(rawPath) {
+  const clean = extractPathFromWindowsRegValue(rawPath) ?? rawPath.trim().replace(/^"+|"+$/gu, "").replace(/[\\/]+$/u, "");
+  if (!clean || !/^[a-z]:\\/iu.test(clean))
+    return [];
+  if (/sldworks\.exe$/iu.test(clean))
+    return [clean];
+  if (/\.(?:exe|dll|ico)$/iu.test(clean)) {
+    const dir = win322.dirname(clean);
+    return [win322.join(dir, "SLDWORKS.exe"), win322.join(dir, "SOLIDWORKS", "SLDWORKS.exe")];
+  }
+  return [win322.join(clean, "SLDWORKS.exe"), win322.join(clean, "SOLIDWORKS", "SLDWORKS.exe")];
+}
+function parseSolidWorksRegistryOutput(raw) {
+  const roots = /* @__PURE__ */ new Set();
+  for (const line of raw.split(/\r?\n/u)) {
+    const folderMatch = /^\s*SolidWorks Folder\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (folderMatch?.[1]) {
+      const extracted = extractPathFromWindowsRegValue(folderMatch[1]);
+      if (extracted && /^[a-z]:\\/iu.test(extracted))
+        roots.add(extracted);
+      continue;
+    }
+    const defaultMatch = /^\s*\(Default\)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (defaultMatch?.[1]) {
+      const extracted = extractPathFromWindowsRegValue(defaultMatch[1]);
+      if (extracted && /^[a-z]:\\/iu.test(extracted) && /sldworks\.exe$/iu.test(extracted)) {
+        roots.add(extracted);
+      }
+    }
+  }
+  const extractYear = (p) => {
+    const m = /(?:^|[^0-9])(20(?:1[0-9]|2[0-9]|3[0-9]))(?:[^0-9]|$)/u.exec(p);
+    return m?.[1] ? Number.parseInt(m[1], 10) : 0;
+  };
+  const sortedRoots = [...roots].sort((a, b) => {
+    const diff = extractYear(b) - extractYear(a);
+    if (diff !== 0)
+      return diff;
+    return b.localeCompare(a, void 0, { numeric: true });
+  });
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const root of sortedRoots) {
+    for (const exe of solidWorksExecutableCandidatesFromRoot(root)) {
+      const norm = exe.toLowerCase();
+      if (seen.has(norm))
+        continue;
+      seen.add(norm);
+      out.push(exe);
+    }
+  }
+  return out;
+}
+async function detectSolidWorksFromWindowsRegistry(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
+  const queryReg = async (args) => {
+    try {
+      const { stdout } = await execFileAsync2(regExe, [...args], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
+      });
+      return stdout;
+    } catch {
+      return "";
+    }
+  };
+  const [sw64Raw, sw32Raw, setup64Raw, setup32Raw, clsidLmRaw, clsidCuRaw] = await Promise.all([
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks\\Setup", "/v", "SolidWorks Folder", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\SolidWorks\\Setup", "/v", "SolidWorks Folder", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Classes\\SldWorks.Application\\CLSID", "/reg:64"]),
+    queryReg(["query", "HKCU\\SOFTWARE\\Classes\\SldWorks.Application\\CLSID"])
+  ]);
+  const subkeyQueries = [];
+  const seenSubkeys = /* @__PURE__ */ new Set();
+  for (const [listing, regFlag] of [[sw64Raw, "/reg:64"], [sw32Raw, "/reg:32"]]) {
+    for (const line of listing.split(/\r?\n/u)) {
+      const key = line.trim();
+      if (!/^HKEY_/iu.test(key))
+        continue;
+      const parts = key.split("\\");
+      const leaf = parts[parts.length - 1] ?? "";
+      if (parts.length < 4 || !/^solidworks(?:\s|$)/iu.test(leaf))
+        continue;
+      const dedupeKey = `${regFlag}:${key.toLowerCase()}`;
+      if (seenSubkeys.has(dedupeKey))
+        continue;
+      seenSubkeys.add(dedupeKey);
+      subkeyQueries.push(["query", `${key}\\Setup`, "/v", "SolidWorks Folder", regFlag]);
+    }
+  }
+  const guidSet = /* @__PURE__ */ new Set();
+  for (const raw of [clsidLmRaw, clsidCuRaw]) {
+    const matches = raw.match(/\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}/giu);
+    if (!matches)
+      continue;
+    for (const guid of matches)
+      guidSet.add(guid.toLowerCase());
+  }
+  const clsidQueries = [];
+  for (const guid of guidSet) {
+    clsidQueries.push(["query", `HKLM\\SOFTWARE\\Classes\\CLSID\\${guid}\\LocalServer32`, "/reg:64"]);
+    clsidQueries.push(["query", `HKCU\\SOFTWARE\\Classes\\CLSID\\${guid}\\LocalServer32`]);
+  }
+  const detailChunks = await Promise.all([...subkeyQueries, ...clsidQueries].map(queryReg));
+  const combined = [setup64Raw, setup32Raw, ...detailChunks].filter(Boolean).join("\n");
+  return combined ? parseSolidWorksRegistryOutput(combined) : [];
+}
+function nxExecutableCandidatesFromPath(rawPath) {
+  const clean = extractPathFromWindowsRegValue(rawPath);
+  if (!clean || !/^[a-z]:\\/iu.test(clean))
+    return [];
+  if (/ugraf\.exe$/iu.test(clean))
+    return [clean];
+  if (/\.(?:exe|bat|cmd|dll)$/iu.test(clean)) {
+    const dir = win322.dirname(clean);
+    const parent = win322.dirname(dir);
+    return [
+      win322.join(dir, "ugraf.exe"),
+      win322.join(parent, "NXBIN", "ugraf.exe"),
+      win322.join(parent, "UGII", "ugraf.exe")
+    ];
+  }
+  if (/[\\/](?:NXBIN|UGII)$/iu.test(clean)) {
+    const base = win322.dirname(clean);
+    return [
+      win322.join(clean, "ugraf.exe"),
+      win322.join(base, "NXBIN", "ugraf.exe"),
+      win322.join(base, "UGII", "ugraf.exe")
+    ];
+  }
+  return [
+    win322.join(clean, "NXBIN", "ugraf.exe"),
+    win322.join(clean, "UGII", "ugraf.exe"),
+    win322.join(clean, "ugraf.exe")
+  ];
+}
+function parseNxRegistryOutput(raw) {
+  const entries = [];
+  const excludedPathPattern = /\\(?:license|licensing|splm|teamcenter|star-?ccm|flotherm|portal\s*v\d+)/iu;
+  const extractNxVersion = (text) => {
+    const nxMatch = /\bnx[\s_-]*(\d{2,4}(?:\.\d+)?)\b/iu.exec(text);
+    if (nxMatch?.[1])
+      return Number.parseFloat(nxMatch[1]) || 0;
+    const vMatch = /\bv(\d{2}(?:\.\d+)?)\b/iu.exec(text);
+    if (vMatch?.[1])
+      return Number.parseFloat(vMatch[1]) || 0;
+    return 0;
+  };
+  let currentKey = "";
+  for (const line of raw.split(/\r?\n/u)) {
+    const trimmed = line.trim();
+    if (/^HKEY_/iu.test(trimmed)) {
+      currentKey = trimmed;
+      continue;
+    }
+    const valMatch = /^\s*(.+?)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/iu.exec(line);
+    if (!valMatch?.[1] || !valMatch[2])
+      continue;
+    const valName = valMatch[1].trim();
+    const valNameLower = valName.toLowerCase();
+    const keyLower = currentKey.toLowerCase();
+    const isUgiiEnv = valNameLower === "ugii_base_dir" || valNameLower === "ugii_root_dir";
+    const isInstalledApps = keyLower.includes("\\unigraphics solutions\\installedapplications") && /unigraphics|\bnx\b/iu.test(valName);
+    const isSiemensNxKey = /\\(?:siemens|ugs|unigraphics solutions)\\[^\\]*(?:nx|unigraphics)/iu.test(currentKey) && (valNameLower === "installdir" || valNameLower === "installlocation" || valNameLower === "installpath" || valNameLower === "rootdir" || valNameLower === "(default)");
+    const isUgPartAssoc = keyLower.includes("\\ugpartfile\\shell\\open\\command") && valNameLower === "(default)";
+    if (!isUgiiEnv && !isInstalledApps && !isSiemensNxKey && !isUgPartAssoc)
+      continue;
+    const extracted = extractPathFromWindowsRegValue(valMatch[2]);
+    if (!extracted || !/^[a-z]:\\/iu.test(extracted))
+      continue;
+    if (excludedPathPattern.test(extracted))
+      continue;
+    const version = extractNxVersion(extracted) || extractNxVersion(valName) || extractNxVersion(currentKey);
+    entries.push({ path: extracted, version });
+  }
+  entries.sort((a, b) => {
+    if (b.version !== a.version)
+      return b.version - a.version;
+    return b.path.localeCompare(a.path, void 0, { numeric: true });
+  });
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const entry of entries) {
+    for (const exe of nxExecutableCandidatesFromPath(entry.path)) {
+      const norm = exe.toLowerCase();
+      if (seen.has(norm))
+        continue;
+      seen.add(norm);
+      out.push(exe);
+    }
+  }
+  return out;
+}
+async function detectNxFromWindowsRegistry(timeoutMs = 3e3) {
+  if (process.platform !== "win32")
+    return [];
+  const regExe = resolveWindowsRegExe();
+  const regEnv = buildWindowsSystemChildEnv(process.env, regExe);
+  const queryReg = async (args) => {
+    try {
+      const { stdout } = await execFileAsync2(regExe, [...args], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+        env: regEnv
+      });
+      return stdout;
+    } catch {
+      return "";
+    }
+  };
+  const [siemens64Raw, siemens32Raw, ugs64Raw, ugs32Raw, installedApps64Raw, installedApps32Raw, sysBaseRaw, sysRootRaw, userBaseRaw, userRootRaw, ugPartRaw] = await Promise.all([
+    queryReg(["query", "HKLM\\SOFTWARE\\Siemens", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Siemens", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\UGS", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\UGS", "/reg:32"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Unigraphics Solutions\\InstalledApplications", "/reg:64"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Unigraphics Solutions\\InstalledApplications", "/reg:32"]),
+    queryReg(["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "/v", "UGII_BASE_DIR", "/reg:64"]),
+    queryReg(["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "/v", "UGII_ROOT_DIR", "/reg:64"]),
+    queryReg(["query", "HKCU\\Environment", "/v", "UGII_BASE_DIR"]),
+    queryReg(["query", "HKCU\\Environment", "/v", "UGII_ROOT_DIR"]),
+    queryReg(["query", "HKLM\\SOFTWARE\\Classes\\UGpartfile\\shell\\open\\command", "/reg:64"])
+  ]);
+  const subkeyQueries = [];
+  const seenSubkeys = /* @__PURE__ */ new Set();
+  for (const [listing, regFlag] of [
+    [siemens64Raw, "/reg:64"],
+    [siemens32Raw, "/reg:32"],
+    [ugs64Raw, "/reg:64"],
+    [ugs32Raw, "/reg:32"]
+  ]) {
+    for (const line of listing.split(/\r?\n/u)) {
+      const key = line.trim();
+      if (!/^HKEY_/iu.test(key))
+        continue;
+      const parts = key.split("\\");
+      const leaf = parts[parts.length - 1] ?? "";
+      if (parts.length < 4 || !/^(?:nx|unigraphics)/iu.test(leaf))
+        continue;
+      const dedupeKey = `${regFlag}:${key.toLowerCase()}`;
+      if (seenSubkeys.has(dedupeKey))
+        continue;
+      seenSubkeys.add(dedupeKey);
+      subkeyQueries.push(["query", key, regFlag]);
+    }
+  }
+  const subkeyChunks = await Promise.all(subkeyQueries.map(queryReg));
+  const combined = [
+    installedApps64Raw,
+    installedApps32Raw,
+    sysBaseRaw,
+    sysRootRaw,
+    userBaseRaw,
+    userRootRaw,
+    ugPartRaw,
+    ...subkeyChunks
+  ].filter(Boolean).join("\n");
+  return combined ? parseNxRegistryOutput(combined) : [];
 }
 async function detectRunningCreoExecutables(timeoutMs = 3e3) {
   if (process.platform !== "win32")
@@ -5624,14 +5902,28 @@ function peekAdapterAppRunning(id) {
 var COMMON_CUSTOM_PARENT_FOLDERS = [
   "Software",
   "Soft",
+  "Setup",
+  "Install",
+  "Installed",
+  "Programs",
+  "Program",
   "CAD",
   "CAE",
   "EDA",
   "Tools",
+  "Tool",
   "App",
   "Apps",
-  "Program",
-  "Engineering"
+  "Work",
+  "Engineering",
+  "Green",
+  "\u8F6F\u4EF6",
+  "\u5B89\u88C5",
+  "\u5DE5\u7A0B\u8F6F\u4EF6",
+  "\u4E09\u7EF4\u8F6F\u4EF6",
+  "\u673A\u68B0\u8F6F\u4EF6",
+  "CAD\u8F6F\u4EF6",
+  "Program Files (x86)"
 ];
 var WINDOWS_SNAPSHOT_TTL_MS = 15e3;
 var cachedWindowsSnapshot = null;
@@ -5839,13 +6131,17 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
     return inFlightWindowsSnapshot;
   }
   const exeListLiteral = ALL_TRACKED_APP_EXE_NAMES.map((name) => `'${name.replace(/'/g, "''")}'`).join(",");
+  const trackedProcNameLiteral = [...new Set(ALL_TRACKED_APP_EXE_NAMES.filter((name) => /\.exe$/iu.test(name)).map((name) => name.replace(/\.exe$/iu, "").toLowerCase()))].map((name) => `'${name.replace(/'/g, "''")}'`).join(",");
   const psScript = [
-    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+    "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)",
+    `$trackedProcNames = [System.Collections.Generic.HashSet[string]]::new([string[]]@(${trackedProcNameLiteral}), [System.StringComparer]::OrdinalIgnoreCase)`,
     "$procs = [System.Collections.Generic.List[object]]::new()",
     "foreach ($p in [System.Diagnostics.Process]::GetProcesses()) {",
     "  try {",
-    "    $fn = $p.MainModule.FileName",
-    "    if ($fn) { $procs.Add(@{ name = [System.IO.Path]::GetFileName($fn).ToLowerInvariant(); path = $fn }) }",
+    "    if ($trackedProcNames.Contains($p.ProcessName)) {",
+    "      $fn = $p.MainModule.FileName",
+    "      if ($fn) { $procs.Add(@{ name = [System.IO.Path]::GetFileName($fn).ToLowerInvariant(); path = $fn }) }",
+    "    }",
     "  } catch {} finally { $p.Dispose() }",
     "}",
     "$appPaths = [System.Collections.Generic.List[object]]::new()",
@@ -5911,18 +6207,31 @@ async function collectWindowsDiscoverySnapshot(timeoutMs = 5e3) {
   ].join("\n");
   inFlightWindowsSnapshot = (async () => {
     try {
-      const { stdout } = await execFileAsync2(resolveWindowsPowerShellExe(), ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+      const psExe = resolveWindowsPowerShellExe();
+      const { stdout } = await execFileAsync2(psExe, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript], {
         encoding: "utf8",
         windowsHide: true,
-        timeout: Math.max(timeoutMs, 5e3),
-        maxBuffer: 8 * 1024 * 1024
+        timeout: Math.max(timeoutMs, 12e3),
+        maxBuffer: 8 * 1024 * 1024,
+        env: buildWindowsSystemChildEnv(process.env, psExe)
       });
-      const parsed = JSON.parse(stdout.trim() || "{}");
+      const rawJson = stdout.replace(/^\uFEFF/u, "").trim();
+      const parsed = JSON.parse(rawJson || "{}");
+      const toObjectArray = (val) => Array.isArray(val) ? val : val && typeof val === "object" ? [val] : [];
+      const rawApps = parsed.applications && typeof parsed.applications === "object" && !Array.isArray(parsed.applications) ? parsed.applications : {};
+      const applications = {};
+      for (const [key, val] of Object.entries(rawApps)) {
+        if (Array.isArray(val)) {
+          applications[key] = val.filter((item) => typeof item === "string");
+        } else if (typeof val === "string") {
+          applications[key] = [val];
+        }
+      }
       const snapshot = {
-        processes: Array.isArray(parsed.processes) ? parsed.processes : [],
-        appPaths: Array.isArray(parsed.appPaths) ? parsed.appPaths : [],
-        uninstall: Array.isArray(parsed.uninstall) ? parsed.uninstall : [],
-        applications: parsed.applications && typeof parsed.applications === "object" ? parsed.applications : {}
+        processes: toObjectArray(parsed.processes),
+        appPaths: toObjectArray(parsed.appPaths),
+        uninstall: toObjectArray(parsed.uninstall),
+        applications
       };
       cachedWindowsSnapshot = {
         expiresAt: Date.now() + WINDOWS_SNAPSHOT_TTL_MS,
@@ -5947,9 +6256,9 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
     switch (id) {
       case "solidworks": {
         const corpDirs = sortNewestFirst([
-          ...subdirectories(programs).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
-          ...subdirectories(drive).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir))),
-          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw\s*20\d\d/i.test(win322.basename(dir)))),
+          ...subdirectories(programs).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /solidworks|sw[\s_-]*20\d\d/iu.test(win322.basename(dir)))),
           win322.join(programs, "SOLIDWORKS Corp"),
           win322.join(programs, "SolidWorks Corp")
         ]);
@@ -5978,16 +6287,23 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
         ]);
       }
       case "nx": {
-        const nxRoots = sortNewestFirst([
+        const nxNamePattern = /^(?:nx|ug)[\s_-]*\d|siemens.*nx|unigraphics/iu;
+        const nxNestedPattern = /^(?:nx|ug)[\s_-]*\d|siemens|unigraphics/iu;
+        const firstLevel = sortNewestFirst([
           ...subdirectories(win322.join(programs, "Siemens")),
           ...subdirectories(win322.join(drive, "Siemens")),
           ...subdirectories(win322.join(programs, "UGS")),
-          ...subdirectories(drive).filter((dir) => /^nx\s*\d|siemens.*nx/i.test(win322.basename(dir))),
+          ...subdirectories(win322.join(drive, "UGS")),
+          ...subdirectories(programs).filter((dir) => nxNamePattern.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => nxNamePattern.test(win322.basename(dir))),
           ...customParents.flatMap((parent) => [
             ...subdirectories(win322.join(parent, "Siemens")),
-            ...subdirectories(parent).filter((dir) => /^nx\s*\d|siemens.*nx|ug/i.test(win322.basename(dir)))
+            ...subdirectories(win322.join(parent, "UGS")),
+            ...subdirectories(parent).filter((dir) => nxNamePattern.test(win322.basename(dir)))
           ])
         ]);
+        const secondLevel = firstLevel.flatMap((dir) => subdirectories(dir).filter((sub) => nxNestedPattern.test(win322.basename(sub))));
+        const nxRoots = sortNewestFirst([...firstLevel, ...secondLevel]);
         return nxRoots.flatMap((root) => [
           win322.join(root, "NXBIN", "ugraf.exe"),
           win322.join(root, "UGII", "ugraf.exe")
@@ -6337,25 +6653,60 @@ function resolveExplicitExecutable(id, explicitPath) {
   }
   return void 0;
 }
+function findCommandInPath(command, env = process.env, platform2 = process.platform) {
+  const trimmedCmd = command.trim();
+  if (!trimmedCmd)
+    return [];
+  const pathValue = Object.entries(env).find(([key]) => key.toLowerCase() === "path")?.[1];
+  if (!pathValue)
+    return [];
+  const sep2 = platform2 === "win32" ? ";" : ":";
+  const rawDirs = pathValue.split(sep2).map((dir) => dir.trim().replace(/^"+|"+$/gu, "")).filter(Boolean);
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushIfFile = (candidate) => {
+    const norm = platform2 === "win32" ? candidate.replace(/\//g, "\\").toLowerCase() : candidate;
+    if (seen.has(norm))
+      return;
+    if (!isFile(candidate))
+      return;
+    seen.add(norm);
+    out.push(candidate);
+  };
+  if (platform2 === "win32") {
+    const hasExt = /\.[a-z0-9]+$/iu.test(trimmedCmd);
+    const pathextValue = Object.entries(env).find(([key]) => key.toLowerCase() === "pathext")?.[1];
+    const exts = hasExt ? [""] : pathextValue ? pathextValue.split(";").map((e) => e.trim().toLowerCase()).filter(Boolean) : [".com", ".exe", ".bat", ".cmd"];
+    for (const dir of rawDirs) {
+      for (const ext of exts) {
+        pushIfFile(win322.join(dir, `${trimmedCmd}${ext}`));
+      }
+    }
+  } else {
+    const posixCommand = trimmedCmd.replace(/\.(exe|bat)$/iu, "");
+    for (const dir of rawDirs) {
+      pushIfFile(nativeJoin(dir, posixCommand));
+    }
+  }
+  return out;
+}
 async function collectAutoDetectedExecutables(id, timeoutMs = 5e3) {
   const candidates = environmentCandidates(id, process.env);
-  const command = PATH_COMMANDS[id];
-  const locator = process.platform === "win32" ? "where.exe" : "which";
-  const posixCommand = command.replace(/\.(exe|bat)$/i, "");
-  try {
-    const { stdout } = await execFileAsync2(locator, [process.platform === "win32" ? command : posixCommand], {
-      windowsHide: true,
-      timeout: timeoutMs
-    });
-    candidates.push(...stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
-  } catch {
-  }
+  candidates.push(...findCommandInPath(PATH_COMMANDS[id], process.env));
   if (process.platform === "win32") {
-    const [snapshot, creoReg, autoCadReg] = await Promise.all([
+    const [snapshot, swReg, nxReg, creoReg, autoCadReg] = await Promise.all([
       collectWindowsDiscoverySnapshot(timeoutMs),
+      id === "solidworks" ? detectSolidWorksFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
+      id === "nx" ? detectNxFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
       id === "creo" ? detectCreoFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null),
       id === "autocad" ? detectAutoCadFromWindowsRegistry(Math.min(timeoutMs, 3e3)) : Promise.resolve(null)
     ]);
+    if (swReg) {
+      candidates.push(...swReg);
+    }
+    if (nxReg) {
+      candidates.push(...nxReg);
+    }
     candidates.push(...resolveWindowsSnapshotCandidates(id, snapshot, { includeDiskPatternScan: true }));
     if (creoReg) {
       candidates.push(...creoReg.parametricCandidates);
@@ -17613,6 +17964,44 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.10.1",
+    date: "2026-12-24",
+    headlineZh: "\u589E\u5F3A SolidWorks \u4E0E Siemens NX \u81EA\u52A8\u68C0\u6D4B\uFF08\u652F\u6301\u81EA\u5B9A\u4E49\u8DEF\u5F84\u4E0E NX 12\uFF09\xB7 \u5168\u9762\u63D0\u901F\u8F6F\u4EF6\u626B\u63CF",
+    headlineEn: "Enhanced SolidWorks & Siemens NX Auto-Detection (Custom Paths & Classic NX 12) \xB7 Faster Software Discovery",
+    summaryZh: "\u65B0\u589E SolidWorks \u4E0E Siemens NX \u4E13\u7528 Windows \u5382\u5546\u6CE8\u518C\u8868\u63A2\u6D4B\uFF0C\u652F\u6301\u7ECF\u5178 NX 10\u201312\uFF08UGII_ROOT_DIR\uFF09\u4E0E Setup / Install / \u4E2D\u6587\u8F6F\u4EF6\u76EE\u5F55\u7B49\u81EA\u5B9A\u4E49\u5B89\u88C5\u8DEF\u5F84\uFF0C\u540C\u65F6\u6D88\u9664\u5168\u91CF\u626B\u63CF\u5E76\u53D1\u5B50\u8FDB\u7A0B\u98CE\u66B4\u5E76\u52A0\u56FA\u7CFB\u7EDF\u5FEB\u7167\u7A33\u5B9A\u6027\uFF0C\u5F7B\u5E95\u4FEE\u590D\u5DF2\u5B89\u88C5\u8F6F\u4EF6\u8BEF\u62A5\u300C\u672A\u68C0\u6D4B\u5230\u5B89\u88C5\u300D\u7684\u95EE\u9898\u3002",
+    summaryEn: "Adds dedicated Windows vendor registry discovery for SolidWorks and Siemens NX (including classic NX 10\u201312 UGII_ROOT_DIR), expands custom install directory scanning (Setup, Install, UGS/UG folders, and localized folders), replaces concurrent where.exe spawns with in-process PATH lookup, and hardens the Windows discovery snapshot.",
+    highlights: [
+      {
+        tagZh: "SW / NX \u63A2\u6D4B",
+        tagEn: "SW / NX Discovery",
+        tone: "accent",
+        editions: ["cad", "trio", "suite"],
+        titleZh: "SolidWorks \u4E0E Siemens NX \u4E13\u7528\u6CE8\u518C\u8868\u53CA\u7ECF\u5178 NX 12 \u63A2\u6D4B",
+        titleEn: "Dedicated SolidWorks & Siemens NX Registry Discovery (incl. NX 12)",
+        detailZh: "\u76F4\u63A5\u8BFB\u53D6 SolidWorks \u5382\u5546\u5B89\u88C5\u952E\u4E0E COM LocalServer32\u3001Siemens NX / Unigraphics InstalledApplications \u53CA\u7CFB\u7EDF/\u7528\u6237\u6CE8\u518C\u8868\u4E2D\u7684 UGII_BASE_DIR \u4E0E UGII_ROOT_DIR\uFF0C\u65E0\u9700\u4F9D\u8D56 PowerShell \u5373\u53EF\u7CBE\u51C6\u5B9A\u4F4D\u4EFB\u610F\u81EA\u5B9A\u4E49\u8DEF\u5F84\u4E0B\u7684 SolidWorks \u4E0E NX 10\u201312 / 1847\u20132506+ \u5B89\u88C5\u3002",
+        detailEn: "Directly queries SolidWorks Setup and COM LocalServer32 keys, Siemens NX and Unigraphics InstalledApplications, and system/user UGII_BASE_DIR and UGII_ROOT_DIR registry values without relying on PowerShell, reliably locating SolidWorks and NX 10\u201312 / 1847\u20132506+ in custom directories."
+      },
+      {
+        tagZh: "\u81EA\u5B9A\u4E49\u8DEF\u5F84",
+        tagEn: "Custom Folders",
+        tone: "ok",
+        titleZh: "\u6269\u5C55\u5E38\u89C1\u975E\u9ED8\u8BA4\u5B89\u88C5\u76EE\u5F55\u626B\u63CF\u8303\u56F4",
+        titleEn: "Broader Custom Install Directory Coverage",
+        detailZh: "\u65B0\u589E\u5BF9 Setup\u3001Install\u3001Programs\u3001Work\u3001\u8F6F\u4EF6\u3001\u5B89\u88C5\u7B49\u5E38\u89C1\u7236\u76EE\u5F55\u4EE5\u53CA UGS / UG12 \u5D4C\u5957\u76EE\u5F55\u7684\u81EA\u52A8\u626B\u63CF\uFF0C\u4FEE\u590D\u5982 E:\\setup\\SW2024\\SOLIDWORKS\\\u3001E:\\setup\\NX 12.0 \u7B49\u975E\u6807\u51C6\u8DEF\u5F84\u8BEF\u62A5\u300C\u672A\u68C0\u6D4B\u5230\u5B89\u88C5\u300D\u7684\u95EE\u9898\u3002",
+        detailEn: "Expands filesystem fallback scanning to cover Setup, Install, Programs, Work, localized software folders, and nested UGS/UG layouts so installations such as E:\\setup\\SW2024\\SOLIDWORKS\\ and E:\\setup\\NX 12.0 are detected automatically."
+      },
+      {
+        tagZh: "\u626B\u63CF\u63D0\u901F\u52A0\u56FA",
+        tagEn: "Faster & Resilient",
+        tone: "info",
+        titleZh: "\u6D88\u9664\u5E76\u53D1\u8FDB\u7A0B\u98CE\u66B4\u5E76\u52A0\u56FA Windows \u53D1\u73B0\u5FEB\u7167",
+        titleEn: "Eliminated Process Storm & Hardened Windows Snapshot",
+        detailZh: "\u5C06 30 \u8DEF\u5E76\u53D1 where.exe \u5B50\u8FDB\u7A0B\u6539\u4E3A\u8FDB\u7A0B\u5185 PATH \u68C0\u7D22\uFF0CWindows \u5FEB\u7167\u5148\u6309\u76EE\u6807\u8FDB\u7A0B\u8FC7\u6EE4\u518D\u8BFB\u53D6\u8DEF\u5F84\u5E76\u653E\u5BBD\u51B7\u542F\u52A8\u8D85\u65F6\u4E0A\u9650\uFF0812 \u79D2\uFF09\uFF0C\u5927\u5E45\u7F29\u77ED\u5168\u91CF\u626B\u63CF\u8017\u65F6\u5E76\u63D0\u5347\u53D7\u9650\u4F01\u4E1A\u73AF\u5883\u4E0B\u7684\u8BC6\u522B\u6210\u529F\u7387\u3002",
+        detailEn: "Replaces 30 concurrent where.exe subprocesses with in-process PATH lookup, pre-filters Windows processes before reading executable paths, raises cold-start snapshot timeout to 12 seconds, and adds SystemRoot/WINDIR fallback and BOM-safe JSON parsing."
+      }
+    ]
+  },
+  {
     version: "1.10.0",
     date: "2026-12-24",
     headlineZh: "AutoCAD MCP Pro v1.0.0 \u5168\u9762\u5347\u7EA7\uFF0838 \u4E2A\u4E8C\u7EF4\u5236\u56FE/\u5BA1\u56FE\u7B97\u91CF/\u51FA\u56FE\u5DE5\u5177\uFF09\xB7 \u65B0\u589E\u673A\u68B0\u4E0E\u5EFA\u7B51 2D \u7CBE\u9009\u6848\u4F8B",
@@ -19194,7 +19583,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/src/mcp-app-ui.ts
-var CONNECTOR_VERSION = "1.10.0";
+var CONNECTOR_VERSION = "1.10.1";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
