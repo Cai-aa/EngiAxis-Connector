@@ -18362,6 +18362,34 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.11.4",
+    date: "2026-12-25",
+    headlineZh: "\u4FEE\u590D\u65E7\u7248 DeepSeek Harness \u6FC0\u6D3B\u540E\u754C\u9762\u72B6\u6001\u4E0D\u540C\u6B65\u95EE\u9898\uFF0C\u5168\u9762\u52A0\u56FA DSH \u72B6\u6001\u517C\u5BB9",
+    headlineEn: "Fix Out-of-Sync Activation UI on Older DeepSeek Harness Builds & Harden DSH Status Compatibility",
+    summaryZh: "\u89E3\u51B3\u4F4E\u7248\u672C DeepSeek Harness\uFF08\u5982 V0.2.1-rc.3\uFF09\u6FC0\u6D3B\u6388\u6743\u540E\u4E0B\u65B9\u63D0\u793A\u300C\u6388\u6743\u5DF2\u6FC0\u6D3B\u300D\u800C\u9876\u90E8\u5FBD\u6807\u4ECD\u505C\u7559\u5728\u300C\u672A\u6FC0\u6D3B\u300D\u3001\u4FE1\u606F\u5361\u7247\u7A7A\u767D\u7684\u95EE\u9898\uFF1A\u5BF9\u5BBF\u4E3B mcpManager.list() \u8FD4\u56DE\u8BB0\u5F55\u505A\u5168\u9762\u89C4\u8303\u5316\u4E0E\u5F02\u5E38\u9694\u79BB\uFF0C\u6FC0\u6D3B\u6210\u529F\u540E\u7ACB\u5373\u540C\u6B65\u5237\u65B0\u6388\u6743\u754C\u9762\uFF0C\u5E76\u5728\u72B6\u6001\u63A5\u53E3\u5F02\u5E38\u65F6\u7ED9\u51FA\u6E05\u6670\u63D0\u793A\u4E0E\u5347\u7EA7\u6307\u5F15\u3002",
+    summaryEn: "Fixes older DeepSeek Harness builds (such as V0.2.1-rc.3) showing Activated below while the header badge stayed Unlicensed with an empty metadata card: normalizes and isolates malformed mcpManager.list() rows, updates the license UI immediately upon activation, and surfaces clear error notices with upgrade guidance when status refresh fails.",
+    highlights: [
+      {
+        tagZh: "DSH \u517C\u5BB9\u52A0\u56FA",
+        tagEn: "DSH Hardening",
+        tone: "accent",
+        titleZh: "\u517C\u5BB9\u65E7\u7248 mcpManager.list() \u6570\u636E\u7ED3\u6784\u5E76\u9694\u79BB\u5F02\u5E38",
+        titleEn: "Normalize Legacy mcpManager.list() Rows & Isolate Host Exceptions",
+        detailZh: "\u5728 dsh-host \u4E0E mcp-server \u4E2D\u7EDF\u4E00\u89C4\u8303\u5316 mcpManager.list() \u8FD4\u56DE\u8BB0\u5F55\uFF08\u517C\u5BB9\u7F3A\u5C11\u5D4C\u5957 status \u5BF9\u8C61\u3001\u5B57\u7B26\u4E32 status \u53CA\u810F\u6761\u76EE\uFF09\uFF0C\u5E76\u5BF9 buildDshMcpManagerPayload() \u589E\u52A0\u72EC\u7ACB\u5F02\u5E38\u6355\u83B7\uFF0C\u9632\u6B62\u65E7\u7248\u5BBF\u4E3B\u63A5\u53E3\u5DEE\u5F02\u62D6\u57AE connector_status\u3002",
+        detailEn: "Normalizes mcpManager.list() rows in both dsh-host and mcp-server (handling missing status objects, string status values, flat fields, and null entries) and isolates buildDshMcpManagerPayload() so legacy host differences never crash connector_status."
+      },
+      {
+        tagZh: "\u6FC0\u6D3B\u5373\u65F6\u540C\u6B65",
+        tagEn: "Instant UI Sync",
+        tone: "ok",
+        titleZh: "\u6FC0\u6D3B\u540E\u7ACB\u5373\u5237\u65B0\u5FBD\u6807\u4E0E\u6388\u6743\u4FE1\u606F\uFF0C\u72B6\u6001\u5931\u8D25\u4E0D\u518D\u9759\u9ED8",
+        titleEn: "Immediate License UI Sync on Activation & Visible Status Errors",
+        detailZh: "connector_activate_license \u6210\u529F\u65F6\u76F4\u63A5\u8FD4\u56DE\u6700\u65B0 licenseState\uFF0C\u524D\u7AEF\u65E0\u9700\u7B49\u5F85 connector_status \u5373\u53EF\u7ACB\u523B\u540C\u6B65\u9876\u90E8\u5FBD\u6807\u3001\u5DE6\u4FA7\u72B6\u6001\u70B9\u3001\u6388\u6743\u4FE1\u606F\u5361\u7247\u4E0E\u65B0\u624B\u5F15\u5BFC\uFF1B\u5F53\u72B6\u6001\u5237\u65B0\u5931\u8D25\u65F6\u5F39\u51FA\u660E\u786E\u9519\u8BEF\u6761\u5E76\u63D0\u793A\u65E7\u7248 DeepSeek Harness \u7528\u6237\u5347\u7EA7\u540E\u91CD\u542F\u3002",
+        detailEn: "connector_activate_license now returns licenseState immediately so the UI updates the header badge, sidebar dot, metadata card, and onboarding strip right away without waiting for connector_status; failed status refreshes now display a clear banner with upgrade guidance for older DeepSeek Harness builds."
+      }
+    ]
+  },
+  {
     version: "1.11.3",
     date: "2026-12-24",
     headlineZh: "\u4FEE\u590D Creo Pro/TOOLKIT \u81EA\u52A8\u7F16\u8BD1\u8C03\u7528 vcvars64.bat \u7684 Windows \u5F15\u53F7\u8F6C\u4E49\u95EE\u9898",
@@ -20110,7 +20138,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.11.3";
+var CONNECTOR_VERSION = "1.11.4";
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -28145,6 +28173,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         }
       }
 
+      let statusRefreshErrorActive = false;
       async function refreshStatus(silent) {
         const btn = document.getElementById('btnRefresh');
         const ico = document.getElementById('refreshIcon');
@@ -28152,7 +28181,16 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         ico.classList.add('spin');
         try {
           const res = await callTool('connector_status', {});
+          if (!res || res.isError || !res.data || !Array.isArray(res.data.adapters)) {
+            const errMsg = (res && res.data && (res.data.error || res.data.message))
+              || (isZh ? '\u72B6\u6001\u63A5\u53E3\u8FD4\u56DE\u5F02\u5E38' : 'Invalid status response');
+            throw new Error(String(errMsg));
+          }
           setState(res.data);
+          if (statusRefreshErrorActive) {
+            statusRefreshErrorActive = false;
+            hideErrorBanner();
+          }
           if (TRANSPORT === 'dsh' && window.parent && window.parent !== window) {
             try { window.parent.postMessage({ type: 'engiaxis-dsh-connections-changed' }, '*'); } catch {}
           }
@@ -28160,7 +28198,18 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             appendLog('\u5DF2\u5237\u65B0\u626B\u63CF\uFF1A\u5171 ' + (res.data && res.data.adapters ? res.data.adapters.length : 0) + ' \u4E2A\u9002\u914D\u5668\u3002');
           }
         } catch (err) {
-          appendLog('\u5237\u65B0\u5931\u8D25: ' + (err && err.message ? err.message : String(err)));
+          const rawMsg = (err && err.message) ? String(err.message) : String(err || 'Unknown error');
+          appendLog('\u5237\u65B0\u5931\u8D25: ' + rawMsg);
+          if (!state || !silent) {
+            const hostHint = IS_DSH_HOST
+              ? (isZh
+                  ? '\uFF08\u5982\u60A8\u6B63\u5728\u4F7F\u7528\u65E7\u7248 DeepSeek Harness\uFF0C\u5EFA\u8BAE\u70B9\u51FB\u5DE6\u4E0B\u89D2\u5347\u7EA7\u81F3\u6700\u65B0\u7248\u672C\u540E\u91CD\u542F\uFF09'
+                  : ' (If you are on an older DeepSeek Harness version, please update DeepSeek Harness to the latest version and restart.)')
+              : '';
+            const bannerMsg = (isZh ? '\u83B7\u53D6\u72B6\u6001\u5931\u8D25\uFF1A' : 'Failed to refresh status: ') + rawMsg + hostHint;
+            statusRefreshErrorActive = true;
+            showErrorBanner(bannerMsg, { softwareId: '', action: 'status', aiEligible: false });
+          }
         } finally {
           btn.disabled = false;
           ico.classList.remove('spin');
@@ -31223,6 +31272,30 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             setLicenseFeedback(feedbackEl, 'ok', t('licensed'));
             toast(t('licensed'));
             appendLog('\u6388\u6743\u5DF2\u6FC0\u6D3B: ' + (res.data.license && res.data.license.id ? res.data.license.id : 'OK'));
+            const immediateLic = (res.data.licenseState && typeof res.data.licenseState === 'object')
+              ? res.data.licenseState
+              : (res.data.license && typeof res.data.license === 'object'
+                  ? {
+                      activated: true,
+                      editionMismatch: false,
+                      licenseId: res.data.license.id || '',
+                      edition: res.data.license.edition || EDITION,
+                      expectedEdition: EDITION,
+                      customer: res.data.license.customer || '',
+                      expiresAt: res.data.license.expiresAt || null,
+                      machineBound: res.data.license.machine !== null && res.data.license.machine !== undefined,
+                      machineFingerprint: (state && state.license && state.license.machineFingerprint) || '--',
+                    }
+                  : null);
+            if (immediateLic) {
+              if (state && typeof state === 'object') {
+                state = Object.assign({}, state, { license: immediateLic });
+              }
+              renderLicenseState(immediateLic);
+              renderOnboardingStrip();
+              if (activeView === 'guide') renderGuideView();
+              renderCaseSpace();
+            }
             await refreshStatus(true);
           }
         } catch (err) {
@@ -41820,7 +41893,7 @@ var ConnectorMcpServer = class {
     const managedByName = /* @__PURE__ */ new Map();
     const serverConfigs = this.dshBridge?.listServerConfigs?.() ?? {};
     if (this.dshBridge) {
-      for (const row of this.dshBridge.listManagedServers()) {
+      for (const row of this.safeListDshManagedServers()) {
         const prev = managedByName.get(row.name);
         if (!prev || row.configured && !prev.configured || row.configured === prev.configured && row.status.state === "connected") {
           managedByName.set(row.name, row);
@@ -42219,12 +42292,74 @@ var ConnectorMcpServer = class {
       formattedError: `\u68C0\u6D4B\u5230\u91CD\u590D\u7684\u9759\u6001 MCP \u914D\u7F6E\u51B2\u7A81\uFF08serverName "${serverName}" \u5DF2\u88AB\u65E7\u9759\u6001 mcp-client \u5360\u7528\uFF09\u3002${autoCleaned ? "\u5DF2\u81EA\u52A8\u6E05\u7406\u914D\u7F6E\u6587\u4EF6\uFF0C" : "\u8BF7\u5728\u300C\u8FD0\u884C\u73AF\u5883\u300D\u70B9\u51FB\u300C\u4E00\u952E\u6E05\u7406 DSH \u51B2\u7A81\u914D\u7F6E\u300D\u6216\u5220\u9664 cordis.patch.yml \u4E2D\u91CD\u590D\u7684 dsh-mcp-client \u6761\u76EE\u540E\uFF0C"}\u5B8C\u5168\u91CD\u542F\u4E00\u6B21 DeepSeek Harness \u5373\u53EF\u6062\u590D\u6B63\u5E38\u8FDE\u63A5\u3002`
     };
   }
+  safeListDshManagedServers() {
+    if (!this.dshBridge || typeof this.dshBridge.listManagedServers !== "function")
+      return [];
+    let rawRows;
+    try {
+      rawRows = this.dshBridge.listManagedServers();
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(rawRows))
+      return [];
+    const out = [];
+    for (const raw of rawRows) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw))
+        continue;
+      const rec = raw;
+      const name2 = typeof rec.name === "string" ? rec.name.trim() : "";
+      if (!name2)
+        continue;
+      const configured = typeof rec.configured === "boolean" ? rec.configured : false;
+      let status;
+      if (rec.status && typeof rec.status === "object" && !Array.isArray(rec.status)) {
+        const st = rec.status;
+        const state = typeof st.state === "string" && st.state.trim() ? st.state.trim() : "unknown";
+        const toolCount = typeof st.toolCount === "number" && Number.isFinite(st.toolCount) ? st.toolCount : void 0;
+        const lastError = typeof st.lastError === "string" ? st.lastError : void 0;
+        const reason = typeof st.reason === "string" ? st.reason : void 0;
+        let result;
+        if (st.result && typeof st.result === "object" && !Array.isArray(st.result)) {
+          const r = st.result;
+          const closeConfirmed = typeof r.closeConfirmed === "boolean" ? r.closeConfirmed : void 0;
+          const cleanupError = typeof r.cleanupError === "string" ? r.cleanupError : void 0;
+          if (closeConfirmed !== void 0 || cleanupError !== void 0) {
+            result = {
+              ...closeConfirmed !== void 0 ? { closeConfirmed } : {},
+              ...cleanupError !== void 0 ? { cleanupError } : {}
+            };
+          }
+        }
+        status = {
+          state,
+          ...toolCount !== void 0 ? { toolCount } : {},
+          ...lastError !== void 0 ? { lastError } : {},
+          ...reason !== void 0 ? { reason } : {},
+          ...result !== void 0 ? { result } : {}
+        };
+      } else {
+        const state = typeof rec.status === "string" && rec.status.trim() ? rec.status.trim() : typeof rec.state === "string" && rec.state.trim() ? rec.state.trim() : "unknown";
+        const toolCount = typeof rec.toolCount === "number" && Number.isFinite(rec.toolCount) ? rec.toolCount : void 0;
+        const lastError = typeof rec.lastError === "string" ? rec.lastError : typeof rec.error === "string" ? rec.error : void 0;
+        const reason = typeof rec.reason === "string" ? rec.reason : void 0;
+        status = {
+          state,
+          ...toolCount !== void 0 ? { toolCount } : {},
+          ...lastError !== void 0 ? { lastError } : {},
+          ...reason !== void 0 ? { reason } : {}
+        };
+      }
+      out.push({ name: name2, configured, status });
+    }
+    return out;
+  }
   async waitForDshServerSettle(id, timeoutMs = 4500) {
     if (!this.dshBridge)
       return void 0;
     const aliases = new Set(resolveAdapterHostServerNames(id));
     const findRow = () => {
-      const rows = this.dshBridge.listManagedServers().filter((r) => aliases.has(r.name));
+      const rows = this.safeListDshManagedServers().filter((r) => aliases.has(r.name));
       return rows.find((r) => r.configured) ?? rows[0];
     };
     const deadline = Date.now() + timeoutMs;
@@ -42242,7 +42377,7 @@ var ConnectorMcpServer = class {
     if (!this.dshBridge)
       return void 0;
     const findRow = () => {
-      const rows = this.dshBridge.listManagedServers().filter((r) => r.name === serverName);
+      const rows = this.safeListDshManagedServers().filter((r) => r.name === serverName);
       return rows.find((r) => r.configured) ?? rows[0];
     };
     const deadline = Date.now() + timeoutMs;
@@ -42267,7 +42402,7 @@ var ConnectorMcpServer = class {
       };
     }
     const writable = this.dshBridge.isSettingsWritable ? this.dshBridge.isSettingsWritable() : true;
-    const rawRows = this.dshBridge.listManagedServers();
+    const rawRows = this.safeListDshManagedServers();
     const configs = this.dshBridge.listServerConfigs ? this.dshBridge.listServerConfigs() : {};
     const engiaxisAliases = new Set(adaptersForEdition("suite").flatMap((a) => resolveAdapterHostServerNames(a.id)));
     const rowsByName = /* @__PURE__ */ new Map();
@@ -42372,7 +42507,7 @@ var ConnectorMcpServer = class {
     const rawAdapters = await this.provisioner.listEditionAdapters();
     const managedByName = this.dshBridge ? (() => {
       const map = /* @__PURE__ */ new Map();
-      for (const row of this.dshBridge.listManagedServers()) {
+      for (const row of this.safeListDshManagedServers()) {
         const prev = map.get(row.name);
         if (!prev || row.configured && !prev.configured || row.configured === prev.configured && row.status.state === "connected") {
           map.set(row.name, row);
@@ -42404,7 +42539,20 @@ var ConnectorMcpServer = class {
     const adapterIds = adaptersForEdition(this.config.edition).map((a) => a.id);
     const hosts = detectAgentHosts(adapterIds, { codexConfigPath: this.resolveTargetCodexConfigPath() });
     const syncableCount = this.collectSyncableHostServers({ includeDisabled: false }).length;
-    const dshMcp = this.isDshPrimary() && this.dshBridge ? this.buildDshMcpManagerPayload() : void 0;
+    let dshMcp;
+    if (this.isDshPrimary() && this.dshBridge) {
+      try {
+        dshMcp = this.buildDshMcpManagerPayload();
+      } catch (err2) {
+        dshMcp = {
+          ok: false,
+          writable: false,
+          servers: [],
+          exportJson: JSON.stringify({ mcpServers: {} }, null, 2),
+          error: err2 instanceof Error ? err2.message : String(err2)
+        };
+      }
+    }
     const dshSkills = this.buildDshSkillsPayload();
     const primaryHost = this.resolvePrimaryHost();
     const pluginRoot = this.resolvePluginRoot();
@@ -42492,7 +42640,7 @@ var ConnectorMcpServer = class {
     const allowedIds = adaptersForEdition(this.config.edition).map((a) => a.id);
     const allowed = new Set(allowedIds);
     if (this.isDshPrimary()) {
-      const managedByName = this.dshBridge ? new Map(this.dshBridge.listManagedServers().map((row) => [row.name, row])) : null;
+      const managedByName = this.dshBridge ? new Map(this.safeListDshManagedServers().map((row) => [row.name, row])) : null;
       const out = [];
       for (const record2 of Object.values(registry)) {
         if (!allowed.has(record2.id) || !existsSync24(record2.command))
@@ -42827,7 +42975,7 @@ var ConnectorMcpServer = class {
         publicKeyPem: this.config.publicKeyPem,
         activationApiUrl: this.config.activationApiUrl
       });
-      return jsonText(outcome, !outcome.ok);
+      return jsonText(outcome.ok ? { ...outcome, licenseState: this.resolveLicenseState() } : outcome, !outcome.ok);
     }
     if (name2 === "connector_unbind_license") {
       const key = typeof rawArgs.license_key === "string" ? rawArgs.license_key.trim() : "";
@@ -42941,7 +43089,7 @@ var ConnectorMcpServer = class {
       const id = softwareId;
       const current = await this.provisioner.inspectAdapter(id);
       if (this.isDshPrimary() && this.dshBridge) {
-        const existingRow = this.dshBridge.listManagedServers().find((r) => r.name === id && r.configured);
+        const existingRow = this.safeListDshManagedServers().find((r) => r.name === id && r.configured);
         if (existingRow) {
           const toggled = await this.dshBridge.toggleServer(id, enabled);
           if (!toggled.ok) {
@@ -44537,6 +44685,52 @@ function normalizeServerConfigFromSettings(raw) {
     ...toolCallTimeoutMs !== void 0 ? { toolCallTimeoutMs } : {}
   };
 }
+function normalizeDshManagedRow(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const rec = raw;
+  const name2 = typeof rec.name === "string" ? rec.name.trim() : "";
+  if (!name2) return null;
+  const configured = typeof rec.configured === "boolean" ? rec.configured : false;
+  let status;
+  if (rec.status && typeof rec.status === "object" && !Array.isArray(rec.status)) {
+    const st = rec.status;
+    const state = typeof st.state === "string" && st.state.trim() ? st.state.trim() : "unknown";
+    const toolCount = typeof st.toolCount === "number" && Number.isFinite(st.toolCount) ? st.toolCount : void 0;
+    const lastError = typeof st.lastError === "string" ? st.lastError : void 0;
+    const reason = typeof st.reason === "string" ? st.reason : void 0;
+    let result;
+    if (st.result && typeof st.result === "object" && !Array.isArray(st.result)) {
+      const r = st.result;
+      const closeConfirmed = typeof r.closeConfirmed === "boolean" ? r.closeConfirmed : void 0;
+      const cleanupError = typeof r.cleanupError === "string" ? r.cleanupError : void 0;
+      if (closeConfirmed !== void 0 || cleanupError !== void 0) {
+        result = {
+          ...closeConfirmed !== void 0 ? { closeConfirmed } : {},
+          ...cleanupError !== void 0 ? { cleanupError } : {}
+        };
+      }
+    }
+    status = {
+      state,
+      ...toolCount !== void 0 ? { toolCount } : {},
+      ...lastError !== void 0 ? { lastError } : {},
+      ...reason !== void 0 ? { reason } : {},
+      ...result !== void 0 ? { result } : {}
+    };
+  } else {
+    const state = typeof rec.status === "string" && rec.status.trim() ? rec.status.trim() : typeof rec.state === "string" && rec.state.trim() ? rec.state.trim() : "unknown";
+    const toolCount = typeof rec.toolCount === "number" && Number.isFinite(rec.toolCount) ? rec.toolCount : void 0;
+    const lastError = typeof rec.lastError === "string" ? rec.lastError : typeof rec.error === "string" ? rec.error : void 0;
+    const reason = typeof rec.reason === "string" ? rec.reason : void 0;
+    status = {
+      state,
+      ...toolCount !== void 0 ? { toolCount } : {},
+      ...lastError !== void 0 ? { lastError } : {},
+      ...reason !== void 0 ? { reason } : {}
+    };
+  }
+  return { name: name2, configured, status };
+}
 function createDshBridge(ctx, probeTimeoutMs, customDshHome) {
   const resolveCandidatePatchPaths = () => {
     const out = [];
@@ -44583,7 +44777,13 @@ function createDshBridge(ctx, probeTimeoutMs, customDshHome) {
     if (!manager || typeof manager.list !== "function") return [];
     try {
       const rows = manager.list();
-      return Array.isArray(rows) ? rows : [];
+      if (!Array.isArray(rows)) return [];
+      const normalized = [];
+      for (const raw of rows) {
+        const item = normalizeDshManagedRow(raw);
+        if (item) normalized.push(item);
+      }
+      return normalized;
     } catch {
       return [];
     }
