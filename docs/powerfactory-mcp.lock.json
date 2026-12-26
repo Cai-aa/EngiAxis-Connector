@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "fed30e02ca29662baa497c0f6f96407c5a654e57",
+  "catalog": "catalog.json",
+  "catalogSha256": "c0b4421ed9b0400315cca974107e757eb8a2a200f78b5eef0bddb846663495ba",
+  "category": {
+    "id": "CAE",
+    "zh-CN": "计算机辅助工程",
+    "en": "Computer-Aided Engineering"
+  },
+  "modules": [
+    {
+      "id": "powerfactory",
+      "distribution": "powerfactory-bridge",
+      "version": "0.2.0",
+      "directory": "MCP/PowerFactory",
+      "tree": "b75d6a8b88e60fd13f3ef4799961fc5c1fc6b3df",
+      "entry": "start_mcp.py",
+      "health": "pf_health",
+      "toolsFile": "tools.json",
+      "toolsSha256": "731be1871cebec02f7aa13f24edc7ff082542140bad05bcc4f95bdbd7b3c3bbc",
+      "transport": "stdio",
+      "python": "3.12",
+      "nativeTested": "PowerFactory 24.0.2 / executable 24.0.2.0, CPython 3.12.7 x64"
+    }
+  ]
+}
