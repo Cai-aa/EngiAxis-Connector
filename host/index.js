@@ -18961,6 +18961,34 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.12.2",
+    date: "2026-12-26",
+    headlineZh: "\u4FEE\u590D\u5168\u4E94\u7AEF\u63A7\u5236\u9762\u677F\u4E0E\u5728\u7EBF\u66F4\u65B0\u68C0\u6D4B\u8BEF\u62A5\u65E7\u7248 v1.11.4 \u7684\u7248\u672C\u53F7\u5355\u6E90\u540C\u6B65\u95EE\u9898",
+    headlineEn: "Fix Stale v1.11.4 Version Display & Update Checks Across All 5 Hosts via Single-Source Versioning",
+    summaryZh: "\u5C06 CONNECTOR_VERSION \u5F7B\u5E95\u6539\u4E3A\u4ECE package.json \u5355\u4E00\u6765\u6E90\u8BFB\u53D6\u5E76\u5728\u6784\u5EFA\u6253\u5305\u671F\u81EA\u52A8\u5185\u8054\u81F3\u5404\u7AEF\u8FD0\u884C\u4EA7\u7269\uFF0C\u4FEE\u590D ChatGPT Desktop / Codex\u3001Antigravity\u3001WorkBuddy\u3001\u8C46\u5305\u4E0E DeepSeek Harness \u63A7\u5236\u9762\u677F\u53CA\u5728\u7EBF\u66F4\u65B0\u68C0\u6D4B\u8BEF\u62A5\u65E7\u7248 v1.11.4 \u7684\u95EE\u9898\uFF0C\u5E76\u8865\u9F50\u7248\u672C\u53F7\u4E00\u81F4\u6027\u6D4B\u8BD5\u4E0E\u6784\u5EFA\u53D1\u7248\u9632\u5446\u95E8\u7981\u3002",
+    summaryEn: "Eliminates the stale hardcoded CONNECTOR_VERSION by sourcing it directly from package.json and inlining it into all runtime bundles at build time\u2014fixing false v1.11.4 version tags and update prompts across ChatGPT Desktop / Codex, Antigravity, WorkBuddy, Doubao, and DeepSeek Harness, backed by automated version-sync tests and build/release guards.",
+    highlights: [
+      {
+        tagZh: "\u7248\u672C\u53F7\u5355\u4E00\u6765\u6E90",
+        tagEn: "Single-Source Version",
+        tone: "accent",
+        titleZh: "\u5F7B\u5E95\u6D88\u9664 CONNECTOR_VERSION \u786C\u7F16\u7801\u6F02\u79FB\uFF0C\u5168\u4E94\u7AEF\u7EDF\u4E00\u663E\u793A v1.12.2",
+        titleEn: "Eliminate Hardcoded CONNECTOR_VERSION Drift Across All 5 Hosts",
+        detailZh: "CONNECTOR_VERSION \u6539\u4E3A\u7531 package.json \u5355\u4E00\u6765\u6E90\u9A71\u52A8\u5E76\u5728\u6253\u5305\u81F3 runtime/connector.mjs \u4E0E host/index.js \u65F6\u81EA\u52A8\u5185\u8054\uFF0C\u786E\u4FDD MCP serverInfo\u3001connector_ui_state\u3001connector_status\u3001connector_check_update \u4E0E\u4E94\u7AEF\u63A7\u5236\u9762\u677F\u7EDF\u4E00\u51C6\u786E\u8F93\u51FA\u5F53\u524D\u7248\u672C\uFF0C\u4E0D\u518D\u8BEF\u62A5\u65E7\u7248 v1.11.4 \u6216\u91CD\u590D\u63D0\u793A\u5347\u7EA7\u3002",
+        detailEn: "Sources CONNECTOR_VERSION from package.json and inlines it into runtime/connector.mjs and host/index.js during bundling, ensuring MCP serverInfo, connector_ui_state, connector_status, connector_check_update, and all 5 host panels report the exact installed version without stale v1.11.4 badges or false update prompts."
+      },
+      {
+        tagZh: "\u6784\u5EFA\u4E0E\u53D1\u7248\u9632\u5446",
+        tagEn: "Release Sync Guard",
+        tone: "ok",
+        titleZh: "\u65B0\u589E\u7248\u672C\u53F7\u4E00\u81F4\u6027\u5355\u6D4B\u4E0E\u6784\u5EFA/\u53D1\u7248\u5168\u94FE\u8DEF\u786C\u95E8\u7981",
+        titleEn: "Automated Version Consistency Tests & Build/Publish Hard Guards",
+        detailZh: "\u8865\u5145 Vitest \u5355\u6D4B\u6821\u9A8C CONNECTOR_VERSION\u3001\u5168\u90E8\u5DE5\u4F5C\u533A package.json \u4E0E\u6700\u65B0\u66F4\u65B0\u65E5\u5FD7\u7248\u672C\u4E25\u683C\u5BF9\u9F50\uFF0C\u5E76\u5728\u6784\u5EFA\u3001\u6253\u5305\u4E0E\u53D1\u5E03\u811A\u672C\u4E2D\u65B0\u589E\u786C\u95E8\u7981\uFF0C\u81EA\u52A8\u5BA1\u8BA1\u5404\u7AEF\u63D2\u4EF6 manifest \u4E0E\u5355\u6587\u4EF6\u8FD0\u884C\u5305\u5185\u8054\u7248\u672C\uFF0C\u82E5\u5B58\u5728\u4E0D\u4E00\u81F4\u76F4\u63A5\u4E2D\u6B62\u53D1\u7248\u3002",
+        detailEn: "Adds Vitest assertions verifying CONNECTOR_VERSION, all workspace package.json files, and the latest changelog entry stay in lockstep, plus hard build and publish guards that audit every platform manifest and bundled runtime file before release."
+      }
+    ]
+  },
+  {
     version: "1.12.1",
     date: "2026-12-26",
     headlineZh: "\u5168\u7AEF MCP Token \u65E0\u635F\u7626\u8EAB\u4E0E\u957F\u9A7B\u4F1A\u8BDD\u590D\u7528\u5168\u9762\u5347\u7EA7\uFF08100% \u4FDD\u7559\u5168\u90E8\u5DE5\u7A0B\u5DE5\u5177\u4E0E\u53C2\u6570 \xB7 \u96F6\u529F\u80FD\u9609\u5272\uFF09",
@@ -20815,7 +20843,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = "1.11.4";
+var CONNECTOR_VERSION = true ? "1.12.2" : readPackageVersion();
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {

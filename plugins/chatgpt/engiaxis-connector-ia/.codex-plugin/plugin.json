@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-ia",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "description": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), CAXA 2D Exchange, and Inovance Offline Review MCP servers to AI desktop clients.",
   "author": {
     "name": "EngiAxis"
