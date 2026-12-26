@@ -4,6 +4,8 @@
 #include <wchar.h>
 
 int modeling_json_command(int argc, wchar_t **argv);
+int modeling_serve_command(int argc, wchar_t **argv);
 void run_modeling_json(void);
+void run_modeling_serve(void);
 
 #endif

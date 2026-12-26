@@ -37,7 +37,7 @@ def _diagnostic_tool(name: str, description: str) -> types.Tool:
 
 def _result(data: dict, *, error: bool = False) -> types.CallToolResult:
     return types.CallToolResult(
-        content=[types.TextContent(type="text", text=json.dumps(data, ensure_ascii=False))],
+        content=[types.TextContent(type="text", text=json.dumps(data, ensure_ascii=False, separators=(",", ":")))],
         structuredContent=data,
         isError=error,
     )
@@ -59,9 +59,11 @@ def create_server(
                 "creo_session_health",
                 "Check whether the primary Creo connection responds and which optional functions are configured.",
             ),
-            _diagnostic_tool(
-                "creo_session_capabilities",
-                "List available Creo tools grouped by workflow.",
+            types.Tool(
+                name="creo_session_capabilities",
+                description="List available Creo tools grouped by workflow (optionally filter by group).",
+                inputSchema=schema({"group": {"type": "string", "minLength": 1}}, ()),
+                annotations=types.ToolAnnotations(readOnlyHint=True),
             ),
         )
     }
@@ -162,9 +164,12 @@ def create_server(
             return _result(status)
         if name == "creo_session_capabilities":
             groups: dict[str, list[str]] = {}
-            for name in sorted([*builtins, *await discover_native()]):
-                group = name.split("_", 2)[1]
-                groups.setdefault(group, []).append(name)
+            wanted_group = arguments.get("group")
+            for tool_name in sorted([*builtins, *await discover_native()]):
+                group = tool_name.split("_", 2)[1]
+                if wanted_group and group != wanted_group:
+                    continue
+                groups.setdefault(group, []).append(tool_name)
             return _result({"tool_count": sum(map(len, groups.values())), "workflows": groups,
                             "plm_configured": windchill.configured()})
         if name in session_tools:
@@ -217,6 +222,7 @@ async def run(
             async with stdio_server() as (read, write):
                 await server.run(read, write, server.create_initialization_options())
     finally:
+        skeleton_tools.shutdown_daemons()
         creoson.close()
 
 

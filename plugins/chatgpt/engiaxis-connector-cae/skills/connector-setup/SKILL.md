@@ -25,7 +25,8 @@ Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Star
 4. **Use in Chat with Project Directory (选目录并实战对话)**: Click **Use in Chat (在对话中使用)** on any connected software to create a new project folder (`~/EngiAxis-Projects/<software>-<timestamp>`) or choose an existing project folder, pick a starter modeling/drafting/simulation template (or write custom dimensions/BCs), and launch directly into a fresh chat session.
 
 ## Agent Tool Workflow
-1. Call `connector_status` to check edition (`cad`, `cae`, `eda`, or `suite`), license state, machine fingerprint, detected software executables, prerequisite checklist, and bridge port status.
-2. If the license is not yet active and the user provides an `EA-...` or `EA1...` key, call `connector_activate_license`.
-3. Call `connector_setup` with `software_id` to provision the isolated runtime and verify the stdio MCP handshake.
-4. Use `connector_prepare_project_dir` when creating or validating an engineering project folder, and distinguish MCP transport health from downstream desktop app bridges (`48161`, `9056`, `48152`, `9885`, `48326`).
+1. **Use Target Software MCP Directly When Available**: If the target engineering software's own MCP tools (e.g. `creo_*`, `solidworks_*`, `nx_*`, `autocad_*`, `easyeda_*`, `kicad_*`, `abaqus_*`) are already directly mounted in the current session, invoke that software's lightweight health/session tool directly — **do NOT** call `connector_status` or route through `connector_call_adapter_tool` unnecessarily.
+2. **When to Call `connector_status`**: Only call `connector_status` when the user explicitly asks about connector status, licensing, or updates, or when the target software MCP is missing/offline and needs setup or troubleshooting. Always pass `software_id` (e.g. `connector_status(software_id="creo")`) when inspecting a single software to keep responses compact.
+3. If the license is not yet active and the user provides an `EA-...` or `EA1...` key, call `connector_activate_license`.
+4. Call `connector_setup` with `software_id` to provision the isolated runtime and verify the stdio MCP handshake.
+5. Use `connector_prepare_project_dir` when creating or validating an engineering project folder, and distinguish MCP transport health from downstream desktop app bridges (`48161`, `9056`, `48152`, `9885`, `48326`).

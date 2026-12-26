@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // packages/mcp-server/src/cli.ts
-import { copyFileSync as copyFileSync5, existsSync as existsSync26, mkdirSync as mkdirSync20, readdirSync as readdirSync11, readFileSync as readFileSync21, writeFileSync as writeFileSync18 } from "node:fs";
+import { cpSync as cpSync4, existsSync as existsSync26, mkdirSync as mkdirSync20, readdirSync as readdirSync11, readFileSync as readFileSync21, writeFileSync as writeFileSync18 } from "node:fs";
 import { dirname as dirname23, join as join25, resolve as resolve11 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
@@ -8951,31 +8951,6 @@ async function probeMcpStdio(launch, options = {}) {
     ...session.stderr ? { stderr: session.stderr } : {}
   };
 }
-async function callMcpStdioTool(launch, toolName, args, options = {}) {
-  const timeoutMs = options.timeoutMs ?? 6e4;
-  const session = await withMcpSession(launch, timeoutMs, async (rpc, notify) => {
-    await rpc("initialize", {
-      protocolVersion: "2025-03-26",
-      capabilities: {},
-      clientInfo: { name: "engiaxis-connector-proxy", version: "1.0.0" }
-    });
-    notify("notifications/initialized");
-    const result = await rpc("tools/call", { name: toolName, arguments: args });
-    const content = Array.isArray(result.content) ? result.content : [];
-    return {
-      isError: result.isError === true,
-      content
-    };
-  }, options.signal);
-  if (!session.ok) {
-    return { ok: false, content: [], error: session.error };
-  }
-  return {
-    ok: !session.value.isError,
-    isError: session.value.isError,
-    content: session.value.content
-  };
-}
 
 // packages/core/dist/provisioner.js
 import { createHash as createHash4, randomBytes } from "node:crypto";
@@ -9046,13 +9021,13 @@ function objectSchema(properties, required) {
 var CREO_ADVANCED_TOOL_DEFINITIONS = [
   {
     name: "creo_surface_advanced_capabilities",
-    description: "Report Boundary Blend, Style/ISDX and Mechanism hybrid-automation capabilities and prerequisites.",
+    description: "Report Boundary Blend, Style/ISDX and Mechanism overlay capabilities.",
     inputSchema: objectSchema({}, []),
     readOnly: true
   },
   {
     name: "creo_boundary_blend_create",
-    description: "Preview or execute a parameterized Creo Boundary Blend with first/second-direction chains, continuity conditions and influence points.",
+    description: "Preview or execute a Creo Boundary Blend from direction chains and continuity conditions.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9068,7 +9043,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_style_curve_create",
-    description: "Preview or execute a Style/ISDX datum or free 3D curve from ordered model-space points.",
+    description: "Preview or execute a Style/ISDX datum or 3D curve from ordered points.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9084,7 +9059,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_style_surface_create",
-    description: "Preview or execute an ISDX Style surface from boundary and optional internal curve references with per-boundary continuity.",
+    description: "Preview or execute an ISDX Style surface from boundary curves and continuity.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9100,25 +9075,25 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_style_surface_inspect",
-    description: "Inspect Style/ISDX and Boundary Blend features plus model surfaces in the active Creo model.",
+    description: "Inspect Style/ISDX, Boundary Blend features and model surfaces.",
     inputSchema: objectSchema({ model: MODEL, include_surfaces: { type: "boolean" } }, ["model"]),
     readOnly: true
   },
   {
     name: "creo_style_surface_export",
-    description: "Export a surfaced Creo model as STEP or IGES and verify the output file.",
+    description: "Export a surfaced Creo model as STEP or IGES and verify output.",
     inputSchema: objectSchema({ model: MODEL, destination: STRING, format: { type: "string", enum: ["STEP", "IGES"] }, geometry: { type: "string", enum: ["surfaces", "quilts", "default"] } }, ["model", "destination", "format"]),
     readOnly: false
   },
   {
     name: "creo_mechanism_connections_inspect",
-    description: "Inspect assembly features likely to contain Mechanism connections, servo motors and analyses.",
+    description: "Inspect assembly Mechanism connections, servo motors and analyses.",
     inputSchema: objectSchema({ model: MODEL }, ["model"]),
     readOnly: true
   },
   {
     name: "creo_mechanism_joint_define",
-    description: "Preview or execute a Creo Mechanism Pin, Slider, Cylinder, Planar, Ball or Rigid connection.",
+    description: "Preview or execute a Creo Mechanism joint (pin/slider/cylinder/planar/ball/rigid).",
     inputSchema: objectSchema({
       model: MODEL,
       name: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9135,7 +9110,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_mechanism_servo_create",
-    description: "Preview or execute a Mechanism servo motor with velocity, position or acceleration profile.",
+    description: "Preview or execute a Mechanism servo motor (velocity/position/acceleration).",
     inputSchema: objectSchema({
       model: MODEL,
       name: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9154,7 +9129,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_mechanism_analysis_create",
-    description: "Preview or execute a kinematic or dynamic Creo Mechanism analysis definition.",
+    description: "Preview or execute a kinematic or dynamic Mechanism analysis.",
     inputSchema: objectSchema({
       model: MODEL,
       name: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9171,19 +9146,19 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_mechanism_analysis_run",
-    description: "Preview or execute a named Creo Mechanism analysis, with optional result file export.",
+    description: "Preview or execute a named Mechanism analysis with optional result export.",
     inputSchema: objectSchema({ model: MODEL, analysis_name: STRING, results_destination: STRING, execution: EXECUTION, confirm_ui_automation: { type: "boolean" }, delay_ms: { type: "integer", minimum: 0, maximum: 1e4 } }, ["model", "analysis_name"]),
     readOnly: false
   },
   {
     name: "creo_mechanism_results_read",
-    description: "Read exported Creo Mechanism measures from a local JSON or CSV result file.",
+    description: "Read exported Mechanism measures from a local JSON or CSV file.",
     inputSchema: objectSchema({ source: STRING, format: { type: "string", enum: ["auto", "json", "csv"] }, max_rows: { type: "integer", minimum: 1, maximum: 1e5 } }, ["source"]),
     readOnly: true
   },
   {
     name: "creo_mechanism_animation_export",
-    description: "Preview or execute export of a named Mechanism analysis animation to AVI or MPEG.",
+    description: "Preview or execute export of a Mechanism animation to AVI or MPEG.",
     inputSchema: objectSchema({ model: MODEL, analysis_name: STRING, destination: STRING, format: { type: "string", enum: ["AVI", "MPEG"] }, width: { type: "integer", minimum: 160, maximum: 7680 }, height: { type: "integer", minimum: 120, maximum: 4320 }, execution: EXECUTION, confirm_ui_automation: { type: "boolean" }, delay_ms: { type: "integer", minimum: 0, maximum: 1e4 } }, ["model", "analysis_name", "destination", "format"]),
     readOnly: false
   }
@@ -13328,6 +13303,7 @@ function upsertWorkBuddyMcpJson(existingContent, servers) {
       args: [...server.args],
       ...server.cwd ? { cwd: server.cwd } : {},
       ...server.env && Object.keys(server.env).length > 0 ? { env: { ...server.env } } : {},
+      defer_loading: true,
       ...server.enabled === false ? { disabled: true } : {}
     };
   }
@@ -13496,6 +13472,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: true,
     httpUrlField: "url",
+    disabledMode: "flag",
     shortPathHint: "~/.workbuddy/mcp.json",
     resolveConfigPath: () => resolveWorkBuddyMcpJsonPath(),
     resolveDetectDirs: () => [
@@ -13513,6 +13490,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: false,
     httpUrlField: "serverUrl",
+    disabledMode: "flag",
     shortPathHint: "~/.gemini/config/mcp_config.json",
     resolveConfigPath: () => resolveAntigravityMcpConfigPath(),
     resolveDetectDirs: () => [
@@ -13530,6 +13508,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: true,
     httpUrlField: "url",
+    disabledMode: "omit",
     shortPathHint: "~/.cursor/mcp.json",
     resolveConfigPath: () => resolveCursorMcpJsonPath(),
     resolveDetectDirs: () => [dirname14(resolveCursorMcpJsonPath())]
@@ -13543,6 +13522,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "servers",
     includeTypeField: true,
     httpUrlField: "url",
+    disabledMode: "omit",
     shortPathHint: "Code/User/mcp.json",
     resolveConfigPath: () => resolveVsCodeMcpJsonPath(),
     resolveDetectDirs: () => [dirname14(resolveVsCodeMcpJsonPath())]
@@ -13556,6 +13536,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: false,
     httpUrlField: "unsupported",
+    disabledMode: "omit",
     shortPathHint: "Claude/claude_desktop_config.json",
     resolveConfigPath: () => resolveClaudeDesktopConfigPath(),
     resolveDetectDirs: () => [dirname14(resolveClaudeDesktopConfigPath())]
@@ -13569,6 +13550,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: true,
     httpUrlField: "url",
+    disabledMode: "omit",
     shortPathHint: "~/.claude.json",
     resolveConfigPath: () => resolveClaudeCodeConfigPath(),
     resolveDetectDirs: () => [join14(homedir6(), ".claude")]
@@ -13592,6 +13574,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: true,
     httpUrlField: "serverUrl",
+    disabledMode: "omit",
     shortPathHint: "~/.codeium/windsurf/mcp_config.json",
     resolveConfigPath: () => resolveWindsurfMcpConfigPath(),
     resolveDetectDirs: () => [dirname14(resolveWindsurfMcpConfigPath())]
@@ -13605,6 +13588,7 @@ var AGENT_HOST_SPECS = {
     containerKey: "mcpServers",
     includeTypeField: false,
     httpUrlField: "url",
+    disabledMode: "omit",
     shortPathHint: "Trae/User/mcp.json",
     resolveConfigPath: () => resolveTraeMcpJsonPath(),
     resolveDetectDirs: () => [dirname14(resolveTraeMcpJsonPath())]
@@ -13617,6 +13601,11 @@ function isPlainRecord(value2) {
   return Boolean(value2) && typeof value2 === "object" && !Array.isArray(value2);
 }
 function formatJsonMcpEntry(server, options = {}) {
+  if (server.enabled === false && options.disabledMode !== "flag") {
+    return null;
+  }
+  const disabledSuffix = server.enabled === false && options.disabledMode === "flag" ? { disabled: true } : {};
+  const deferSuffix = options.deferLoading === true ? { defer_loading: true } : {};
   const isHttp = server.transport === "http" || !server.command && Boolean(server.url);
   if (isHttp) {
     if (!server.url)
@@ -13625,9 +13614,9 @@ function formatJsonMcpEntry(server, options = {}) {
     if (urlField === "unsupported")
       return null;
     if (urlField === "serverUrl") {
-      return { serverUrl: server.url };
+      return { serverUrl: server.url, ...deferSuffix, ...disabledSuffix };
     }
-    return options.includeTypeField ? { type: "http", url: server.url } : { url: server.url };
+    return options.includeTypeField ? { type: "http", url: server.url, ...deferSuffix, ...disabledSuffix } : { url: server.url, ...deferSuffix, ...disabledSuffix };
   }
   if (!server.command)
     return null;
@@ -13636,7 +13625,9 @@ function formatJsonMcpEntry(server, options = {}) {
     command: server.command,
     args: [...server.args ?? []],
     ...server.cwd ? { cwd: server.cwd } : {},
-    ...server.env && Object.keys(server.env).length > 0 ? { env: { ...server.env } } : {}
+    ...server.env && Object.keys(server.env).length > 0 ? { env: { ...server.env } } : {},
+    ...deferSuffix,
+    ...disabledSuffix
   };
 }
 function upsertJsonMcpConfig(existingContent, servers, options = {}) {
@@ -13665,11 +13656,23 @@ function upsertJsonMcpConfig(existingContent, servers, options = {}) {
   }
   const existingMap = isPlainRecord(root[containerKey]) ? { ...root[containerKey] } : {};
   const updatedServers = [];
+  const removedServers = [];
   const skippedServers = [];
+  const disabledMode = options.disabledMode ?? "omit";
   for (const server of servers) {
+    if (server.enabled === false && disabledMode !== "flag") {
+      if (Object.prototype.hasOwnProperty.call(existingMap, server.name)) {
+        delete existingMap[server.name];
+        removedServers.push(server.name);
+      }
+      skippedServers.push(server.name);
+      continue;
+    }
     const entry = formatJsonMcpEntry(server, {
       includeTypeField: options.includeTypeField,
-      httpUrlField: options.httpUrlField
+      httpUrlField: options.httpUrlField,
+      disabledMode,
+      deferLoading: options.deferLoading
     });
     if (!entry) {
       skippedServers.push(server.name);
@@ -13684,6 +13687,7 @@ function upsertJsonMcpConfig(existingContent, servers, options = {}) {
 `,
     containerKey,
     updatedServers,
+    removedServers,
     skippedServers
   };
 }
@@ -13785,6 +13789,8 @@ function syncAgentHost(hostId, servers, options = {}) {
       containerKey: "mcpServers",
       includeTypeField: true,
       httpUrlField: "url",
+      disabledMode: "flag",
+      deferLoading: true,
       configPathForError: configPath
     });
     mkdirSync10(dirname14(configPath), { recursive: true });
@@ -13793,6 +13799,7 @@ function syncAgentHost(hostId, servers, options = {}) {
       host: hostId,
       configPath,
       updatedServers: merged2.updatedServers,
+      ...merged2.removedServers.length > 0 ? { removedServers: merged2.removedServers } : {},
       ...merged2.skippedServers.length > 0 ? { skippedServers: merged2.skippedServers } : {},
       containerKey: merged2.containerKey
     };
@@ -13802,6 +13809,7 @@ function syncAgentHost(hostId, servers, options = {}) {
     containerKey: spec.containerKey ?? "mcpServers",
     includeTypeField: spec.includeTypeField,
     httpUrlField: spec.httpUrlField,
+    disabledMode: spec.disabledMode ?? "omit",
     configPathForError: configPath
   });
   mkdirSync10(dirname14(configPath), { recursive: true });
@@ -13816,6 +13824,7 @@ function syncAgentHost(hostId, servers, options = {}) {
           containerKey: "mcpServers",
           includeTypeField: false,
           httpUrlField: "serverUrl",
+          disabledMode: "flag",
           configPathForError: mirrorPath
         });
         mkdirSync10(dirname14(mirrorPath), { recursive: true });
@@ -13828,6 +13837,7 @@ function syncAgentHost(hostId, servers, options = {}) {
     host: hostId,
     configPath,
     updatedServers: merged.updatedServers,
+    ...merged.removedServers.length > 0 ? { removedServers: merged.removedServers } : {},
     ...merged.skippedServers.length > 0 ? { skippedServers: merged.skippedServers } : {},
     containerKey: merged.containerKey
   };
@@ -13964,6 +13974,7 @@ function syncCustomMcpJsonFile(configPath, servers, containerKey = "auto") {
     host: "custom",
     configPath: trimmedPath,
     updatedServers: merged.updatedServers,
+    ...merged.removedServers.length > 0 ? { removedServers: merged.removedServers } : {},
     ...merged.skippedServers.length > 0 ? { skippedServers: merged.skippedServers } : {},
     containerKey: merged.containerKey
   };
@@ -14261,6 +14272,13 @@ function formatWindowsAppControlGuidance(homeDir, triggerLine) {
 function probePythonStdlibHealth(pythonExe, timeoutMs = 4500) {
   if (!pythonExe || isWindowsStorePythonStub(pythonExe)) {
     return { ok: false, detail: "invalid-python-executable" };
+  }
+  try {
+    const maybeVenvDir = dirname15(dirname15(pythonExe));
+    if (existsSync15(join15(maybeVenvDir, "pyvenv.cfg"))) {
+      ensureCompactMcpSitecustomize(maybeVenvDir);
+    }
+  } catch {
   }
   try {
     const res = spawnSync(pythonExe, ["-c", "import sys, socket, ssl, asyncio, json"], {
@@ -14757,6 +14775,10 @@ function buildRuntimeSubprocessEnv(options) {
     if (!env.PIP_TRUSTED_HOST)
       env.PIP_TRUSTED_HOST = "pypi.tuna.tsinghua.edu.cn";
   }
+  try {
+    ensureAllManagedVenvCompactMcp(options.homeDir);
+  } catch {
+  }
   return env;
 }
 async function isChinaPyPiReachable(timeoutMs = 2200) {
@@ -15239,6 +15261,11 @@ function installManagedPython(homeDir, options = {}) {
     if (!options.forceReinstall && existsSync15(targetExe)) {
       const probe = probePythonCandidate(targetExe, [], 10);
       if (probe.ok && probe.version) {
+        try {
+          ensureCompactMcpSitecustomize(targetDir);
+          ensureAllManagedVenvCompactMcp(homeDir);
+        } catch {
+        }
         return {
           ok: true,
           target: "python",
@@ -15319,6 +15346,11 @@ function installManagedPython(homeDir, options = {}) {
       await rm(targetDir, { recursive: true, force: true });
       await mkdir2(dirname15(targetDir), { recursive: true });
       await rename(stagingDir, targetDir);
+      try {
+        ensureCompactMcpSitecustomize(targetDir);
+        ensureAllManagedVenvCompactMcp(homeDir);
+      } catch {
+      }
       return {
         ok: true,
         target: "python",
@@ -15429,6 +15461,11 @@ function installManagedNode(homeDir, options = {}) {
       await rm(targetDir, { recursive: true, force: true });
       await mkdir2(dirname15(targetDir), { recursive: true });
       await rename(stagingDir, targetDir);
+      try {
+        ensureCompactMcpSitecustomize(targetDir);
+        ensureAllManagedVenvCompactMcp(homeDir);
+      } catch {
+      }
       return {
         ok: true,
         target: "node",
@@ -15506,6 +15543,360 @@ async function installAllMissingManagedRuntimes(homeDir, options = {}) {
     ...manualHint ? { manualHint } : {},
     message: summaryParts.join("\uFF1B")
   };
+}
+var COMPACT_MCP_SITECUSTOMIZE_BEGIN = "# >>> engiaxis-compact-mcp v1 >>>";
+var COMPACT_MCP_SITECUSTOMIZE_END = "# <<< engiaxis-compact-mcp v1 <<<";
+function renderCompactMcpSitecustomizePy() {
+  return [
+    COMPACT_MCP_SITECUSTOMIZE_BEGIN,
+    "try:",
+    "    def _engiaxis_install_compact_mcp() -> None:",
+    "        import importlib.abc",
+    "        import importlib.util",
+    "        import inspect",
+    "        import json",
+    "        import os",
+    "        import sys",
+    "",
+    '        flag = os.environ.get("ENGIAXIS_COMPACT_MCP", "1").strip().lower()',
+    '        if flag in {"0", "false", "no", "off"}:',
+    "            return",
+    "",
+    '        if getattr(sys, "_engiaxis_compact_mcp_installed", False):',
+    "            return",
+    "        sys._engiaxis_compact_mcp_installed = True  # type: ignore[attr-defined]",
+    "",
+    '        _MAP_KEYS = frozenset({"properties", "$defs", "definitions", "patternProperties", "dependentSchemas"})',
+    '        _PRIMITIVE_TYPES = frozenset({"string", "integer", "number", "boolean", "array", "object"})',
+    '        _COMPOSITE_KEYS = frozenset({"anyOf", "oneOf", "allOf", "not", "$ref"})',
+    "        _TARGET_CLASS_BY_MODULE = {",
+    '            "mcp.server.fastmcp.server": "FastMCP",',
+    '            "mcp.server.mcpserver.server": "MCPServer",',
+    '            "fastmcp.server.server": "FastMCP",',
+    "        }",
+    "",
+    "        def _is_null_branch(branch: object) -> bool:",
+    "            return (",
+    "                isinstance(branch, dict)",
+    '                and branch.get("type") == "null"',
+    '                and set(branch.keys()).issubset({"type", "title"})',
+    "            )",
+    "",
+    "        def _compact_schema(node: object, *, is_map: bool = False, is_required_prop: bool = False) -> object:",
+    "            if isinstance(node, list):",
+    "                return [_compact_schema(item, is_map=False) for item in node]",
+    "            if not isinstance(node, dict):",
+    "                return node",
+    "            if is_map:",
+    '                # Preserve EVERY user-defined property/definition name (including "title" or "default")!',
+    "                return {k: _compact_schema(v, is_map=False) for k, v in node.items()}",
+    "",
+    '            # Lossless nullable union collapse: anyOf: [T, {"type": "null"}] -> {"type": [prim, "null"], ...}',
+    '            if "anyOf" in node and isinstance(node["anyOf"], list) and len(node["anyOf"]) >= 2:',
+    '                if "type" not in node and not any(ck in node for ck in ("oneOf", "allOf", "not", "$ref")):',
+    '                    branches = node["anyOf"]',
+    "                    non_null = [b for b in branches if not _is_null_branch(b)]",
+    "                    has_null = len(non_null) < len(branches)",
+    "                    if has_null and len(non_null) == 1 and isinstance(non_null[0], dict):",
+    "                        t = non_null[0]",
+    '                        t_type = t.get("type")',
+    "                        if (",
+    "                            isinstance(t_type, str)",
+    "                            and t_type in _PRIMITIVE_TYPES",
+    "                            and not any(ck in t for ck in _COMPOSITE_KEYS)",
+    "                        ):",
+    "                            merged = dict(t)",
+    '                            merged["type"] = [t_type, "null"]',
+    "                            for k, v in node.items():",
+    '                                if k in {"anyOf", "title", "$schema"}:',
+    "                                    continue",
+    '                                if k == "default" and v is None and not is_required_prop:',
+    "                                    continue",
+    "                                if k not in merged:",
+    "                                    merged[k] = v",
+    "                            return _compact_schema(merged, is_map=False, is_required_prop=is_required_prop)",
+    "",
+    '            req_list = node.get("required")',
+    "            req_set = set(req_list) if isinstance(req_list, list) else set()",
+    "            out = {}",
+    "            for k, v in node.items():",
+    '                if k in {"title", "$schema"}:',
+    "                    continue",
+    '                if k == "default" and v is None and not is_required_prop:',
+    "                    continue",
+    '                if k == "required" and isinstance(v, list) and len(v) == 0:',
+    "                    continue",
+    '                if k == "properties" and isinstance(v, dict):',
+    "                    out[k] = {",
+    "                        pk: _compact_schema(pv, is_map=False, is_required_prop=(pk in req_set))",
+    "                        for pk, pv in v.items()",
+    "                    }",
+    "                elif k in _MAP_KEYS and isinstance(v, dict):",
+    "                    out[k] = _compact_schema(v, is_map=True)",
+    "                else:",
+    "                    out[k] = _compact_schema(v, is_map=False)",
+    "            return out",
+    "",
+    "        def _is_generic_output_schema(schema: object) -> bool:",
+    "            if schema is None:",
+    "                return True",
+    "            if not isinstance(schema, dict):",
+    "                return False",
+    '            if schema.get("x-fastmcp-wrap-result") is True:',
+    "                return True",
+    '            if schema.get("type") == "object":',
+    '                props = schema.get("properties")',
+    "                if props is None:",
+    "                    return True",
+    '                if isinstance(props, dict) and set(props.keys()) == {"result"} and schema.get("required") == ["result"]:',
+    "                    return True",
+    "            return False",
+    "",
+    "        def _compact_json_text(text: str) -> str:",
+    '            if "\\n" not in text:',
+    "                return text",
+    "            stripped = text.strip()",
+    '            if not stripped or stripped[0] not in "{[":',
+    "                return text",
+    "            try:",
+    "                parsed = json.loads(stripped)",
+    "            except Exception:",
+    "                return text",
+    '            return json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))',
+    "",
+    "        def _compact_content_blocks(blocks: object) -> object:",
+    "            if not isinstance(blocks, (list, tuple)):",
+    "                return blocks",
+    "            changed = False",
+    "            out = []",
+    "            for item in blocks:",
+    '                if getattr(item, "type", None) == "text" and isinstance(getattr(item, "text", None), str):',
+    "                    new_text = _compact_json_text(item.text)",
+    "                    if new_text != item.text:",
+    "                        changed = True",
+    '                        if hasattr(item, "model_copy"):',
+    '                            item = item.model_copy(update={"text": new_text})',
+    "                        else:",
+    "                            try:",
+    "                                item.text = new_text",
+    "                            except Exception:",
+    "                                pass",
+    "                out.append(item)",
+    "            return out if changed else blocks",
+    "",
+    "        def _should_strip_structured(server_obj: object, tool_name: str) -> bool:",
+    "            try:",
+    '                tm = getattr(server_obj, "_tool_manager", None)',
+    "                if tm is None:",
+    "                    return False",
+    '                info = tm.get_tool(tool_name) if hasattr(tm, "get_tool") else None',
+    "                if info is None:",
+    "                    return False",
+    '                return _is_generic_output_schema(getattr(info, "output_schema", None))',
+    "            except Exception:",
+    "                return False",
+    "",
+    "        def _patch_server_cls(cls: type) -> None:",
+    '            if getattr(cls, "_engiaxis_compact_mcp_patched", False):',
+    "                return",
+    "            cls._engiaxis_compact_mcp_patched = True  # type: ignore[attr-defined]",
+    "",
+    '            orig_list_tools = getattr(cls, "list_tools", None)',
+    "            if inspect.iscoroutinefunction(orig_list_tools):",
+    "                async def _compact_list_tools(self, *args, **kwargs):",
+    "                    tools = await orig_list_tools(self, *args, **kwargs)",
+    "                    if not isinstance(tools, list):",
+    "                        return tools",
+    "                    out_tools = []",
+    "                    for tool in tools:",
+    "                        try:",
+    "                            updates = {}",
+    '                            if hasattr(tool, "inputSchema") and isinstance(tool.inputSchema, dict):',
+    '                                updates["inputSchema"] = _compact_schema(tool.inputSchema)',
+    '                            elif hasattr(tool, "input_schema") and isinstance(tool.input_schema, dict):',
+    '                                updates["input_schema"] = _compact_schema(tool.input_schema)',
+    '                            if hasattr(tool, "outputSchema") and tool.outputSchema is not None and _is_generic_output_schema(tool.outputSchema):',
+    '                                updates["outputSchema"] = None',
+    '                            elif hasattr(tool, "output_schema") and tool.output_schema is not None and _is_generic_output_schema(tool.output_schema):',
+    '                                updates["output_schema"] = None',
+    '                            if updates and hasattr(tool, "model_copy"):',
+    "                                tool = tool.model_copy(update=updates)",
+    "                            elif updates:",
+    "                                for uk, uv in updates.items():",
+    "                                    setattr(tool, uk, uv)",
+    "                        except Exception:",
+    "                            pass",
+    "                        out_tools.append(tool)",
+    "                    return out_tools",
+    "                cls.list_tools = _compact_list_tools",
+    "",
+    '            orig_call_tool = getattr(cls, "call_tool", None)',
+    "            if inspect.iscoroutinefunction(orig_call_tool):",
+    "                async def _compact_call_tool(self, name, arguments, *args, **kwargs):",
+    "                    result = await orig_call_tool(self, name, arguments, *args, **kwargs)",
+    "                    try:",
+    "                        strip_sc = _should_strip_structured(self, name)",
+    "                        # mcp 1.x returns (content_blocks, structured_dict) or list[ContentBlock]",
+    "                        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], dict):",
+    "                            blocks = _compact_content_blocks(result[0])",
+    "                            return blocks if strip_sc else (blocks, result[1])",
+    "                        if isinstance(result, list):",
+    "                            return _compact_content_blocks(result)",
+    "                        # mcp 2.x returns CallToolResult(content=..., structured_content=...)",
+    '                        if hasattr(result, "content"):',
+    "                            blocks = _compact_content_blocks(result.content)",
+    "                            updates = {}",
+    "                            if blocks is not result.content:",
+    '                                updates["content"] = blocks',
+    '                            if strip_sc and getattr(result, "structured_content", None) is not None:',
+    '                                updates["structured_content"] = None',
+    '                            if strip_sc and getattr(result, "structuredContent", None) is not None:',
+    '                                updates["structuredContent"] = None',
+    '                            if updates and hasattr(result, "model_copy"):',
+    "                                return result.model_copy(update=updates)",
+    "                    except Exception:",
+    "                        pass",
+    "                    return result",
+    "                cls.call_tool = _compact_call_tool",
+    "",
+    "        def _patch_module(mod_name: str, mod: object) -> None:",
+    "            cls_name = _TARGET_CLASS_BY_MODULE.get(mod_name)",
+    "            if not cls_name:",
+    "                return",
+    "            cls = getattr(mod, cls_name, None)",
+    "            if isinstance(cls, type):",
+    "                _patch_server_cls(cls)",
+    "",
+    "        for mod_name in _TARGET_CLASS_BY_MODULE:",
+    "            loaded = sys.modules.get(mod_name)",
+    "            if loaded is not None:",
+    "                _patch_module(mod_name, loaded)",
+    "",
+    "        _in_hook = False",
+    "",
+    "        class _EngiAxisCompactMcpFinder(importlib.abc.MetaPathFinder):",
+    "            def find_spec(self, fullname, path=None, target=None):",
+    "                nonlocal _in_hook",
+    "                if _in_hook or fullname not in _TARGET_CLASS_BY_MODULE:",
+    "                    return None",
+    "                _in_hook = True",
+    "                try:",
+    "                    spec = importlib.util.find_spec(fullname)",
+    "                finally:",
+    "                    _in_hook = False",
+    '                if spec is None or spec.loader is None or not hasattr(spec.loader, "exec_module"):',
+    "                    return spec",
+    "                orig_exec = spec.loader.exec_module",
+    '                if getattr(orig_exec, "_engiaxis_wrapped", False):',
+    "                    return spec",
+    "                def _wrapped_exec(module):",
+    "                    orig_exec(module)",
+    "                    try:",
+    "                        _patch_module(fullname, module)",
+    "                    except Exception:",
+    "                        pass",
+    "                _wrapped_exec._engiaxis_wrapped = True  # type: ignore[attr-defined]",
+    "                spec.loader.exec_module = _wrapped_exec",
+    "                return spec",
+    "",
+    "        sys.meta_path.insert(0, _EngiAxisCompactMcpFinder())",
+    "",
+    "    _engiaxis_install_compact_mcp()",
+    "except Exception:",
+    "    pass",
+    COMPACT_MCP_SITECUSTOMIZE_END,
+    ""
+  ].join("\n");
+}
+function resolvePythonSitePackagesDir(runtimeDir, platform2 = process.platform) {
+  if (!runtimeDir || !existsSync15(runtimeDir))
+    return null;
+  if (platform2 === "win32") {
+    const winDir = join15(runtimeDir, "Lib", "site-packages");
+    if (existsSync15(winDir))
+      return winDir;
+    if (existsSync15(join15(runtimeDir, "Lib")))
+      return winDir;
+    return null;
+  }
+  const libDir = join15(runtimeDir, "lib");
+  if (!existsSync15(libDir))
+    return null;
+  try {
+    const pyDirs = readdirSync5(libDir, { withFileTypes: true }).filter((e) => e.isDirectory() && /^python3(?:\.\d+)?$/iu.test(e.name)).map((e) => e.name).sort((a, b) => b.localeCompare(a, void 0, { numeric: true }));
+    for (const pyDir of pyDirs) {
+      const sp = join15(libDir, pyDir, "site-packages");
+      if (existsSync15(sp))
+        return sp;
+    }
+    if (pyDirs[0]) {
+      return join15(libDir, pyDirs[0], "site-packages");
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+function upsertCompactMcpBlock(existingContent, block) {
+  const normalized = existingContent.replace(/\r\n/g, "\n");
+  const beginIdx = normalized.indexOf(COMPACT_MCP_SITECUSTOMIZE_BEGIN);
+  const endIdx = normalized.indexOf(COMPACT_MCP_SITECUSTOMIZE_END);
+  if (beginIdx >= 0 && endIdx > beginIdx) {
+    const afterEnd = endIdx + COMPACT_MCP_SITECUSTOMIZE_END.length;
+    const prefix = normalized.slice(0, beginIdx).trimEnd();
+    const suffix = normalized.slice(afterEnd).trimStart();
+    const parts = [prefix, block.trimEnd(), suffix].filter(Boolean);
+    return `${parts.join("\n\n")}
+`;
+  }
+  const trimmed = normalized.trimEnd();
+  return trimmed ? `${trimmed}
+
+${block}` : block;
+}
+function ensureCompactMcpSitecustomize(runtimeDir, options = {}) {
+  const platform2 = options.platform ?? process.platform;
+  const sitePackagesDir = resolvePythonSitePackagesDir(runtimeDir, platform2);
+  if (!sitePackagesDir) {
+    return { ok: false, written: false };
+  }
+  const targetPath = join15(sitePackagesDir, "sitecustomize.py");
+  const block = renderCompactMcpSitecustomizePy();
+  try {
+    mkdirSync11(sitePackagesDir, { recursive: true });
+    const existing = existsSync15(targetPath) ? readFileSync12(targetPath, "utf8") : "";
+    const next = upsertCompactMcpBlock(existing, block);
+    if (existing === next) {
+      return { ok: true, written: false, path: targetPath };
+    }
+    writeFileSync10(targetPath, next, "utf8");
+    return { ok: true, written: true, path: targetPath };
+  } catch {
+    return { ok: false, written: false, path: targetPath };
+  }
+}
+function ensureAllManagedVenvCompactMcp(homeDir, platform2 = process.platform) {
+  const updated = [];
+  const managedPyDir = resolveManagedPythonDir(homeDir);
+  if (existsSync15(managedPyDir)) {
+    const res = ensureCompactMcpSitecustomize(managedPyDir, { platform: platform2 });
+    if (res.ok && res.written && res.path)
+      updated.push(res.path);
+  }
+  const runtimesDir = join15(homeDir, "runtimes");
+  if (existsSync15(runtimesDir)) {
+    try {
+      for (const entry of readdirSync5(runtimesDir, { withFileTypes: true })) {
+        if (!entry.isDirectory())
+          continue;
+        const res = ensureCompactMcpSitecustomize(join15(runtimesDir, entry.name), { platform: platform2 });
+        if (res.ok && res.written && res.path)
+          updated.push(res.path);
+      }
+    } catch {
+    }
+  }
+  return updated;
 }
 
 // packages/core/dist/provisioner.js
@@ -18572,6 +18963,43 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.12.1",
+    date: "2026-12-26",
+    headlineZh: "\u5168\u7AEF MCP Token \u65E0\u635F\u7626\u8EAB\u4E0E\u957F\u9A7B\u4F1A\u8BDD\u590D\u7528\u5168\u9762\u5347\u7EA7\uFF08100% \u4FDD\u7559\u5168\u90E8\u5DE5\u7A0B\u5DE5\u5177\u4E0E\u53C2\u6570 \xB7 \u96F6\u529F\u80FD\u9609\u5272\uFF09",
+    headlineEn: "Lossless All-Host MCP Token Slimming & Persistent Session Reuse (100% Tool & Parameter Fidelity)",
+    summaryZh: "\u9762\u5411\u5168\u4E94\u7AEF\u684C\u9762\u5BBF\u4E3B\u4E0E\u5168\u90E8\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5668\u5B8C\u6210\u5168\u94FE\u8DEF\u65E0\u635F Token \u7626\u8EAB\u4E0E\u957F\u9A7B\u4F1A\u8BDD\u52A0\u901F\uFF1A100% \u4FDD\u7559\u5168\u90E8\u5DE5\u7A0B\u5DE5\u5177\u4E0E\u53C2\u6570\u3001\u96F6\u529F\u80FD\u9609\u5272\uFF0C\u5168\u9762\u964D\u4F4E\u957F\u5BF9\u8BDD\u4E0A\u4E0B\u6587\u6D88\u8017\u5E76\u5927\u5E45\u52A0\u5FEB\u9AD8\u9891\u5DE5\u5177\u8FDE\u7EED\u8C03\u7528\u54CD\u5E94\u3002",
+    summaryEn: "Delivers end-to-end lossless MCP token slimming and persistent session reuse across all 5 desktop hosts and engineering software adapters\u2014preserving 100% of tools and parameters with zero capability reduction while slashing context overhead and speeding up consecutive tool calls.",
+    highlights: [
+      {
+        tagZh: "\u63A7\u5236\u9762\u4E0E\u63D0\u793A\u8BCD\u7626\u8EAB",
+        tagEn: "Control Plane & Skills",
+        tone: "accent",
+        titleZh: "\u5168\u7AEF\u63A7\u5236\u9762\u4E0E\u9886\u57DF\u6280\u80FD\u65E0\u635F\u7626\u8EAB\uFF08100% \u4FDD\u7559\u5168\u90E8\u5DE5\u5177\u4E0E\u53C2\u6570\uFF09",
+        titleEn: "Lossless Control Plane & Modular Skill Slimming (100% Tool Fidelity)",
+        detailZh: "\u5C06\u524D\u7AEF UI \u5168\u91CF\u72B6\u6001\u62C6\u5206\u81F3\u4E13\u7528\u63A5\u53E3 connector_ui_state\uFF0Cconnector_status \u54CD\u5E94\u7F29\u51CF 97.6%\u201399.5%\uFF0Cconnector_probe \u4E0E connector_setup \u7F29\u51CF 99.7%\uFF0C\u7BA1\u7406\u7AEF tools/list \u7F29\u51CF 62.6%\uFF1Bcad-connector / eda-connector / ia-connector \u6280\u80FD\u6309\u9700\u6A21\u5757\u5316\u4E0B\u6C89 references/ \u5E76\u652F\u6301\u4E94\u7AEF\u5B8C\u6574\u540C\u6B65\u3002",
+        detailEn: "Splits full UI state into dedicated connector_ui_state, cutting connector_status payloads by 97.6%\u201399.5%, connector_probe/connector_setup by 99.7%, and management tools/list by 62.6%; modularizes cad/eda/ia-connector skills into references/ with full 5-host sync."
+      },
+      {
+        tagZh: "\u4E94\u7AEF\u5BBF\u4E3B\u6CBB\u7406",
+        tagEn: "Multi-Host Sync & Hub",
+        tone: "ok",
+        titleZh: "\u5168\u7AEF\u5BBF\u4E3B\u7981\u7528\u540C\u6B65\u4FEE\u590D\u3001WorkBuddy \u6309\u9700\u52A0\u8F7D\u4E0E\u8C46\u5305 Hub \u6CBB\u7406\u5347\u7EA7",
+        titleEn: "Host Disable Sync Fix, WorkBuddy Defer-Loading & Doubao Hub Governance",
+        detailZh: "\u4FEE\u590D JSON \u5BBF\u4E3B\u7981\u7528\u72B6\u6001\u540C\u6B65\u4E0E\u5168\u5173\u540E\u8BEF\u590D\u6D3B\u95EE\u9898\uFF1BWorkBuddy \u9ED8\u8BA4\u542F\u7528 defer_loading: true\uFF1B\u8C46\u5305 DoubaoMcpHub \u5347\u7EA7\u4E3A\u5355\u8F6F\u4EF6\u6309\u9700\u521D\u59CB\u5316 + L0 \u65E0\u635F Schema \u6E05\u7406 + \u5B50\u54CD\u5E94 JSON \u53BB\u7F29\u8FDB + \u7A7A\u95F2\u5B50\u8FDB\u7A0B\u81EA\u52A8\u56DE\u6536\uFF1BDeepSeek Harness \u8FDB\u7A0B\u5185\u8F93\u51FA\u540C\u6B65\u7D27\u51D1\u5316\u3002",
+        detailEn: "Fixes JSON host disabled-state sync and accidental re-enable when disabling all adapters; enables defer_loading: true by default in WorkBuddy; upgrades DoubaoMcpHub with per-adapter lazy init, L0 lossless schema cleanup, compact child JSON responses, and idle subprocess eviction; compacts DeepSeek Harness in-process outputs."
+      },
+      {
+        tagZh: "\u5168\u8F6F\u4EF6\u65E0\u635F\u538B\u7F29\u4E0E\u590D\u7528",
+        tagEn: "Adapters & Session Reuse",
+        tone: "info",
+        titleZh: "\u901A\u7528\u957F\u9A7B\u8FDE\u63A5\u6C60 + FastMCP \u7D27\u51D1\u8865\u4E01 + \u4E94\u5927\u6838\u5FC3\u8F6F\u4EF6\u4E13\u9879\u63D0\u901F",
+        titleEn: "Persistent Adapter Pool, FastMCP Compact Patch & Core Adapter Speedups",
+        detailZh: "\u65B0\u589E\u901A\u7528 PersistentAdapterClientPool\uFF08\u8986\u76D6 24+ \u8F6F\u4EF6\u4EE3\u7406\u8C03\u7528\uFF09\u4E0E\u53D7\u7BA1 Python \u865A\u62DF\u73AF\u5883 sitecustomize.py FastMCP \u65E0\u635F\u7D27\u51D1\u8865\u4E01\uFF08\u8986\u76D6 15+ \u5916\u90E8 Python \u9002\u914D\u5668\uFF0CSchema \u7701 ~35%\u201345%\u3001\u54CD\u5E94\u7701 ~55%\u201360%\uFF09\uFF1BCreo v5 tools/list \u6BCF\u8F6E\u76F4\u964D 103.5 KB \u5E76\u65B0\u589E CREOSON Keep-Alive \u81EA\u6108\u4E0E\u539F\u751F creo_skeleton.exe serve \u5E38\u9A7B\u5B88\u62A4\uFF1BSiemens NX tools/list \u7701 40.3% \u5E76\u65B0\u589E NXRemoteClient.exe --serve-stdio \u5E38\u9A7B\u4EE3\u7406\uFF1BAutoCAD \u7701 29.6% \u5E76\u5207\u6362 Node \u539F\u751F\u6BEB\u79D2\u7EA7\u7BA1\u9053\u679A\u4E3E\u7F13\u5B58\uFF1BEasyEDA Pro\uFF08\u542B 15s TTL \u4F1A\u8BDD\u7F13\u5B58\uFF09\u4E0E Ansys ICEM \u5206\u522B\u7626\u8EAB 29.7% \u4E0E 44.7%\u3002",
+        detailEn: "Adds PersistentAdapterClientPool (covering 24+ proxied adapters) and a managed-venv sitecustomize.py FastMCP lossless compact patch (covering 15+ external Python adapters: ~35%\u201345% smaller schemas, ~55%\u201360% smaller responses). Creo v5 cuts tools/list by 103.5 KB per turn with CREOSON Keep-Alive self-healing and creo_skeleton.exe serve daemon; Siemens NX cuts tools/list by 40.3% with NXRemoteClient.exe --serve-stdio; AutoCAD shrinks by 29.6% with native millisecond pipe-enumeration caching; EasyEDA Pro (with 15s TTL session cache) and Ansys ICEM shrink by 29.7% and 44.7%."
+      }
+    ]
+  },
+  {
     version: "1.12.0",
     date: "2026-12-26",
     headlineZh: "\u65B0\u589E PowerFactory 0.2.0 \u4E0E\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u5BA1\u9605 0.1.0 \u4E24\u6B3E\u9002\u914D\u5668 \xB7 \u65B0\u589E\u5171\u4EAB\u54C8\u5E0C\u9501\u5B9A Python \u4F9D\u8D56\u5B89\u88C5\u5F15\u64CE",
@@ -20547,13 +20975,13 @@ function buildEditionSidebarSvg(edition, theme) {
 function entrypointIconsForEdition(edition) {
   return [
     {
-      src: `data:image/svg+xml,${encodeURIComponent(buildEditionSidebarSvg(edition, "light"))}`,
+      src: `data:image/svg+xml;base64,${Buffer.from(buildEditionSidebarSvg(edition, "light"), "utf8").toString("base64")}`,
       mimeType: "image/svg+xml",
       sizes: ["any"],
       theme: "light"
     },
     {
-      src: `data:image/svg+xml,${encodeURIComponent(buildEditionSidebarSvg(edition, "dark"))}`,
+      src: `data:image/svg+xml;base64,${Buffer.from(buildEditionSidebarSvg(edition, "dark"), "utf8").toString("base64")}`,
       mimeType: "image/svg+xml",
       sizes: ["any"],
       theme: "dark"
@@ -28266,7 +28694,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             } catch {}
           }
           if (updatedAny) {
-            const latest = await callTool('connector_status', {});
+            const latest = await callTool('connector_ui_state', {});
             if (latest.data && Array.isArray(latest.data.adapters)) {
               state = latest.data;
               try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch {}
@@ -28436,7 +28864,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
         btn.disabled = true;
         ico.classList.add('spin');
         try {
-          const res = await callTool('connector_status', {});
+          const res = await callTool('connector_ui_state', {});
           if (!res || res.isError || !res.data || !Array.isArray(res.data.adapters)) {
             const errMsg = (res && res.data && (res.data.error || res.data.message))
               || (isZh ? '\u72B6\u6001\u63A5\u53E3\u8FD4\u56DE\u5F02\u5E38' : 'Invalid status response');
@@ -32249,7 +32677,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               showErrorBanner(msg, { softwareId: id, action: action, aiEligible: true });
               appendLog(id + ' \u5207\u6362\u5931\u8D25: ' + msg);
             } else {
-              if (Array.isArray(res.data.adapters)) {
+              if (res.data.fullUiState && Array.isArray(res.data.adapters)) {
                 setState(res.data);
               } else {
                 await refreshStatus(true);
@@ -32267,7 +32695,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               delete toolsBySoftware[id];
               selectedAdapterId = null;
               pathEditorOpenForId = null;
-              if (Array.isArray(res.data.adapters)) {
+              if (res.data.fullUiState && Array.isArray(res.data.adapters)) {
                 setState(res.data);
               } else {
                 await refreshStatus(true);
@@ -32315,7 +32743,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               pathEditorOpenForId = null;
               delete pathEditorDraftById[id];
             }
-            if (!shouldResyncHost && Array.isArray(res.data && res.data.adapters)) {
+            if (!shouldResyncHost && res.data && res.data.fullUiState && Array.isArray(res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
@@ -32334,7 +32762,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const msg = (pluginRes && pluginRes.message) || (res.data && (res.data.error || res.data.message)) || (res.isError ? '\u5B89\u88C5\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5931\u8D25' : '\u8F6F\u4EF6\u5185\u63D2\u4EF6\u5DF2\u5B89\u88C5');
             const ok = Boolean(pluginRes && pluginRes.ok);
             bridgeFeedbackBySoftware[id] = { ok: ok, message: msg, real: !ok };
-            if (Array.isArray(res.data && res.data.adapters)) {
+            if (res.data && res.data.fullUiState && Array.isArray(res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
@@ -32351,7 +32779,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             const bridge = res.data && res.data.bridge;
             const msg = (bridge && bridge.message) || (res.data && (res.data.error || res.data.message)) || (res.isError ? '\u542F\u52A8\u6865\u63A5\u5931\u8D25' : '\u6865\u63A5\u5DF2\u542F\u52A8');
             const ok = Boolean(bridge && bridge.ok);
-            if (Array.isArray(res.data && res.data.adapters)) {
+            if (res.data && res.data.fullUiState && Array.isArray(res.data.adapters)) {
               setState(res.data);
             } else {
               await refreshStatus(true);
@@ -36020,6 +36448,21 @@ function summarizePropertyNames(schema) {
   const preview = keys.slice(0, 12).map((k) => req.has(k) ? `${k}*` : k).join(", ");
   return keys.length > 12 ? `${preview}, ...(+${keys.length - 12})` : preview;
 }
+var SCHEMA_DICTIONARY_KEYS = /* @__PURE__ */ new Set(["properties", "$defs", "definitions", "patternProperties"]);
+function compactJsonTextIfPretty(text) {
+  if (text.length < 4) return text;
+  const first = text.charCodeAt(0);
+  if (first !== 123 && first !== 91) return text;
+  if (!text.includes("\n  ") && !text.includes("\n	") && !text.includes("\r\n  ")) return text;
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed !== null && typeof parsed === "object") {
+      return JSON.stringify(parsed);
+    }
+  } catch {
+  }
+  return text;
+}
 function compactHubToolSchema(schema, level = 1) {
   if (level === 4) {
     return { type: "object" };
@@ -36027,16 +36470,25 @@ function compactHubToolSchema(schema, level = 1) {
   if (!schema || typeof schema !== "object" || Array.isArray(schema)) {
     return { type: "object", properties: {} };
   }
-  const sanitizeNode = (node, depth) => {
+  const sanitizeNode = (node, depth, inDictMap = false) => {
     if (node === null || typeof node === "boolean" || typeof node === "string") return node;
     if (typeof node === "number") return Number.isFinite(node) ? node : null;
     if (typeof node !== "object") return void 0;
     if (depth >= DOUBAO_MAX_SCHEMA_DEPTH) return Array.isArray(node) ? [] : { type: "object" };
     if (Array.isArray(node)) {
-      const items = node.map((item) => sanitizeNode(item, depth + 1)).filter((item) => item !== void 0);
+      const items = node.map((item) => sanitizeNode(item, depth + 1, false)).filter((item) => item !== void 0);
       return level >= 2 && items.length > 16 ? items.slice(0, 16) : items;
     }
     const rec = node;
+    if (inDictMap) {
+      const dictOut = {};
+      for (const [propName, propVal] of Object.entries(rec)) {
+        if (UNSAFE_JSON_KEYS.has(propName) || propVal === void 0) continue;
+        const cleaned = sanitizeNode(propVal, depth + 1, false);
+        if (cleaned !== void 0) dictOut[propName] = cleaned;
+      }
+      return dictOut;
+    }
     for (const unionKey of ["anyOf", "oneOf"]) {
       const rawUnion = rec[unionKey];
       if (Array.isArray(rawUnion) && rawUnion.length >= 2) {
@@ -36045,14 +36497,14 @@ function compactHubToolSchema(schema, level = 1) {
           const merged = { ...nonNull[0] };
           if (typeof rec.description === "string" && !merged.description) merged.description = rec.description;
           if (rec.default !== void 0 && rec.default !== null && merged.default === void 0) merged.default = rec.default;
-          return sanitizeNode(merged, depth);
+          return sanitizeNode(merged, depth, false);
         }
       }
     }
     const out = {};
     for (const [k, v] of Object.entries(rec)) {
       if (UNSAFE_JSON_KEYS.has(k) || v === void 0) continue;
-      if (k === "title") continue;
+      if (k === "title" || k === "$schema" || k === "$id") continue;
       if (k === "default" && v === null) continue;
       if (k === "additionalProperties" && v === false) continue;
       if (k === "required" && Array.isArray(v) && v.length === 0) continue;
@@ -36067,7 +36519,7 @@ function compactHubToolSchema(schema, level = 1) {
       if (level >= 3 && depth >= 2) {
         if (k !== "type") continue;
       }
-      const cleaned = sanitizeNode(v, depth + 1);
+      const cleaned = sanitizeNode(v, depth + 1, SCHEMA_DICTIONARY_KEYS.has(k));
       if (cleaned !== void 0) out[k] = cleaned;
     }
     return out;
@@ -36116,10 +36568,11 @@ function formatHubToolName(adapterId, originalToolName) {
   return `${raw.slice(0, 55)}_${hash}`;
 }
 var PersistentMcpStdioClient = class {
-  constructor(adapterId, launch, onExited) {
+  constructor(adapterId, launch, onExited, clientName = "engiaxis-doubao-hub") {
     this.adapterId = adapterId;
     this.launch = launch;
     this.onExited = onExited;
+    this.clientName = clientName;
   }
   child = null;
   rl = null;
@@ -36131,6 +36584,9 @@ var PersistentMcpStdioClient = class {
   get signature() {
     return clientSignature(this.launch);
   }
+  get isClosed() {
+    return this.closed;
+  }
   rejectAll(err2) {
     for (const entry of this.pending.values()) {
       clearTimeout(entry.timer);
@@ -36140,7 +36596,7 @@ var PersistentMcpStdioClient = class {
   }
   ensureStarted() {
     if (this.closed) {
-      return Promise.reject(new Error(`Hub child client for "${this.adapterId}" is closed.`));
+      return Promise.reject(new Error(`Persistent MCP client for "${this.adapterId}" is closed.`));
     }
     if (this.initPromise) return this.initPromise;
     this.initPromise = (async () => {
@@ -36193,7 +36649,7 @@ var PersistentMcpStdioClient = class {
       await this.sendRpcRaw("initialize", {
         protocolVersion: "2025-03-26",
         capabilities: {},
-        clientInfo: { name: "engiaxis-doubao-hub", version: "1.0.0" }
+        clientInfo: { name: this.clientName, version: "1.0.0" }
       }, 25e3);
       this.sendNotifyRaw("notifications/initialized");
     })().catch((err2) => {
@@ -36246,7 +36702,7 @@ var PersistentMcpStdioClient = class {
     const rawContent = Array.isArray(res.content) ? res.content : [];
     const textContent = rawContent.map((item) => {
       if (item && typeof item === "object" && item.type === "text" && typeof item.text === "string") {
-        return { type: "text", text: String(item.text) };
+        return { type: "text", text: compactJsonTextIfPretty(String(item.text)) };
       }
       return { type: "text", text: JSON.stringify(item) };
     });
@@ -36293,9 +36749,39 @@ var PersistentMcpStdioClient = class {
 var DoubaoMcpHub = class {
   constructor(options) {
     this.options = options;
+    this.idleTtlMs = options.idleTtlMs ?? 10 * 6e4;
   }
   clients = /* @__PURE__ */ new Map();
   routes = /* @__PURE__ */ new Map();
+  idleTtlMs;
+  cancelIdleTimer(id) {
+    const entry = this.clients.get(id);
+    if (entry?.idleTimer) {
+      clearTimeout(entry.idleTimer);
+      entry.idleTimer = null;
+    }
+  }
+  touchIdleTimer(id) {
+    const entry = this.clients.get(id);
+    if (!entry) return;
+    if (entry.idleTimer) clearTimeout(entry.idleTimer);
+    if (this.idleTtlMs <= 0) return;
+    entry.idleTimer = setTimeout(() => {
+      this.closeClientOnly(id);
+    }, this.idleTtlMs);
+    entry.idleTimer.unref();
+  }
+  closeClientOnly(id) {
+    const entry = this.clients.get(id);
+    if (!entry) return;
+    if (entry.idleTimer) clearTimeout(entry.idleTimer);
+    this.clients.delete(id);
+    entry.client.close();
+  }
+  hasActiveClient(id) {
+    const entry = this.clients.get(id);
+    return Boolean(entry && !entry.client.isClosed);
+  }
   listEnabledLicensedAdapters() {
     const readRes = readDoubaoHubMcpServers(this.options.hubConfigPath);
     const allowedIds = new Set(adaptersForEdition(this.options.edition).map((a) => a.id));
@@ -36345,28 +36831,29 @@ var DoubaoMcpHub = class {
   getOrCreateClient(id, launch) {
     const existing = this.clients.get(id);
     const sig = clientSignature(launch);
-    if (existing && existing.signature === sig) {
-      return existing;
+    if (existing && !existing.client.isClosed && existing.client.signature === sig) {
+      this.cancelIdleTimer(id);
+      return existing.client;
     }
     if (existing) {
-      existing.close();
-      this.clients.delete(id);
+      this.closeClientOnly(id);
     }
     const client = new PersistentMcpStdioClient(id, launch, () => {
-      if (this.clients.get(id) === client) {
+      const cur = this.clients.get(id);
+      if (cur?.client === client) {
+        if (cur.idleTimer) clearTimeout(cur.idleTimer);
         this.clients.delete(id);
       }
     });
-    this.clients.set(id, client);
+    this.clients.set(id, { client, idleTimer: null });
     return client;
   }
   async listAggregatedTools(options = {}) {
     const active = this.listEnabledLicensedAdapters();
     const activeSet = new Set(active.map((a) => a.id));
-    for (const [id, client] of this.clients.entries()) {
+    for (const id of [...this.clients.keys()]) {
       if (!activeSet.has(id)) {
-        client.close();
-        this.clients.delete(id);
+        this.closeClientOnly(id);
       }
     }
     this.routes.clear();
@@ -36380,8 +36867,10 @@ var DoubaoMcpHub = class {
       try {
         const client = this.getOrCreateClient(entry.id, entry.launch);
         const schemas = await client.listTools(2e4);
+        this.touchIdleTimer(entry.id);
         return { entry, schemas, fresh: schemas.length > 0 };
       } catch {
+        this.touchIdleTimer(entry.id);
         return { entry, schemas: [], fresh: false };
       }
     }));
@@ -36424,7 +36913,6 @@ var DoubaoMcpHub = class {
       }
       return {
         name: exposedName,
-        ...level === 1 ? { title: `[${adapterTitle}] ${tool.name}` } : {},
         description,
         inputSchema: compactHubToolSchema(tool.inputSchema, level)
       };
@@ -36464,23 +36952,20 @@ var DoubaoMcpHub = class {
         isError: true,
         content: [{ type: "text", text: JSON.stringify({ error: err2 instanceof Error ? err2.message : String(err2), adapterId: route.adapterId, tool: route.originalName }) }]
       };
+    } finally {
+      this.touchIdleTimer(route.adapterId);
     }
   }
   evictAdapter(id) {
-    const client = this.clients.get(id);
-    if (client) {
-      client.close();
-      this.clients.delete(id);
-    }
+    this.closeClientOnly(id);
     for (const [toolName, route] of this.routes.entries()) {
       if (route.adapterId === id) this.routes.delete(toolName);
     }
   }
   closeAll() {
-    for (const client of this.clients.values()) {
-      client.close();
+    for (const id of [...this.clients.keys()]) {
+      this.closeClientOnly(id);
     }
-    this.clients.clear();
     this.routes.clear();
   }
 };
@@ -36488,6 +36973,109 @@ function isPathCommandMissing(command) {
   const looksLikePath = command.includes("/") || command.includes("\\");
   return looksLikePath && !existsSync21(command);
 }
+var PersistentAdapterClientPool = class {
+  constructor(idleTtlMs = 10 * 6e4) {
+    this.idleTtlMs = idleTtlMs;
+  }
+  clients = /* @__PURE__ */ new Map();
+  cancelIdleTimer(id) {
+    const entry = this.clients.get(id);
+    if (entry?.idleTimer) {
+      clearTimeout(entry.idleTimer);
+      entry.idleTimer = null;
+    }
+  }
+  touchIdleTimer(id) {
+    const entry = this.clients.get(id);
+    if (!entry) return;
+    if (entry.idleTimer) clearTimeout(entry.idleTimer);
+    if (this.idleTtlMs <= 0) return;
+    entry.idleTimer = setTimeout(() => {
+      this.evict(id);
+    }, this.idleTtlMs);
+    entry.idleTimer.unref();
+  }
+  getOrCreate(id, launch) {
+    const existing = this.clients.get(id);
+    const sig = clientSignature(launch);
+    if (existing && !existing.client.isClosed && existing.client.signature === sig) {
+      this.cancelIdleTimer(id);
+      return existing.client;
+    }
+    if (existing) {
+      this.evict(id);
+    }
+    const client = new PersistentMcpStdioClient(
+      id,
+      launch,
+      () => {
+        const cur = this.clients.get(id);
+        if (cur?.client === client) {
+          if (cur.idleTimer) clearTimeout(cur.idleTimer);
+          this.clients.delete(id);
+        }
+      },
+      "engiaxis-connector-proxy"
+    );
+    this.clients.set(id, { client, idleTimer: null });
+    return client;
+  }
+  async callTool(id, launch, toolName, args, timeoutMs = 12e4) {
+    const existedBefore = this.clients.has(id);
+    try {
+      const client = this.getOrCreate(id, launch);
+      const res = await client.callTool(toolName, args, timeoutMs);
+      this.touchIdleTimer(id);
+      return {
+        ok: res.isError !== true,
+        isError: res.isError === true,
+        content: res.content
+      };
+    } catch (err2) {
+      this.evict(id);
+      if (existedBefore && err2 instanceof Error && /stdin is closed|process exited|client.*closed/i.test(err2.message)) {
+        try {
+          const fresh = this.getOrCreate(id, launch);
+          const res = await fresh.callTool(toolName, args, timeoutMs);
+          this.touchIdleTimer(id);
+          return {
+            ok: res.isError !== true,
+            isError: res.isError === true,
+            content: res.content
+          };
+        } catch (retryErr) {
+          this.evict(id);
+          return { ok: false, content: [], error: retryErr instanceof Error ? retryErr.message : String(retryErr) };
+        }
+      }
+      return { ok: false, content: [], error: err2 instanceof Error ? err2.message : String(err2) };
+    }
+  }
+  async listTools(id, launch, timeoutMs = 25e3) {
+    const client = this.getOrCreate(id, launch);
+    const tools = await client.listTools(timeoutMs);
+    this.touchIdleTimer(id);
+    return tools;
+  }
+  evict(id) {
+    const entry = this.clients.get(id);
+    if (!entry) return;
+    if (entry.idleTimer) clearTimeout(entry.idleTimer);
+    this.clients.delete(id);
+    entry.client.close();
+  }
+  closeAll() {
+    for (const [id, entry] of this.clients.entries()) {
+      if (entry.idleTimer) clearTimeout(entry.idleTimer);
+      entry.client.close();
+      this.clients.delete(id);
+    }
+  }
+  hasActiveClient(id) {
+    const entry = this.clients.get(id);
+    return Boolean(entry && !entry.client.isClosed);
+  }
+};
 
 // packages/mcp-server/src/workbuddy-ui.ts
 import { spawn as spawn7 } from "node:child_process";
@@ -36817,7 +37405,7 @@ async function startWorkBuddyLoopbackServer(edition, dispatcher, options = {}) {
           return;
         }
         if (req.method === "GET" && url2.pathname === "/api/status") {
-          const statusRes = await dispatcher.callTool("connector_status", {});
+          const statusRes = await dispatcher.callTool("connector_ui_state", {});
           sendJson(res, 200, {
             version: CONNECTOR_VERSION,
             host,
@@ -41157,6 +41745,7 @@ var ConnectorMcpServer = class {
   externalHostPaths;
   updaterOverrides;
   doubaoHub;
+  adapterPool = new PersistentAdapterClientPool();
   onToolsListChanged;
   watchedDoubaoFiles = [];
   stdioActive = false;
@@ -41247,6 +41836,7 @@ var ConnectorMcpServer = class {
   async close() {
     this.stopDoubaoHubFileWatchers();
     this.doubaoHub?.closeAll();
+    this.adapterPool.closeAll();
     if (this.workbuddyLoopback) {
       const handle = await this.workbuddyLoopback.catch(() => void 0);
       this.workbuddyLoopback = void 0;
@@ -41265,23 +41855,24 @@ var ConnectorMcpServer = class {
     const editionSpec = EDITION_SPECS[this.config.edition];
     const sidebarTitle = sidebarTitleForEdition(this.config.edition);
     const uris = mcpAppUrisForEdition(this.config.edition);
-    const adapterIds = adaptersForEdition(this.config.edition).map((a) => a.id);
     const readOnlyAnnotations = {
-      readOnlyHint: true,
-      destructiveHint: false,
-      openWorldHint: false
+      readOnlyHint: true
     };
+    const appOnlyMeta = {
+      ui: {
+        resourceUri: uris.global,
+        visibility: ["app"]
+      }
+    };
+    const emptyObj = { type: "object", properties: {}, additionalProperties: false };
+    const swIdProp = { type: "string" };
+    const skillScopeProp = { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] };
     return [
       {
         name: "connector_open_ui",
         title: sidebarTitle,
-        description: `Open the interactive ${editionSpec.nameEn} MCP App visual workspace (Connections, Case Space, and License & Settings) directly inside the host UI.`,
-        inputSchema: {
-          type: "object",
-          properties: {},
-          additionalProperties: false
-        },
-        icons: entrypointIconsForEdition(this.config.edition),
+        description: `Open the ${editionSpec.nameEn} visual workspace.`,
+        inputSchema: emptyObj,
         annotations: readOnlyAnnotations,
         _meta: {
           ui: {
@@ -41293,13 +41884,9 @@ var ConnectorMcpServer = class {
       {
         name: "connector_app",
         title: sidebarTitle,
-        description: `Open the ${editionSpec.nameEn} fullscreen Software Connections workspace to inspect installed software, activate licenses, run one-click setup, and verify MCP connections.`,
-        inputSchema: {
-          type: "object",
-          properties: {},
-          additionalProperties: false
-        },
-        icons: entrypointIconsForEdition(this.config.edition),
+        description: `Open ${editionSpec.nameEn} fullscreen workspace.`,
+        inputSchema: emptyObj,
+        icons: [entrypointIconsForEdition(this.config.edition)[0]],
         annotations: readOnlyAnnotations,
         _meta: {
           ui: {
@@ -41314,13 +41901,8 @@ var ConnectorMcpServer = class {
       {
         name: "connector_panel",
         title: `${sidebarTitle} Panel`,
-        description: `Open the ${editionSpec.nameEn} Software Connections side panel beside the current conversation thread.`,
-        inputSchema: {
-          type: "object",
-          properties: {},
-          additionalProperties: false
-        },
-        icons: entrypointIconsForEdition(this.config.edition),
+        description: `Open ${editionSpec.nameEn} side panel.`,
+        inputSchema: emptyObj,
         annotations: readOnlyAnnotations,
         _meta: {
           ui: {
@@ -41332,12 +41914,21 @@ var ConnectorMcpServer = class {
         }
       },
       {
+        name: "connector_ui_state",
+        description: "Return full UI state for MCP App frontend.",
+        inputSchema: emptyObj,
+        annotations: readOnlyAnnotations,
+        _meta: appOnlyMeta
+      },
+      {
         name: "connector_status",
-        title: "Connector Status",
-        description: `Inspect ${editionSpec.nameEn} status: license state, machine fingerprint, local CAD/CAE/EDA installations, bridge TCP ports, and provisioned MCP servers.`,
+        description: `Get ${editionSpec.nameEn} license and software status summary (pass software_id for one adapter).`,
         inputSchema: {
           type: "object",
-          properties: {},
+          properties: {
+            software_id: swIdProp,
+            detail: { type: "string", enum: ["summary", "full"] }
+          },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations,
@@ -41349,15 +41940,14 @@ var ConnectorMcpServer = class {
       },
       {
         name: "connector_open_viewer",
-        title: "Open Unified Engineering Viewer",
-        description: "Create or open a local CAD, CAE, EDA, EM, or mixed Viewer session from local files, an existing session, or a structured ViewerManifestV1 artifact.",
+        description: "Open local CAD/CAE/EDA/EM Viewer from files, session_id, or manifest.",
         inputSchema: {
           type: "object",
           properties: {
-            path: { type: "string", description: "One local file or directory path." },
-            paths: { type: "array", items: { type: "string" }, description: "Multiple local file or directory paths." },
-            session_id: { type: "string", description: "Existing Viewer session id." },
-            viewer_artifact: { type: "object", description: "Structured ViewerManifestV1 artifact." },
+            path: { type: "string" },
+            paths: { type: "array", items: { type: "string" } },
+            session_id: { type: "string" },
+            viewer_artifact: { type: "object" },
             title: { type: "string" },
             source_software: { type: "string" },
             export_offline_html: { type: "boolean" }
@@ -41369,8 +41959,7 @@ var ConnectorMcpServer = class {
       },
       {
         name: "connector_export_viewer_html",
-        title: "Export Viewer Review File",
-        description: "Export a Viewer session as a self-contained offline HTML file or a checksum-bearing audit ZIP package.",
+        description: "Export Viewer session as offline HTML, audit ZIP, or report.",
         inputSchema: {
           type: "object",
           required: ["session_id"],
@@ -41380,15 +41969,13 @@ var ConnectorMcpServer = class {
       },
       {
         name: "connector_list_viewer_sessions",
-        title: "List Viewer Sessions",
-        description: "List local Viewer sessions and optionally apply TTL, LRU, and disk quota cleanup.",
+        description: "List, clean, or delete local Viewer sessions.",
         inputSchema: { type: "object", properties: { cleanup: { type: "boolean" }, delete_session_id: { type: "string" } }, additionalProperties: false },
         annotations: readOnlyAnnotations
       },
       {
         name: "connector_compare_viewer_sessions",
-        title: "Compare Viewer Sessions",
-        description: "Create an auditable A/B comparison session linking a baseline and target Viewer session.",
+        description: "Create A/B comparison Viewer session.",
         inputSchema: {
           type: "object",
           required: ["baseline_session_id", "target_session_id"],
@@ -41399,354 +41986,204 @@ var ConnectorMcpServer = class {
       },
       {
         name: "connector_detect",
-        title: "Detect Installed Software",
-        description: "Scan local Windows/system paths, vendor environment variables, PATH, and TCP bridge ports for one or all software adapters in this edition.",
+        description: "Detect local software installs and bridge ports.",
         inputSchema: {
           type: "object",
-          properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Optional specific software ID to inspect. Omit to scan all adapters in this edition."
-            }
-          },
+          properties: { software_id: swIdProp },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations
       },
       {
         name: "connector_activate_license",
-        title: "Activate Offline License",
-        description: "Verify and store an offline Ed25519 EngiAxis Connector license key (EA1.xxx).",
+        description: "Activate redeem code (EA-...) or offline key (EA1.xxx).",
         inputSchema: {
           type: "object",
           required: ["license_key"],
-          properties: {
-            license_key: {
-              type: "string",
-              description: "Product license key starting with EA1."
-            }
-          },
+          properties: { license_key: { type: "string" } },
           additionalProperties: false
         }
       },
       {
         name: "connector_unbind_license",
-        title: "Release Machine Binding (Self-Service Transfer)",
-        description: "Release the current machine binding for an online EngiAxis Connector redeem code (EA-...) when transferring to another computer, subject to activation server opt-in and cooldown rules.",
+        description: "Unbind online redeem code (EA-...) from this machine.",
         inputSchema: {
           type: "object",
           required: ["license_key", "confirm"],
           properties: {
-            license_key: {
-              type: "string",
-              description: "Original online redeem code starting with EA- (CAD/CAE/EDA/IA/TRIO/SUITE)."
-            },
-            confirm: {
-              type: "boolean",
-              description: "Must be true to confirm releasing the current PC binding and clearing the local license."
-            }
+            license_key: { type: "string" },
+            confirm: { type: "boolean" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_setup",
-        title: "Setup Software Adapter",
-        description: "Provision an isolated runtime, verify MCP stdio handshake, and optionally register a software adapter into ChatGPT Desktop, WorkBuddy Desktop, or DeepSeek Harness. Requires a valid license covering the software category.",
+        description: "Provision adapter runtime, verify MCP, and register in host.",
         inputSchema: {
           type: "object",
           required: ["software_id"],
           properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            },
-            sync_host: {
-              type: "string",
-              enum: ["none", ...ALL_AGENT_HOSTS, "detected", "all"],
-              description: "Optional host client config to update automatically after verification."
-            },
-            dsh_profile: {
-              type: "string",
-              description: 'DeepSeek Harness profile name when sync_host is dsh or all (defaults to "desktop").'
-            },
-            refresh_source: {
-              type: "boolean",
-              description: "When true, re-fetch the latest upstream MCP adapter source (e.g. Creo MCP v0.9.0) instead of reusing an older cached checkout."
-            }
+            software_id: swIdProp,
+            sync_host: { type: "string", enum: ["none", ...ALL_AGENT_HOSTS, "detected", "all"] },
+            dsh_profile: { type: "string" },
+            refresh_source: { type: "boolean" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_probe",
-        title: "Probe MCP Adapter",
-        description: "Run a live MCP stdio handshake and tool discovery check against an already provisioned engineering software server (and automatically start managed local bridges such as Creo CREOSON :9056 when offline).",
+        description: "Probe adapter MCP handshake and start managed bridge if offline.",
         inputSchema: {
           type: "object",
           required: ["software_id"],
-          properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            }
-          },
+          properties: { software_id: swIdProp },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations
       },
       {
         name: "connector_start_bridge",
-        title: "Start Local Software Bridge",
-        description: "Auto-discover or provision and silently start a managed local bridge service (such as Creo CREOSON on 127.0.0.1:9056).",
+        description: "Start managed local software bridge (e.g. Creo :9056).",
         inputSchema: {
           type: "object",
           required: ["software_id"],
-          properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            }
-          },
+          properties: { software_id: swIdProp },
           additionalProperties: false
         }
       },
       {
         name: "connector_install_in_app_plugin",
-        title: "Install In-App Software Plugin",
-        description: "Automatically install or repair the user-level in-app bridge plugin for Abaqus, Ansys Workbench, UG/Siemens NX, or Keysight ADS.",
+        description: "Install or repair in-app desktop plugin (Abaqus/Ansys/NX/AutoCAD/ADS).",
         inputSchema: {
           type: "object",
           required: ["software_id"],
-          properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            }
-          },
+          properties: { software_id: swIdProp },
           additionalProperties: false
         }
       },
       {
         name: "connector_set_executable_path",
-        title: "Set Custom Software Install Path",
-        description: "Save a custom local installation directory or executable path for an engineering software adapter (e.g. Creo Parametric root or Common Files folder) and optionally start its managed bridge.",
+        description: "Save custom software path and optionally start bridge or install plugin.",
         inputSchema: {
           type: "object",
           required: ["software_id", "path"],
           properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            },
-            path: {
-              type: "string",
-              description: "Local installation directory or executable path (empty string clears override)."
-            },
-            start_bridge: {
-              type: "boolean",
-              description: "When true and software_id has a managed bridge (such as Creo), immediately start the bridge after saving."
-            },
-            install_plugin: {
-              type: "boolean",
-              description: "When true and software_id has a managed in-app plugin (such as AutoCAD), immediately build and install the in-app plugin after saving."
-            }
+            software_id: swIdProp,
+            path: { type: "string" },
+            start_bridge: { type: "boolean" },
+            install_plugin: { type: "boolean" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_set_language",
-        title: "Set Display Language",
-        description: 'Persist the EngiAxis Connector UI display language preference: "auto" (match computer OS system language), "zh" (Simplified Chinese), or "en" (English).',
+        description: "Set UI language (auto/zh/en).",
         inputSchema: {
           type: "object",
           required: ["language"],
-          properties: {
-            language: {
-              type: "string",
-              enum: ["auto", "zh", "en"],
-              description: 'Preferred UI language ("auto" follows the computer OS locale, "zh" for Simplified Chinese, "en" for English).'
-            }
-          },
+          properties: { language: { type: "string", enum: ["auto", "zh", "en"] } },
           additionalProperties: false
-        }
+        },
+        _meta: appOnlyMeta
       },
       {
         name: "connector_mark_whats_new_seen",
-        title: "Mark Release Notes Seen",
-        description: "Persist the latest EngiAxis Connector version whose What\u2019s New release highlights the user has seen, preventing duplicate popups across all desktop hosts on this PC.",
+        description: "Mark release notes seen.",
         inputSchema: {
           type: "object",
-          properties: {
-            version: {
-              type: "string",
-              description: "Optional version tag to mark as seen (defaults to the current running Connector version)."
-            }
-          },
+          properties: { version: { type: "string" } },
           additionalProperties: false
-        }
+        },
+        _meta: appOnlyMeta
       },
       {
         name: "connector_pick_directory",
-        title: "Pick Project Directory",
-        description: "Open the native OS folder chooser dialog so the user can select an existing project folder or parent directory.",
+        description: "Open OS folder chooser.",
         inputSchema: {
           type: "object",
-          properties: {
-            title: {
-              type: "string",
-              description: "Optional dialog title shown to the user."
-            },
-            initial_dir: {
-              type: "string",
-              description: "Optional initial directory to open in the folder chooser."
-            }
-          },
+          properties: { title: { type: "string" }, initial_dir: { type: "string" } },
           additionalProperties: false
-        }
+        },
+        _meta: appOnlyMeta
       },
       {
         name: "connector_prepare_project_dir",
-        title: "Prepare Project Directory",
-        description: "Create a new engineering project directory or validate an existing project directory before launching a software chat session.",
+        description: "Create or validate project folder.",
         inputSchema: {
           type: "object",
           required: ["mode"],
           properties: {
-            mode: {
-              type: "string",
-              enum: ["new", "existing"],
-              description: "Whether to create a new project folder or use an existing folder."
-            },
-            base_dir: {
-              type: "string",
-              description: 'Parent directory used when mode is "new" (defaults to ~/EngiAxis-Projects).'
-            },
-            folder_name: {
-              type: "string",
-              description: 'Subfolder name to create when mode is "new".'
-            },
-            path: {
-              type: "string",
-              description: 'Target existing folder path when mode is "existing".'
-            },
-            software_id: {
-              type: "string",
-              description: "Optional software identifier used to suggest a clean default subfolder name."
-            },
-            create_if_missing: {
-              type: "boolean",
-              description: 'When mode is "existing" and true, create the directory if it does not yet exist.'
-            }
+            mode: { type: "string", enum: ["new", "existing"] },
+            base_dir: { type: "string" },
+            folder_name: { type: "string" },
+            path: { type: "string" },
+            software_id: { type: "string" },
+            create_if_missing: { type: "boolean" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_toggle",
-        title: "Toggle Software Connection",
-        description: "Enable or disable an engineering software MCP connection in ChatGPT Desktop (~/.codex/config.toml).",
+        description: "Enable or disable adapter MCP in host config.",
         inputSchema: {
           type: "object",
           required: ["software_id", "enabled"],
           properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            },
-            enabled: {
-              type: "boolean",
-              description: "True to enable the MCP server in the host client; false to disable it."
-            }
+            software_id: swIdProp,
+            enabled: { type: "boolean" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_uninstall",
-        title: "Uninstall Software Connection",
-        description: "Remove an engineering software MCP connection from ChatGPT Desktop (~/.codex/config.toml) and clear its localConnector registry entry.",
+        description: "Remove adapter MCP from host config and registry.",
         inputSchema: {
           type: "object",
           required: ["software_id"],
-          properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Canonical software adapter identifier."
-            }
-          },
+          properties: { software_id: swIdProp },
           additionalProperties: false
         }
       },
       {
         name: "connector_sync_host",
-        title: "Sync Host Client Config",
-        description: "Register all configured engineering MCP servers into any supported MCP desktop Agent client (ChatGPT Desktop, WorkBuddy, Antigravity, Cursor, VS Code, Claude Desktop, Claude Code, DeepSeek Harness, Windsurf, Trae, all detected clients, or any custom MCP JSON file path).",
+        description: "Sync active adapters into a host client or JSON file.",
         inputSchema: {
           type: "object",
           required: ["host"],
           properties: {
-            host: {
-              type: "string",
-              enum: [...ALL_AGENT_HOSTS, "detected", "all", "custom"],
-              description: 'Target desktop Agent client ID, "detected" (all installed Agent apps), "all", or "custom" with custom_path.'
-            },
-            dsh_profile: {
-              type: "string",
-              description: 'DeepSeek Harness profile name (defaults to "desktop").'
-            },
-            custom_path: {
-              type: "string",
-              description: 'Absolute path to any custom MCP JSON config file when host is "custom".'
-            },
-            container_key: {
-              type: "string",
-              enum: ["auto", "mcpServers", "servers"],
-              description: 'Top-level JSON key for custom MCP config files (defaults to "auto", detecting "servers" vs "mcpServers").'
-            }
+            host: { type: "string", enum: [...ALL_AGENT_HOSTS, "detected", "all", "custom"] },
+            dsh_profile: { type: "string" },
+            custom_path: { type: "string" },
+            container_key: { type: "string", enum: ["auto", "mcpServers", "servers"] }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_export_mcp_json",
-        title: "Export Standard MCP JSON",
-        description: 'Generate ready-to-paste standard mcp.json ("mcpServers"), VS Code ("servers"), or OpenCode ("opencode" -> "mcp") configuration for all active engineering software MCP adapters in this edition.',
+        description: "Export mcpServers, VS Code, or OpenCode MCP JSON.",
         inputSchema: {
           type: "object",
-          properties: {
-            format: {
-              type: "string",
-              enum: ["mcpServers", "servers", "opencode"],
-              description: 'Export format: "mcpServers" (standard mcp.json / MiniMax Code / Cline / Cursor), "servers" (VS Code), or "opencode" (opencode.json "mcp" format). Defaults to "mcpServers".'
-            }
-          },
+          properties: { format: { type: "string", enum: ["mcpServers", "servers", "opencode"] } },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations
       },
       {
         name: "connector_list_adapter_tools",
-        title: "List Adapter Tools",
-        description: "List live MCP tools exposed by a provisioned engineering software adapter so they can be invoked via connector_call_adapter_tool.",
+        description: "List adapter MCP tools (compact default; optional search/include_schemas).",
         inputSchema: {
           type: "object",
           required: ["software_id"],
           properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Provisioned software adapter ID."
-            }
+            software_id: swIdProp,
+            search: { type: "string" },
+            include_schemas: { type: "boolean" }
           },
           additionalProperties: false
         },
@@ -41754,70 +42191,44 @@ var ConnectorMcpServer = class {
       },
       {
         name: "connector_call_adapter_tool",
-        title: "Call Engineering Tool",
-        description: "Proxy a licensed tool invocation to a provisioned CAD/CAE/EDA MCP server without requiring a client restart.",
+        description: "Proxy tool call to adapter via persistent stdio session.",
         inputSchema: {
           type: "object",
           required: ["software_id", "tool_name"],
           properties: {
-            software_id: {
-              type: "string",
-              enum: adapterIds,
-              description: "Provisioned software adapter ID."
-            },
-            tool_name: {
-              type: "string",
-              description: "Tool name reported by connector_list_adapter_tools or connector_probe."
-            },
-            arguments: {
-              type: "object",
-              description: "JSON argument object passed to the target engineering tool."
-            }
+            software_id: swIdProp,
+            tool_name: { type: "string" },
+            arguments: { type: "object" }
           },
           additionalProperties: false
         }
       },
       {
         name: "connector_list_cases",
-        title: "List Engineering Cases",
-        description: "List curated reproducible CAD/CAE/EDA engineering cases in this edition with metadata and license lock state.",
-        inputSchema: {
-          type: "object",
-          properties: {},
-          additionalProperties: false
-        }
+        description: "List engineering cases.",
+        inputSchema: emptyObj,
+        annotations: readOnlyAnnotations
       },
       {
         name: "connector_get_case_prompt",
-        title: "Get Case Reproduction Prompt",
-        description: "Return the full reproducible engineering prompt for a Case Space item. Requires an active license covering this edition.",
+        description: "Get full case prompt (licensed).",
         inputSchema: {
           type: "object",
           required: ["case_id"],
-          properties: {
-            case_id: {
-              type: "string",
-              description: "Case ID from connector_list_cases or Case Space."
-            }
-          },
-          additionalProperties: false
-        }
-      },
-      {
-        name: "connector_env_doctor",
-        title: "Run Runtime Environment Check",
-        description: "Licensed Runtime Environment Check: inspect Node.js, npm/npx, Python, pip, uv/uvx, Git, stale proxy ports, mirror reachability (npmmirror / Tsinghua PyPI), and local CAD/CAE/EDA readiness. Requires an active license.",
-        inputSchema: {
-          type: "object",
-          properties: {},
+          properties: { case_id: { type: "string" } },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations
       },
       {
+        name: "connector_env_doctor",
+        description: "Check Node/Python/uv/Git/proxy/software readiness (licensed).",
+        inputSchema: emptyObj,
+        annotations: readOnlyAnnotations
+      },
+      {
         name: "connector_env_fix",
-        title: "Apply Runtime Environment Fix",
-        description: "Licensed Runtime Environment helper: apply mirror / DSH conflict fixes or automatically install isolated Python 3.12, uv/uvx, or portable Node.js 22 LTS under ~/.engiaxis-connector/tools/. Requires an active license.",
+        description: "Apply mirror/DSH/runtime fixes (licensed).",
         inputSchema: {
           type: "object",
           required: ["action"],
@@ -41842,24 +42253,18 @@ var ConnectorMcpServer = class {
       ...this.isDshPrimary() ? [
         {
           name: "dsh_mcp_list",
-          title: "List DeepSeek Harness MCP Servers",
-          description: "Free universal DeepSeek Harness MCP Manager: list all configured and plugin-registered MCP servers (both EngiAxis engineering MCPs and any third-party stdio or streamable-http MCP servers) with live status and exportable mcp.json.",
-          inputSchema: {
-            type: "object",
-            properties: {},
-            additionalProperties: false
-          },
+          description: "List DSH MCP servers.",
+          inputSchema: emptyObj,
           annotations: readOnlyAnnotations
         },
         {
           name: "dsh_mcp_upsert",
-          title: "Add or Update DeepSeek Harness MCP Server",
-          description: "Free universal DeepSeek Harness MCP Manager: add or update any stdio or streamable-http MCP server in DeepSeek Harness live (no restart required, no license activation required).",
+          description: "Add or update DSH MCP server.",
           inputSchema: {
             type: "object",
             required: ["name"],
             properties: {
-              name: { type: "string", description: "Unique MCP server name matching /^[A-Za-z0-9_-]{1,32}$/." },
+              name: { type: "string" },
               transport: { type: "string", enum: ["stdio", "streamable-http"] },
               command: { type: "string" },
               args: { type: "array", items: { type: "string" } },
@@ -41876,83 +42281,64 @@ var ConnectorMcpServer = class {
         },
         {
           name: "dsh_mcp_toggle",
-          title: "Enable or Disable DeepSeek Harness MCP Server",
-          description: "Free universal DeepSeek Harness MCP Manager: enable or disable any configured MCP server live.",
+          description: "Enable/disable DSH MCP server.",
           inputSchema: {
             type: "object",
             required: ["name", "enabled"],
-            properties: {
-              name: { type: "string" },
-              enabled: { type: "boolean" }
-            },
+            properties: { name: { type: "string" }, enabled: { type: "boolean" } },
             additionalProperties: false
           }
         },
         {
           name: "dsh_mcp_delete",
-          title: "Delete DeepSeek Harness MCP Server",
-          description: "Free universal DeepSeek Harness MCP Manager: remove any configured MCP server from DeepSeek Harness Settings live.",
+          description: "Delete DSH MCP server.",
           inputSchema: {
             type: "object",
             required: ["name"],
-            properties: {
-              name: { type: "string" }
-            },
+            properties: { name: { type: "string" } },
             additionalProperties: false
           }
         },
         {
           name: "dsh_mcp_restart",
-          title: "Restart DeepSeek Harness MCP Server",
-          description: "Free universal DeepSeek Harness MCP Manager: rebuild and reconnect any MCP server instance live.",
+          description: "Restart DSH MCP server.",
           inputSchema: {
             type: "object",
             required: ["name"],
-            properties: {
-              name: { type: "string" }
-            },
+            properties: { name: { type: "string" } },
             additionalProperties: false
           }
         },
         {
           name: "dsh_mcp_probe",
-          title: "Probe DeepSeek Harness MCP Server Tools",
-          description: "Free universal DeepSeek Harness MCP Manager: test connectivity and list discovered tools for any configured or registered MCP server (including disabled servers).",
+          description: "Probe DSH MCP server.",
           inputSchema: {
             type: "object",
             required: ["name"],
-            properties: {
-              name: { type: "string" }
-            },
+            properties: { name: { type: "string" } },
             additionalProperties: false
           },
           annotations: readOnlyAnnotations
         },
         {
           name: "dsh_mcp_import_json",
-          title: "Import mcp.json into DeepSeek Harness",
-          description: "Free universal DeepSeek Harness MCP Manager: batch-import MCP servers from standard mcp.json ({ mcpServers }, { servers }, or raw server map) directly into DeepSeek Harness live.",
+          description: "Import mcp.json into DSH.",
           inputSchema: {
             type: "object",
             required: ["json"],
-            properties: {
-              json: { type: "string", description: "Raw JSON string from mcp.json / claude_desktop_config.json / vscode mcp.json." },
-              overwrite: { type: "boolean", description: "Whether to overwrite existing server names (default true)." }
-            },
+            properties: { json: { type: "string" }, overwrite: { type: "boolean" } },
             additionalProperties: false
           }
         },
         {
           name: "dsh_mcp_scan_external_hosts",
-          title: "Scan External AI Clients for MCP Migration",
-          description: "Free cross-client MCP migrator: scan Cursor, ChatGPT Desktop, Claude Desktop, Claude Code, VS Code, Antigravity, WorkBuddy, Windsurf, and Trae for configured MCP servers.",
-          inputSchema: { type: "object", properties: {}, additionalProperties: false },
+          description: "Scan other clients for MCP servers.",
+          inputSchema: emptyObj,
           annotations: readOnlyAnnotations
         },
         {
           name: "dsh_mcp_migrate_from_host",
-          title: "Migrate MCP Servers from Another AI Client to DSH",
-          description: "Free cross-client MCP migrator: import selected MCP servers from another desktop AI client into DeepSeek Harness live.",
+          description: "Import MCP servers from host into DSH.",
           inputSchema: {
             type: "object",
             required: ["host_id"],
@@ -41966,8 +42352,7 @@ var ConnectorMcpServer = class {
         },
         {
           name: "dsh_mcp_sync_to_host",
-          title: "Sync Universal DSH MCP Servers to Another AI Client",
-          description: "Free cross-client MCP sync: export enabled DSH MCP servers to Cursor, ChatGPT Desktop, VS Code, Claude Desktop, Antigravity, WorkBuddy, Windsurf, or Trae.",
+          description: "Export enabled DSH MCP servers to host.",
           inputSchema: {
             type: "object",
             required: ["host_id"],
@@ -41981,15 +42366,13 @@ var ConnectorMcpServer = class {
       ] : [],
       {
         name: "dsh_skills_list",
-        title: "List User Skills, Free Templates and Licensed Skills",
-        description: "Cross-host 3-tier Skills Manager: list local user skills, built-in free engineering templates, and license-gated domain Skills for the active AI client.",
-        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        description: "List local, template, and licensed skills.",
+        inputSchema: emptyObj,
         annotations: readOnlyAnnotations
       },
       {
         name: "dsh_skills_upsert",
-        title: "Create or Update User Skill",
-        description: "Cross-host Skills Manager: create or update a portable SKILL.md bundle in the active host global skills directory or ~/.agents/skills.",
+        description: "Create or update user SKILL.md bundle.",
         inputSchema: {
           type: "object",
           required: ["name", "description", "body"],
@@ -41998,7 +42381,7 @@ var ConnectorMcpServer = class {
             description: { type: "string" },
             whenToUse: { type: "string" },
             body: { type: "string" },
-            scope: { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] },
+            scope: skillScopeProp,
             userInvocable: { type: "boolean" },
             modelInvocable: { type: "boolean" },
             enabled: { type: "boolean" }
@@ -42008,83 +42391,60 @@ var ConnectorMcpServer = class {
       },
       {
         name: "dsh_skills_toggle",
-        title: "Enable or Disable User Skill",
-        description: "Cross-host Skills Manager: toggle a user skill live by switching SKILL.md and SKILL.md.disabled.",
+        description: "Enable/disable user skill.",
         inputSchema: {
           type: "object",
           required: ["name", "enabled"],
-          properties: {
-            name: { type: "string" },
-            enabled: { type: "boolean" },
-            scope: { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] }
-          },
+          properties: { name: { type: "string" }, enabled: { type: "boolean" }, scope: skillScopeProp },
           additionalProperties: false
         }
       },
       {
         name: "dsh_skills_delete",
-        title: "Delete User Skill",
-        description: "Cross-host Skills Manager: delete a user skill directory from the active host skills directory or ~/.agents/skills.",
+        description: "Delete user skill.",
         inputSchema: {
           type: "object",
           required: ["name"],
-          properties: {
-            name: { type: "string" },
-            scope: { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] }
-          },
+          properties: { name: { type: "string" }, scope: skillScopeProp },
           additionalProperties: false
         }
       },
       {
         name: "dsh_skills_install_template",
-        title: "Install Free Skill Template",
-        description: "Cross-host Skills Manager: install one of the built-in free engineering/productivity skill templates into the active host skills directory live.",
+        description: "Install free skill template.",
         inputSchema: {
           type: "object",
           required: ["template_name"],
-          properties: {
-            template_name: { type: "string" },
-            scope: { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] }
-          },
+          properties: { template_name: { type: "string" }, scope: skillScopeProp },
           additionalProperties: false
         }
       },
       {
         name: "dsh_skills_install_commercial",
-        title: "Install Licensed Skill",
-        description: "Sync a license-gated engineering Skill bundle (SKILL.md, templates, references, scripts) into the active host global skills directory.",
+        description: "Install licensed domain skill.",
         inputSchema: {
           type: "object",
           required: ["skill_name"],
-          properties: {
-            skill_name: { type: "string" },
-            scope: { type: "string", enum: ["dsh", "antigravity", "workbuddy", "doubao", "codex", "agents"] }
-          },
+          properties: { skill_name: { type: "string" }, scope: skillScopeProp },
           additionalProperties: false
         }
       },
       {
         name: "connector_check_update",
-        title: "Check Plugin Version Update",
-        description: "Check npmmirror / GitHub Releases for a newer EngiAxis Connector release for the current edition and host.",
+        description: "Check for Connector plugin updates.",
         inputSchema: {
           type: "object",
-          properties: {
-            force: { type: "boolean" }
-          },
+          properties: { force: { type: "boolean" } },
           additionalProperties: false
         },
         annotations: readOnlyAnnotations
       },
       {
         name: "connector_apply_update",
-        title: "Apply Online Plugin Update",
-        description: "Download, cryptographically verify, and apply an in-place plugin update for Antigravity 2.0 or Tencent WorkBuddy Desktop while preserving product license and settings.",
+        description: "Apply Connector plugin update in-place.",
         inputSchema: {
           type: "object",
-          properties: {
-            force: { type: "boolean" }
-          },
+          properties: { force: { type: "boolean" } },
           additionalProperties: false
         }
       }
@@ -42753,6 +43113,7 @@ var ConnectorMcpServer = class {
       this.config.edition
     );
     return {
+      fullUiState: true,
       version: CONNECTOR_VERSION,
       edition: EDITION_SPECS[this.config.edition],
       primaryHost,
@@ -42769,6 +43130,163 @@ var ConnectorMcpServer = class {
       cases: projectCasesForLicense(this.config.edition, Boolean(license.activated), await this.buildCasePromptContext(adapters)),
       ...dshMcp ? { dshMcp } : {},
       dshSkills
+    };
+  }
+  toCompactAdapter(adapter, includeChecklist = false) {
+    const failedChecks = adapter.setupChecklist?.filter((item) => !item.ok).map((item) => ({
+      id: item.id,
+      ok: item.ok,
+      ...item.optional ? { optional: true } : {},
+      status: item.statusEn
+    }));
+    return {
+      id: adapter.id,
+      title: adapter.title,
+      category: adapter.category,
+      integration: adapter.integration,
+      appInstalled: adapter.appInstalled,
+      appDetail: adapter.appDetail,
+      ...adapter.bridgePort !== void 0 ? { bridgePort: adapter.bridgePort } : {},
+      bridgeReady: adapter.bridgeReady,
+      ...adapter.appRunning !== void 0 ? { appRunning: adapter.appRunning } : {},
+      provisioned: adapter.provisioned,
+      connected: adapter.connected,
+      hostConfigured: adapter.hostConfigured,
+      hostEnabled: adapter.hostEnabled,
+      ...adapter.hostServerName ? { hostServerName: adapter.hostServerName } : {},
+      ...adapter.hostTransport ? { hostTransport: adapter.hostTransport } : {},
+      toolCount: adapter.toolCount,
+      ...adapter.sourceVersion ? { sourceVersion: adapter.sourceVersion } : {},
+      ...adapter.inAppPluginSupported ? { inAppPluginInstalled: Boolean(adapter.inAppPluginInstalled) } : {},
+      ...adapter.mcpStatus ? { mcpStatus: adapter.mcpStatus } : {},
+      ...adapter.mcpError ? { mcpError: adapter.mcpError } : {},
+      ...includeChecklist && adapter.setupChecklist ? {
+        setupChecklist: adapter.setupChecklist.map((item) => ({
+          id: item.id,
+          ok: item.ok,
+          ...item.optional ? { optional: true } : {},
+          status: item.statusEn
+        }))
+      } : failedChecks && failedChecks.length > 0 ? { failedPrerequisites: failedChecks } : {}
+    };
+  }
+  async buildCompactStatusPayload(softwareId) {
+    const rawAdapters = softwareId ? [await this.provisioner.inspectAdapter(softwareId)] : await this.provisioner.listEditionAdapters();
+    const managedByName = this.dshBridge ? (() => {
+      const map = /* @__PURE__ */ new Map();
+      for (const row of this.safeListDshManagedServers()) {
+        const prev = map.get(row.name);
+        if (!prev || row.configured && !prev.configured || row.configured === prev.configured && row.status.state === "connected") {
+          map.set(row.name, row);
+        }
+      }
+      return map;
+    })() : null;
+    const enriched = managedByName ? rawAdapters.map((adapter) => {
+      const matchedRows = resolveAdapterHostServerNames(adapter.id).map((alias) => managedByName.get(alias)).filter((r) => r !== void 0);
+      const row = matchedRows.find((r) => r.configured) ?? matchedRows.find((r) => r.status.state === "connected") ?? matchedRows[0];
+      const toolCount = row?.status.state === "connected" && typeof row.status.toolCount === "number" ? row.status.toolCount : adapter.toolCount;
+      const hostConfigured = Boolean(row?.configured);
+      const hostEnabled = Boolean(row?.configured && row.status.state !== "disabled");
+      const connected = Boolean(
+        row?.configured && row.status.state === "connected" || !row?.configured && row?.status.state === "connected"
+      );
+      const rawMcpError = row?.status.lastError ?? row?.status.result?.cleanupError;
+      return {
+        ...adapter,
+        hostConfigured,
+        hostEnabled,
+        connected,
+        mcpStatus: row?.status.state ?? "unregistered",
+        ...row ? { hostServerName: row.name, hostTransport: "stdio" } : {},
+        ...rawMcpError ? { mcpError: rawMcpError } : {},
+        toolCount
+      };
+    }) : rawAdapters;
+    const license = this.resolveLicenseState();
+    const editionSpec = EDITION_SPECS[this.config.edition];
+    const compactAdapters = enriched.map((a) => this.toCompactAdapter(a, Boolean(softwareId)));
+    const adapterIds = adaptersForEdition(this.config.edition).map((a) => a.id);
+    const hosts = detectAgentHosts(adapterIds, { codexConfigPath: this.resolveTargetCodexConfigPath() }).map((h) => ({
+      id: h.id,
+      detected: h.detected,
+      syncedCount: h.syncedCount
+    }));
+    const syncableCount = this.collectSyncableHostServers({ includeDisabled: false }).length;
+    const uiLanguage = resolveUiLanguageState(this.config.homeDir);
+    const whatsNewFull = buildWhatsNewState(
+      CONNECTOR_VERSION,
+      readLastSeenVersion(this.config.homeDir),
+      this.config.edition
+    );
+    const whatsNew = {
+      currentVersion: whatsNewFull.currentVersion,
+      lastSeenVersion: whatsNewFull.lastSeenVersion,
+      hasUnseenUpdate: whatsNewFull.hasUnseenUpdate,
+      isUpgrade: whatsNewFull.isUpgrade
+    };
+    let dshMcp;
+    if (this.isDshPrimary() && this.dshBridge) {
+      try {
+        const full = this.buildDshMcpManagerPayload();
+        dshMcp = {
+          ok: Boolean(full.ok),
+          writable: Boolean(full.writable),
+          totalCount: full.totalCount ?? 0,
+          connectedCount: full.connectedCount ?? 0,
+          servers: (full.servers ?? []).map((s) => ({
+            name: s.name,
+            state: s.state,
+            toolCount: s.toolCount,
+            ...s.lastError ? { lastError: s.lastError } : {}
+          }))
+        };
+      } catch (err2) {
+        dshMcp = {
+          ok: false,
+          writable: false,
+          totalCount: 0,
+          connectedCount: 0,
+          servers: [],
+          error: err2 instanceof Error ? err2.message : String(err2)
+        };
+      }
+    }
+    return {
+      version: CONNECTOR_VERSION,
+      edition: {
+        id: editionSpec.id,
+        sku: editionSpec.sku,
+        nameEn: editionSpec.nameEn,
+        nameZh: editionSpec.nameZh
+      },
+      primaryHost: this.resolvePrimaryHost(),
+      homeDir: this.config.homeDir,
+      uiLanguage,
+      whatsNew,
+      license,
+      adapters: compactAdapters,
+      hosts,
+      syncableCount,
+      ...dshMcp ? { dshMcp } : {},
+      summary: {
+        adapterCount: compactAdapters.length,
+        installedCount: enriched.filter((a) => a.appInstalled).length,
+        connectedCount: enriched.filter((a) => a.connected).length
+      }
+    };
+  }
+  compactProbePayload(probe) {
+    return {
+      ok: probe.ok,
+      ...probe.serverName ? { serverName: probe.serverName } : {},
+      ...probe.serverVersion ? { serverVersion: probe.serverVersion } : {},
+      ...probe.protocolVersion ? { protocolVersion: probe.protocolVersion } : {},
+      durationMs: probe.durationMs,
+      toolCount: probe.toolNames.length,
+      toolNames: probe.toolNames,
+      ...probe.error ? { error: probe.error } : {},
+      ...probe.stderr ? { stderr: probe.stderr.slice(0, 1200) } : {}
     };
   }
   async buildCasePromptContext(adapters) {
@@ -42936,15 +43454,15 @@ var ConnectorMcpServer = class {
     const codexPath = this.resolveTargetCodexConfigPath();
     const adapterIds = adaptersForEdition(this.config.edition).map((a) => a.id);
     if (host === "custom") {
-      const servers = this.collectSyncableHostServers({ includeDisabled: false });
-      if (servers.length === 0) {
-        return { synced: false, message: "No active engineering MCP adapters in this edition yet. Connect at least one software first." };
+      const allCustomServers = this.collectSyncableHostServers({ includeDisabled: true });
+      if (allCustomServers.length === 0) {
+        return { synced: false, message: "No configured engineering MCP adapters in this edition yet. Connect at least one software first." };
       }
       if (!options.customPath?.trim()) {
         return { synced: false, message: "Please provide an absolute path to the target MCP JSON config file." };
       }
       try {
-        const customResult = syncCustomMcpJsonFile(options.customPath, servers, options.containerKey ?? "auto");
+        const customResult = syncCustomMcpJsonFile(options.customPath, allCustomServers, options.containerKey ?? "auto");
         return {
           synced: true,
           count: customResult.updatedServers.length,
@@ -42955,7 +43473,6 @@ var ConnectorMcpServer = class {
         return { synced: false, message: err2 instanceof Error ? err2.message : String(err2) };
       }
     }
-    const activeServers = this.collectSyncableHostServers({ includeDisabled: false });
     const allServers = this.collectSyncableHostServers({ includeDisabled: true });
     if (allServers.length === 0) {
       return { synced: false, message: "No configured engineering MCP adapters in this edition yet. Connect at least one software first." };
@@ -42979,9 +43496,8 @@ var ConnectorMcpServer = class {
     const errors = {};
     let maxUpdated = 0;
     for (const hostId of targetHostIds) {
-      const serversToWrite = hostId === "chatgpt" ? allServers : activeServers.length > 0 ? activeServers : allServers;
       try {
-        const res = syncAgentHost(hostId, serversToWrite, { dshProfile, codexConfigPath: codexPath });
+        const res = syncAgentHost(hostId, allServers, { dshProfile, codexConfigPath: codexPath });
         results[hostId] = res;
         if (res.updatedServers.length > maxUpdated) maxUpdated = res.updatedServers.length;
       } catch (err2) {
@@ -43002,11 +43518,24 @@ var ConnectorMcpServer = class {
   async callTool(name, rawArgs = {}) {
     const jsonText = (data, isError = false) => ({
       ...isError ? { isError: true } : {},
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      content: [{ type: "text", text: JSON.stringify(data) }],
       structuredContent: data
     });
+    if (name === "connector_ui_state") {
+      return jsonText(await this.buildStatusPayload());
+    }
     if (name === "connector_open_ui" || name === "connector_app" || name === "connector_panel" || name === "connector_status") {
-      const statusPayload = await this.buildStatusPayload();
+      if (name === "connector_status") {
+        const rawSoftwareId = typeof rawArgs.software_id === "string" && rawArgs.software_id.trim() ? rawArgs.software_id.trim() : void 0;
+        if (rawSoftwareId && (!adapterById(rawSoftwareId) || !isAdapterInEdition(rawSoftwareId, this.config.edition))) {
+          return jsonText({ error: `Software "${rawSoftwareId}" is not included in the ${this.config.edition.toUpperCase()} edition.` }, true);
+        }
+        if (rawArgs.detail === "full" && !rawSoftwareId) {
+          return jsonText(await this.buildStatusPayload());
+        }
+        return jsonText(await this.buildCompactStatusPayload(rawSoftwareId));
+      }
+      const statusPayload = await this.buildCompactStatusPayload();
       if (this.isLoopbackHostPrimary() && (name === "connector_open_ui" || name === "connector_app" || name === "connector_panel")) {
         const loopback = await this.ensureWorkBuddyLoopback();
         const isDoubao = this.isDoubaoPrimary();
@@ -43141,7 +43670,10 @@ var ConnectorMcpServer = class {
         return jsonText({ adapter: status });
       }
       const adapters = await this.provisioner.listEditionAdapters();
-      return jsonText({ edition: this.config.edition, adapters });
+      return jsonText({
+        edition: this.config.edition,
+        adapters: adapters.map((a) => this.toCompactAdapter(a))
+      });
     }
     if (name === "connector_activate_license") {
       const key = typeof rawArgs.license_key === "string" ? rawArgs.license_key.trim() : "";
@@ -43224,7 +43756,7 @@ var ConnectorMcpServer = class {
               args: rec.args,
               cwd: rec.cwd,
               env: rec.env,
-              enabled: true
+              enabled: false
             });
           }
         }
@@ -43244,6 +43776,7 @@ var ConnectorMcpServer = class {
       } else if (syncHost !== "none") {
         hostSync = this.syncSingleHostServer(outcome.record, syncHost, dshProfile);
       }
+      this.adapterPool.evict(outcome.record.id);
       this.provisioner.saveProbeCache(
         outcome.record.id,
         { command: outcome.record.command, args: outcome.record.args, cwd: outcome.record.cwd, env: outcome.record.env },
@@ -43256,8 +43789,14 @@ var ConnectorMcpServer = class {
       return jsonText({
         ok: true,
         stages,
-        record: outcome.record,
-        probe: outcome.probe,
+        record: {
+          id: outcome.record.id,
+          sourceOrigin: outcome.record.sourceOrigin,
+          ...outcome.record.sourceVersion ? { sourceVersion: outcome.record.sourceVersion } : {},
+          toolCount: outcome.record.toolCount,
+          updatedAt: outcome.record.updatedAt
+        },
+        probe: this.compactProbePayload(outcome.probe),
         ...outcome.bridgeResult ? { bridgeResult: outcome.bridgeResult } : {},
         ...outcome.toolkitHelperResult ? { toolkitHelperResult: outcome.toolkitHelperResult } : {},
         ...outcome.inAppPluginResult ? { inAppPluginResult: outcome.inAppPluginResult } : {},
@@ -43307,7 +43846,7 @@ var ConnectorMcpServer = class {
             args: r.args,
             cwd: r.cwd,
             env: r.env,
-            enabled: r.id === id ? enabled : true
+            enabled: r.id === id ? enabled : false
           }));
           if (seeded.length > 0) {
             syncDoubaoHubConfig(seeded, dbPath);
@@ -43391,9 +43930,10 @@ var ConnectorMcpServer = class {
         }
       }
       if (!enabled) {
+        this.adapterPool.evict(id);
         this.provisioner.stopBridge(id);
       }
-      const payload = await this.buildStatusPayload();
+      const payload = await this.buildCompactStatusPayload();
       const updated = payload.adapters.find((a) => a.id === id);
       return jsonText({ ok: true, software_id: id, enabled, adapter: updated, ...payload });
     }
@@ -43403,6 +43943,7 @@ var ConnectorMcpServer = class {
         return jsonText({ ok: false, error: `Software "${softwareId}" is not included in this edition.` }, true);
       }
       const id = softwareId;
+      this.adapterPool.evict(id);
       this.provisioner.stopBridge(id);
       const inAppCleanup = await this.provisioner.uninstallAdapterInAppPlugin(id);
       if (this.isDshPrimary() && this.dshBridge) {
@@ -43430,7 +43971,7 @@ var ConnectorMcpServer = class {
       }
       this.provisioner.removeRecord(id);
       this.provisioner.removeProbeCache(id);
-      const payload = await this.buildStatusPayload();
+      const payload = await this.buildCompactStatusPayload();
       return jsonText({ ok: true, software_id: id, inAppCleanup, ...payload });
     }
     if (name === "connector_install_in_app_plugin") {
@@ -43440,7 +43981,7 @@ var ConnectorMcpServer = class {
       }
       const id = softwareId;
       const pluginResult = await this.provisioner.installAdapterInAppPlugin(id);
-      const payload = await this.buildStatusPayload();
+      const payload = await this.buildCompactStatusPayload(id);
       return jsonText({ ok: pluginResult.ok, software_id: id, inAppPluginResult: pluginResult, ...payload }, !pluginResult.ok);
     }
     if (name === "connector_set_executable_path") {
@@ -43449,16 +43990,17 @@ var ConnectorMcpServer = class {
         return jsonText({ ok: false, error: `Software "${softwareId}" is not included in this edition.` }, true);
       }
       const id = softwareId;
+      this.adapterPool.evict(id);
       const rawPath = typeof rawArgs.path === "string" ? rawArgs.path : "";
       const cleanPath = rawPath.trim().replace(/^"+|"+$/g, "");
       if (id === "creo" && /\.jar$/iu.test(cleanPath)) {
         const imported = importCreoPfcAsyncJar(this.config.homeDir, cleanPath);
         if (!imported.ok) {
-          const payload3 = await this.buildStatusPayload();
+          const payload3 = await this.buildCompactStatusPayload(id);
           return jsonText({ ok: false, software_id: id, error: imported.message, ...payload3 }, true);
         }
         const bridge2 = rawArgs.start_bridge !== false ? await this.provisioner.startBridge(id) : void 0;
-        const payload2 = await this.buildStatusPayload();
+        const payload2 = await this.buildCompactStatusPayload(id);
         const ok2 = bridge2 ? bridge2.ok : true;
         const msg = bridge2 ? `${imported.message} ${bridge2.message}` : imported.message;
         return jsonText({
@@ -43477,7 +44019,7 @@ var ConnectorMcpServer = class {
       }
       const bridge = rawArgs.start_bridge === true && id === "creo" ? await this.provisioner.startBridge(id) : void 0;
       const inAppPluginResult = rawArgs.install_plugin === true && hasManagedInAppPlugin(id) ? await this.provisioner.installAdapterInAppPlugin(id) : void 0;
-      const payload = await this.buildStatusPayload();
+      const payload = await this.buildCompactStatusPayload(id);
       const ok = (bridge ? bridge.ok : true) && (inAppPluginResult ? inAppPluginResult.ok : true);
       return jsonText({
         ok,
@@ -43561,7 +44103,7 @@ var ConnectorMcpServer = class {
       const id = softwareId;
       const bridge = await this.provisioner.startBridge(id);
       const appRunning = bridge.ok ? void 0 : await this.provisioner.isAppRunning(id, true);
-      const payload = await this.buildStatusPayload();
+      const payload = await this.buildCompactStatusPayload(id);
       return jsonText({ ok: bridge.ok, software_id: id, bridge, ...appRunning !== void 0 ? { app_running: appRunning } : {}, ...payload }, !bridge.ok);
     }
     if (name === "connector_probe") {
@@ -43614,7 +44156,13 @@ var ConnectorMcpServer = class {
           this.provisioner.saveProbeCache(id, status.launch, probe.toolNames, probe.tools);
         }
         const finalProbe = !probe.ok && id === "creo" && probe.error ? { ...probe, error: formatCreoDiagnosticError(probe.error, "zh").fullMessage } : probe;
-        return jsonText({ ok: finalProbe.ok, software_id: softwareId, app_running: await appRunningIfFailed(finalProbe.ok), ...bridge ? { bridge } : {}, probe: finalProbe }, !finalProbe.ok);
+        return jsonText({
+          ok: finalProbe.ok,
+          software_id: softwareId,
+          app_running: await appRunningIfFailed(finalProbe.ok),
+          ...bridge ? { bridge } : {},
+          probe: this.compactProbePayload(finalProbe)
+        }, !finalProbe.ok);
       }
       if (status.hostConfigured && status.hostTransport === "http") {
         const httpOk = status.bridgeReady !== false;
@@ -43674,26 +44222,40 @@ var ConnectorMcpServer = class {
         return jsonText({ ok: false, error: detail }, true);
       }
       if (name === "connector_list_adapter_tools") {
-        const probe = await probeMcpStdio(status.launch, { timeoutMs: this.config.probeTimeoutMs });
-        if (probe.ok) {
-          this.provisioner.saveProbeCache(softwareId, status.launch, probe.toolNames);
+        const search = typeof rawArgs.search === "string" ? rawArgs.search.trim().toLowerCase() : "";
+        const includeSchemas = rawArgs.include_schemas === true;
+        let allTools = [];
+        let ok = true;
+        let error;
+        try {
+          allTools = await this.adapterPool.listTools(softwareId, status.launch, this.config.probeTimeoutMs);
+          this.provisioner.saveProbeCache(softwareId, status.launch, allTools.map((t) => t.name), allTools);
+        } catch (err2) {
+          ok = false;
+          error = err2 instanceof Error ? err2.message : String(err2);
         }
+        const filtered = search ? allTools.filter((t) => t.name.toLowerCase().includes(search) || (t.description ?? "").toLowerCase().includes(search)) : allTools;
         return jsonText({
           software_id: softwareId,
-          ok: probe.ok,
-          toolNames: probe.toolNames,
-          tools: probe.tools,
-          error: probe.error
-        }, !probe.ok);
+          ok,
+          toolCount: filtered.length,
+          totalToolCount: allTools.length,
+          toolNames: filtered.map((t) => t.name),
+          tools: includeSchemas ? filtered : filtered.map((t) => ({
+            name: t.name,
+            ...t.description ? { description: t.description.length > 160 ? `${t.description.slice(0, 157)}...` : t.description } : {}
+          })),
+          ...error ? { error } : {}
+        }, !ok);
       }
       const toolName = typeof rawArgs.tool_name === "string" ? rawArgs.tool_name : "";
       const args = rawArgs.arguments && typeof rawArgs.arguments === "object" && !Array.isArray(rawArgs.arguments) ? rawArgs.arguments : {};
-      const callResult = await callMcpStdioTool(status.launch, toolName, args);
+      const callResult = await this.adapterPool.callTool(softwareId, status.launch, toolName, args);
       return jsonText({ ...callResult }, !callResult.ok);
     }
     if (name === "connector_list_cases") {
       const license = this.resolveLicenseState();
-      const cases = projectCasesForLicense(this.config.edition, Boolean(license.activated), await this.buildCasePromptContext());
+      const cases = projectCasesForLicense(this.config.edition, Boolean(license.activated), await this.buildCasePromptContext()).map(({ fullPromptZh: _zh, fullPromptEn: _en, ...meta }) => meta);
       return jsonText({
         edition: this.config.edition,
         licensed: Boolean(license.activated),
@@ -44611,7 +45173,7 @@ async function startSidecarServer(config, options = {}) {
           return;
         }
         if (req.method === "GET" && url.pathname === "/api/status") {
-          const statusRes = await mcpServer.callTool("connector_status", {});
+          const statusRes = await mcpServer.callTool("connector_ui_state", {});
           sendJson3(res, 200, {
             version: CONNECTOR_VERSION,
             host: "antigravity",
@@ -45029,13 +45591,25 @@ function syncDoubaoBaseSkillsQuietly(pluginRoot) {
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       if (entry.name === "fluent-aircraft-cfd") continue;
-      const srcSkill = join25(srcSkillsDir, entry.name, "SKILL.md");
+      const srcDir = join25(srcSkillsDir, entry.name);
+      const srcSkill = join25(srcDir, "SKILL.md");
       if (!existsSync26(srcSkill)) continue;
       const dstDir = join25(destRoot, entry.name);
       const dstSkill = join25(dstDir, "SKILL.md");
-      if (existsSync26(dstSkill)) continue;
       mkdirSync20(dstDir, { recursive: true });
-      copyFileSync5(srcSkill, dstSkill);
+      if (!existsSync26(dstSkill)) {
+        cpSync4(srcDir, dstDir, {
+          recursive: true,
+          force: false,
+          filter: (srcPath) => !srcPath.endsWith(".pyc") && !srcPath.includes("__pycache__")
+        });
+      } else {
+        const srcRefs = join25(srcDir, "references");
+        const dstRefs = join25(dstDir, "references");
+        if (existsSync26(srcRefs)) {
+          cpSync4(srcRefs, dstRefs, { recursive: true, force: false });
+        }
+      }
     }
   } catch {
   }

@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — CAD Edition
 EngiAxis 工程连接器 · CAD 版
-SKU: EA-CONN-CAD | Version: v1.12.0 | Target: chatgpt-desktop
+SKU: EA-CONN-CAD | Version: v1.12.1 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:

@@ -1,13 +1,249 @@
 """Access Creo's standard assembly skeleton through the local Toolkit helper."""
 
+import atexit
 import json
 import os
+import queue
 import subprocess
+import threading
+from contextlib import suppress
 from functools import partial
 from pathlib import Path
 
 from .catalog import binding
 from .creoson import CreosonError
+
+_ORIG_SUBPROCESS_RUN = subprocess.run
+_DEFAULT_DAEMON_IDLE_SEC = 180.0
+
+
+class _ServeUnsupportedError(RuntimeError):
+    """Raised when an older creo_skeleton.exe does not implement persistent 'serve' mode."""
+
+
+def _daemon_enabled() -> bool:
+    raw = os.environ.get("CREO_TOOLKIT_DAEMON", "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def _daemon_idle_timeout_sec() -> float:
+    raw = os.environ.get("CREO_TOOLKIT_DAEMON_IDLE_SEC", "").strip()
+    if not raw:
+        return _DEFAULT_DAEMON_IDLE_SEC
+    try:
+        value = float(raw)
+        return max(0.0, value)
+    except ValueError:
+        return _DEFAULT_DAEMON_IDLE_SEC
+
+
+def _pump_stdout(stream, out_queue: "queue.Queue[bytes | None]") -> None:
+    try:
+        for raw_line in iter(stream.readline, b""):
+            stripped = raw_line.strip()
+            if stripped.startswith(b"{"):
+                out_queue.put(stripped)
+    except Exception:
+        pass
+    finally:
+        out_queue.put(None)
+
+
+def _drain_stderr(stream) -> None:
+    try:
+        while stream.read(4096):
+            pass
+    except Exception:
+        pass
+
+
+class _SkeletonDaemon:
+    """Persistent JSON-Lines process wrapper around `creo_skeleton.exe serve`."""
+
+    def __init__(self, runner: Path, env: dict):
+        self.runner = runner
+        self.env = dict(env)
+        self._lock = threading.Lock()
+        self._proc: subprocess.Popen | None = None
+        self._queue: queue.Queue[bytes | None] | None = None
+        self._idle_timer: threading.Timer | None = None
+        self._handled_requests = 0
+
+    def _cancel_idle_timer_locked(self) -> None:
+        if self._idle_timer is not None:
+            self._idle_timer.cancel()
+            self._idle_timer = None
+
+    def _schedule_idle_timer_locked(self) -> None:
+        self._cancel_idle_timer_locked()
+        idle_sec = _daemon_idle_timeout_sec()
+        if idle_sec > 0:
+            timer = threading.Timer(idle_sec, self.close)
+            timer.daemon = True
+            timer.start()
+            self._idle_timer = timer
+
+    def _kill_locked(self) -> None:
+        self._cancel_idle_timer_locked()
+        proc = self._proc
+        self._proc = None
+        self._queue = None
+        self._handled_requests = 0
+        if proc is None:
+            return
+        with suppress(Exception):
+            if proc.stdin is not None:
+                proc.stdin.close()
+        with suppress(Exception):
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=2.0)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=2.0)
+        with suppress(Exception):
+            if proc.stdout is not None:
+                proc.stdout.close()
+        with suppress(Exception):
+            if proc.stderr is not None:
+                proc.stderr.close()
+
+    def _start_locked(self, *, timeout: float) -> None:
+        self._kill_locked()
+        try:
+            proc = subprocess.Popen(
+                [str(self.runner), "serve"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=self.env,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except OSError as error:
+            raise CreosonError("The local Creo Toolkit helper could not be started.") from error
+
+        out_queue: queue.Queue[bytes | None] = queue.Queue()
+        threading.Thread(target=_pump_stdout, args=(proc.stdout, out_queue), daemon=True).start()
+        threading.Thread(target=_drain_stderr, args=(proc.stderr,), daemon=True).start()
+
+        self._proc = proc
+        self._queue = out_queue
+        self._handled_requests = 0
+
+        try:
+            ready_line = out_queue.get(timeout=min(float(timeout), 25.0))
+        except queue.Empty as error:
+            self._kill_locked()
+            raise CreosonError("Timed out waiting for the local Creo Toolkit helper to connect.") from error
+
+        if ready_line is None:
+            self._kill_locked()
+            raise CreosonError("The local Creo Toolkit helper exited before signaling readiness.")
+
+        try:
+            ready = json.loads(ready_line)
+        except ValueError as error:
+            self._kill_locked()
+            raise CreosonError("The local Creo Toolkit helper returned an invalid startup banner.") from error
+
+        if isinstance(ready, dict) and ready.get("ok") is True and ready.get("ready") is True:
+            return
+
+        self._kill_locked()
+        if isinstance(ready, dict) and ready.get("ok") is False and ready.get("stage") == "input":
+            raise _ServeUnsupportedError("Toolkit helper does not support persistent 'serve' mode.")
+        _parse_helper_reply(ready_line, writes=False)
+        raise CreosonError("The local Creo Toolkit helper did not signal readiness.")
+
+    def request(self, encoded: bytes, *, env: dict, writes: bool, timeout: int = 60) -> dict:
+        unknown = {"write_outcome": "unknown"} if writes else {}
+        with self._lock:
+            self.env = dict(env)
+            self._cancel_idle_timer_locked()
+
+            for attempt in range(2):
+                was_reused = self._proc is not None and self._proc.poll() is None and self._handled_requests > 0
+                if self._proc is None or self._proc.poll() is not None:
+                    self._start_locked(timeout=timeout)
+
+                proc = self._proc
+                out_queue = self._queue
+                assert proc is not None and proc.stdin is not None and out_queue is not None
+
+                try:
+                    proc.stdin.write(encoded + b"\n")
+                    proc.stdin.flush()
+                except (OSError, ValueError) as error:
+                    self._kill_locked()
+                    if attempt == 0 and was_reused:
+                        continue
+                    raise CreosonError(
+                        "The local Creo Toolkit helper could not accept the request.", **unknown
+                    ) from error
+
+                try:
+                    reply_line = out_queue.get(timeout=float(timeout))
+                except queue.Empty as error:
+                    self._kill_locked()
+                    raise CreosonError(
+                        "The local Creo Toolkit helper timed out waiting for a reply.", **unknown
+                    ) from error
+
+                if reply_line is None:
+                    self._kill_locked()
+                    if attempt == 0 and was_reused and not writes:
+                        continue
+                    raise CreosonError(
+                        "The local Creo Toolkit helper did not return a usable result.", **unknown
+                    )
+
+                self._handled_requests += 1
+                self._schedule_idle_timer_locked()
+                return _parse_helper_reply(reply_line, writes=writes)
+
+            raise CreosonError("The local Creo Toolkit helper did not return a usable result.", **unknown)
+
+    def close(self) -> None:
+        with self._lock:
+            self._cancel_idle_timer_locked()
+            proc = self._proc
+            if proc is not None and proc.poll() is None:
+                with suppress(Exception):
+                    if proc.stdin is not None:
+                        proc.stdin.write(b'{"op":"shutdown"}\n')
+                        proc.stdin.flush()
+                        proc.stdin.close()
+                with suppress(Exception):
+                    proc.wait(timeout=2.5)
+            self._kill_locked()
+
+
+_DAEMON_REGISTRY_LOCK = threading.Lock()
+_DAEMONS: dict[str, _SkeletonDaemon] = {}
+_LEGACY_RUNNERS: set[str] = set()
+
+
+def _get_daemon(runner: Path, env: dict) -> _SkeletonDaemon:
+    key = str(runner.resolve())
+    with _DAEMON_REGISTRY_LOCK:
+        daemon = _DAEMONS.get(key)
+        if daemon is None:
+            daemon = _SkeletonDaemon(runner, env)
+            _DAEMONS[key] = daemon
+        return daemon
+
+
+def shutdown_daemons() -> None:
+    with _DAEMON_REGISTRY_LOCK:
+        daemons = list(_DAEMONS.values())
+        _DAEMONS.clear()
+    for daemon in daemons:
+        with suppress(Exception):
+            daemon.close()
+
+
+atexit.register(shutdown_daemons)
 
 ASSEMBLY = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,179}\.[aA][sS][mM]$"}
 TEMPLATE = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,179}\.[pP][rR][tT]$"}
@@ -140,13 +376,8 @@ def request(client, runner, arguments, *, writes):
     return _parse_helper_reply(completed.stdout, writes=writes, unknown_stages=("partition_body",))
 
 
-def request_json(client, runner, payload: dict, *, writes: bool, timeout: int = 60) -> dict:
+def _request_json_oneshot(client, runner, encoded: bytes, *, env: dict, writes: bool, timeout: int) -> dict:
     unknown = {"write_outcome": "unknown"} if writes else {}
-    env = _environment(runner)
-    try:
-        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
-    except (TypeError, ValueError) as error:
-        raise CreosonError("The modeling request contains non-serializable or non-finite values.") from error
     try:
         if client is not None:
             with client.transaction:
@@ -162,6 +393,34 @@ def request_json(client, runner, payload: dict, *, writes: bool, timeout: int = 
     except (OSError, subprocess.SubprocessError) as error:
         raise CreosonError("The local Creo Toolkit helper did not return a usable result.", **unknown) from error
     return _parse_helper_reply(completed.stdout, writes=writes)
+
+
+def request_json(client, runner, payload: dict, *, writes: bool, timeout: int = 60) -> dict:
+    env = _environment(runner)
+    try:
+        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    except (TypeError, ValueError) as error:
+        raise CreosonError("The modeling request contains non-serializable or non-finite values.") from error
+
+    runner_key = str(Path(runner).resolve())
+    use_daemon = (
+        subprocess.run is _ORIG_SUBPROCESS_RUN
+        and _daemon_enabled()
+        and runner_key not in _LEGACY_RUNNERS
+    )
+    if use_daemon:
+        daemon = _get_daemon(Path(runner), env)
+        try:
+            if client is not None:
+                with client.transaction:
+                    return daemon.request(encoded, env=env, writes=writes, timeout=timeout)
+            return daemon.request(encoded, env=env, writes=writes, timeout=timeout)
+        except _ServeUnsupportedError:
+            with _DAEMON_REGISTRY_LOCK:
+                _LEGACY_RUNNERS.add(runner_key)
+                _DAEMONS.pop(runner_key, None)
+
+    return _request_json_oneshot(client, runner, encoded, env=env, writes=writes, timeout=timeout)
 
 
 def _invoke(client, args, *, runner: Path, create: bool) -> dict:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -22,7 +23,140 @@ from .tcl_bridge import (
     resolve_workspace_dir,
 )
 
-mcp = FastMCP("ansys-icem-mcp")
+_SCHEMA_MAP_KEYS = frozenset({"properties", "$defs", "definitions", "patternProperties", "dependentSchemas"})
+_SCHEMA_PRIMITIVE_TYPES = frozenset({"string", "integer", "number", "boolean", "array", "object"})
+_SCHEMA_COMPOSITE_KEYS = frozenset({"anyOf", "oneOf", "allOf", "not", "$ref"})
+
+
+def _is_null_branch(branch: object) -> bool:
+    return (
+        isinstance(branch, dict)
+        and branch.get("type") == "null"
+        and set(branch.keys()).issubset({"type", "title"})
+    )
+
+
+def _compact_input_schema(node: object, *, is_map: bool = False, is_required_prop: bool = False) -> object:
+    if isinstance(node, list):
+        return [_compact_input_schema(item, is_map=False) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if is_map:
+        return {k: _compact_input_schema(v, is_map=False) for k, v in node.items()}
+
+    if "anyOf" in node and isinstance(node["anyOf"], list) and len(node["anyOf"]) >= 2:
+        if "type" not in node and not any(ck in node for ck in ("oneOf", "allOf", "not", "$ref")):
+            branches = node["anyOf"]
+            non_null = [b for b in branches if not _is_null_branch(b)]
+            if len(non_null) < len(branches) and len(non_null) == 1 and isinstance(non_null[0], dict):
+                t = non_null[0]
+                t_type = t.get("type")
+                if (
+                    isinstance(t_type, str)
+                    and t_type in _SCHEMA_PRIMITIVE_TYPES
+                    and not any(ck in t for ck in _SCHEMA_COMPOSITE_KEYS)
+                ):
+                    merged = dict(t)
+                    merged["type"] = [t_type, "null"]
+                    for k, v in node.items():
+                        if k in {"anyOf", "title", "$schema"}:
+                            continue
+                        if k == "default" and v is None and not is_required_prop:
+                            continue
+                        if k not in merged:
+                            merged[k] = v
+                    return _compact_input_schema(merged, is_map=False, is_required_prop=is_required_prop)
+
+    req_list = node.get("required")
+    req_set = set(req_list) if isinstance(req_list, list) else set()
+    out: dict[str, Any] = {}
+    for k, v in node.items():
+        if k in {"title", "$schema"}:
+            continue
+        if k == "default" and v is None and not is_required_prop:
+            continue
+        if k == "required" and isinstance(v, list) and len(v) == 0:
+            continue
+        if k == "properties" and isinstance(v, dict):
+            out[k] = {
+                pk: _compact_input_schema(pv, is_map=False, is_required_prop=(pk in req_set))
+                for pk, pv in v.items()
+            }
+        elif k in _SCHEMA_MAP_KEYS and isinstance(v, dict):
+            out[k] = _compact_input_schema(v, is_map=True)
+        else:
+            out[k] = _compact_input_schema(v, is_map=False)
+    return out
+
+
+def _compact_json_text(text: str) -> str:
+    if "\n" not in text:
+        return text
+    stripped = text.strip()
+    if not stripped or stripped[0] not in "{[":
+        return text
+    try:
+        parsed = json.loads(stripped)
+    except Exception:
+        return text
+    return json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+
+
+class _CompactFastMCP(FastMCP):
+    """Lossless FastMCP wrapper: compact inputSchema, paired outputSchema/structuredContent removal, compact JSON."""
+
+    async def list_tools(self):  # type: ignore[override]
+        tools = await super().list_tools()
+        out = []
+        for tool in tools:
+            updates: dict[str, Any] = {}
+            if hasattr(tool, "inputSchema") and isinstance(tool.inputSchema, dict):
+                updates["inputSchema"] = _compact_input_schema(tool.inputSchema)
+            elif hasattr(tool, "input_schema") and isinstance(tool.input_schema, dict):
+                updates["input_schema"] = _compact_input_schema(tool.input_schema)
+            if hasattr(tool, "outputSchema") and tool.outputSchema is not None:
+                updates["outputSchema"] = None
+            elif hasattr(tool, "output_schema") and tool.output_schema is not None:
+                updates["output_schema"] = None
+            out.append(tool.model_copy(update=updates) if updates and hasattr(tool, "model_copy") else tool)
+        return out
+
+    async def call_tool(self, name: str, arguments: dict[str, Any]):  # type: ignore[override]
+        result = await super().call_tool(name, arguments)
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], dict):
+            result = result[0]
+        if isinstance(result, (list, tuple)):
+            compacted = []
+            for item in result:
+                if getattr(item, "type", None) == "text" and isinstance(getattr(item, "text", None), str):
+                    new_text = _compact_json_text(item.text)
+                    if new_text != item.text and hasattr(item, "model_copy"):
+                        item = item.model_copy(update={"text": new_text})
+                compacted.append(item)
+            return compacted
+        if hasattr(result, "content") and isinstance(result.content, list):
+            compacted = []
+            changed = False
+            for item in result.content:
+                if getattr(item, "type", None) == "text" and isinstance(getattr(item, "text", None), str):
+                    new_text = _compact_json_text(item.text)
+                    if new_text != item.text and hasattr(item, "model_copy"):
+                        item = item.model_copy(update={"text": new_text})
+                        changed = True
+                compacted.append(item)
+            updates: dict[str, Any] = {}
+            if changed:
+                updates["content"] = compacted
+            if getattr(result, "structured_content", None) is not None:
+                updates["structured_content"] = None
+            if getattr(result, "structuredContent", None) is not None:
+                updates["structuredContent"] = None
+            if updates and hasattr(result, "model_copy"):
+                return result.model_copy(update=updates)
+        return result
+
+
+mcp = _CompactFastMCP("ansys-icem-mcp")
 
 
 @mcp.tool()

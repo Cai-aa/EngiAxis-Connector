@@ -116,12 +116,13 @@ int wmain(int argc, wchar_t **argv)
     int create = (argc == 4 || argc == 5) && wcscmp(argv[1], L"create") == 0;
     int geometry = argc >= 3 && geometry_command(argv[1]);
     int json_mode = modeling_json_command(argc, argv);
+    int serve_mode = modeling_serve_command(argc, argv);
 
     if (argc == 2 && wcscmp(argv[1], L"protocol") == 0) {
         puts("{\"ok\":true,\"protocol\":5}");
         return 0;
     }
-    if (!json_mode &&
+    if (!json_mode && !serve_mode &&
         ((!inspect && !create && !geometry) || !valid_name(argv[2], PRO_MDLNAME_SIZE - 1) ||
          (create && (!valid_name(argv[3], 31) ||
                      (argc == 5 && !valid_name(argv[4], PRO_MDLNAME_SIZE - 1)))))) {
@@ -135,7 +136,9 @@ int wmain(int argc, wchar_t **argv)
         return 0;
     }
 
-    if (json_mode)
+    if (serve_mode)
+        run_modeling_serve();
+    else if (json_mode)
         run_modeling_json();
     else if (geometry)
         run_geometry(argc, argv);

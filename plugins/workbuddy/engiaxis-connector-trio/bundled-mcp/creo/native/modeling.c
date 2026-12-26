@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <ctype.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,6 +72,11 @@
 int modeling_json_command(int argc, wchar_t **argv)
 {
     return argc == 2 && (wcscmp(argv[1], L"json") == 0 || wcscmp(argv[1], L"--json") == 0);
+}
+
+int modeling_serve_command(int argc, wchar_t **argv)
+{
+    return argc == 2 && (wcscmp(argv[1], L"serve") == 0 || wcscmp(argv[1], L"--serve") == 0);
 }
 
 /* ========================================================================= */
@@ -5844,30 +5850,8 @@ static void op_helical_sweep_feature(const jval_t *req)
 /*                           JSON Dispatcher                                 */
 /* ========================================================================= */
 
-void run_modeling_json(void)
+static void dispatch_modeling_op(const char *op, jval_t *req)
 {
-    size_t len = 0;
-    char *raw = read_stdin_utf8(MAX_STDIN_JSON_BYTES, &len);
-    if (!raw || len == 0) {
-        free(raw);
-        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Empty or unreadable UTF-8 JSON request on stdin.");
-        return;
-    }
-    jval_t *req = jval_parse(raw, len);
-    free(raw);
-    if (!req || req->type != J_OBJECT) {
-        jval_free(req);
-        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Malformed JSON object on stdin.");
-        return;
-    }
-
-    const char *op = NULL;
-    if (!jobj_get_string(req, "op", &op)) {
-        jval_free(req);
-        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Missing required 'op' string in JSON request.");
-        return;
-    }
-
     if (strcmp(op, "inspect_references") == 0) {
         op_inspect_references(req);
     } else if (strcmp(op, "datum_plane_offset") == 0) {
@@ -5905,6 +5889,157 @@ void run_modeling_json(void)
     } else {
         emit_error("input", PRO_TK_BAD_INPUTS, 0, "Unknown modeling, drawing, surfacing, FMX, or sheetmetal operation.");
     }
+}
 
+void run_modeling_json(void)
+{
+    size_t len = 0;
+    char *raw = read_stdin_utf8(MAX_STDIN_JSON_BYTES, &len);
+    if (!raw || len == 0) {
+        free(raw);
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Empty or unreadable UTF-8 JSON request on stdin.");
+        return;
+    }
+    jval_t *req = jval_parse(raw, len);
+    free(raw);
+    if (!req || req->type != J_OBJECT) {
+        jval_free(req);
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Malformed JSON object on stdin.");
+        return;
+    }
+
+    const char *op = NULL;
+    if (!jobj_get_string(req, "op", &op)) {
+        jval_free(req);
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "Missing required 'op' string in JSON request.");
+        return;
+    }
+
+    dispatch_modeling_op(op, req);
     jval_free(req);
+}
+
+static int read_stdin_json_line(char **buf_io, size_t *cap_io, size_t *len_out)
+{
+    if (!*buf_io || *cap_io == 0) {
+        size_t init_cap = 4096;
+        char *fresh = (char *)malloc(init_cap);
+        if (!fresh)
+            return -2;
+        *buf_io = fresh;
+        *cap_io = init_cap;
+    }
+
+    size_t used = 0;
+    int oversized = 0;
+    for (;;) {
+        size_t avail = *cap_io - used;
+        if (avail <= 1) {
+            if (*cap_io >= MAX_STDIN_JSON_BYTES + 2) {
+                oversized = 1;
+                int ch;
+                while ((ch = fgetc(stdin)) != EOF && ch != '\n') {
+                    /* Discard remainder of oversized line. */
+                }
+                *len_out = 0;
+                return -1;
+            }
+            size_t next_cap = *cap_io * 2;
+            if (next_cap > MAX_STDIN_JSON_BYTES + 2)
+                next_cap = MAX_STDIN_JSON_BYTES + 2;
+            char *grown = (char *)realloc(*buf_io, next_cap);
+            if (!grown)
+                return -2;
+            *buf_io = grown;
+            *cap_io = next_cap;
+            avail = *cap_io - used;
+        }
+        int chunk_max = (avail > (size_t)INT_MAX) ? INT_MAX : (int)avail;
+        if (!fgets(*buf_io + used, chunk_max, stdin)) {
+            if (used == 0) {
+                *len_out = 0;
+                return 0; /* EOF */
+            }
+            break;
+        }
+        size_t got = strlen(*buf_io + used);
+        used += got;
+        if (used > 0 && (*buf_io)[used - 1] == '\n')
+            break;
+    }
+
+    if (oversized) {
+        *len_out = 0;
+        return -1;
+    }
+    while (used > 0 && ((*buf_io)[used - 1] == '\n' || (*buf_io)[used - 1] == '\r'))
+        --used;
+    (*buf_io)[used] = '\0';
+    *len_out = used;
+    return 1;
+}
+
+void run_modeling_serve(void)
+{
+    /* Persistent JSON-Lines daemon mode: reuses one ProEngineerConnect session across calls. */
+    puts("{\"ok\":true,\"ready\":true,\"mode\":\"serve\",\"protocol\":5}");
+    fflush(stdout);
+
+    char *line = NULL;
+    size_t cap = 0;
+    size_t len = 0;
+    for (;;) {
+        int rc = read_stdin_json_line(&line, &cap, &len);
+        if (rc == 0)
+            break; /* stdin EOF -> graceful ProEngineerDisconnect */
+        if (rc == -2) {
+            emit_error("memory", PRO_TK_GENERAL_ERROR, 0, "Out of memory reading stdin request line.");
+            break;
+        }
+        if (rc < 0) {
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "JSON request line exceeded maximum size.");
+            continue;
+        }
+
+        const char *start = line;
+        while (len > 0 && (*start == ' ' || *start == '\t')) {
+            ++start;
+            --len;
+        }
+        if (len == 0)
+            continue;
+
+        jval_t *req = jval_parse(start, len);
+        if (!req || req->type != J_OBJECT) {
+            jval_free(req);
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "Malformed JSON object on stdin.");
+            continue;
+        }
+
+        const char *op = NULL;
+        if (!jobj_get_string(req, "op", &op)) {
+            jval_free(req);
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "Missing required 'op' string in JSON request.");
+            continue;
+        }
+
+        if (strcmp(op, "ping") == 0) {
+            puts("{\"ok\":true,\"pong\":true,\"protocol\":5}");
+            fflush(stdout);
+            jval_free(req);
+            continue;
+        }
+        if (strcmp(op, "shutdown") == 0 || strcmp(op, "quit") == 0) {
+            puts("{\"ok\":true,\"bye\":true}");
+            fflush(stdout);
+            jval_free(req);
+            break;
+        }
+
+        dispatch_modeling_op(op, req);
+        fflush(stdout);
+        jval_free(req);
+    }
+
+    free(line);
 }

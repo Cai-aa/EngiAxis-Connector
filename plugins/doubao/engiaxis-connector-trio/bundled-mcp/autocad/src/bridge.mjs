@@ -27,6 +27,24 @@ export function isVersionAtLeast(actual, minimum) {
 
 export async function listPipeInstances() {
   if (process.platform !== 'win32') return []
+  const parseNames = (names) => {
+    const instances = []
+    for (const name of names) {
+      if (!name.startsWith(PIPE_PREFIX)) continue
+      const pidStr = name.slice(PIPE_PREFIX.length)
+      const pid = Number.parseInt(pidStr, 10)
+      if (!Number.isInteger(pid) || pid <= 0) continue
+      instances.push({ pid, pipe_name: name, pipe_path: `\\\\.\\pipe\\${name}` })
+    }
+    instances.sort((a, b) => a.pid - b.pid)
+    return instances
+  }
+  try {
+    const entries = readdirSync('\\\\.\\pipe\\')
+    return parseNames(entries.map(s => String(s).trim()).filter(Boolean))
+  } catch {
+    // Fallback to PowerShell when direct Win32 pipe namespace enumeration is restricted.
+  }
   try {
     const { stdout } = await execFileAsync(
       'powershell.exe',
@@ -38,23 +56,19 @@ export async function listPipeInstances() {
       ],
       { timeout: 8000, windowsHide: true },
     )
-    const names = stdout.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-    const instances = []
-    for (const name of names) {
-      const pidStr = name.slice(PIPE_PREFIX.length)
-      const pid = Number.parseInt(pidStr, 10)
-      if (!Number.isInteger(pid) || pid <= 0) continue
-      instances.push({ pid, pipe_name: name, pipe_path: `\\\\.\\pipe\\${name}` })
-    }
-    instances.sort((a, b) => a.pid - b.pid)
-    return instances
+    return parseNames(stdout.split(/\r?\n/).map(s => s.trim()).filter(Boolean))
   } catch {
     return []
   }
 }
 
-export async function discoverAutoCadExecutables() {
+let cachedAutoCadExecutables = null
+
+export async function discoverAutoCadExecutables({ forceRefresh = false } = {}) {
   if (process.platform !== 'win32') return []
+  if (!forceRefresh && cachedAutoCadExecutables !== null) {
+    return [...cachedAutoCadExecutables]
+  }
   const found = new Set()
   const add = (p) => {
     if (p && typeof p === 'string') {
@@ -87,7 +101,8 @@ export async function discoverAutoCadExecutables() {
     } catch { /* ignore */ }
   }
 
-  return [...found].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+  cachedAutoCadExecutables = [...found].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+  return [...cachedAutoCadExecutables]
 }
 
 export async function sendPipeRequest(pipePath, method, params = {}, timeoutMs = 60000) {
@@ -169,29 +184,54 @@ export function createAutoCadBridge(overrides = {}) {
     child.unref()
   })
 
-  async function resolvePipe(pid) {
+  let cachedPipe = null
+
+  function isReconnectablePipeError(err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return /Failed to connect to AutoCAD named pipe|ENOENT|EPIPE|ECONNREFUSED|closed connection before replying/i.test(msg)
+  }
+
+  async function resolvePipe(pid, { forceRefresh = false } = {}) {
+    if (!forceRefresh && cachedPipe && (!pid || cachedPipe.pid === pid)) {
+      return { target: cachedPipe, fromCache: true }
+    }
     const instances = await discover()
     if (instances.length === 0) {
+      cachedPipe = null
       throw new Error(
         'No running AutoCAD MCP bridge pipe detected. Launch AutoCAD with EngiAxisAutoCADMCP.bundle installed (or run NETLOAD on AutoCAD.Agent.dll and run CADAGENTSTATUS / ENGIAXISAUTOCADSTATUS), or call autocad_ensure_ready(auto_launch=true).',
       )
     }
+    let chosen
     if (pid) {
-      const exact = instances.find(i => i.pid === pid)
-      if (!exact) {
+      chosen = instances.find(i => i.pid === pid)
+      if (!chosen) {
+        if (cachedPipe && cachedPipe.pid === pid) cachedPipe = null
         throw new Error(`AutoCAD instance PID ${pid} not found. Active PIDs: ${instances.map(i => i.pid).join(', ')}`)
       }
-      return exact
+    } else {
+      chosen = instances[0]
     }
-    return instances[0]
+    cachedPipe = chosen
+    return { target: chosen, fromCache: false }
   }
 
   async function call(method, params = {}, options = {}) {
-    const target = await resolvePipe(options.pid)
     const timeoutMs = options.timeoutMs || (
       ['plot_pdf', 'audit_drawing', 'cleanup_drawing', 'quantity_takeoff', 'save_copy'].includes(method) ? 120000 : 60000
     )
-    return send(target.pipe_path, method, params, timeoutMs)
+    const first = await resolvePipe(options.pid)
+    try {
+      return await send(first.target.pipe_path, method, params, timeoutMs)
+    } catch (err) {
+      if (!first.fromCache || !isReconnectablePipeError(err)) {
+        if (isReconnectablePipeError(err)) cachedPipe = null
+        throw err
+      }
+      cachedPipe = null
+      const refreshed = await resolvePipe(options.pid, { forceRefresh: true })
+      return send(refreshed.target.pipe_path, method, params, timeoutMs)
+    }
   }
 
   async function ensureReady({ auto_launch = true, file_path, timeout_ms = 60000, pid } = {}) {
@@ -309,7 +349,7 @@ export function resolveAcadDirAndTfm(acadExe) {
 
 export function jsonResponse(payload) {
   return {
-    content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(payload) }],
   }
 }
 
@@ -317,6 +357,6 @@ export function errorResponse(err) {
   const msg = err instanceof Error ? err.message : String(err)
   return {
     isError: true,
-    content: [{ type: 'text', text: JSON.stringify({ ok: false, error: msg }, null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify({ ok: false, error: msg }) }],
   }
 }

@@ -98,6 +98,8 @@ class EasyEdaBridge:
         self._rpc_lock = asyncio.Lock()
         self._server_info: dict[str, Any] = {}
         self._vendor_tools: set[str] = set()
+        self._session_verified_at: float = 0.0
+        self._session_cache_ttl_sec: float = 15.0
 
     def discover_installations(self) -> list[dict[str, str]]:
         return discover_lceda_executables(self.settings.cli)
@@ -424,6 +426,7 @@ class EasyEdaBridge:
         res = await self.run_cli(args, timeout=15.0)
         if self.ctx.session_id == session_id:
             self.ctx.session_id = None
+            self._session_verified_at = 0.0
         return res if isinstance(res, dict) else {"ok": True, "raw": res}
 
     async def query_mode(self) -> str:
@@ -453,14 +456,30 @@ class EasyEdaBridge:
         res = await self.run_cli(["format", "validate", "--path", str(Path(file_path).resolve())], timeout=20.0)
         return res if isinstance(res, dict) else {"ok": True, "raw": res}
 
-    async def resolve_session_id(self, session_id: str | None = None) -> str:
-        """Resolve an explicit session ID, cached active session, or single alive window."""
+    async def resolve_session_id(
+        self,
+        session_id: str | None = None,
+        *,
+        force_refresh: bool = False,
+    ) -> str:
+        """Resolve an explicit session ID, cached active session (within TTL), or single alive window."""
+        now = time.monotonic()
+        if (
+            not force_refresh
+            and self.ctx.session_id
+            and (session_id is None or session_id == self.ctx.session_id)
+            and (now - self._session_verified_at) < self._session_cache_ttl_sec
+        ):
+            return self.ctx.session_id
+
         sessions = await self.list_sessions()
         alive = [s for s in sessions if s.get("status") == "alive" and s.get("sessionId")]
         if session_id:
             if any(s["sessionId"] == session_id for s in alive):
                 self.ctx.session_id = session_id
+                self._session_verified_at = now
                 return session_id
+            self._session_verified_at = 0.0
             raise BridgeError(
                 "SESSION_NOT_FOUND",
                 f"Session '{session_id}' is not alive.",
@@ -468,20 +487,26 @@ class EasyEdaBridge:
                 details={"alive_sessions": alive},
             )
         if self.ctx.session_id and any(s["sessionId"] == self.ctx.session_id for s in alive):
+            self._session_verified_at = now
             return self.ctx.session_id
         if len(alive) == 1:
             self.ctx.session_id = alive[0]["sessionId"]
+            self._session_verified_at = now
             return self.ctx.session_id
         if len(alive) > 1:
             # Prefer a session that already has a local project path bound
             with_path = [s for s in alive if s.get("path")]
             if len(with_path) == 1:
                 self.ctx.session_id = with_path[0]["sessionId"]
+                self._session_verified_at = now
                 return self.ctx.session_id
             # Otherwise pick the highest renderId (most recent active window)
             chosen = max(alive, key=lambda s: int(s.get("renderId") or 0))
             self.ctx.session_id = chosen["sessionId"]
+            self._session_verified_at = now
             return self.ctx.session_id
+        self.ctx.session_id = None
+        self._session_verified_at = 0.0
         raise BridgeError(
             "NO_ACTIVE_SESSION",
             "No running EasyEDA Pro window session is available.",
@@ -497,18 +522,53 @@ class EasyEdaBridge:
         timeout: float | None = None,
     ) -> Any:
         """Execute a package-owned async JS snippet inside the target EasyEDA Pro editor command space."""
-        sid = await self.resolve_session_id(session_id)
         effective_timeout = timeout or self.settings.timeout_sec
-        data = await self.vendor_call(
-            "invoke",
-            {
-                "session": sid,
-                "code": code,
-                "args": args or {},
-                "timeout": max(2_000, int((effective_timeout - 1.0) * 1000)),
-            },
-            timeout=effective_timeout + 5.0,
+        was_cached = (
+            self.ctx.session_id is not None
+            and (session_id is None or session_id == self.ctx.session_id)
+            and (time.monotonic() - self._session_verified_at) < self._session_cache_ttl_sec
         )
+        sid = await self.resolve_session_id(session_id)
+        try:
+            data = await self.vendor_call(
+                "invoke",
+                {
+                    "session": sid,
+                    "code": code,
+                    "args": args or {},
+                    "timeout": max(2_000, int((effective_timeout - 1.0) * 1000)),
+                },
+                timeout=effective_timeout + 5.0,
+            )
+            self._session_verified_at = time.monotonic()
+        except BridgeError as exc:
+            reconnectable = exc.code in {
+                "SESSION_NOT_FOUND",
+                "NO_ACTIVE_SESSION",
+                "NATIVE_DISCONNECTED",
+                "NATIVE_RPC_ERROR",
+                "EDA_API_ERROR",
+            } and (
+                exc.code in {"SESSION_NOT_FOUND", "NO_ACTIVE_SESSION", "NATIVE_DISCONNECTED"}
+                or "session" in exc.message.lower()
+            )
+            if not (was_cached and reconnectable):
+                raise
+            self._session_verified_at = 0.0
+            if session_id is None:
+                self.ctx.session_id = None
+            sid = await self.resolve_session_id(session_id, force_refresh=True)
+            data = await self.vendor_call(
+                "invoke",
+                {
+                    "session": sid,
+                    "code": code,
+                    "args": args or {},
+                    "timeout": max(2_000, int((effective_timeout - 1.0) * 1000)),
+                },
+                timeout=effective_timeout + 5.0,
+            )
+            self._session_verified_at = time.monotonic()
         # Unwrap JLCEDA invoke envelope: {ok, value, logs, durationMs} or direct value
         if isinstance(data, dict) and "ok" in data and ("value" in data or "error" in data):
             if data.get("ok") is False:

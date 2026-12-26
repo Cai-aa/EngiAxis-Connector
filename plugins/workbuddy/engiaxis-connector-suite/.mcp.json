@@ -12,7 +12,7 @@
         "workbuddy"
       ],
       "cwd": "${CODEBUDDY_PLUGIN_ROOT}",
-      "defer_loading": false,
+      "defer_loading": true,
       "env": {
         "ENGIAXIS_PRIMARY_HOST": "workbuddy",
         "ENGIAXIS_PLUGIN_ROOT": "${CODEBUDDY_PLUGIN_ROOT}",

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .catalog import BOOLEAN, DIRECTORY, NUMBER, POSITIVE, binding, choices, schema
 from .creoson import CreosonError
-from .features_ext_toolkit import SECTION, validate_section as _validate_ext_section
+from .features_ext_toolkit import SECTION, SINGLE_LOOP_SECTION, validate_section as _validate_ext_section
 from .native_schema import ENTITY_ID
 from .skeleton_tools import ASSEMBLY, NAME, TEMPLATE, helper_protocol, request_json
 
@@ -20,36 +20,38 @@ DATUM_NAME = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"}
 MODEL_PART = TEMPLATE
 MODEL_SOLID = {"oneOf": [TEMPLATE, ASSEMBLY]}
 
-PLANAR_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-]}
-ORIENT_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-    schema({"edge_id": ENTITY_ID}),
-]}
-DIRECTION_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"axis_id": ENTITY_ID}),
-    schema({"axis_name": DATUM_NAME}),
-    schema({"edge_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-]}
-AXIS_REF = {"oneOf": [
-    schema({"axis_id": ENTITY_ID}),
-    schema({"axis_name": DATUM_NAME}),
-    schema({"feature_id": ENTITY_ID}),
-]}
-REVOLVE_AXIS_REF = {"oneOf": [
-    schema({"axis_id": ENTITY_ID}),
-    schema({"axis_name": DATUM_NAME}),
-    schema({"feature_id": ENTITY_ID}),
-    schema({"edge_id": ENTITY_ID}),
-]}
+def _one_key_ref(fields: dict) -> dict:
+    return {
+        "type": "object",
+        "properties": fields,
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": False,
+    }
+
+
+PLANAR_REF = _one_key_ref({"datum_name": DATUM_NAME, "surface_id": ENTITY_ID, "feature_id": ENTITY_ID})
+ORIENT_REF = _one_key_ref({
+    "datum_name": DATUM_NAME,
+    "surface_id": ENTITY_ID,
+    "feature_id": ENTITY_ID,
+    "edge_id": ENTITY_ID,
+})
+DIRECTION_REF = _one_key_ref({
+    "datum_name": DATUM_NAME,
+    "surface_id": ENTITY_ID,
+    "axis_id": ENTITY_ID,
+    "axis_name": DATUM_NAME,
+    "edge_id": ENTITY_ID,
+    "feature_id": ENTITY_ID,
+})
+AXIS_REF = _one_key_ref({"axis_id": ENTITY_ID, "axis_name": DATUM_NAME, "feature_id": ENTITY_ID})
+REVOLVE_AXIS_REF = _one_key_ref({
+    "axis_id": ENTITY_ID,
+    "axis_name": DATUM_NAME,
+    "feature_id": ENTITY_ID,
+    "edge_id": ENTITY_ID,
+})
 AXIS_2D = schema({
     "start_mm": POINT2,
     "end_mm": POINT2,

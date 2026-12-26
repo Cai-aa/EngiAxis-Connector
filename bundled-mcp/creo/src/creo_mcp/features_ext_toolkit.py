@@ -7,6 +7,8 @@ from math import hypot, isfinite
 from pathlib import Path
 import re
 
+from jsonschema import ValidationError, validate as _js_validate
+
 from .catalog import BOOLEAN, NUMBER, POSITIVE, STRING, binding, choices, schema
 from .creoson import CreosonError
 from .native_schema import ENTITY_ID
@@ -23,30 +25,32 @@ ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 256, 
 DATUM_NAME = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"}
 MODEL_PART = TEMPLATE
 
-PLANAR_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-]}
-ORIENT_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-    schema({"edge_id": ENTITY_ID}),
-]}
-DIRECTION_REF = {"oneOf": [
-    schema({"datum_name": DATUM_NAME}),
-    schema({"surface_id": ENTITY_ID}),
-    schema({"axis_id": ENTITY_ID}),
-    schema({"axis_name": DATUM_NAME}),
-    schema({"edge_id": ENTITY_ID}),
-    schema({"feature_id": ENTITY_ID}),
-]}
-AXIS_REF = {"oneOf": [
-    schema({"axis_id": ENTITY_ID}),
-    schema({"axis_name": DATUM_NAME}),
-    schema({"feature_id": ENTITY_ID}),
-]}
+def _one_key_ref(fields: dict) -> dict:
+    return {
+        "type": "object",
+        "properties": fields,
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": False,
+    }
+
+
+PLANAR_REF = _one_key_ref({"datum_name": DATUM_NAME, "surface_id": ENTITY_ID, "feature_id": ENTITY_ID})
+ORIENT_REF = _one_key_ref({
+    "datum_name": DATUM_NAME,
+    "surface_id": ENTITY_ID,
+    "feature_id": ENTITY_ID,
+    "edge_id": ENTITY_ID,
+})
+DIRECTION_REF = _one_key_ref({
+    "datum_name": DATUM_NAME,
+    "surface_id": ENTITY_ID,
+    "axis_id": ENTITY_ID,
+    "axis_name": DATUM_NAME,
+    "edge_id": ENTITY_ID,
+    "feature_id": ENTITY_ID,
+})
+AXIS_REF = _one_key_ref({"axis_id": ENTITY_ID, "axis_name": DATUM_NAME, "feature_id": ENTITY_ID})
 COUNTERBORE = schema({
     "diameter_mm": POSITIVE,
     "depth_mm": POSITIVE,
@@ -56,98 +60,56 @@ COUNTERSINK = schema({
     "angle_deg": {"type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179},
 }, ("diameter_mm",))
 
-ARC_SEGMENT = {"oneOf": [
-    schema({
-        "type": choices("line"),
-        "end_mm": POINT2,
-        "fillet_radius_mm": NON_NEGATIVE,
-    }, ("type", "end_mm")),
-    schema({
-        "type": choices("arc_3pt"),
-        "mid_mm": POINT2,
-        "end_mm": POINT2,
-    }, ("type", "mid_mm", "end_mm")),
-    schema({
-        "type": choices("arc_center"),
-        "center_mm": POINT2,
-        "end_mm": POINT2,
-        "clockwise": BOOLEAN,
-    }, ("type", "center_mm", "end_mm")),
-    schema({
-        "type": choices("arc_tangent"),
-        "end_mm": POINT2,
-        "tangent_deg": NUMBER,
-    }, ("type", "end_mm")),
-]}
+ARC_SEGMENT = schema({
+    "type": choices("line", "arc_3pt", "arc_center", "arc_tangent"),
+    "end_mm": POINT2,
+    "mid_mm": POINT2,
+    "center_mm": POINT2,
+    "clockwise": BOOLEAN,
+    "tangent_deg": NUMBER,
+    "fillet_radius_mm": NON_NEGATIVE,
+}, ("type", "end_mm"))
 
-SINGLE_LOOP_VARIANTS = [
-    schema({
-        "kind": choices("rectangle"),
-        "corner_a_mm": POINT2,
-        "corner_b_mm": POINT2,
-        "width_mm": POSITIVE,
-        "height_mm": POSITIVE,
-        "center_mm": POINT2,
-    }, ("kind",)),
-    schema({
-        "kind": choices("circle"),
-        "center_mm": POINT2,
-        "radius_mm": POSITIVE,
-        "diameter_mm": POSITIVE,
-    }, ("kind",)),
-    schema({
-        "kind": choices("polygon"),
-        "points_mm": POINTS2,
-    }, ("kind", "points_mm")),
-    schema({
-        "kind": choices("polyline"),
-        "points_mm": POINTS2_OPEN,
-        "closed": BOOLEAN,
-    }, ("kind", "points_mm")),
-    schema({
-        "kind": choices("slot"),
-        "center_a_mm": POINT2,
-        "center_b_mm": POINT2,
-        "center_mm": POINT2,
-        "length_mm": POSITIVE,
-        "length_mode": choices("overall", "center_to_center"),
-        "width_mm": POSITIVE,
-        "radius_mm": POSITIVE,
-        "angle_deg": NUMBER,
-    }, ("kind",)),
-    schema({
-        "kind": choices("ellipse"),
-        "center_mm": POINT2,
-        "x_radius_mm": POSITIVE,
-        "y_radius_mm": POSITIVE,
-        "major_radius_mm": POSITIVE,
-        "minor_radius_mm": POSITIVE,
-        "angle_deg": NUMBER,
-    }, ("kind",)),
-    schema({
-        "kind": choices("spline"),
-        "points_mm": POINTS2_OPEN,
-        "closed": BOOLEAN,
-        "start_tangent_deg": NUMBER,
-        "end_tangent_deg": NUMBER,
-    }, ("kind", "points_mm")),
-    schema({
-        "kind": choices("arc_polyline"),
-        "start_mm": POINT2,
-        "segments": {"type": "array", "items": ARC_SEGMENT, "minItems": 1, "maxItems": 256},
-        "closed": BOOLEAN,
-        "default_fillet_radius_mm": NON_NEGATIVE,
-        "default_fillet_mm": NON_NEGATIVE,
-    }, ("kind", "start_mm", "segments")),
-]
+SINGLE_LOOP_FIELDS = {
+    "kind": choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline"),
+    "corner_a_mm": POINT2,
+    "corner_b_mm": POINT2,
+    "width_mm": POSITIVE,
+    "height_mm": POSITIVE,
+    "center_mm": POINT2,
+    "radius_mm": POSITIVE,
+    "diameter_mm": POSITIVE,
+    "points_mm": POINTS2_OPEN,
+    "closed": BOOLEAN,
+    "center_a_mm": POINT2,
+    "center_b_mm": POINT2,
+    "length_mm": POSITIVE,
+    "length_mode": choices("overall", "center_to_center"),
+    "angle_deg": NUMBER,
+    "x_radius_mm": POSITIVE,
+    "y_radius_mm": POSITIVE,
+    "major_radius_mm": POSITIVE,
+    "minor_radius_mm": POSITIVE,
+    "start_tangent_deg": NUMBER,
+    "end_tangent_deg": NUMBER,
+    "start_mm": POINT2,
+    "segments": {"type": "array", "items": ARC_SEGMENT, "minItems": 1, "maxItems": 256},
+    "default_fillet_radius_mm": NON_NEGATIVE,
+    "default_fillet_mm": NON_NEGATIVE,
+}
 
-SINGLE_LOOP_SECTION = {"oneOf": SINGLE_LOOP_VARIANTS}
-MULTI_LOOP_SECTION = schema({
-    "kind": choices("multi_loop"),
+SINGLE_LOOP_SECTION = schema(SINGLE_LOOP_FIELDS, ("kind",))
+SECTION = schema({
+    **SINGLE_LOOP_FIELDS,
+    "kind": choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline", "multi_loop"),
     "outer_loop": SINGLE_LOOP_SECTION,
-    "inner_loops": {"type": "array", "items": SINGLE_LOOP_SECTION, "minItems": 1, "maxItems": 128},
-}, ("kind", "outer_loop", "inner_loops"))
-SECTION = {"oneOf": [*SINGLE_LOOP_VARIANTS, MULTI_LOOP_SECTION]}
+    "inner_loops": {
+        "type": "array",
+        "items": SINGLE_LOOP_SECTION,
+        "minItems": 1,
+        "maxItems": 128,
+    },
+}, ("kind",))
 
 SHELL_OVERRIDE = schema({
     "surface_id": ENTITY_ID,
@@ -265,6 +227,12 @@ def _check_finite(value) -> None:
 
 
 def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
+    if not isinstance(section, dict) or "kind" not in section:
+        raise CreosonError("Section must be an object with a valid 'kind'.")
+    try:
+        _js_validate(section, SINGLE_LOOP_SECTION)
+    except ValidationError as error:
+        raise CreosonError(f"Invalid section: {error.message}") from error
     kind = section["kind"]
     if kind == "rectangle":
         has_corners = "corner_a_mm" in section or "corner_b_mm" in section
@@ -286,6 +254,8 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
         if ("radius_mm" in section) == ("diameter_mm" in section):
             raise CreosonError("Circle requires exactly one of radius_mm or diameter_mm.")
     elif kind in ("polygon", "polyline"):
+        if "points_mm" not in section:
+            raise CreosonError(f"{kind} requires points_mm.")
         points = section["points_mm"]
         closed = True if kind == "polygon" else section.get("closed", True)
         if not closed and not allow_open:
@@ -342,6 +312,8 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
         else:
             raise CreosonError("Ellipse requires x_radius_mm/y_radius_mm or major_radius_mm/minor_radius_mm.")
     elif kind == "spline":
+        if "points_mm" not in section:
+            raise CreosonError("Spline requires points_mm.")
         closed = section.get("closed", True)
         if not closed and not allow_open:
             raise CreosonError("Solid feature requires a closed spline (closed=true).")
@@ -355,6 +327,8 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
             if hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) < 1e-6:
                 raise CreosonError("Consecutive spline points must be distinct.")
     elif kind == "arc_polyline":
+        if "start_mm" not in section or "segments" not in section:
+            raise CreosonError("arc_polyline requires start_mm and segments.")
         closed = section.get("closed", True)
         if not closed and not allow_open:
             raise CreosonError("Solid feature requires a closed arc_polyline (closed=true).")
@@ -370,6 +344,8 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
             if stype == "arc_tangent" and idx == 0 and "tangent_deg" not in seg:
                 raise CreosonError("arc_tangent as first segment requires tangent_deg.")
             elif stype == "arc_3pt":
+                if "mid_mm" not in seg:
+                    raise CreosonError(f"arc_3pt segment {idx} requires mid_mm.")
                 mid = seg["mid_mm"]
                 area2 = abs(
                     (mid[0] - cur[0]) * (end[1] - cur[1]) - (mid[1] - cur[1]) * (end[0] - cur[0])
@@ -377,6 +353,8 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
                 if area2 < 1e-6:
                     raise CreosonError(f"arc_3pt segment {idx} points are collinear.")
             elif stype == "arc_center":
+                if "center_mm" not in seg:
+                    raise CreosonError(f"arc_center segment {idx} requires center_mm.")
                 c = seg["center_mm"]
                 r0 = hypot(cur[0] - c[0], cur[1] - c[1])
                 r1 = hypot(end[0] - c[0], end[1] - c[1])
@@ -391,16 +369,17 @@ def validate_section(section: dict, *, allow_open: bool = False) -> None:
     """Pre-validate upgraded 2D section (including slot, ellipse, spline, arc_polyline, multi_loop)."""
     kind = section["kind"]
     if kind == "multi_loop":
-        if allow_open:
-            # Multi-loop still requires closed outer and inner loops
-            pass
+        if "outer_loop" not in section or "inner_loops" not in section:
+            raise CreosonError("multi_loop requires outer_loop and inner_loops.")
         _validate_single_loop(section["outer_loop"], allow_open=False)
         inners = section["inner_loops"]
-        if not inners:
+        if not isinstance(inners, list) or not inners:
             raise CreosonError("multi_loop requires at least one inner loop.")
         for loop in inners:
             _validate_single_loop(loop, allow_open=False)
         return
+    if "outer_loop" in section or "inner_loops" in section:
+        raise CreosonError("outer_loop and inner_loops are only valid when kind='multi_loop'.")
     _validate_single_loop(section, allow_open=allow_open)
 
 
@@ -933,7 +912,7 @@ def tools(runner: Path | None) -> dict:
                 "trajectory_edge_ids": ID_LIST,
                 "trajectory_plane": PLANAR_REF,
                 "trajectory_orient_ref": ORIENT_REF,
-                "trajectory_2d": SECTION,
+                "trajectory_2d": SINGLE_LOOP_SECTION,
                 "trajectory_3d_points_mm": POINTS3,
                 "trajectory_closed": BOOLEAN,
                 "trajectory_interpolation": choices("spline", "polyline"),

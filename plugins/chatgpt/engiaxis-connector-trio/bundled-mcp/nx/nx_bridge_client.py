@@ -4,11 +4,15 @@
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
+import queue
 import socket
 import subprocess
+import threading
 import uuid
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -129,6 +133,217 @@ class NXBridgeClient:
             raise ValueError("NX_MCP_TIMEOUT must be greater than zero")
         if self.max_response_bytes < 1024:
             raise ValueError("NX_MCP_MAX_RESPONSE_BYTES must be at least 1024")
+        self._remoting_lock = threading.Lock()
+        self._remoting_proc: subprocess.Popen[bytes] | None = None
+        self._remoting_queue: queue.Queue[bytes | None] | None = None
+        self._remoting_stderr: list[str] = []
+        self._remoting_key: tuple[str, str, str, str, str] | None = None
+        self._persistent_enabled = os.environ.get(
+            "NX_MCP_PERSISTENT_CLIENT", "1"
+        ).strip().lower() not in {"0", "false", "no", "off"}
+        self._persistent_supported = True
+        self_ref = weakref.ref(self)
+
+        def _cleanup_on_exit() -> None:
+            inst = self_ref()
+            if inst is not None:
+                inst.close()
+
+        atexit.register(_cleanup_on_exit)
+
+    def close(self) -> None:
+        """Terminate any persistent NXRemoteClient.exe helper process."""
+        with self._remoting_lock:
+            self._reset_remoting_proc_locked()
+
+    def _reset_remoting_proc_locked(self) -> None:
+        proc = self._remoting_proc
+        self._remoting_proc = None
+        self._remoting_queue = None
+        self._remoting_key = None
+        if proc is None:
+            return
+        try:
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.close()
+        except Exception:
+            pass
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=2.0)
+            except Exception:
+                try:
+                    proc.kill()
+                    proc.wait(timeout=2.0)
+                except Exception:
+                    pass
+        for stream in (proc.stdout, proc.stderr):
+            try:
+                if stream and not stream.closed:
+                    stream.close()
+            except Exception:
+                pass
+
+    def _start_persistent_remoting_locked(
+        self,
+        command: list[str],
+        key: tuple[str, str, str, str, str],
+    ) -> tuple[subprocess.Popen[bytes], queue.Queue[bytes | None]]:
+        if (
+            self._remoting_proc is not None
+            and self._remoting_proc.poll() is None
+            and self._remoting_key == key
+            and self._remoting_queue is not None
+        ):
+            return self._remoting_proc, self._remoting_queue
+
+        self._reset_remoting_proc_locked()
+        self._remoting_stderr = []
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        try:
+            proc = subprocess.Popen(
+                command,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                creationflags=creationflags,
+            )
+        except OSError as exc:
+            raise BridgeConnectionError(
+                f"failed to start NX remoting client {self.client_exe}: {exc}"
+            ) from exc
+
+        out_queue: queue.Queue[bytes | None] = queue.Queue()
+        stderr_buf = self._remoting_stderr
+
+        def _read_stdout() -> None:
+            assert proc.stdout is not None
+            try:
+                while True:
+                    line = proc.stdout.readline()
+                    if not line:
+                        break
+                    out_queue.put(line)
+            finally:
+                out_queue.put(None)
+
+        def _read_stderr() -> None:
+            assert proc.stderr is not None
+            try:
+                while True:
+                    chunk = proc.stderr.readline()
+                    if not chunk:
+                        break
+                    text = chunk.decode("utf-8", errors="replace").strip()
+                    if text and len(stderr_buf) < 64:
+                        stderr_buf.append(text)
+            except Exception:
+                pass
+
+        threading.Thread(target=_read_stdout, name="nx-remoting-stdout", daemon=True).start()
+        threading.Thread(target=_read_stderr, name="nx-remoting-stderr", daemon=True).start()
+        self._remoting_proc = proc
+        self._remoting_queue = out_queue
+        self._remoting_key = key
+        return proc, out_queue
+
+    def _request_remoting_oneshot(
+        self,
+        command: list[str],
+        encoded: bytes,
+        effective_timeout: float,
+    ) -> dict[str, Any]:
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        try:
+            completed = subprocess.run(
+                command,
+                input=encoded,
+                capture_output=True,
+                timeout=effective_timeout,
+                check=False,
+                creationflags=creationflags,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise BridgeConnectionError(
+                f"timed out waiting for NX remoting at {self.endpoint}"
+            ) from exc
+        except OSError as exc:
+            raise BridgeConnectionError(
+                f"failed to start NX remoting client {self.client_exe}: {exc}"
+            ) from exc
+        if completed.returncode != 0:
+            detail = completed.stderr.decode("utf-8", errors="replace").strip()
+            raise BridgeConnectionError(
+                f"cannot reach the non-blocking NX bridge at {self.endpoint}; "
+                "load NXMcPRemotingServer.dll in NX with Ctrl+U"
+                + (f" ({detail})" if detail else "")
+            )
+        return self._decode_response(completed.stdout.strip())
+
+    def _request_remoting_persistent(
+        self,
+        base_command: list[str],
+        key: tuple[str, str, str, str, str],
+        encoded: bytes,
+        effective_timeout: float,
+    ) -> dict[str, Any]:
+        serve_command = [*base_command, "--serve-stdio"]
+        with self._remoting_lock:
+            for attempt in range(2):
+                proc, out_queue = self._start_persistent_remoting_locked(serve_command, key)
+                assert proc.stdin is not None
+                try:
+                    proc.stdin.write(encoded)
+                    proc.stdin.flush()
+                except (BrokenPipeError, OSError):
+                    # Stale daemon died before accepting this request; respawn once cleanly.
+                    self._reset_remoting_proc_locked()
+                    if attempt == 0:
+                        continue
+                    raise BridgeConnectionError(
+                        f"NX remoting helper pipe closed before sending request to {self.endpoint}"
+                    )
+
+                try:
+                    raw_line = out_queue.get(timeout=effective_timeout)
+                except queue.Empty as exc:
+                    self._reset_remoting_proc_locked()
+                    raise BridgeConnectionError(
+                        f"timed out waiting for NX remoting at {self.endpoint}"
+                    ) from exc
+
+                if raw_line is None:
+                    detail = " | ".join(self._remoting_stderr[-4:]).strip()
+                    self._reset_remoting_proc_locked()
+                    # Graceful fallback if an older binary ignores/rejects --serve-stdio
+                    if "serve-stdio" in detail.lower() or "stdin did not contain" in detail.lower():
+                        self._persistent_supported = False
+                        return self._request_remoting_oneshot(base_command, encoded, effective_timeout)
+                    raise BridgeConnectionError(
+                        f"cannot reach the non-blocking NX bridge at {self.endpoint}; "
+                        "load NXMcPRemotingServer.dll in NX with Ctrl+U"
+                        + (f" ({detail})" if detail else "")
+                    )
+
+                message = self._decode_response(raw_line.strip())
+                if message.get("transport_error") is True:
+                    err = message.get("error")
+                    detail = (
+                        str(err.get("message"))
+                        if isinstance(err, dict) and err.get("message")
+                        else str(err or "")
+                    )
+                    raise BridgeConnectionError(
+                        f"cannot reach the non-blocking NX bridge at {self.endpoint}; "
+                        "load NXMcPRemotingServer.dll in NX with Ctrl+U"
+                        + (f" ({detail})" if detail else "")
+                    )
+                return message
+
+            raise BridgeConnectionError(
+                f"failed to communicate with persistent NX remoting helper at {self.endpoint}"
+            )
 
     @property
     def endpoint(self) -> str:
@@ -198,30 +413,16 @@ class NXBridgeClient:
         ]
         if class_name:
             command.extend(["--class", class_name, "--method", method_name])
-        try:
-            completed = subprocess.run(
-                command,
-                input=encoded,
-                capture_output=True,
-                timeout=effective_timeout,
-                check=False,
+        if self._persistent_enabled and self._persistent_supported:
+            key = (
+                self.endpoint,
+                str(self.nxopen_path),
+                str(target_path),
+                class_name or "",
+                method_name,
             )
-        except subprocess.TimeoutExpired as exc:
-            raise BridgeConnectionError(
-                f"timed out waiting for NX remoting at {self.endpoint}"
-            ) from exc
-        except OSError as exc:
-            raise BridgeConnectionError(
-                f"failed to start NX remoting client {self.client_exe}: {exc}"
-            ) from exc
-        if completed.returncode != 0:
-            detail = completed.stderr.decode("utf-8", errors="replace").strip()
-            raise BridgeConnectionError(
-                f"cannot reach the non-blocking NX bridge at {self.endpoint}; "
-                "load NXMcPRemotingServer.dll in NX with Ctrl+U"
-                + (f" ({detail})" if detail else "")
-            )
-        return self._decode_response(completed.stdout.strip())
+            return self._request_remoting_persistent(command, key, encoded, effective_timeout)
+        return self._request_remoting_oneshot(command, encoded, effective_timeout)
 
     def request(
         self,

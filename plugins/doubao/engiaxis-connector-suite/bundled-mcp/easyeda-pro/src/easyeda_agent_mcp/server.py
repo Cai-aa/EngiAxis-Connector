@@ -32,28 +32,142 @@ from .schematic import audit_schematic, build_circuit, edit_schematic, inspect_s
 from .settings import Settings
 from .workspace import capture_canvas, ensure_workspace, health_check, manage_document, session_control
 
-INSTRUCTIONS = """EngiAxis EasyEDA Pro / JLCEDA Pro Autonomous Automation Engine (v1.0.0).
-
-ZERO-CLICK WORKFLOW (never ask the user to manually create projects, switch windows, or click schematic tabs):
-1. Call `easyeda_ensure_workspace(project_name=...)` first. It reuses any active window (avoiding duplicates),
-   launches JLCEDA Pro if needed, creates a `.eprj3` project + linked Schematic/PCB board automatically, and
-   activates the target document tab.
-2. Call `easyeda_lib_resolve_parts(queries=[...])` to batch-search LCSC/system library parts with real pin geometry
-   (preferring basic/in-stock parts with valid footprints).
-3. Call `easyeda_sch_build_circuit(components=[...], nets={...}, blocks=[...])` to declaratively place all components
-   with zoned non-overlapping layout, orthogonal net-labeled stubs, official POWER/GROUND NetFlags, and automatic
-   authoritative `eda.sch_Netlist` + ERC verification in ONE tool call.
-4. Call `easyeda_pcb_initialize(width_mm=..., height_mm=..., add_corner_m3_holes=True)` to auto-switch to PCB,
-   force-import schematic changes, draw the Layer 11 board outline, and add mounting holes.
-5. Call `easyeda_pcb_apply_rules(power_nets=[...], power_width_mm=...)` to configure JLCPCB DFM & power trace rules.
-6. Call `easyeda_pcb_place(auto_place=True, strategy="power_flow")` (or explicit mm placements) + `easyeda_pcb_layout_lint()`.
-7. Call `easyeda_pcb_route(engine="hybrid", power_nets=[...], power_width_mm=...)` (Native ULTRA_FAST + optional FreeRouting
-   DSN/SES + deterministic 2-layer A* refinement), then `easyeda_pcb_power_pour(net="GND", layers=["bottom", "top"])`.
-8. Verify with `easyeda_pcb_drc_and_parity()` (target: 0 DRC violations, 0 unrouted ratlines, 100% parity) and
-   `easyeda_capture_canvas(view="pcb_2d"|"pcb_3d"|"schematic")` for visual QA.
-9. Deliver with `easyeda_export_manufacturing_pack()` (Gerber, Drill, BOM, CPL, 3D STEP, iBOM, PDF + SHA-256 manifest)
-   and optionally `easyeda_open_in_viewer()` to preview in EngiAxis Unified Offline Viewer.
+INSTRUCTIONS = """EasyEDA Pro / JLCEDA Pro Autonomous Engine (v1.0.0).
+Never ask the user to manually create projects or switch tabs: call `easyeda_ensure_workspace` first, then `easyeda_lib_resolve_parts` -> `easyeda_sch_build_circuit` -> `easyeda_pcb_initialize` -> `easyeda_pcb_apply_rules` -> `easyeda_pcb_place` + `easyeda_pcb_layout_lint` -> `easyeda_pcb_route` -> `easyeda_pcb_power_pour` -> `easyeda_pcb_drc_and_parity` + `easyeda_capture_canvas` -> `easyeda_export_manufacturing_pack`.
 """
+
+_SCHEMA_MAP_KEYS = frozenset({"properties", "$defs", "definitions", "patternProperties", "dependentSchemas"})
+_SCHEMA_PRIMITIVE_TYPES = frozenset({"string", "integer", "number", "boolean", "array", "object"})
+_SCHEMA_COMPOSITE_KEYS = frozenset({"anyOf", "oneOf", "allOf", "not", "$ref"})
+
+
+def _is_null_branch(branch: object) -> bool:
+    return (
+        isinstance(branch, dict)
+        and branch.get("type") == "null"
+        and set(branch.keys()).issubset({"type", "title"})
+    )
+
+
+def _compact_input_schema(node: object, *, is_map: bool = False, is_required_prop: bool = False) -> object:
+    if isinstance(node, list):
+        return [_compact_input_schema(item, is_map=False) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if is_map:
+        return {k: _compact_input_schema(v, is_map=False) for k, v in node.items()}
+
+    if "anyOf" in node and isinstance(node["anyOf"], list) and len(node["anyOf"]) >= 2:
+        if "type" not in node and not any(ck in node for ck in ("oneOf", "allOf", "not", "$ref")):
+            branches = node["anyOf"]
+            non_null = [b for b in branches if not _is_null_branch(b)]
+            if len(non_null) < len(branches) and len(non_null) == 1 and isinstance(non_null[0], dict):
+                t = non_null[0]
+                t_type = t.get("type")
+                if (
+                    isinstance(t_type, str)
+                    and t_type in _SCHEMA_PRIMITIVE_TYPES
+                    and not any(ck in t for ck in _SCHEMA_COMPOSITE_KEYS)
+                ):
+                    merged = dict(t)
+                    merged["type"] = [t_type, "null"]
+                    for k, v in node.items():
+                        if k in {"anyOf", "title", "$schema"}:
+                            continue
+                        if k == "default" and v is None and not is_required_prop:
+                            continue
+                        if k not in merged:
+                            merged[k] = v
+                    return _compact_input_schema(merged, is_map=False, is_required_prop=is_required_prop)
+
+    req_list = node.get("required")
+    req_set = set(req_list) if isinstance(req_list, list) else set()
+    out: dict[str, Any] = {}
+    for k, v in node.items():
+        if k in {"title", "$schema"}:
+            continue
+        if k == "default" and v is None and not is_required_prop:
+            continue
+        if k == "required" and isinstance(v, list) and len(v) == 0:
+            continue
+        if k == "properties" and isinstance(v, dict):
+            out[k] = {
+                pk: _compact_input_schema(pv, is_map=False, is_required_prop=(pk in req_set))
+                for pk, pv in v.items()
+            }
+        elif k in _SCHEMA_MAP_KEYS and isinstance(v, dict):
+            out[k] = _compact_input_schema(v, is_map=True)
+        else:
+            out[k] = _compact_input_schema(v, is_map=False)
+    return out
+
+
+def _compact_json_text(text: str) -> str:
+    if "\n" not in text:
+        return text
+    stripped = text.strip()
+    if not stripped or stripped[0] not in "{[":
+        return text
+    try:
+        parsed = json.loads(stripped)
+    except Exception:
+        return text
+    return json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+
+
+class _CompactMcpServer(_McpServerClass):
+    """Lossless MCP wrapper: compact inputSchema, paired outputSchema/structuredContent removal, compact JSON."""
+
+    async def list_tools(self):  # type: ignore[override]
+        tools = await super().list_tools()
+        out = []
+        for tool in tools:
+            updates: dict[str, Any] = {}
+            if hasattr(tool, "inputSchema") and isinstance(tool.inputSchema, dict):
+                updates["inputSchema"] = _compact_input_schema(tool.inputSchema)
+            elif hasattr(tool, "input_schema") and isinstance(tool.input_schema, dict):
+                updates["input_schema"] = _compact_input_schema(tool.input_schema)
+            if hasattr(tool, "outputSchema") and tool.outputSchema is not None:
+                updates["outputSchema"] = None
+            elif hasattr(tool, "output_schema") and tool.output_schema is not None:
+                updates["output_schema"] = None
+            out.append(tool.model_copy(update=updates) if updates and hasattr(tool, "model_copy") else tool)
+        return out
+
+    async def call_tool(self, name: str, arguments: dict[str, Any], *args: Any, **kwargs: Any):  # type: ignore[override]
+        result = await super().call_tool(name, arguments, *args, **kwargs)
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], dict):
+            result = result[0]
+        if isinstance(result, (list, tuple)):
+            compacted = []
+            for item in result:
+                if getattr(item, "type", None) == "text" and isinstance(getattr(item, "text", None), str):
+                    new_text = _compact_json_text(item.text)
+                    if new_text != item.text and hasattr(item, "model_copy"):
+                        item = item.model_copy(update={"text": new_text})
+                compacted.append(item)
+            return compacted
+        if hasattr(result, "content") and isinstance(result.content, list):
+            compacted = []
+            changed = False
+            for item in result.content:
+                if getattr(item, "type", None) == "text" and isinstance(getattr(item, "text", None), str):
+                    new_text = _compact_json_text(item.text)
+                    if new_text != item.text and hasattr(item, "model_copy"):
+                        item = item.model_copy(update={"text": new_text})
+                        changed = True
+                compacted.append(item)
+            updates: dict[str, Any] = {}
+            if changed:
+                updates["content"] = compacted
+            if getattr(result, "structured_content", None) is not None:
+                updates["structured_content"] = None
+            if getattr(result, "structuredContent", None) is not None:
+                updates["structuredContent"] = None
+            if updates and hasattr(result, "model_copy"):
+                return result.model_copy(update=updates)
+        return result
+
 
 settings = Settings.from_environment()
 bridge = EasyEdaBridge(settings)
@@ -67,7 +181,7 @@ async def _lifespan(_server: _McpServerClass):
         await bridge.close()
 
 
-mcp = _McpServerClass(
+mcp = _CompactMcpServer(
     "engiaxis-easyeda-pro",
     instructions=INSTRUCTIONS,
     lifespan=_lifespan,
