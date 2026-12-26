@@ -36,3 +36,24 @@ ID inovance-offline-review；子目录MCP/Inovance-Offline-Review；版本0.1.0�
 维护者可据此安排纯离线候选集成：在原始构建工程统一处理固定SHA/子目录下载、argv哈希安装、独立工作区创建、IA面板/技能/模板、图标规范与全套测试。完整授权宿主安装/卸载/回滚、第二台和其他平台、安全产品认证、市场发布NOT RUN；本PR不宣称已上架。研究接口安全与厂商评估仍独立BLOCKED，不因新模块可运行而放宽。
 
 不合并PR、不发布市场、不提权、不改系统防护/正式配置，不用Computer Use，不进行设备连接/扫描/下装。西门子与其他模块未改写。
+
+
+## 完整插件源码文件索引
+
+已通过GitHub API按不可变分发SHA再次核对32个文件，均为普通文本文件；以下是完整模块的组成，不是只有文档的占位工程。完整源码保存在AI4，EngiAxis按维护者要求保留docs-only接入方式，避免复制或手改五端构建产物。
+
+| 类别 | 已上传文件 |
+|---|---|
+| MCP统一入口和7工具服务 | [start_mcp.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/start_mcp.py)、[src/service.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/src/service.py) |
+| CSV解析、路径保护、差异和绑定核心 | [src/core.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/src/core.py) |
+| Skill工作流和边界 | [SKILL.md](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/SKILL.md) |
+| 工具JSON契约及目录元数据 | [tools.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/tools.json)、[catalog-entry.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/catalog-entry.json) |
+| 独立环境版本/依赖哈希锁 | [pyproject.toml](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/pyproject.toml)、[requirements.txt](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/requirements.txt) |
+| 依赖许可与模块版权 | [dependency-notices.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/dependency-notices.json)、[THIRD_PARTY_NOTICES.md](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/THIRD_PARTY_NOTICES.md) |
+| 合成示例和提示词可执行步骤 | [examples/workflows.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/examples/workflows.json)、[examples/hmi.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/examples/hmi.json) |
+| 可复现白名单打包 | [tools/package.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/tools/package.py) |
+| 真实MCP/解析/分发回归 | [tests/probe.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/tests/probe.py)、[tests/test_distribution.py](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/tests/test_distribution.py) |
+| 中英文安装使用和原创图标 | [README.zh-CN.md](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/README.zh-CN.md)、[icon.svg](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/icon.svg) |
+| 逐项验证与源码内证据 | [docs/VERIFICATION.md](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/docs/VERIFICATION.md)、[docs/evidence/offline-review.json](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/MCP/Inovance-Offline-Review/docs/evidence/offline-review.json) |
+
+顶层[完整文件哈希清单](https://github.com/S2mon123/AI4-Industrial-Automation/blob/f1c90e083280a0db88d8ff063e2dbcde610826c3/files.lock.json)及PROVENANCE同时在纯离线分发树中。测试脚本、CSV样本、README.md及LICENSE等其余文件也由该清单覆盖。源码审阅PR：[AI4 #6](https://github.com/S2mon123/AI4-Industrial-Automation/pull/6)；运行态拉取仍使用本锁的纯离线分发SHA，不替换为主仓/开发PR整档。

@@ -58,5 +58,35 @@
       "case": "remote_archive_tamper_rejected",
       "status": "PASS"
     }
-  ]
+  ],
+  "complete_source_delivery": {
+    "status": "PASS_REMOTE_GIT_TREE_CHECK",
+    "revision": "f1c90e083280a0db88d8ff063e2dbcde610826c3",
+    "file_count": 32,
+    "required_source_and_skill_files": "PASS",
+    "checked_file_modes": "100644 only",
+    "required_files": [
+      "start_mcp.py",
+      "src/service.py",
+      "src/core.py",
+      "SKILL.md",
+      "tools.json",
+      "catalog-entry.json",
+      "requirements.txt",
+      "pyproject.toml",
+      "tools/package.py",
+      "tests/probe.py",
+      "tests/test_core.py",
+      "tests/test_distribution.py",
+      "icon.svg",
+      "README.md",
+      "README.zh-CN.md",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSE",
+      "examples/workflows.json",
+      "docs/VERIFICATION.md"
+    ],
+    "source_pr": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/6",
+    "connector_pr": "https://github.com/Cai-aa/EngiAxis-Connector/pull/7"
+  }
 }
