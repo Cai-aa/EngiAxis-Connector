@@ -1,0 +1,92 @@
+{
+  "scope": "INDEPENDENT_OFFLINE_REVIEW_MODULE",
+  "development_revision": "a815b973bb2537242b9da96cfa3db81b752d9a96",
+  "distribution_revision": "f1c90e083280a0db88d8ff063e2dbcde610826c3",
+  "module_tree": "df090ead657466e609a629ec086d33a8a37893b3",
+  "actual_codeload_sha256": "0d581fe71df7e0d90130e03e0763c417d7857711b9a8b99ea42a5f7842b8843c",
+  "actual_raw_catalog_sha256": "fc6450f3fad1bcf403ecd74d8c6dad1a6feb1ec81092efda723b1fe12463a144",
+  "whole_tarball_files": 32,
+  "whole_tarball_research_or_compiled_assets": 0,
+  "tools": 7,
+  "prompt_workflows": "PASS_REAL_STDIO",
+  "clean_windows_cp312_install": "PASS_REQUIRE_HASHES_30_PACKAGES",
+  "pip_check": "PASS",
+  "unit_tests": {
+    "status": "PASS",
+    "count": 12
+  },
+  "file_inventory_and_hashes": "PASS_WHOLE_ARCHIVE",
+  "tamper_rejection": "PASS",
+  "subtitle": {
+    "text": "汇川点表与绑定审阅",
+    "length": 9,
+    "range": "7..12",
+    "status": "PASS_LENGTH_ONLY"
+  },
+  "engineering_backend": "NOT PROVIDED",
+  "native_hmi_editing": "NOT PROVIDED",
+  "research_0_12_admission": "STILL_BLOCKED_SEPARATE",
+  "full_host_lifecycle_and_market": "NOT RUN",
+  "second_machine_other_os_security_products": "NOT RUN",
+  "download_transport": "curl HTTPS with normal certificate verification; retained Python TLS EOF failure separately",
+  "retained_failed_candidate": {
+    "revision": "9778a11b1912b5a899e5c970c9eb84a87cd3e3f3",
+    "status": "REJECTED_PROVENANCE_CRLF_HASH",
+    "fix": "Canonical provenance bytes added to locked payload; actual Git archive regression verifies all bytes; superseding immutable SHA independently re-fetched"
+  },
+  "checks": [
+    {
+      "case": "entire_github_tarball_inventory",
+      "status": "PASS",
+      "files": 32,
+      "binary_assets": 0,
+      "research_assets": 0
+    },
+    {
+      "case": "fresh_install_actual_mcp_and_all_prompts",
+      "status": "PASS",
+      "tools": 7,
+      "input_unchanged": true,
+      "engineering_software_required": false
+    },
+    {
+      "case": "fresh_installed_unit_and_packaging_negatives",
+      "status": "PASS",
+      "tests": 12
+    },
+    {
+      "case": "remote_archive_tamper_rejected",
+      "status": "PASS"
+    }
+  ],
+  "complete_source_delivery": {
+    "status": "PASS_REMOTE_GIT_TREE_CHECK",
+    "revision": "f1c90e083280a0db88d8ff063e2dbcde610826c3",
+    "file_count": 32,
+    "required_source_and_skill_files": "PASS",
+    "checked_file_modes": "100644 only",
+    "required_files": [
+      "start_mcp.py",
+      "src/service.py",
+      "src/core.py",
+      "SKILL.md",
+      "tools.json",
+      "catalog-entry.json",
+      "requirements.txt",
+      "pyproject.toml",
+      "tools/package.py",
+      "tests/probe.py",
+      "tests/test_core.py",
+      "tests/test_distribution.py",
+      "icon.svg",
+      "README.md",
+      "README.zh-CN.md",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSE",
+      "examples/workflows.json",
+      "docs/VERIFICATION.md"
+    ],
+    "source_pr": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/6",
+    "connector_pr": "https://github.com/Cai-aa/EngiAxis-Connector/pull/7"
+  }
+}

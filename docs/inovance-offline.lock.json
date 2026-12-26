@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "f1c90e083280a0db88d8ff063e2dbcde610826c3",
+  "distribution_branch": "distribution/inovance-offline-review-0.1.0",
+  "catalog": "catalog.json",
+  "catalogSha256": "fc6450f3fad1bcf403ecd74d8c6dad1a6feb1ec81092efda723b1fe12463a144",
+  "archiveSha256": "0d581fe71df7e0d90130e03e0763c417d7857711b9a8b99ea42a5f7842b8843c",
+  "category": {
+    "id": "IA",
+    "zh-CN": "工业自动化",
+    "en": "Industrial Automation"
+  },
+  "modules": [
+    {
+      "id": "inovance-offline-review",
+      "version": "0.1.0",
+      "directory": "MCP/Inovance-Offline-Review",
+      "tree": "df090ead657466e609a629ec086d33a8a37893b3",
+      "entry": "start_mcp.py",
+      "health": "inovance_offline_health"
+    }
+  ],
+  "development_revision": "a815b973bb2537242b9da96cfa3db81b752d9a96",
+  "connector_review_baseline": {
+    "version": "1.11.4",
+    "revision": "43f077394dcbe6a070170b01f2937f6884885716"
+  },
+  "proposal_status": "TEXT_ONLY_OFFLINE_CANDIDATE_FOR_MAINTAINER_REVIEW",
+  "engineering_backend": "ABSENT",
+  "subtitleZh": "汇川点表与绑定审阅"
+}
