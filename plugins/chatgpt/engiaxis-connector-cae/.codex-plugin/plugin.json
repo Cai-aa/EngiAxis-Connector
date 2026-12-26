@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-cae",
-  "version": "1.11.4",
-  "description": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+  "version": "1.12.0",
+  "description": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
   "author": {
     "name": "EngiAxis"
   },
@@ -27,7 +27,7 @@
   "interface": {
     "displayName": "EngiAxis CAE Connector",
     "shortDescription": "Connect local CAE solvers",
-    "longDescription": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+    "longDescription": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
     "developerName": "EngiAxis",
     "category": "Engineering",
     "capabilities": [

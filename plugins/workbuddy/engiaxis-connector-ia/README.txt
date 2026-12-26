@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Industrial Automation Edition
 EngiAxis 工程连接器 · 工业自动化版
-SKU: EA-CONN-IA | Version: v1.11.4 | Target: workbuddy
+SKU: EA-CONN-IA | Version: v1.12.0 | Target: workbuddy
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -10,6 +10,7 @@ Included Engineering Software Adapters:
   - Siemens TIA HMI (西门子博途 HMI) [siemens-tia-hmi]
   - Upper Computer (Visual Studio) (上位机（Visual Studio）) [siemens-upper-computer]
   - CAXA 2D Exchange (CAXA 电子图板 (2D)) [caxa-cad-2d]
+  - Inovance Offline Review (汇川离线点表审阅) [inovance-offline-review]
 
 Quick Start:
   1. Import this zip/folder in WorkBuddy Desktop -> Plugins, OR run .\Install-WorkBuddy.ps1 -OpenWizard

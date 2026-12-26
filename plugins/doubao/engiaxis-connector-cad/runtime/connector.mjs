@@ -26,8 +26,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 CAE Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 CAE \u7248",
     shortLabel: "CAE",
-    descriptionEn: "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
-    descriptionZh: "\u8986\u76D6 Abaqus\u3001Ansys\uFF08Workbench / Fluent / ICEM CFD / AEDT\uFF09\u3001COMSOL\u3001CST\u3001ANSA\u3001HyperWorks\u3001Adams\u3001CalculiX \u53CA\u89C4\u5212\u4E2D\u7684 STAR-CCM+\u3001FloTHERM\u3001FLAC3D \u7B49 14 \u6B3E CAE \u4EFF\u771F\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+    descriptionZh: "\u8986\u76D6 Abaqus\u3001Ansys\uFF08Workbench / Fluent / ICEM CFD / AEDT\uFF09\u3001COMSOL\u3001CST\u3001ANSA\u3001HyperWorks\u3001Adams\u3001CalculiX\u3001PowerFactory \u53CA\u89C4\u5212\u4E2D\u7684 STAR-CCM+\u3001FloTHERM\u3001FLAC3D \u7B49 15 \u6B3E CAE \u4EFF\u771F\u8F6F\u4EF6\u3002",
     categories: ["cae"]
   },
   eda: {
@@ -48,8 +48,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Industrial Automation Edition",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5DE5\u4E1A\u81EA\u52A8\u5316\u7248",
     shortLabel: "IA",
-    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), and CAXA 2D Exchange MCP servers to AI desktop clients.",
-    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u4E0E CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09\u7B49 5 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
+    descriptionEn: "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), CAXA 2D Exchange, and Inovance Offline Review MCP servers to AI desktop clients.",
+    descriptionZh: "\u8986\u76D6 EPLAN \u7535\u6C14\u8BBE\u8BA1\u3001\u897F\u95E8\u5B50\u535A\u9014 PLC\u3001\u897F\u95E8\u5B50\u535A\u9014 HMI\u3001\u4E0A\u4F4D\u673A\uFF08Visual Studio / Modbus TCP\uFF09\u3001CAXA \u7535\u5B50\u56FE\u677F\uFF082D \u4EA4\u6362\uFF09\u4E0E\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u5BA1\u9605\u7B49 6 \u6B3E\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\u3002",
     categories: ["ia"]
   },
   trio: {
@@ -59,8 +59,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 Trio Edition (CAD + CAE + EDA)",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u7814\u53D1\u4E09\u5408\u4E00\u7248\uFF08CAD + CAE + EDA\uFF09",
     shortLabel: "CAD + CAE + EDA",
-    descriptionEn: "Three-in-one R&D engineering connector bundle covering all 26 CAD, CAE, and EDA desktop software entries.",
-    descriptionZh: "\u7814\u53D1\u8BBE\u8BA1\u4E09\u5408\u4E00\u7248\u672C\uFF0C\u5B8C\u6574\u8986\u76D6\u5168\u90E8 26 \u6B3E CAD\u3001CAE \u4E0E EDA \u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    descriptionEn: "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
+    descriptionZh: "\u7814\u53D1\u8BBE\u8BA1\u4E09\u5408\u4E00\u7248\u672C\uFF0C\u5B8C\u6574\u8986\u76D6\u5168\u90E8 27 \u6B3E CAD\u3001CAE \u4E0E EDA \u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
     categories: ["cad", "cae", "eda"]
   },
   suite: {
@@ -70,8 +70,8 @@ var EDITION_SPECS = {
     nameEn: "EngiAxis Connector \u2014 All-in-One Suite (CAD + CAE + EDA + IA)",
     nameZh: "EngiAxis \u5DE5\u7A0B\u8FDE\u63A5\u5668 \xB7 \u5168\u80FD\u7248\uFF08CAD + CAE + EDA + \u5DE5\u4E1A\u81EA\u52A8\u5316\uFF09",
     shortLabel: "CAD + CAE + EDA + IA",
-    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 30 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
-    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 30 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
+    descriptionEn: "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+    descriptionZh: "\u56DB\u5408\u4E00\u5DE5\u7A0B\u8F6F\u4EF6\u8FDE\u63A5\u5168\u80FD\u7248\uFF0C\u5B8C\u6574\u540C\u6B65 EngiAxis \u5168\u90E8 32 \u6B3E CAD\u3001CAE\u3001EDA \u4E0E\u5DE5\u4E1A\u81EA\u52A8\u5316\u5DE5\u7A0B\u8F6F\u4EF6\u5217\u8868\u3002",
     categories: ["cad", "cae", "eda", "ia"]
   }
 };
@@ -2240,6 +2240,12 @@ var IA_SIEMENS_REPO = `https://github.com/${SIEMENS_IA_GITHUB_OWNER}/AI4-Industr
 var CAXA_IA_GITHUB_OWNER = "S2mon123";
 var CAXA_IA_PINNED_REVISION = "dde628ad012629d5208f19085a6a4e1c59fd5093";
 var IA_CAXA_REPO = `https://github.com/${CAXA_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${CAXA_IA_PINNED_REVISION}/MCP`;
+var POWERFACTORY_CAE_GITHUB_OWNER = "S2mon123";
+var POWERFACTORY_CAE_PINNED_REVISION = "fed30e02ca29662baa497c0f6f96407c5a654e57";
+var CAE_POWERFACTORY_REPO = `https://github.com/${POWERFACTORY_CAE_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${POWERFACTORY_CAE_PINNED_REVISION}/MCP`;
+var INOVANCE_OFFLINE_IA_GITHUB_OWNER = "S2mon123";
+var INOVANCE_OFFLINE_IA_PINNED_REVISION = "f1c90e083280a0db88d8ff063e2dbcde610826c3";
+var IA_INOVANCE_OFFLINE_REPO = `https://github.com/${INOVANCE_OFFLINE_IA_GITHUB_OWNER}/AI4-Industrial-Automation/tree/${INOVANCE_OFFLINE_IA_PINNED_REVISION}/MCP`;
 function pathApiFor(filePath) {
   return /^[a-zA-Z]:[\\/]|\\/.test(filePath) ? win32 : { dirname: dirname3, join: join3 };
 }
@@ -2256,6 +2262,12 @@ function caxaRootFromExecutable(executable) {
     const p = pathApiFor(executable);
     const binDir = p.dirname(executable);
     return /[\\/]Bin64$/iu.test(binDir) ? p.dirname(binDir) : binDir;
+  }
+  return executable;
+}
+function powerFactoryRootFromExecutable(executable) {
+  if (/PowerFactory\.exe$/iu.test(executable)) {
+    return pathApiFor(executable).dirname(executable);
   }
   return executable;
 }
@@ -2484,15 +2496,15 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v1.0.0 (protocol v5) provides 142 built-in CREOSON/drawing/3-layer review & Windchill tools, unlocks 26 local Pro/TOOLKIT native modeling & engineering drawing tools (168 local: extrude, revolve, helical sweep for editable-pitch solid threads & coil springs, hole, pattern, round, chamfer, offset datum, assembly cutout + native section/detail views, auto model dimensions/centerlines, GD&T, technical notes, BOM tables/balloons & searchable PDF/DXF/DWG export) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 217 tools with optional --provider backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v1.0.0\uFF08\u534F\u8BAE v5\uFF09\u5185\u7F6E 142 \u4E2A CREOSON / \u5DE5\u7A0B\u56FE\u7F16\u6392 / \u4E09\u5C42\u67E5\u56FE\u5BA1\u56FE / Windchill \u5DE5\u5177\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u672C\u5730\u5171 168 \u4E2A\uFF1A\u62C9\u4F38/\u65CB\u8F6C/\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27/\u6253\u5B54/\u9635\u5217/\u5706\u89D2/\u5012\u89D2/\u88C5\u914D\u5207\u9664 + \u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u53EF\u68C0\u7D22 PDF\xB7DXF\xB7DWG \u5BFC\u51FA\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 217 \u4E2A\u5DE5\u5177\u3002",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v1.0.0 (protocol v5) provides 152 built-in CREOSON/drawing/3-layer review/DFM/2D-to-3D/Windchill tools (+13 advanced surfacing & mechanism overlay tools = 165 local), unlocks 50 local Pro/TOOLKIT native modeling, surfacing/plastics/FMX/sheetmetal & engineering drawing tools (202 built-in / 215 local: standalone 2D sketch & 9-kind sections, extrude, revolve, general constant-section sweep, parametric helical sweep for editable-pitch solid threads & coil springs, parallel blend/loft, shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums/curves, assembly cutout, plastic BOSS/lip/snap-fit, FMX STEP editing, sheetmetal & batch 1:1 DXF + native section/detail views, auto model dimensions/centerlines, GD&T, technical notes, BOM tables/balloons & searchable PDF/DXF/DWG export) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 251 built-in (264 total) tools with optional --provider backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v1.0.0\uFF08\u534F\u8BAE v5\uFF09\u5185\u7F6E 152 \u4E2A CREOSON / \u5DE5\u7A0B\u56FE\u7F16\u6392 / \u4E09\u5C42\u67E5\u56FE\u5BA1\u56FE / DFM\xB7FAI / 2D \u7FFB\u6A21 / Windchill \u5DE5\u5177\uFF08\u542B 13 \u4E2A\u9AD8\u7EA7\u66F2\u9762\u4E0E\u673A\u6784\u6269\u5C55\u5171 165 \u4E2A\u672C\u5730\u5DE5\u5177\uFF09\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762/\u5851\u80F6/FMX/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u672C\u5730\u5185\u7F6E 202 \u4E2A\uFF0C\u542B\u6269\u5C55\u5171 215 \u4E2A\uFF1A\u72EC\u7ACB 2D \u8349\u7ED8\u4E0E 9 \u7C7B\u622A\u9762\u3001\u62C9\u4F38\u3001\u65CB\u8F6C\u3001\u666E\u901A\u6052\u5B9A\u622A\u9762\u8DEF\u5F84\u626B\u63CF\u3001\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27\u3001\u5E73\u884C\u6DF7\u5408\u653E\u6837\u3001\u62BD\u58F3\u3001\u62D4\u6A21\u3001\u7B4B\u3001\u955C\u50CF\u3001\u76F4\u5B54\u4E0E ISO/GB M2\u2013M30 \u653B\u4E1D\u5B54\u3001\u9635\u5217\u3001\u5706\u89D2\u3001\u5012\u89D2\u30013D \u57FA\u51C6/\u70B9\u66F2\u7EBF\u3001\u88C5\u914D\u5207\u9664\u3001\u5851\u80F6 BOSS/\u6B62\u53E3/\u5361\u6263\u3001FMX \u65E0\u53C2\u6539\u6A21\u3001\u94A3\u91D1\u4E0E\u6279\u91CF 1:1 \u6FC0\u5149\u5207\u5272 DXF + \u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u53EF\u68C0\u7D22 PDF\xB7DXF\xB7DWG \u5BFC\u51FA\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 251 \u4E2A\u5185\u7F6E\uFF08\u542B\u6269\u5C55 264 \u4E2A\uFF09\u5DE5\u5177\u3002",
     supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling & drawings)",
     supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\u4E0E\u6DF1\u5EA6\u5DE5\u7A0B\u56FE\uFF09",
     capabilities: [
-      "Creo MCP v1.0.0 \xB7 Protocol v5 (142 CREOSON / 168 local / up to 217 tools)",
-      "One-click GB/T, ISO & ANSI 3D-to-2D engineering drawings (.drw): auto sheet/scale, orthographic + iso + section/detail views, auto dimensions/centerlines, GD&T, BOM/balloons & PDF/DXF/DWG export",
-      "3-layer drawing query & rules audit: model-drawing sync, view/text collision, overall envelope dims, title block, assembly BOM reconciliation, GD&T datum integrity & safe auto-fix",
-      "Native feature-tree modeling: extrude, revolve, helical sweep (editable-pitch threads/springs), hole, pattern, round, chamfer & cutout"
+      "Creo MCP v1.0.0 \xB7 Protocol v5 (152 CREOSON / +50 Pro/TOOLKIT v5 = 202 built-in, 215 local with overlay / up to 264 tools)",
+      "Native feature-tree modeling: standalone 2D sketch & 9-kind sections, extrude, revolve, general path sweep, helical sweep (editable-pitch threads/springs), parallel blend, shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums/curves & cutout",
+      "Surfacing, plastics, FMX & sheetmetal + 2D-to-3D: procedural NURBS STEP & shellability, quilt thicken/solidify, screw boss/lip-groove/snap-fit, FMX STEP editing, sheetmetal flat/flange/batch 1:1 DXF & DXF/PDF 2D-to-3D reconstruction",
+      "One-click GB/T, ISO & ANSI 3D-to-2D engineering drawings (.drw), 3-layer drawing query & 7-category rules audit, 3D DFM audit & FAI balloon reports with native section/detail views, auto dims/centerlines, GD&T, BOM/balloons & PDF/DXF/DWG export"
     ],
     iconFile: null,
     source: {
@@ -3086,6 +3098,62 @@ var SOFTWARE_CATALOG = [
       PYTHONUNBUFFERED: "1"
     })
   },
+  {
+    id: "powerfactory",
+    title: "DIgSILENT PowerFactory",
+    titleZh: "PowerFactory \u7535\u529B\u7CFB\u7EDF\u4EFF\u771F",
+    subtitleEn: "Native API power-system modeling and load flow",
+    subtitleZh: "\u7535\u529B\u7CFB\u7EDF\u5EFA\u6A21\u4E0E\u6F6E\u6D41\u4EFF\u771F",
+    category: "cae",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    maxPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${CAE_POWERFACTORY_REPO}/PowerFactory`,
+    prerequisitesEn: "Windows x64 with user-installed licensed DIgSILENT PowerFactory (24.0.x baseline) and isolated CPython 3.12 x64 (auto-provisioned with hash-locked dependencies). Starts in read-only mode (/readonlymode, local SQLite) by default without attaching to existing GUI sessions; vendor binaries are never bundled. Call pf_health first.",
+    prerequisitesZh: "\u9700 Windows x64\u3001\u7528\u6237\u5408\u6CD5\u5B89\u88C5\u7684 DIgSILENT PowerFactory\uFF0824.0.x \u539F\u5382\u57FA\u7EBF\uFF09\u4E0E\u9694\u79BB Python 3.12 x64\uFF08\u4E00\u952E\u81EA\u52A8\u6309\u54C8\u5E0C\u9501\u5B89\u88C5\u4F9D\u8D56\uFF09\u3002\u9ED8\u8BA4\u4EE5\u539F\u5382\u53EA\u8BFB\u6A21\u5F0F\uFF08/readonlymode\u3001\u672C\u5730 SQLite\uFF09\u72EC\u7ACB\u8FD0\u884C\uFF0C\u4E0D\u9644\u7740\u5DF2\u6709 GUI\uFF0C\u4E0D\u5206\u53D1\u4EFB\u4F55\u539F\u5382\u4E8C\u8FDB\u5236\u6216\u8BB8\u53EF\u6587\u4EF6\u3002\u8BF7\u5148\u8C03\u7528 pf_health\u3002",
+    supportedVersionsEn: "PowerFactory 24.0.2 / 24.0.2.0 native baseline, CPython 3.12 x64 (2025/2026 unverified)",
+    supportedVersionsZh: "\u539F\u5382\u5B9E\u6D4B\u57FA\u7EBF 24.0.2 / 24.0.2.0\uFF0CCPython 3.12 x64\uFF082025/2026 \u5F85\u540E\u7EED\u9002\u914D\uFF09",
+    capabilities: [
+      "PowerFactory Native API MCP v0.2.0 (28 tools, read-only default, pf_health first)",
+      "Offline project, study case, topology, equipment type & attribute inspection",
+      "Authorized isolated-workspace PFD copy/import, modeling & balanced AC load flow",
+      "Native ElmRes/ComRes CSV cross-check, single-line SVG export & save/reopen readback"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: POWERFACTORY_CAE_GITHUB_OWNER,
+      githubRef: POWERFACTORY_CAE_PINNED_REVISION,
+      repoSubpath: "MCP/PowerFactory",
+      bundledDir: "powerfactory",
+      minSourceVersion: "0.2.0",
+      requirementsFile: "runtime-requirements-lock.txt",
+      requireHashes: true,
+      requiredSourceFiles: [
+        "start_mcp.py",
+        "cli.py",
+        "requirements.txt",
+        "runtime-requirements-lock.txt",
+        "pyproject.toml",
+        "module.json",
+        "tools.json",
+        "SKILL.md",
+        "src/powerfactory_bridge/native.py"
+      ]
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["start_mcp.py"],
+      unbuffered: true
+    },
+    buildEnv: ({ discoveredExecutable }) => ({
+      ...executableEnv("PF_INSTALL_DIR", discoveredExecutable, powerFactoryRootFromExecutable),
+      PYTHONUTF8: "1",
+      PYTHONUNBUFFERED: "1"
+    })
+  },
   // ── EDA Edition (4) ───────────────────────────────────────────────────────
   {
     id: "easyeda-pro",
@@ -3444,6 +3512,60 @@ var SOFTWARE_CATALOG = [
         PYTHONUTF8: "1"
       };
     }
+  },
+  {
+    id: "inovance-offline-review",
+    title: "Inovance Offline Review",
+    titleZh: "\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u5BA1\u9605",
+    subtitleEn: "Offline CSV point-table and HMI binding review",
+    subtitleZh: "\u6C47\u5DDD\u70B9\u8868\u4E0E\u7ED1\u5B9A\u5BA1\u9605",
+    category: "ia",
+    integration: "source",
+    runtime: "python",
+    minPythonMinor: 12,
+    maxPythonMinor: 12,
+    platformWindowsOnly: true,
+    sourceUrl: `${IA_INOVANCE_OFFLINE_REPO}/Inovance-Offline-Review`,
+    prerequisitesEn: "Pure offline review module for Windows x64 with isolated Python 3.12 (auto-provisioned via hash-locked requirements.txt). Works immediately without installing AutoShop or InoTouchPad and never connects to live devices; only report generation writes new files under INOVANCE_OFFLINE_WORKSPACE/reports. Call inovance_offline_health first.",
+    prerequisitesZh: "\u7EAF\u79BB\u7EBF\u70B9\u8868\u4E0E\u7ED1\u5B9A\u5BA1\u9605\u6A21\u5757\uFF08Windows x64\uFF0C\u9694\u79BB Python 3.12 \u6309\u54C8\u5E0C\u9501\u4E00\u952E\u81EA\u52A8\u5B89\u88C5\uFF09\u3002\u65E0\u9700\u5B89\u88C5\u6C47\u5DDD AutoShop \u6216 InoTouchPad \u5373\u53EF\u76F4\u63A5\u4E00\u952E\u63A5\u5165\uFF0C\u4E0D\u8FDE\u63A5\u73B0\u573A\u8BBE\u5907\uFF1B\u4EC5\u62A5\u544A\u5DE5\u5177\u5728 INOVANCE_OFFLINE_WORKSPACE/reports \u4E0B\u65B0\u5EFA\u7ED3\u679C\u76EE\u5F55\uFF0C\u6C38\u4E0D\u4FEE\u6539\u6E90 CSV\u3002\u8BF7\u5148\u8C03\u7528 inovance_offline_health\u3002",
+    supportedVersionsEn: "Exported H5uTcpMonitor CSV/TSV & declared InoTouchPad binding JSON (no vendor app required)",
+    supportedVersionsZh: "H5uTcpMonitor \u5BFC\u51FA CSV/TSV \u4E0E\u58F0\u660E\u5F0F InoTouchPad \u7ED1\u5B9A JSON\uFF08\u7EAF\u79BB\u7EBF\uFF0C\u65E0\u9700\u5B89\u88C5\u6C47\u5DDD\u8F6F\u4EF6\uFF09",
+    capabilities: [
+      "Inovance Offline Review MCP v0.1.0 (7 tools, text-only distribution, inovance_offline_health first)",
+      "H5uTcpMonitor GB2312/UTF-16 pair & mapped CSV/TSV normalization with row/hash provenance",
+      "Point snapshot diffing, rename candidates & declared InoTouchPad/HMI binding audit",
+      "Batch review (up to 10 jobs), contract validation & immutable JSON/Markdown audit reports"
+    ],
+    iconFile: null,
+    source: {
+      repo: "AI4-Industrial-Automation",
+      githubOwner: INOVANCE_OFFLINE_IA_GITHUB_OWNER,
+      githubRef: INOVANCE_OFFLINE_IA_PINNED_REVISION,
+      repoSubpath: "MCP/Inovance-Offline-Review",
+      bundledDir: "inovance-offline-review",
+      minSourceVersion: "0.1.0",
+      requirementsFile: "requirements.txt",
+      requireHashes: true,
+      requiredSourceFiles: [
+        "start_mcp.py",
+        "src/service.py",
+        "src/core.py",
+        "requirements.txt",
+        "pyproject.toml",
+        "tools.json",
+        "SKILL.md"
+      ]
+    },
+    launch: {
+      kind: "python-script",
+      scripts: ["start_mcp.py"],
+      unbuffered: true
+    },
+    buildEnv: ({ homeDir }) => ({
+      INOVANCE_OFFLINE_WORKSPACE: join3(homeDir, "workspaces", "inovance-offline-review"),
+      PYTHONUTF8: "1",
+      PYTHONUNBUFFERED: "1"
+    })
   }
 ];
 function adapterCategories(spec) {
@@ -3493,6 +3615,7 @@ var HOST_SERVER_ALIASES = {
   adams: ["adams", "hexagon-adams", "adams-mcp"],
   flac3d: ["flac3d", "itasca-flac3d", "flac3d-mcp"],
   calculix: ["calculix", "ccx", "calculix-mcp"],
+  powerfactory: ["powerfactory", "powerfactory-mcp", "digsilent-powerfactory", "pfbridge"],
   "easyeda-pro": ["easyeda-pro", "easyeda", "jlc-eda", "lceda-pro", "easyeda-mcp", "easyeda-agent-mcp", "easyeda_agent_mcp"],
   kicad: ["kicad", "kicad-mcp", "kicad-agent-mcp", "kicad-mcp-server", "kicad-native", "kicad_native"],
   "altium-designer": ["altium-designer", "altium", "altium-mcp"],
@@ -3500,7 +3623,8 @@ var HOST_SERVER_ALIASES = {
   "siemens-tia-plc": ["siemens-tia-plc", "siemens_tia_plc", "tia-plc", "siemens-plc", "plc-mcp"],
   "siemens-tia-hmi": ["siemens-tia-hmi", "siemens_tia_hmi", "tia-hmi", "siemens-hmi", "hmi-mcp", "wincc-mcp"],
   "siemens-upper-computer": ["siemens-upper-computer", "siemens_upper_computer", "upper-computer", "upper-computer-mcp", "modbus-mcp"],
-  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"]
+  "caxa-cad-2d": ["caxa-cad-2d", "caxa_cad_2d", "caxa", "caxa-2d", "caxa-mcp", "caxa-cad"],
+  "inovance-offline-review": ["inovance-offline-review", "inovance_offline_review", "inovance-offline", "inovance-review"]
 };
 function resolveAdapterHostServerNames(id) {
   return HOST_SERVER_ALIASES[id] ?? [id];
@@ -4948,6 +5072,12 @@ var ENV_DISCOVERY_RULES = {
     rootPatterns: [],
     relativePaths: ["ccx.exe", win322.join("bin", "ccx.exe")]
   },
+  powerfactory: {
+    directKeys: ["PF_EXE", "POWERFACTORY_EXE"],
+    rootKeys: ["PF_INSTALL_DIR"],
+    rootPatterns: [],
+    relativePaths: ["PowerFactory.exe"]
+  },
   kicad: {
     directKeys: ["KICAD_EXE"],
     rootKeys: ["KICAD_PATH", "KICAD_ROOT"],
@@ -5780,6 +5910,13 @@ var WINDOWS_DISCOVERY_RULES = {
     relativePaths: ["ccx.exe", win322.join("bin", "ccx.exe"), win322.join("Solver", "ccx.exe")],
     exePatternSubdirs: ["", "bin", "Solver"]
   },
+  powerfactory: {
+    exeNames: ["powerfactory.exe"],
+    uninstallNamePattern: /\bpowerfactory\b|\bdigsilent\b/i,
+    uninstallExcludePattern: /\b(?:licen[cs]e|viewer|monitor)\b/i,
+    relativePaths: ["PowerFactory.exe"],
+    checkParentDir: true
+  },
   "easyeda-pro": {
     exeNames: ["lceda-pro.exe", "easyeda-pro.exe", "easyeda.exe"],
     uninstallNamePattern: /easyeda|lceda|嘉立创\s*eda/i,
@@ -5825,6 +5962,11 @@ var WINDOWS_DISCOVERY_RULES = {
     uninstallNamePattern: /caxa.*(?:电子图板|draft|cad)|电子图板/i,
     relativePaths: [win322.join("Bin64", "CDRAFT_M.exe"), "CDRAFT_M.exe"],
     checkParentDir: true
+  },
+  "inovance-offline-review": {
+    exeNames: [],
+    uninstallNamePattern: /$^/,
+    relativePaths: []
   }
 };
 var ALL_TRACKED_APP_EXE_NAMES = [...new Set(Object.values(WINDOWS_DISCOVERY_RULES).flatMap((rule) => [...rule.exeNames, ...rule.auxProcessNames ?? []]))];
@@ -6494,6 +6636,21 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           ...ccxDirs.flatMap((dir) => filesMatching(dir, /^ccx[_.-]?\d[\d._-]*\.exe$/i))
         ];
       }
+      case "powerfactory": {
+        const digParents = [
+          win322.join(programs, "DIgSILENT"),
+          win322.join(drive, "Program Files (x86)", "DIgSILENT"),
+          win322.join(drive, "DIgSILENT"),
+          ...customParents.map((parent) => win322.join(parent, "DIgSILENT"))
+        ];
+        const pfRoots = sortNewestFirst([
+          ...digParents.flatMap((parent) => subdirectories(parent).filter((dir) => /powerfactory/i.test(win322.basename(dir)))),
+          ...subdirectories(programs).filter((dir) => /powerfactory/i.test(win322.basename(dir))),
+          ...subdirectories(drive).filter((dir) => /powerfactory/i.test(win322.basename(dir))),
+          ...customParents.flatMap((parent) => subdirectories(parent).filter((dir) => /powerfactory/i.test(win322.basename(dir))))
+        ]);
+        return pfRoots.map((root) => win322.join(root, "PowerFactory.exe"));
+      }
       case "kicad": {
         const localKiCad = process.env.LOCALAPPDATA && process.env.LOCALAPPDATA.toLowerCase().startsWith(drive.toLowerCase()) ? subdirectories(win322.join(process.env.LOCALAPPDATA, "Programs", "KiCad")) : [];
         return sortNewestFirst([
@@ -6579,6 +6736,8 @@ function standardWindowsCandidates(id, drives = defaultWindowsDrives()) {
           win322.join(root, "CDRAFT_M.exe")
         ]);
       }
+      case "inovance-offline-review":
+        return [];
     }
   });
 }
@@ -6605,6 +6764,7 @@ var PATH_COMMANDS = {
   adams: "mdi.bat",
   flac3d: "flac3d900_gui.exe",
   calculix: "ccx",
+  powerfactory: "PowerFactory.exe",
   kicad: "kicad.exe",
   "easyeda-pro": "lceda-pro.exe",
   "altium-designer": "X2.EXE",
@@ -6612,7 +6772,8 @@ var PATH_COMMANDS = {
   "siemens-tia-plc": "Siemens.Automation.Portal.exe",
   "siemens-tia-hmi": "Siemens.Automation.Portal.exe",
   "siemens-upper-computer": "devenv.exe",
-  "caxa-cad-2d": "CDRAFT_M.exe"
+  "caxa-cad-2d": "CDRAFT_M.exe",
+  "inovance-offline-review": ""
 };
 function dedupeNormalizedPaths(paths) {
   const out = [];
@@ -6742,6 +6903,13 @@ async function collectAutoDetectedExecutables(id, timeoutMs = 5e3) {
   return dedupeNormalizedPaths(candidates).filter(isFile);
 }
 async function detectSoftwareExecutable(id, explicitPath, timeoutMs = 5e3) {
+  if (id === "inovance-offline-review" && !explicitPath) {
+    return {
+      installed: true,
+      detail: "Pure offline CSV & binding review (no local Inovance software required).",
+      detectedPaths: []
+    };
+  }
   if (explicitPath) {
     const trimmed = explicitPath.trim().replace(/^"+|"+$/g, "");
     const resolved = resolveExplicitExecutable(id, trimmed);
@@ -10025,8 +10193,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Protocol v5)",
       ok: true,
       optional: true,
-      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u7279\u5F81\u6811\u5EFA\u6A21/\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
-      statusEn: "Ready (26 native tools unlocked: feature-tree modeling & helical sweep + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
+      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u8349\u7ED8/\u62C9\u4F38/\u65CB\u8F6C/\u626B\u63CF\u4E0E\u87BA\u65CB\u626B\u63CF/\u6DF7\u5408/\u62BD\u58F3/\u62D4\u6A21/\u7B4B/\u955C\u50CF/\u653B\u4E1D\u5B54/\u5851\u80F6/FMX/\u94A3\u91D1 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
+      statusEn: "Ready (50 native tools unlocked: sketch/extrude/revolve/sweep & helical sweep/blend/shell/draft/rib/mirror/tapped hole/plastics/FMX/sheetmetal + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
     });
   } else if (!toolkitSdkDir) {
     checks.push({
@@ -10035,8 +10203,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 142 \u4E2A CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
-      statusEn: "Pro/TOOLKIT SDK not installed (142 CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 26 native modeling & drawing tools)"
+      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 152 \u4E2A\u5185\u7F6E CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u66F2\u9762/\u94A3\u91D1/FMX\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
+      statusEn: "Pro/TOOLKIT SDK not installed (152 built-in CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 50 native modeling, surfacing/sheetmetal & drawing tools)"
     });
   } else {
     const msvc = detectMsvcBuildToolsSync(env, { scanStandardRoots: options.scanStandardRoots });
@@ -10062,8 +10230,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
-        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 26 native modeling & drawing tools yet`,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 50 native modeling & drawing tools yet`,
         actionKind: "ai-fix-toolkit",
         actionLabelZh: "\u2726 \u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1",
         actionLabelEn: "\u2726 Ask AI to Install VS C++ & Build",
@@ -10080,8 +10248,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
-        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 26 native modeling & drawing tools yet`,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 50 native modeling & drawing tools yet`,
         actionKind: "ai-fix-toolkit",
         actionLabelZh: "\u2726 \u8BA9 AI \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1",
         actionLabelEn: "\u2726 Ask AI to Install Windows SDK & Build",
@@ -10116,8 +10284,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
-        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 26 native tools)`,
+        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
+        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 50 native tools)`,
         actionKind: "reconfigure-toolkit",
         actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5",
         actionLabelEn: "Build & Upgrade to v5"
@@ -10129,8 +10297,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
-        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 26 native modeling & drawing tools',
+        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
+        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 50 native modeling & drawing tools',
         actionKind: "reconfigure-toolkit",
         actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501",
         actionLabelEn: "Build & Unlock Now"
@@ -15664,6 +15832,55 @@ function parseLoopbackHttpPort(rawUrl) {
     return void 0;
   }
 }
+function resolvePythonDependencyInstallPlan(options) {
+  const reqRel = options.requirementsFile?.trim() || "requirements.txt";
+  const reqPath = join16(options.sourceDir, ...reqRel.split("/"));
+  const reqExists = existsSync16(reqPath);
+  const reqText = reqExists ? readFileSync13(reqPath, "utf8") : "";
+  const hasHashEntries = /(?:^|\s)--hash=sha256:[0-9a-f]{64}/im.test(reqText);
+  if (reqExists && (options.requireHashes || hasHashEntries)) {
+    return {
+      mode: "requirements-hash-locked",
+      requirementsPath: reqPath,
+      deps: []
+    };
+  }
+  const pyprojectDeps = parsePyprojectDependencies(options.pyprojectToml);
+  const reqDeps = reqText ? parseRequirementsTxt(reqText) : [];
+  const baseDeps = constrainFastMcpDependencies([...pyprojectDeps, ...reqDeps], options.pythonSources);
+  const extraDeps = options.extraPythonDeps ?? [];
+  return {
+    mode: "specs",
+    deps: [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])]
+  };
+}
+function buildUvPipInstallArgv(uvBin, targetPython, indexUrl, plan, indexFlag = "--default-index") {
+  if (plan.mode === "requirements-hash-locked" && plan.requirementsPath) {
+    return [uvBin, "pip", "install", "--python", targetPython, indexFlag, indexUrl, "--require-hashes", "-r", plan.requirementsPath];
+  }
+  return [uvBin, "pip", "install", "--python", targetPython, indexFlag, indexUrl, ...plan.deps];
+}
+function buildPythonPipInstallArgv(targetPython, indexUrl, trustedArgs, plan) {
+  const base = [
+    targetPython,
+    "-m",
+    "pip",
+    "install",
+    "--disable-pip-version-check",
+    "--no-input",
+    "--timeout",
+    "15",
+    "--retries",
+    "1",
+    "--index-url",
+    indexUrl,
+    ...trustedArgs
+  ];
+  if (plan.mode === "requirements-hash-locked" && plan.requirementsPath) {
+    return [...base, "--require-hashes", "-r", plan.requirementsPath];
+  }
+  return [...base, ...plan.deps];
+}
 function isTransientPyPiNetworkError(diagnostic) {
   return /timed out|timeout|failed to fetch|error sending request|client error \(connect\)|connection (?:refused|reset|aborted|closed)|name or service not known|dns|proxy|tls|ssl|eof|http status (?:403|429|500|502|503|504)|could not find a version|no matching distribution/i.test(diagnostic);
 }
@@ -16151,6 +16368,9 @@ var ConnectorProvisioner = class _ConnectorProvisioner {
     if (env.CAXA_MCP_WORKSPACE) {
       mkdirSync12(env.CAXA_MCP_WORKSPACE, { recursive: true });
     }
+    if (env.INOVANCE_OFFLINE_WORKSPACE) {
+      mkdirSync12(env.INOVANCE_OFFLINE_WORKSPACE, { recursive: true });
+    }
     const extraArgs = spec.buildArgs ? spec.buildArgs(envCtx) : [];
     let launchArgs = [...resolvedSource.launchArgs, ...extraArgs];
     let bridgeResult;
@@ -16500,12 +16720,15 @@ ${probe.stderr ?? ""}`;
     }
     const toml = await readFile(join16(sourceDir, "pyproject.toml"), "utf8");
     const pySources = await readAllPythonSources(sourceDir);
-    const pyprojectDeps = parsePyprojectDependencies(toml);
-    const reqPath = join16(sourceDir, "requirements.txt");
-    const reqDeps = existsSync16(reqPath) ? parseRequirementsTxt(await readFile(reqPath, "utf8")) : [];
-    const baseDeps = constrainFastMcpDependencies([...pyprojectDeps, ...reqDeps], pySources);
-    const extraDeps = spec.source?.extraPythonDeps ?? [];
-    const deps = [.../* @__PURE__ */ new Set([...baseDeps, ...extraDeps])];
+    const installPlan = resolvePythonDependencyInstallPlan({
+      sourceDir,
+      pyprojectToml: toml,
+      pythonSources: pySources,
+      requirementsFile: spec.source?.requirementsFile,
+      requireHashes: spec.source?.requireHashes,
+      extraPythonDeps: spec.source?.extraPythonDeps
+    });
+    const hasDepsToInstall = installPlan.mode === "requirements-hash-locked" || installPlan.deps.length > 0;
     const venvPython = runtimePythonPath(this.runtimesDir, spec.id);
     const [staleProxy, chinaMirrorOk] = await Promise.all([
       detectStaleLocalProxy(),
@@ -16584,9 +16807,9 @@ ${probe.stderr ?? ""}`;
       if (activeUv) {
         for (const attempt of pypiAttempts) {
           const mirrorEnv = buildMirrorEnv(subEnv, attempt, activeProxyUrl);
-          let uvPip = await runSubprocess([activeUv, "pip", "install", "--python", targetPython, "--default-index", attempt.indexUrl, ...deps], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+          let uvPip = await runSubprocess(buildUvPipInstallArgv(activeUv, targetPython, attempt.indexUrl, installPlan, "--default-index"), sourceDir, perAttemptTimeout, signal, mirrorEnv);
           if (!uvPip.ok && /unexpected argument ['"]--default-index['"]/i.test(uvPip.diagnostic)) {
-            uvPip = await runSubprocess([activeUv, "pip", "install", "--python", targetPython, "--index-url", attempt.indexUrl, ...deps], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+            uvPip = await runSubprocess(buildUvPipInstallArgv(activeUv, targetPython, attempt.indexUrl, installPlan, "--index-url"), sourceDir, perAttemptTimeout, signal, mirrorEnv);
           }
           if (uvPip.ok)
             return { ok: true };
@@ -16605,22 +16828,7 @@ ${probe.stderr ?? ""}`;
           trustedArgs.push("--trusted-host", new URL(attempt.indexUrl).hostname);
         } catch {
         }
-        const pipRes = await runSubprocess([
-          targetPython,
-          "-m",
-          "pip",
-          "install",
-          "--disable-pip-version-check",
-          "--no-input",
-          "--timeout",
-          "15",
-          "--retries",
-          "1",
-          "--index-url",
-          attempt.indexUrl,
-          ...trustedArgs,
-          ...deps
-        ], sourceDir, perAttemptTimeout, signal, mirrorEnv);
+        const pipRes = await runSubprocess(buildPythonPipInstallArgv(targetPython, attempt.indexUrl, trustedArgs, installPlan), sourceDir, perAttemptTimeout, signal, mirrorEnv);
         if (pipRes.ok)
           return { ok: true };
         if (/no module named pip/i.test(pipRes.diagnostic)) {
@@ -16643,7 +16851,7 @@ ${probe.stderr ?? ""}`;
           return { ok: false, code: "venv-failed", detail: uvVenv.diagnostic };
         }
       }
-      if (deps.length > 0) {
+      if (hasDepsToInstall) {
         const depRes = await installDepsWithMirrorFallback(activeUv, venvPython);
         if (!depRes.ok)
           return { ok: false, code: "dependency-failed", detail: depRes.detail };
@@ -16716,7 +16924,7 @@ ${probe.stderr ?? ""}`;
         };
       }
     }
-    if (deps.length > 0) {
+    if (hasDepsToInstall) {
       const depRes = await installDepsWithMirrorFallback(uvCmd, venvPython);
       if (!depRes.ok)
         return { ok: false, code: "dependency-failed", detail: depRes.detail ?? "Python \u4F9D\u8D56\u5B89\u88C5\u5931\u8D25\u3002" };
@@ -18363,6 +18571,45 @@ function normalizeVersionTag(raw) {
   return raw.trim().replace(/^v/iu, "");
 }
 var RELEASE_CHANGELOGS = [
+  {
+    version: "1.12.0",
+    date: "2026-12-26",
+    headlineZh: "\u65B0\u589E PowerFactory 0.2.0 \u4E0E\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u5BA1\u9605 0.1.0 \u4E24\u6B3E\u9002\u914D\u5668 \xB7 \u65B0\u589E\u5171\u4EAB\u54C8\u5E0C\u9501\u5B9A Python \u4F9D\u8D56\u5B89\u88C5\u5F15\u64CE",
+    headlineEn: "New PowerFactory 0.2.0 & Inovance Offline Review 0.1.0 Adapters \xB7 Shared Hash-Locked Python Dependency Provisioning",
+    summaryZh: "\u81F4\u8C22\u793E\u533A\u8D21\u732E\u8005 @S2mon123\uFF01\u5168\u80FD\u7248\uFF08Suite\uFF09\u6B63\u5F0F\u6269\u5C55\u81F3 32 \u6B3E\u5DE5\u7A0B\u8F6F\u4EF6\uFF0826 \u6B3E\u652F\u6301\u4E00\u952E\u63A5\u5165\uFF09\uFF1ACAE \u65B0\u589E DIgSILENT PowerFactory 0.2.0 \u539F\u5382 Python API \u9002\u914D\u5668\uFF0828 \u5DE5\u5177\uFF09\uFF0C\u5DE5\u4E1A\u81EA\u52A8\u5316\uFF08IA\uFF09\u65B0\u589E\u7EAF\u6587\u672C\u96F6\u4E8C\u8FDB\u5236\u7684\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u4E0E\u7ED1\u5B9A\u5BA1\u9605 0.1.0 \u9002\u914D\u5668\uFF087 \u5DE5\u5177\uFF09\uFF1B\u540C\u6B65\u5347\u7EA7\u8FD0\u884C\u65F6\u5B89\u88C5\u5F15\u64CE\u652F\u6301 --require-hashes -r \u4E25\u683C\u54C8\u5E0C\u6821\u9A8C\uFF0C\u5E76\u540C\u6B65 Creo Pro/TOOLKIT v5 \u6587\u6863\u4E0E\u6280\u80FD\u6307\u5F15\u3002",
+    summaryEn: "Special thanks to @S2mon123! Suite expands to 32 engineering software entries (26 one-click active): adds DIgSILENT PowerFactory 0.2.0 native Python API adapter (28 tools) in CAE and pure text-only Inovance Offline Review 0.1.0 (7 tools) in Industrial Automation, adds shared --require-hashes -r dependency installation with multi-mirror fallback, and syncs Creo Pro/TOOLKIT v5 docs & skills.",
+    highlights: [
+      {
+        tagZh: "PowerFactory 0.2.0",
+        tagEn: "PowerFactory 0.2.0",
+        tone: "accent",
+        editions: ["cae", "trio", "suite"],
+        titleZh: "CAE \u65B0\u589E DIgSILENT PowerFactory \u539F\u5382 Python API \u9002\u914D\u5668\uFF0828 \u5DE5\u5177\uFF09",
+        titleEn: "New DIgSILENT PowerFactory Native Python API Adapter in CAE (28 Tools)",
+        detailZh: "\u652F\u6301\u5DE5\u7A0B/\u7814\u7A76\u6848\u4F8B/\u62D3\u6251/\u8BBE\u5907\u7C7B\u578B\u53EA\u8BFB\u67E5\u8BE2\u3001\u6388\u6743\u9694\u79BB\u526F\u672C PFD \u5BFC\u5165\u4E0E\u5EFA\u6A21\u3001\u5E73\u8861\u4EA4\u6D41\u6F6E\u6D41\u8BA1\u7B97\u3001\u539F\u5382 ElmRes/ComRes CSV \u4EA4\u53C9\u6838\u5BF9\u53CA\u539F\u5382\u5355\u7EBF\u56FE SVG \u5BFC\u51FA\uFF1B\u9ED8\u8BA4\u4EE5 /readonlymode \u672C\u5730 SQLite \u72EC\u7ACB Engine worker \u8FD0\u884C\uFF0C\u56DB\u91CD\u5199\u95E8\u7981\u4FDD\u62A4\u751F\u4EA7\u5DE5\u7A0B\uFF0C\u652F\u6301 5 \u5C42 Windows \u5B89\u88C5\u81EA\u52A8\u63A2\u6D4B\uFF08\u5B9E\u6D4B\u57FA\u7EBF PowerFactory 24.0.2 + CPython 3.12 x64\uFF09\u3002",
+        detailEn: "Supports read-only project/case/topology/type inspection, authorized isolated-workspace PFD copy/import & modeling, balanced AC load flow, native ElmRes/ComRes CSV cross-checks, and native single-line SVG export. Runs read-only by default (/readonlymode, local SQLite, isolated Engine worker) with 4-layer write guards and 5-layer Windows auto-discovery (tested baseline: PowerFactory 24.0.2 + CPython 3.12 x64)."
+      },
+      {
+        tagZh: "\u6C47\u5DDD\u79BB\u7EBF\u5BA1\u9605 0.1.0",
+        tagEn: "Inovance Offline 0.1.0",
+        tone: "ok",
+        editions: ["ia", "suite"],
+        titleZh: "IA \u65B0\u589E\u6C47\u5DDD\u79BB\u7EBF\u70B9\u8868\u4E0E\u7ED1\u5B9A\u5BA1\u9605\u9002\u914D\u5668\uFF087 \u5DE5\u5177 \xB7 \u7EAF\u79BB\u7EBF\u514D\u88C5\u539F\u5382\u8F6F\u4EF6\uFF09",
+        titleEn: "New Pure-Offline Inovance Point & Binding Review Adapter in IA (7 Tools)",
+        detailZh: "\u9501\u5B9A\u7EAF\u6587\u672C\u5206\u53D1\u6E90\uFF08\u5168\u5305 32 \u4E2A\u6587\u672C\u6587\u4EF6\u30010 \u4E8C\u8FDB\u5236\uFF09\uFF0C\u65E0\u9700\u5B89\u88C5 AutoShop \u6216 InoTouchPad \u5373\u53EF\u4E00\u952E\u63A5\u5165\uFF1B\u652F\u6301 H5uTcpMonitor GB2312/UTF-16 \u53CC\u8868\u4E0E\u6620\u5C04 CSV/TSV \u5F52\u4E00\u5316\u3001\u70B9\u8868\u5FEB\u7167\u5BF9\u6BD4\u3001InoTouchPad \u53D8\u91CF\u7ED1\u5B9A\u5BA1\u9605\u3001\u6700\u591A 10 \u4F5C\u4E1A\u6279\u91CF\u5BA1\u67E5\u53CA\u53EA\u5199\u65B0\u76EE\u5F55\u7684 JSON/Markdown \u5BA1\u8BA1\u62A5\u544A\u3002",
+        detailEn: "Pinned to a 32-file text-only distribution with zero binaries; works immediately without installing AutoShop or InoTouchPad. Normalizes H5uTcpMonitor GB2312/UTF-16 pairs and mapped CSV/TSV exports, diffs snapshots, audits declared InoTouchPad variable bindings, runs batch reviews, and writes immutable JSON/Markdown reports under INOVANCE_OFFLINE_WORKSPACE/reports."
+      },
+      {
+        tagZh: "\u5B89\u5168\u4F9D\u8D56\u5B89\u88C5 / Creo \u6587\u6863",
+        tagEn: "Hash-Locked Pip / Creo Docs",
+        tone: "info",
+        titleZh: "\u8FD0\u884C\u65F6\u5F15\u64CE\u652F\u6301 --require-hashes \u4E25\u683C\u54C8\u5E0C\u9501\u5B89\u88C5 + Creo v5 \u6587\u6863\u540C\u6B65",
+        titleEn: "Shared --require-hashes -r Provisioning & Creo Pro/TOOLKIT v5 Docs Sync",
+        detailZh: "Python \u9694\u79BB\u73AF\u5883\u5B89\u88C5\u5668\u65B0\u589E --require-hashes -r \u4E25\u683C\u54C8\u5E0C\u6821\u9A8C\u901A\u9053\u5E76\u517C\u5BB9\u963F\u91CC\u4E91/\u6E05\u534E/\u5B98\u65B9 PyPI \u591A\u955C\u50CF\u56DE\u9000\uFF08\u5BF9\u73B0\u6709 30 \u6B3E\u9002\u914D\u5668\u96F6\u5F71\u54CD\uFF09\uFF1B\u540C\u6B65\u8865\u5145 PowerFactory \u4E0E\u6C47\u5DDD\u79BB\u7EBF\u5BA1\u9605\u7684\u539F\u521B\u56FE\u6807\u3001\u5BF9\u8BDD\u6A21\u677F\u53CA\u9886\u57DF\u6280\u80FD\uFF0C\u5E76\u5B8C\u6210 Creo Pro/TOOLKIT v5 \u5DE5\u5177\u8BA1\u6570\u4E0E\u5EFA\u6A21\u6280\u80FD\u540C\u6B65\u3002",
+        detailEn: "Adds --require-hashes -r hash-locked dependency installation across uv and pip with full Aliyun/Tsinghua/PyPI multi-mirror fallback (zero impact on existing 30 adapters), adds original icons, starter prompts, and domain skills for both new adapters, and syncs Creo Pro/TOOLKIT v5 tool counts and modeling skills."
+      }
+    ]
+  },
   {
     version: "1.11.4",
     date: "2026-12-25",
@@ -20130,7 +20377,9 @@ var SOFTWARE_ICON_DATA_URIS = {
   "siemens-tia-plc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzAwNmU3MSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTMgMTR2MzZtMzgtMzZ2MzZNMTMgMzJoMTFtMC04djE2bTctMTZ2MTZtMC04aDZtNy03cS05IDcgMCAxNG0xLTE0cTkgNyAwIDE0bTQtN2gyIi8+PC9nPjwvc3ZnPg==",
   "siemens-tia-hmi": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI0NTVBQiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSI0NCIgaGVpZ2h0PSIzMSIgcng9IjQiLz48cGF0aCBkPSJNMjEgNTJoMjJtLTExLTd2N00xOCAzN3YtN205IDdWMjJtOSAxNVYyNm05IDExdi00Ii8+PC9nPjwvc3ZnPg==",
   "siemens-upper-computer": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzczNDQ5NSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI5IiB5PSIxMiIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjM0IiByeD0iNCIvPjxwYXRoIGQ9Ik0yMSA1M2gyMm0tMTEtN3Y3TTE1IDMwaDhsNS05IDcgMTcgNS04aDkiLz48L2c+PC9zdmc+",
-  "caxa-cad-2d": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCBmaWxsPSIjMTIyZDQ4IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0ZDVjYiIgc3Ryb2tlLXdpZHRoPSIzIj48cmVjdCB4PSIxMiIgeT0iMTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjExIi8+PC9nPjxwYXRoIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLWRhc2hhcnJheT0iNiAyIiBzdHJva2Utd2lkdGg9IjEuNiIgZD0iTTYgMzJoNTJNMzIgNnY1MiIvPjwvc3ZnPg=="
+  "caxa-cad-2d": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCBmaWxsPSIjMTIyZDQ4IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0ZDVjYiIgc3Ryb2tlLXdpZHRoPSIzIj48cmVjdCB4PSIxMiIgeT0iMTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjExIi8+PC9nPjxwYXRoIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLWRhc2hhcnJheT0iNiAyIiBzdHJva2Utd2lkdGg9IjEuNiIgZD0iTTYgMzJoNTJNMzIgNnY1MiIvPjwvc3ZnPg==",
+  "powerfactory": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX3Bvd2VyZmFjdG9yeSIgeDE9IjEyIiB5MT0iNiIgeDI9IjY4IiB5Mj0iNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTAzNDRDIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDcxQTI4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImhpX3Bvd2VyZmFjdG9yeSIgeDE9IjQwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iMzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAuMTgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI3OCIgaGVpZ2h0PSI3OCIgcng9IjE4IiBmaWxsPSJ1cmwoI2JnX3Bvd2VyZmFjdG9yeSkiIHN0cm9rZT0icmdiYSgxMTYsMjEzLDIyNCwwLjQ1KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfcG93ZXJmYWN0b3J5KSIvPjxnIHN0cm9rZT0iIzc0RDVFMCIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTE4IDIwSDYyTTE4IDQ2SDYyTTI2IDIwVjQ2TTU0IDIwVjQ2TTI2IDMzSDU0Ii8+PC9nPjxnIGZpbGw9IiNGMEZERkEiIHN0cm9rZT0iIzBFNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjIiPjxjaXJjbGUgY3g9IjI2IiBjeT0iMjAiIHI9IjQuMiIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMjAiIHI9IjQuMiIvPjxjaXJjbGUgY3g9IjI2IiBjeT0iNDYiIHI9IjQuMiIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iNDYiIHI9IjQuMiIvPjwvZz48dGV4dCB4PSI0MCIgeT0iNzAuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzc0RDVFMCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sQmxpbmtNYWNTeXN0ZW1Gb250LFNlZ29lIFVJLHN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIxLjEiPlBGPC90ZXh0Pjwvc3ZnPg==",
+  "inovance-offline-review": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnX2lub3ZhbmNlIiB4MT0iMTIiIHkxPSI2IiB4Mj0iNjgiIHkyPSI3NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxMjM1NTIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwODFCMkMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaGlfaW5vdmFuY2UiIHgxPSI0MCIgeTE9IjAiIHgyPSI0MCIgeTI9IjM0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIgc3RvcC1vcGFjaXR5PSIwLjE4Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNzgiIGhlaWdodD0iNzgiIHJ4PSIxOCIgZmlsbD0idXJsKCNiZ19pbm92YW5jZSkiIHN0cm9rZT0icmdiYSgxMDEsMjIwLDIzMCwwLjQ1KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTkgMkg2MUM3MC40IDIgNzggOS42IDc4IDE5VjI4QzYyIDM0IDE4IDM0IDIgMjhWMTlDMiA5LjYgOS42IDIgMTkgMloiIGZpbGw9InVybCgjaGlfaW5vdmFuY2UpIi8+PHJlY3QgeD0iMTciIHk9IjE3IiB3aWR0aD0iNDYiIGhlaWdodD0iMzQiIHJ4PSI0IiBmaWxsPSIjMEUyQTQyIiBzdHJva2U9IiM2NURDRTYiIHN0cm9rZS13aWR0aD0iMi4yIi8+PHBhdGggZD0iTTE3IDI3SDYzTTMxIDE3VjUxIiBzdHJva2U9IiM2NURDRTYiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0zOCAzOUw0MyA0NEw1NSAzMiIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHRleHQgeD0iNDAiIHk9IjcwLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NURDRTYiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLEJsaW5rTWFjU3lzdGVtRm9udCxTZWdvZSBVSSxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjAuOSI+SU5PPC90ZXh0Pjwvc3ZnPg=="
 };
 function softwareIconsForEdition(edition) {
   const out = {};
@@ -28575,6 +28824,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use Creo Parametric to create a new flange part (flange_demo.prt): OD 120mm, thickness 20mm, center through-hole D40mm, 6x D10mm bolt holes on PCD 85mm, and R2 outer edge rounds. Regenerate, verify feature status and volume, save into the project folder, and export STEP.',
             },
             {
+              titleZh: '\u{1F300} \u539F\u751F\u8349\u7ED8 + \u8DEF\u5F84\u626B\u63CF / \u62BD\u58F3\u5EFA\u6A21\uFF08\u534F\u8BAE v5\uFF09',
+              descZh: '\u4F7F\u7528\u72EC\u7ACB\u8349\u7ED8\u3001\u6052\u5B9A\u622A\u9762 3D \u8DEF\u5F84\u626B\u63CF\u4E0E\u62BD\u58F3\u521B\u5EFA\u539F\u751F\u7BA1\u4EF6/\u58F3\u4F53\u7279\u5F81\u6811',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric Pro/TOOLKIT v5 \u539F\u751F\u5EFA\u6A21\u5DE5\u5177\uFF08creo_sketch_create / creo_sweep_feature / creo_shell_feature\uFF0C\u4E0D\u8981\u5BFC\u5165 STEP\uFF09\u65B0\u5EFA\u4E00\u4E2A\u4E09\u7EF4\u5F2F\u7BA1\u63A5\u5934\u96F6\u4EF6\uFF08pipe_elbow_demo.prt\uFF09\uFF1A\u6CBF 3D \u6837\u6761\u8F68\u8FF9 [[0,0,0],[40,0,0],[70,25,15],[95,55,40]] \u7528 \xD820mm \u5706\u5F62\u622A\u9762\u6267\u884C\u6052\u5B9A\u622A\u9762\u5B9E\u4F53\u626B\u63CF\uFF08normal_to_trajectory\uFF09\uFF0C\u518D\u5BF9\u4E24\u7AEF\u7AEF\u9762\u79FB\u9664\u62BD\u58F3\u58C1\u539A 2.5mm\uFF0C\u6700\u540E\u6821\u9A8C\u7279\u5F81\u72B6\u6001\u4E0E\u4F53\u79EF\u53D8\u5316\u3001\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5E76\u5BFC\u51FA STEP\u3002',
+              titleEn: 'Native Sketch + Path Sweep / Shell (Protocol v5)',
+              descEn: 'Build a native 3D constant-section swept pipe & thin-walled shell in Creo',
+              promptEn: 'Use Creo Parametric Pro/TOOLKIT v5 native modeling tools (creo_sketch_create / creo_sweep_feature / creo_shell_feature, no STEP import) to build a 3D pipe elbow part (pipe_elbow_demo.prt): sweep a D20mm circular section along 3D spline points [[0,0,0],[40,0,0],[70,25,15],[95,55,40]] with normal_to_trajectory orientation, shell to 2.5mm wall thickness removing both end faces, verify feature status and volume delta, save into the project folder, and export STEP.',
+            },
+            {
               titleZh: '\u{1F529} \u539F\u751F\u87BA\u65CB\u626B\u63CF\u5EFA\u6A21\uFF08\u53EF\u8C03\u87BA\u8DDD\u5B9E\u4F53\u87BA\u7EB9\uFF09',
               descZh: '\u4F7F\u7528 Creo \u539F\u751F\u53C2\u6570\u5316\u87BA\u65CB\u626B\u63CF\u76F4\u63A5\u751F\u6210\u5B9E\u4F53\u87BA\u7EB9\uFF0C\u652F\u6301\u6539\u87BA\u8DDD\u53C2\u6570\u81EA\u52A8\u518D\u751F',
               promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u539F\u751F\u7279\u5F81\u6811\u5DE5\u5177\uFF08creo_extrude_feature + creo_helical_sweep_feature\uFF0C\u4E0D\u8981\u5BFC\u5165 STEP\uFF09\u65B0\u5EFA\u4E00\u4E2A M6 \u5916\u87BA\u7EB9\u67F1\u96F6\u4EF6\uFF08m6_thread_demo.prt\uFF09\uFF1A\u5916\u5F84 6mm\u3001\u603B\u957F 16mm\uFF0C\u5728\u5706\u67F1\u9762\u4E0A\u7528\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5207\u9664 8mm \u957F\u7684\u6807\u51C6 60\xB0 \u5B9E\u4F53\u5916\u87BA\u7EB9\uFF08\u87BA\u8DDD 1.0mm\u3001\u7ED1\u5B9A\u53C2\u6570 THREAD_PITCH\uFF09\u3002\u5B8C\u6210\u540E\u6821\u9A8C\u7279\u5F81\u72B6\u6001\u4E0E\u4F53\u79EF\u53D8\u5316\uFF0C\u5E76\u6F14\u793A\u5982\u4F55\u901A\u8FC7\u4FEE\u6539 THREAD_PITCH \u53C2\u6570\u76F4\u63A5\u518D\u751F\u66F4\u65B0\u87BA\u8DDD\uFF0C\u6700\u540E\u4FDD\u5B58\u96F6\u4EF6\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
@@ -28940,6 +29197,62 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptZh: '',
               titleEn: 'Custom CAXA 2D Task',
               descEn: 'Start with a blank prompt and describe your CAXA 2D / EXB task',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'powerfactory') {
+          return [
+            {
+              titleZh: '\u{1FA7A} \u68C0\u67E5\u672C\u673A PowerFactory \u5B89\u88C5\u4E0E\u8FDE\u63A5\uFF08\u53EA\u8BFB\uFF09',
+              descZh: '\u5148\u8C03\u7528 pf_health\uFF08\u4E0D\u6D88\u8D39\u8BB8\u53EF\uFF09\uFF0C\u518D\u6309\u9700 pf_connect / pf_context \u6838\u5BF9 24.0 \u539F\u5382\u73AF\u5883',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 pf_health \u68C0\u67E5\u672C\u673A DIgSILENT PowerFactory \u5B89\u88C5\u3001CPython 3.12 ABI \u4E0E\u53EA\u8BFB\u914D\u7F6E\u72B6\u6001\uFF08\u4E0D\u8981\u4FEE\u6539\u4EFB\u4F55\u5DE5\u7A0B\u6216\u5F00\u542F\u5199\u5165\uFF09\uFF1B\u82E5\u73AF\u5883\u5C31\u7EEA\u518D\u8C03\u7528 pf_connect \u4E0E pf_context \u6C47\u62A5\u7248\u672C\u3001\u5DE5\u4F5C\u533A\u4E0E\u53EF\u7528\u8BB8\u53EF\u6A21\u5757\u3002',
+              titleEn: 'Check PowerFactory Environment & Connection (Read-Only)',
+              descEn: 'Call pf_health first (no license consumed), then pf_connect / pf_context',
+              promptEn: 'Call pf_health first to verify the local DIgSILENT PowerFactory installation, CPython 3.12 ABI, and read-only settings without modifying any project; then call pf_connect and pf_context to report native version, workspace, and license modules.',
+            },
+            {
+              titleZh: '\u26A1 \u79BB\u7EBF\u526F\u672C\u6F6E\u6D41\u8BA1\u7B97\u4E0E\u539F\u5382\u7ED3\u679C/\u5355\u7EBF\u56FE\u5BFC\u51FA',
+              descZh: '\u5728\u6388\u6743\u9694\u79BB\u526F\u672C\u4E2D\u8FD0\u884C\u5E73\u8861\u4EA4\u6D41\u6F6E\u6D41\uFF08pf_run_load_flow\uFF09\uFF0C\u4EA4\u53C9\u6838\u5BF9\u5E76\u5BFC\u51FA\u5355\u7EBF\u56FE SVG',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 pf_health\u3001pf_connect \u4E0E pf_context \u786E\u8BA4\u9694\u79BB\u79BB\u7EBF\u5DE5\u4F5C\u533A\u72B6\u6001\uFF0C\u7136\u540E\u5217\u51FA\u5DE5\u7A0B\u4E0E\u7814\u7A76\u6848\u4F8B\uFF0C\u5728\u6388\u6743\u7684\u79BB\u7EBF\u526F\u672C\u4E0A\u8FD0\u884C\u5E73\u8861\u4EA4\u6D41\u6F6E\u6D41\uFF08pf_run_load_flow\uFF09\uFF0C\u8BFB\u53D6\u6BCD\u7EBF\u7535\u538B\u4E0E\u7EBF\u8DEF\u529F\u7387\u5E76\u5BFC\u51FA\u539F\u5382 ElmRes/ComRes \u6838\u5BF9\u62A5\u544A\u53CA\u5355\u7EBF\u56FE SVG\u3002',
+              titleEn: 'Offline Copy Load Flow, CSV Cross-Check & SVG Export',
+              descEn: 'Run balanced AC load flow on an authorized offline copy, verify & export SVG',
+              promptEn: 'Call pf_health, pf_connect, and pf_context to confirm the isolated offline workspace, list projects and study cases, run balanced AC load flow (pf_run_load_flow) on an authorized offline copy, read voltages and line flows, and export native ElmRes/ComRes CSV cross-checks and single-line SVG.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684 PowerFactory \u7535\u529B\u4EFF\u771F\u4EFB\u52A1',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684\u7535\u7F51\u62D3\u6251\u67E5\u8BE2\u3001\u79BB\u7EBF\u526F\u672C\u5EFA\u6A21\u6216\u9759\u6001\u50A8\u80FD\u6CE8\u5165\u7814\u7A76\u9700\u6C42',
+              promptZh: '',
+              titleEn: 'Custom PowerFactory Study',
+              descEn: 'Start with a blank prompt and describe your PowerFactory task',
+              promptEn: '',
+            },
+          ];
+        }
+        if (id === 'inovance-offline-review') {
+          return [
+            {
+              titleZh: '\u{1FA7A} \u5F52\u4E00\u5316\u70B9\u8868\u5E76\u5BA1\u9605 InoTouchPad \u53D8\u91CF\u7ED1\u5B9A',
+              descZh: '\u5148\u8C03\u7528 inovance_offline_health\uFF0C\u518D\u5F52\u4E00\u5316 base.csv \u5E76\u6309 hmi.json \u5BA1\u9605\u7ED1\u5B9A\u5173\u7CFB',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 inovance_offline_health \u68C0\u67E5\u5DE5\u4F5C\u533A\u72B6\u6001\uFF0C\u518D\u4F7F\u7528 inovance_normalize_export \u8BFB\u53D6\u793A\u4F8B base.csv\uFF0C\u5E76\u7528 inovance_check_bindings \u7ED3\u5408 hmi.json \u5BA1\u9605\u53D8\u91CF\u7ED1\u5B9A\u5173\u7CFB\uFF0C\u4FDD\u7559\u6240\u6709\u884C\u53F7\u3001SHA \u4E0E\u672A\u77E5\u5B57\u6BB5\u8BF4\u660E\u3002',
+              titleEn: 'Normalize Exported CSV & Audit HMI Bindings',
+              descEn: 'Check health, normalize base.csv and audit bindings against hmi.json',
+              promptEn: 'Call inovance_offline_health first, then use inovance_normalize_export on base.csv and inovance_check_bindings with hmi.json to audit variable bindings while preserving source row numbers, hashes, and UNKNOWN fields.',
+            },
+            {
+              titleZh: '\u{1F4CA} \u5BF9\u6BD4\u65B0\u65E7\u70B9\u8868\u5FEB\u7167\u5E76\u751F\u6210\u79BB\u7EBF\u5BA1\u9605\u62A5\u544A',
+              descZh: '\u4F7F\u7528 inovance_compare_snapshots \u5BF9\u6BD4 base.csv \u4E0E next.csv\uFF0C\u8C03\u7528 inovance_generate_report \u8F93\u51FA\u62A5\u544A',
+              promptZh: '\u8BF7\u5148\u8C03\u7528 inovance_offline_health\uFF0C\u518D\u4F7F\u7528 inovance_compare_snapshots \u6BD4\u8F83 base.csv \u4E0E next.csv \u7684\u70B9\u8868\u53D8\u5316\uFF0C\u5E76\u7528 inovance_generate_report \u5728\u5DE5\u4F5C\u533A reports \u65B0\u76EE\u5F55\u4FDD\u5B58 JSON/Markdown \u79BB\u7EBF\u5BA1\u9605\u62A5\u544A\uFF08\u4E0D\u4FEE\u6539\u6E90\u6587\u4EF6\uFF09\u3002',
+              titleEn: 'Compare Snapshots & Generate Offline Audit Report',
+              descEn: 'Diff base.csv vs next.csv and save immutable JSON/Markdown audit reports',
+              promptEn: 'Call inovance_offline_health first, compare base.csv and next.csv via inovance_compare_snapshots, and save a new JSON/Markdown offline review report via inovance_generate_report without modifying source exports.',
+            },
+            {
+              titleZh: '\u{1F4AC} \u81EA\u7531\u63CF\u8FF0\u6211\u7684\u6C47\u5DDD\u70B9\u8868 / \u7ED1\u5B9A\u5BA1\u9605\u4EFB\u52A1',
+              descZh: '\u6E05\u7A7A\u4E0B\u65B9\u6307\u4EE4\u6846\uFF0C\u8F93\u5165\u4F60\u7684 H5uTcpMonitor CSV \u6279\u91CF\u5BA1\u67E5\u6216\u5408\u540C\u6821\u9A8C\u9700\u6C42',
+              promptZh: '',
+              titleEn: 'Custom Inovance Offline Review Task',
+              descEn: 'Start with a blank prompt and describe your CSV/binding review task',
               promptEn: '',
             },
           ];
@@ -29696,7 +30009,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const features = isZh
           ? [
-              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 30 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002' },
+              { title: '1. \u8F6F\u4EF6\u8FDE\u63A5\u4E2D\u5FC3', desc: '\u81EA\u52A8\u626B\u63CF\u672C\u673A 32 \u6B3E\u4E3B\u6D41 CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u8F6F\u4EF6\uFF0C\u4E00\u952E\u914D\u7F6E\u72EC\u7ACB\u8FD0\u884C\u73AF\u5883\u4E0E\u8F6F\u4EF6\u5185\u63D2\u4EF6\u3002' },
               { title: '2. \u5728\u5BF9\u8BDD\u4E2D\u4F7F\u7528 / @ \u547C\u51FA', desc: '\u9009\u5B9A\u9879\u76EE\u76EE\u5F55\u4E00\u952E\u542F\u52A8\u6A21\u677F\uFF0C\u6216\u5728\u5BF9\u8BDD\u76F4\u63A5\u8F93\u5165 @ \u547C\u51FA\u5DF2\u8FDE\u63A5\u8F6F\u4EF6\u3002' },
               { title: '3. \u6848\u4F8B\u7A7A\u95F4', desc: '\u6536\u5F55\u771F\u5B9E\u5EFA\u6A21\u3001CFD\u3001FEA \u4E0E PCB \u5B9E\u6218\u6848\u4F8B\uFF0C\u4E00\u952E\u590D\u73B0\u5168\u5957\u53C2\u6570\u4E0E\u9A8C\u6536\u6807\u51C6\u3002' },
               { title: '4. \u6280\u80FD\u7BA1\u7406\uFF08Skills\uFF09', desc: '\u7EDF\u4E00\u7BA1\u7406\u81EA\u5B9A\u4E49\u6280\u80FD\u4E0E\u5DE5\u7A0B\u9886\u57DF\u89C4\u8303\uFF0C\u8BA9 AI \u4E25\u683C\u9075\u5B88\u5355\u4F4D\u5236\u4E0E\u5EFA\u6A21\u6807\u51C6\u3002' },
@@ -29704,7 +30017,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               { title: '6. \u4E94\u7AEF\u5171\u7528\u4E0E\u5728\u7EBF\u5347\u7EA7', desc: '\u4E00\u7801\u4E00\u673A\u8986\u76D6\u4E94\u5927\u684C\u9762\u7AEF\uFF0C\u652F\u6301\u5B8C\u6574\u4FDD\u7559\u6388\u6743\u4E0E\u914D\u7F6E\u4E00\u952E\u5347\u7EA7\u3002' },
             ]
           : [
-              { title: '1. Software Connections', desc: 'Auto-detects 30 CAD/CAE/EDA/IA tools and provisions isolated runtimes with one click.' },
+              { title: '1. Software Connections', desc: 'Auto-detects 32 CAD/CAE/EDA/IA tools and provisions isolated runtimes with one click.' },
               { title: '2. Use in Chat & @ Mentions', desc: 'Launch starter templates with a project folder or type @ to mention connected software.' },
               { title: '3. Case Space', desc: 'Curated real engineering workflows with reproducible prompts and deliverables.' },
               { title: '4. Skills Manager', desc: 'Manage custom and domain skills so your Agent follows engineering standards.' },
@@ -31336,13 +31649,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '\u68C0\u67E5 Creo \u5B89\u88C5\u76EE\u5F55\u7684 x86e_win64\\\\obj\\\\pro_comm_msg.exe\u3001J-Link \u63A5\u53E3 pfcasync.jar\u300164 \u4F4D Java \u4EE5\u53CA ~/.engiaxis-connector/bridges/creoson \u76EE\u5F55\u4E0B\u7684 bridge-config.json \u4E0E\u65E5\u5FD7\u3002',
             '\u68C0\u67E5\u7AEF\u53E3 127.0.0.1:9056 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u51FA\u73B0 XToolkitBusy\uFF0C\u786E\u8BA4 Creo \u672A\u505C\u7559\u5728\u5F39\u7A97\u6216\u8349\u7ED8\uFF08Sketch\uFF09/\u7279\u5F81\u7F16\u8F91\u6A21\u5F0F\u3002',
             '\u4FEE\u590D\u540E\u8C03\u7528 creo_session_health \u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
-            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 26 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
+            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
           ],
           en: [
             'Check pro_comm_msg.exe, J-Link pfcasync.jar, 64-bit Java, and ~/.engiaxis-connector/bridges/creoson logs/bridge-config.json.',
             'Verify 127.0.0.1:9056 listening state and ensure Creo is idle (no blocking dialogs or Sketch edit mode causing XToolkitBusy).',
             'Re-verify with creo_session_health and connector_probe.',
-            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 26 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
+            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 50 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
           ],
         },
         solidworks: {
@@ -31672,7 +31985,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const lines = isZh
           ? [
-              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 26 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
+              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
               '',
               '\u3010\u5F53\u524D\u73AF\u5883\u5FEB\u7167\u3011',
               '- Connector \u7248\u672C\uFF1Av' + CURRENT_VERSION + '\uFF08' + EDITION_SKU + ' / \u5BBF\u4E3B\uFF1A' + PRIMARY_HOST + ' / OS\uFF1A' + CLIENT_OS + '\uFF09',
@@ -31685,7 +31998,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               '- \u5F53\u524D\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177\u6570\uFF1A' + toolCount + (isConnected(adapter || {}) ? '\uFF08\u5DF2\u8FDE\u63A5\uFF09' : ''),
             ]
           : [
-              'Please fix the Pro/TOOLKIT native modeling & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 26 native tools.',
+              'Please fix the Pro/TOOLKIT native modeling & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 50 native tools.',
               '',
               '[Environment Snapshot]',
               '- Connector: v' + CURRENT_VERSION + ' (' + EDITION_SKU + ' | Host: ' + PRIMARY_HOST + ' | OS: ' + CLIENT_OS + ')',
@@ -31734,7 +32047,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             '\u6B65\u9AA4 4\uFF08\u95ED\u73AF\u590D\u9A8C\uFF09\uFF1A',
             '- \u9A8C\u8BC1\u7F16\u8BD1\u4EA7\u7269 creo_skeleton.exe protocol \u8FD4\u56DE protocol >= 5\uFF0C\u4E14 creo_skeleton.json \u4E2D\u7684 pro_comm_msg_exe \u4E0E\u5F53\u524D Creo \u4E00\u81F4\u3002',
-            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 26 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_native_extrude\u3001creo_native_drawing_section_view\u3001creo_native_drawing_auto_annotate\uFF09\u3002',
+            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 50 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_extrude_feature\u3001creo_sketch_create\u3001creo_sweep_feature\u3001creo_drawing_add_section_view\u3001creo_drawing_show_annotations\uFF09\u3002',
             '',
             '\u3010\u5B89\u5168\u7EA6\u675F\u3011',
             '1. \u5F00\u59CB\u7EA6 2\u20134 GB \u4E0B\u8F7D\u6216\u89E6\u53D1 UAC \u63D0\u6743\u5B89\u88C5\u524D\uFF0C\u5FC5\u987B\u5148\u5411\u6211\u7B80\u8981\u8BF4\u660E\u5E76\u83B7\u5F97\u786E\u8BA4\u3002',
@@ -31767,7 +32080,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             'Step 4 (Closed-loop verification):',
             '- Verify creo_skeleton.exe protocol outputs protocol >= 5 and creo_skeleton.json matches this Creo pro_comm_msg_exe.',
-            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 26 (e.g. creo_native_extrude, creo_native_drawing_section_view, creo_native_drawing_auto_annotate).',
+            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 50 (e.g. creo_extrude_feature, creo_sketch_create, creo_sweep_feature, creo_drawing_add_section_view, creo_drawing_show_annotations).',
             '',
             '[Safety Guardrails]',
             '1. Ask for user confirmation before starting the ~2\u20134 GB download or UAC-elevated install.',
@@ -34327,7 +34640,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             + '<ul class="sk-comm-highlights">'
             + '<li>' + esc(isZh ? '\u96F6\u73AF\u5883\u72EC\u7ACB\u8FD0\u884C\u65F6\u5F15\u64CE\uFF1A\u514D\u7BA1\u7406\u5458\u6743\u9650\u3001\u514D\u6539 PATH \u81EA\u52A8\u90E8\u7F72\u72EC\u7ACB Python 3.12 / uv / Node 22 \u5230\u63D2\u4EF6\u4E13\u5C5E\u76EE\u5F55' : 'Zero-Admin Managed Runtime Engine: auto-installs isolated Python 3.12, uv, and Node 22 without touching global PATH') + '</li>'
             + '<li>' + esc(isZh ? '\u5168\u9879\u73AF\u5883\u4E0E\u4EE3\u7406\u8BCA\u65AD\uFF1A\u81EA\u52A8\u6392\u67E5 Python / uv / Node / Git\u3001\u6B8B\u7559\u6B7B\u4EE3\u7406\u7AEF\u53E3\u3001\u9AD8\u901F\u955C\u50CF\u6E90\u8FDE\u901A\u6027\u4E0E DSH \u914D\u7F6E\u51B2\u7A81' : 'Full runtime, stale proxy port, fast mirror reachability, and config collision diagnostics') + '</li>'
-            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 29 \u6B3E CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
+            + '<li>' + esc(isZh ? '\u4E00\u952E\u52A0\u901F\u4E0E\u5C31\u7EEA\u68C0\u6D4B\uFF1A\u652F\u6301\u963F\u91CC\u4E91 npmmirror / \u6E05\u534E PyPI \u955C\u50CF\u4E00\u952E\u914D\u7F6E\u4E0E\u672C\u673A 32 \u6B3E CAD/CAE/EDA/\u5DE5\u4E1A\u81EA\u52A8\u5316\u5C31\u7EEA\u68C0\u6D4B' : 'One-click npmmirror / Tsinghua PyPI mirror setup and local engineering software readiness check') + '</li>'
             + '</ul>'
             + '<div class="s-card-actions" style="padding-top:4px">'
             + '<button type="button" class="btn primary" data-doc-go-activate="1">' + esc(isZh ? '\u6FC0\u6D3B\u6388\u6743\u89E3\u9501' : 'Activate License') + '</button>'
@@ -40726,6 +41039,7 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   adams: ["adams", "\u591A\u4F53", "\u52A8\u529B\u5B66"],
   flac3d: ["flac3d", "\u5CA9\u571F", "\u5730\u8D28"],
   calculix: ["calculix", "ccx", "\u6709\u9650\u5143"],
+  powerfactory: ["powerfactory", "pf", "digsilent", "\u7535\u529B\u7CFB\u7EDF", "\u6F6E\u6D41", "\u7535\u7F51", "\u5355\u7EBF\u56FE", "loadflow", "cae"],
   "easyeda-pro": ["easyeda", "jlc", "lceda", "\u7ACB\u521B", "\u5609\u7ACB\u521B", "pcb", "\u539F\u7406\u56FE"],
   kicad: ["kicad", "pcb", "\u539F\u7406\u56FE", "\u7535\u8DEF"],
   "altium-designer": ["altium", "ad", "pcb", "\u539F\u7406\u56FE"],
@@ -40733,7 +41047,8 @@ var SOFTWARE_SEARCH_KEYWORDS = {
   "siemens-tia-plc": ["siemens", "plc", "tia", "portal", "step7", "lad", "ladder", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u68AF\u5F62\u56FE", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   "siemens-tia-hmi": ["siemens", "hmi", "tia", "wincc", "panel", "\u897F\u95E8\u5B50", "\u535A\u9014", "\u9762\u677F", "\u753B\u9762", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
   "siemens-upper-computer": ["siemens", "upper", "modbus", "winforms", "vs", "visualstudio", "\u4E0A\u4F4D\u673A", "\u901A\u4FE1", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
-  "caxa-cad-2d": ["caxa", "exb", "dxf", "2d", "\u7535\u5B50\u56FE\u677F", "\u5DE5\u7A0B\u56FE", "\u88C5\u914D\u56FE", "\u7535\u6C14\u56FE\u7EB8", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"]
+  "caxa-cad-2d": ["caxa", "exb", "dxf", "2d", "\u7535\u5B50\u56FE\u677F", "\u5DE5\u7A0B\u56FE", "\u88C5\u914D\u56FE", "\u7535\u6C14\u56FE\u7EB8", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"],
+  "inovance-offline-review": ["inovance", "autoshop", "inotouchpad", "h5u", "\u6C47\u5DDD", "\u70B9\u8868", "\u7ED1\u5B9A\u5BA1\u9605", "\u79BB\u7EBF\u5BA1\u9605", "\u5DE5\u4E1A\u81EA\u52A8\u5316", "ia"]
 };
 var DSH_SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 function normalizeStringRecord(raw) {

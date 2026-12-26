@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Trio Edition (CAD + CAE + EDA)
 EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA）
-SKU: EA-CONN-TRIO | Version: v1.11.4 | Target: chatgpt-desktop
+SKU: EA-CONN-TRIO | Version: v1.12.0 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -27,6 +27,7 @@ Included Engineering Software Adapters:
   - Adams (Adams) [adams]
   - FLAC3D (FLAC3D) [flac3d]
   - CalculiX (CalculiX (开源有限元)) [calculix]
+  - DIgSILENT PowerFactory (PowerFactory 电力系统仿真) [powerfactory]
   - EasyEDA Pro (JLC EDA) (嘉立创EDA 专业版 (EasyEDA Pro)) [easyeda-pro]
   - KiCad (KiCad) [kicad]
   - Altium Designer (Altium Designer) [altium-designer]

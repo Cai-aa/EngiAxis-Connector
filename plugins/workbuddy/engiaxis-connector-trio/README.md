@@ -1,6 +1,6 @@
 # EngiAxis Connector — Trio Edition (CAD + CAE + EDA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.11.4` · SKU `EA-CONN-TRIO`
+EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.12.0` · SKU `EA-CONN-TRIO`
 
 ## Features / 核心特性
 
@@ -39,7 +39,7 @@ EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.11.4`
 .\Install-WorkBuddy.ps1 -OpenWizard
 ```
 
-## Supported Engineering Software (26)
+## Supported Engineering Software (27)
 
 - **SolidWorks** (SolidWorks) — `solidworks`
 - **CATIA V5** (CATIA V5) — `catia`
@@ -63,6 +63,7 @@ EngiAxis 工程连接器 · 研发三合一版（CAD + CAE + EDA） · `v1.11.4`
 - **Adams** (Adams) — `adams`
 - **FLAC3D** (FLAC3D) — `flac3d`
 - **CalculiX** (CalculiX (开源有限元)) — `calculix`
+- **DIgSILENT PowerFactory** (PowerFactory 电力系统仿真) — `powerfactory`
 - **EasyEDA Pro (JLC EDA)** (嘉立创EDA 专业版 (EasyEDA Pro)) — `easyeda-pro`
 - **KiCad** (KiCad) — `kicad`
 - **Altium Designer** (Altium Designer) — `altium-designer`

@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-trio",
-  "version": "1.11.4",
-  "description": "Three-in-one R&D engineering connector bundle covering all 26 CAD, CAE, and EDA desktop software entries.",
+  "version": "1.12.0",
+  "description": "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
   "author": {
     "name": "EngiAxis"
   },
@@ -28,7 +28,7 @@
   "interface": {
     "displayName": "EngiAxis Connector Trio",
     "shortDescription": "Connect CAD, CAE & EDA tools",
-    "longDescription": "Three-in-one R&D engineering connector bundle covering all 26 CAD, CAE, and EDA desktop software entries.",
+    "longDescription": "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
     "developerName": "EngiAxis",
     "category": "Engineering",
     "capabilities": [

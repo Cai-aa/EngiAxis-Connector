@@ -1,12 +1,12 @@
 # EngiAxis Connector — EDA Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · EDA 版 · `v1.11.4` · SKU `EA-CONN-EDA`
+EngiAxis 工程连接器 · EDA 版 · `v1.12.0` · SKU `EA-CONN-EDA`
 
 ## 核心特性 / Features
 
 - **`npx` 免下载极速接入（推荐）**：无需下载 ZIP、无需运行安装脚本；在豆包「新建自定义连接器（STDIO）」中直接填命令 `npx`（Windows 也可填 `npx.cmd`）、参数填 `-y engiaxis-connector-eda`（国内加速可加 `--registry=https://registry.npmmirror.com`），环境变量全部留空即可启动。
 - **离线包免参启动器（含原生右侧边栏扩展）**：若需完全离线或加载原生右侧边栏扩展，运行一键脚本 `Install-Doubao.ps1` 自动生成免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板。
-- **单入口 MCP 聚合网关（Single-Entry MCP Hub）**：在豆包中只需添加**一次**本连接器，后续在可视化工作区点击 `+` 启用或关闭全部 29 款 CAD / CAE / EDA / 工业自动化软件时，工具自动聚合并通过 `notifications/tools/list_changed` 热推送到豆包，**无需手动添加多个连接器，无需重启豆包**。
+- **单入口 MCP 聚合网关（Single-Entry MCP Hub）**：在豆包中只需添加**一次**本连接器，后续在可视化工作区点击 `+` 启用或关闭全部 32 款 CAD / CAE / EDA / 工业自动化软件时，工具自动聚合并通过 `notifications/tools/list_changed` 热推送到豆包，**无需手动添加多个连接器，无需重启豆包**。
 - **永久固定标签页 UI**：本地工作区使用版本专属首选端口 `http://127.0.0.1:48783/?token=...` 与持久化令牌（`~/.engiaxis-connector/doubao-ui-token-eda`），支持多版本共存且重启电脑或重启豆包后直接刷新恢复。
 - **可选原生右侧边栏扩展（MV3 `sidePanel`）**：随包附带极轻量 `doubao-extension/` 扩展；在豆包地址栏打开 `chrome://extensions`（或 `doubao://extensions`）开启开发者模式并加载该目录后，点击豆包右上角 **EngiAxis 图标**即可从右侧滑出原生常驻工作区。
 - **三层技能管理自动同步**：自动识别豆包活动 Profile 的 `.doubao/agent_mode/workspace/.user_skills` 目录，支持「我的技能 + 免费模板库 + 授权专属 Skill（如 `fluent-aircraft-cfd`）」一键管理。

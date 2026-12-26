@@ -1,6 +1,6 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA) — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.11.4` · SKU `EA-CONN-SUITE`
+EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · `v1.12.0` · SKU `EA-CONN-SUITE`
 
 ## Features / 核心特性
 
@@ -39,7 +39,7 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · 
 .\Install-WorkBuddy.ps1 -OpenWizard
 ```
 
-## Supported Engineering Software (30)
+## Supported Engineering Software (32)
 
 - **SolidWorks** (SolidWorks) — `solidworks`
 - **CATIA V5** (CATIA V5) — `catia`
@@ -63,6 +63,7 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · 
 - **Adams** (Adams) — `adams`
 - **FLAC3D** (FLAC3D) — `flac3d`
 - **CalculiX** (CalculiX (开源有限元)) — `calculix`
+- **DIgSILENT PowerFactory** (PowerFactory 电力系统仿真) — `powerfactory`
 - **EasyEDA Pro (JLC EDA)** (嘉立创EDA 专业版 (EasyEDA Pro)) — `easyeda-pro`
 - **KiCad** (KiCad) — `kicad`
 - **Altium Designer** (Altium Designer) — `altium-designer`
@@ -71,3 +72,4 @@ EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化） · 
 - **Siemens TIA HMI** (西门子博途 HMI) — `siemens-tia-hmi`
 - **Upper Computer (Visual Studio)** (上位机（Visual Studio）) — `siemens-upper-computer`
 - **CAXA 2D Exchange** (CAXA 电子图板 (2D)) — `caxa-cad-2d`
+- **Inovance Offline Review** (汇川离线点表审阅) — `inovance-offline-review`

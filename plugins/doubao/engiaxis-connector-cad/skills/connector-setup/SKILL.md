@@ -20,7 +20,7 @@ Use this workflow whenever a user asks how to use EngiAxis Connector (Quick Star
 2. **Connect Local Software (一键接入)**: Open **Connections (连接)** and click `+` next to any locally installed CAD/CAE/EDA software. EngiAxis automatically provisions an isolated Python/Node runtime and configures MCP.
 3. **Verify Bridge / In-App Plugin (桥接与插件就绪)**:
    - SolidWorks connects via Windows COM directly (keep privilege level matching the host).
-   - Creo Parametric uses J-Link (`pfcasync.jar`) + CREOSON (`:9056`) and optionally Pro/TOOLKIT v3 native modeling; check the built-in 5-item Prerequisite Check in the Creo modal.
+   - Creo Parametric uses J-Link (`pfcasync.jar`) + CREOSON (`:9056`) and optionally Pro/TOOLKIT v5 native modeling & engineering drawings; check the built-in 5-item Prerequisite Check in the Creo modal.
    - NX (`:48161`), AutoCAD, Abaqus (`:48152`), Ansys Workbench (`:9885`), and Keysight ADS (`:48326`) require restarting the engineering software once after installing the user-level in-app plugin.
 4. **Use in Chat with Project Directory (选目录并实战对话)**: Click **Use in Chat (在对话中使用)** on any connected software to create a new project folder (`~/EngiAxis-Projects/<software>-<timestamp>`) or choose an existing project folder, pick a starter modeling/drafting/simulation template (or write custom dimensions/BCs), and launch directly into a fresh chat session.
 

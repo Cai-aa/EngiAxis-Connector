@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — CAE Edition
 EngiAxis 工程连接器 · CAE 版
-SKU: EA-CONN-CAE | Version: v1.11.4 | Target: chatgpt-desktop
+SKU: EA-CONN-CAE | Version: v1.12.0 | Target: chatgpt-desktop
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -19,6 +19,7 @@ Included Engineering Software Adapters:
   - Adams (Adams) [adams]
   - FLAC3D (FLAC3D) [flac3d]
   - CalculiX (CalculiX (开源有限元)) [calculix]
+  - DIgSILENT PowerFactory (PowerFactory 电力系统仿真) [powerfactory]
 
 Quick Start:
   1. Import this zip/folder in ChatGPT Desktop -> Plugins, OR run .\Install-ChatGPT-Desktop.ps1 -OpenWizard
