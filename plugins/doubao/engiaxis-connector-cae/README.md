@@ -1,6 +1,6 @@
 # EngiAxis Connector — CAE Edition — 豆包桌面端版 (Doubao Desktop Plugin)
 
-EngiAxis 工程连接器 · CAE 版 · `v1.13.0` · SKU `EA-CONN-CAE`
+EngiAxis 工程连接器 · CAE 版 · `v1.14.0` · SKU `EA-CONN-CAE`
 
 ## 核心特性 / Features
 

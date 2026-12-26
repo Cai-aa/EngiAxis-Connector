@@ -10,7 +10,7 @@ from .catalog import BOOLEAN, DRAWING, INDEX, NUMBER, POSITIVE, STRING, binding,
 from .creoson import CreosonError
 from .skeleton_tools import helper_protocol, request_json
 
-POINT2 = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+POINT2 = {"type": "array", "items": {"type": "number"}}
 GTOL_TYPES = (
     "straightness",
     "flatness",
@@ -291,21 +291,21 @@ def tools(runner: Path | None) -> dict:
     entries = (
         binding(
             "drawing_inspect_native",
-            "Read complete native Creo drawing data (sheets, .dtl options, views with bounding boxes, displayed dimensions & tolerances, detail notes, GD&T frames, tables/BOM, and symbols) via Pro/TOOLKIT v5.",
+            "Inspect native Creo drawing sheets, options, views, dimensions, notes, GD&T, tables, and symbols.",
             partial(inspect_native, runner=runner),
-            {**DRAWING, "max_dimensions": {"type": "integer", "minimum": 1, "maximum": 5000}},
+            {**DRAWING, "max_dimensions": {"type": "integer"}},
         ),
         binding(
             "drawing_set_options",
-            "Update Creo drawing setup (.dtl) options such as projection_type (first_angle/third_angle), text_height, or tol_display via Pro/TOOLKIT v5.",
+            "Update Creo drawing setup (.dtl) options.",
             partial(set_options, runner=runner),
-            {**DRAWING, "options": {"type": "object", "minProperties": 1, "additionalProperties": STRING}},
+            {**DRAWING, "options": {"type": "object", "additionalProperties": STRING}},
             required=("options",),
             writes=True,
         ),
         binding(
             "drawing_add_general_view",
-            "Create a native Creo general drawing view (FRONT/TOP/LEFT/RIGHT/BACK/BOTTOM/ISOMETRIC, optional exploded assembly) by exact orientation matrix without requiring pre-saved named model views.",
+            "Create a native general drawing view by orientation and sheet position.",
             partial(add_general_view, runner=runner),
             {
                 **DRAWING,
@@ -314,7 +314,7 @@ def tools(runner: Path | None) -> dict:
                 "orientation": choices("FRONT", "BACK", "TOP", "BOTTOM", "LEFT", "RIGHT", "ISOMETRIC"),
                 "position": POINT2,
                 "sheet": INDEX,
-                "scale": POSITIVE,
+                "scale": NUMBER,
                 "exploded": BOOLEAN,
             },
             required=("view_name", "position"),
@@ -322,7 +322,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_add_section_view",
-            "Create a native Creo planar cross-section view (full or half section) projected from a parent view with section arrows via Pro/TOOLKIT v5.",
+            "Create a projected planar cross-section view (full/half) from parent_view.",
             partial(add_section_view, runner=runner),
             {
                 **DRAWING,
@@ -333,30 +333,30 @@ def tools(runner: Path | None) -> dict:
                 "position": POINT2,
                 "section_area": choices("full", "half"),
                 "show_arrows": BOOLEAN,
-                "scale": POSITIVE,
+                "scale": NUMBER,
             },
             required=("parent_view", "view_name", "section_name", "position"),
             writes=True,
         ),
         binding(
             "drawing_add_detail_view",
-            "Create a native Creo circular detail (magnified) view from a parent view at the requested sheet position and scale via Pro/TOOLKIT v5.",
+            "Create a circular detail (magnified) view from parent_view.",
             partial(add_detail_view, runner=runner),
             {
                 **DRAWING,
                 "parent_view": STRING,
                 "view_name": STRING,
                 "center": POINT2,
-                "radius": POSITIVE,
+                "radius": NUMBER,
                 "position": POINT2,
-                "scale": POSITIVE,
+                "scale": NUMBER,
             },
             required=("parent_view", "view_name", "center", "radius", "position"),
             writes=True,
         ),
         binding(
             "drawing_show_annotations",
-            "Show native 3D model dimensions, centerlines (axes), datum tags, GD&T, and surface finish on drawing views and run ProDrawingDimensionsCleanup to resolve overlaps.",
+            "Show model dimensions, axes, datum tags, GD&T, and run dimension cleanup.",
             partial(show_annotations, runner=runner),
             {
                 **DRAWING,
@@ -373,12 +373,12 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_add_note",
-            "Place a multi-line native Creo drawing note (e.g. GB/T technical requirements or view title) at exact sheet coordinates.",
+            "Place a multi-line drawing note at sheet coordinates.",
             partial(add_note, runner=runner),
             {
                 **DRAWING,
                 "sheet": INDEX,
-                "lines": {"type": "array", "items": STRING, "minItems": 1, "maxItems": 64},
+                "lines": {"type": "array", "items": STRING},
                 "position": POINT2,
             },
             required=("lines", "position"),
@@ -386,7 +386,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_add_gdt",
-            "Create a native Creo GD&T feature control frame (flatness, perpendicularity, concentricity, position, runout, etc.) with optional datum references A/B/C.",
+            "Create a native GD&T feature control frame with optional datums A/B/C.",
             partial(add_gdt, runner=runner),
             {
                 **DRAWING,
@@ -405,7 +405,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_add_bom_and_balloons",
-            "Insert a native Creo BOM table (from a repeat-region .tbl template with optional auto-balloons + cleanup, or from explicit rows/columns) at the requested sheet position.",
+            "Insert a BOM table from template or rows with optional auto-balloons.",
             partial(add_bom_and_balloons, runner=runner),
             {
                 **DRAWING,
@@ -414,27 +414,22 @@ def tools(runner: Path | None) -> dict:
                 "table_template": STRING,
                 "balloon_view": STRING,
                 "create_balloons": BOOLEAN,
-                "rows": {
-                    "type": "array",
-                    "minItems": 1,
-                    "maxItems": 200,
-                    "items": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 50},
-                },
-                "column_widths": {"type": "array", "items": POSITIVE, "minItems": 1, "maxItems": 50},
-                "row_height": POSITIVE,
+                "rows": {"type": "array", "items": {"type": "array", "items": STRING}},
+                "column_widths": {"type": "array", "items": NUMBER},
+                "row_height": NUMBER,
             },
             required=("position",),
             writes=True,
         ),
         binding(
             "drawing_export_native",
-            "Export a Creo drawing to searchable TrueType PDF, DXF, or DWG via Pro/TOOLKIT v5 without popping up external viewers.",
+            "Export active Creo drawing directly to PDF, DXF, or DWG.",
             partial(export_native, runner=runner),
             {
                 **DRAWING,
                 "format": choices("PDF", "DXF", "DWG"),
                 "destination": STRING,
-                "dpi": {"type": "integer", "minimum": 100, "maximum": 600},
+                "dpi": {"type": "integer"},
                 "searchable_text": BOOLEAN,
             },
             required=("format", "destination"),

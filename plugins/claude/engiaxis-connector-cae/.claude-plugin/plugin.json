@@ -1,0 +1,28 @@
+{
+  "name": "engiaxis-connector-cae",
+  "displayName": "EngiAxis Connector (CAE Edition)",
+  "version": "1.14.0",
+  "description": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+  "author": {
+    "name": "EngiAxis",
+    "url": "https://engiaxis.com"
+  },
+  "homepage": "https://engiaxis.com",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "keywords": [
+    "claude-desktop",
+    "mcpb",
+    "cae",
+    "abaqus",
+    "ansys",
+    "comsol",
+    "cst",
+    "ansa",
+    "hyperworks",
+    "adams",
+    "calculix",
+    "powerfactory",
+    "mcp"
+  ]
+}

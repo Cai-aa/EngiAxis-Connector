@@ -9,13 +9,22 @@ from .native_schema import variant
 from .workflow import array
 
 
-CHANGES = array({"oneOf": [
-    variant("dimension", {"model": STRING, "name": STRING, "expected": NUMBER, "value": NUMBER}),
-    variant("parameter", {"model": STRING, "name": STRING, "expected": VALUE, "value": VALUE}),
-    variant("occurrence_state", {"model": STRING, "feature_id": INDEX,
-                                 "expected": choices("ACTIVE", "SUPPRESSED"),
-                                 "value": choices("ACTIVE", "SUPPRESSED")}),
-]}, maximum=100)
+CHANGES = array(
+    {
+        "type": "object",
+        "properties": {
+            "kind": choices("dimension", "parameter", "occurrence_state"),
+            "model": STRING,
+            "name": STRING,
+            "feature_id": INDEX,
+            "expected": VALUE,
+            "value": VALUE,
+        },
+        "required": ["kind", "model", "expected", "value"],
+        "additionalProperties": False,
+    },
+    maximum=100,
+)
 
 
 def _target(step):

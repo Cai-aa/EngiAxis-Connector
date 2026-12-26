@@ -70,6 +70,7 @@
 #include "features_ext.h"
 #include "geometry.h"
 #include "json_mini.h"
+#include "modeling.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -136,12 +137,11 @@ static const char *ext_feat_status_name(ProFeatStatus st)
 static void ext_emit_json_line(jbuf_t *b)
 {
     if (!b || b->oom || !b->data) {
-        puts("{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}");
+        const char *err = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(err, strlen(err));
     } else {
-        fputs(b->data, stdout);
-        putchar('\n');
+        modeling_emit_json(b->data, b->len);
     }
-    fflush(stdout);
 }
 
 static void ext_emit_error_ex(
@@ -382,6 +382,11 @@ static int ext_solid_has_active_geometry(ProSolid solid)
 
 static ProError ext_read_solid_volume_mm3(ProSolid solid, double len_to_mm, double *vol_mm3, int *has_solid)
 {
+    if (modeling_get_skip_massprops()) {
+        if (vol_mm3) *vol_mm3 = 0.0;
+        if (has_solid) *has_solid = 1;
+        return PRO_TK_NO_ERROR;
+    }
     ProMassProperty mp;
     memset(&mp, 0, sizeof(mp));
     double s3 = len_to_mm * len_to_mm * len_to_mm;
@@ -535,7 +540,8 @@ static int ext_verify_write_receipt(
     receipt->volume_after_mm3 = vol_after;
     receipt->delta_volume_mm3 = vol_after - vol_before_mm3;
 
-    ProWindowRepaint(PRO_VALUE_UNUSED);
+    if (!modeling_get_defer_repaint())
+        ProWindowRepaint(PRO_VALUE_UNUSED);
     return 1;
 }
 

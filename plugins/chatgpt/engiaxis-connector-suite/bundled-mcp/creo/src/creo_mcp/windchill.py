@@ -24,30 +24,30 @@ def _tool(name: str, description: str, properties: dict, required: tuple[str, ..
     return types.Tool(
         name=f"creo_plm_{name}", description=description,
         inputSchema=schema(properties, required),
-        annotations=types.ToolAnnotations(readOnlyHint=not writes, openWorldHint=True),
+        annotations=types.ToolAnnotations(readOnlyHint=not writes),
     )
 
 
 def _bounded_integer(maximum: int, default: int) -> dict:
-    return {"type": "integer", "minimum": 1, "maximum": maximum, "default": default}
+    return {"type": "integer", "minimum": 1, "maximum": maximum}
 
 
 BOM_OPTIONS = {"depth": _bounded_integer(20, 3), "navigation_criteria_oid": STRING}
-OID = {"part_oid": {**STRING, "description": "Windchill WTPart object ID, e.g. OR:wt.part.WTPart:1234."}}
-CAD_OID = {"cad_document_oid": {**STRING, "description": "Windchill CAD document object ID."}}
+OID = {"part_oid": STRING}
+CAD_OID = {"cad_document_oid": STRING}
 TOOLS = {tool.name: tool for tool in (
     _tool("search_parts", "Search Windchill parts by number or name.", {
-        "query": {**STRING, "maxLength": 200}, "limit": _bounded_integer(100, 20),
+        "query": STRING, "limit": _bounded_integer(100, 20),
         "offset": {"type": "integer", "minimum": 0},
     }, ("query",)),
-    _tool("get_part", "Get Windchill part details by object ID.", OID, ("part_oid",)),
-    _tool("get_bom", "Read a Windchill part structure with a maximum expansion depth.",
+    _tool("get_part", "Get Windchill part details by OID.", OID, ("part_oid",)),
+    _tool("get_bom", "Read Windchill part BOM structure.",
           {**OID, **BOM_OPTIONS}, ("part_oid",)),
-    _tool("get_documents", "Read CAD, describing, and reference document associations for a Windchill part.",
+    _tool("get_documents", "List CAD and reference documents for a Windchill part.",
           OID, ("part_oid",)),
-    _tool("list_cad_drawings", "List compatible drawings associated with a specific Windchill CAD document.",
+    _tool("list_cad_drawings", "List drawings associated with a Windchill CAD document.",
           CAD_OID, ("cad_document_oid",)),
-    _tool("stage_cad_content", "Download a CAD document's directly available primary Creo file to a new local path.",
+    _tool("stage_cad_content", "Download a Windchill CAD document's primary Creo file locally.",
           {**CAD_OID, "directory": DIRECTORY}, ("cad_document_oid", "directory"), writes=True),
 )}
 

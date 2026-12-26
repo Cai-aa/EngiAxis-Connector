@@ -179,15 +179,50 @@ static const char *surface_type_name(ProSrftype t)
     }
 }
 
-static void emit_json_line(jbuf_t *b)
+static jbuf_t *g_batch_capture = NULL;
+static int g_cur_defer_repaint = 0;
+static int g_cur_skip_massprops = 0;
+static int g_did_repaint_in_op = 0;
+
+void modeling_emit_json(const char *json, size_t len)
 {
-    if (b->oom || !b->data) {
+    if (g_batch_capture) {
+        g_batch_capture->len = 0;
+        if (g_batch_capture->data)
+            g_batch_capture->data[0] = '\0';
+        if (json && len > 0) {
+            for (size_t i = 0; i < len; ++i)
+                jb_char(g_batch_capture, json[i]);
+        }
+        return;
+    }
+    if (!json || len == 0) {
         puts("{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}");
     } else {
-        fputs(b->data, stdout);
+        fwrite(json, 1, len, stdout);
         putchar('\n');
     }
     fflush(stdout);
+}
+
+int modeling_get_defer_repaint(void)
+{
+    return g_cur_defer_repaint;
+}
+
+int modeling_get_skip_massprops(void)
+{
+    return g_cur_skip_massprops;
+}
+
+static void emit_json_line(jbuf_t *b)
+{
+    if (!b || b->oom || !b->data) {
+        const char *err = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(err, strlen(err));
+    } else {
+        modeling_emit_json(b->data, b->len);
+    }
 }
 
 static void emit_error_ex(
@@ -432,6 +467,12 @@ static ProError read_solid_volume_mm3(
     int *has_solid
 )
 {
+    if (g_cur_skip_massprops) {
+        if (vol_mm3) *vol_mm3 = 0.0;
+        if (area_mm2) *area_mm2 = 0.0;
+        if (has_solid) *has_solid = 1;
+        return PRO_TK_NO_ERROR;
+    }
     ProMassProperty mp;
     memset(&mp, 0, sizeof(mp));
     double s2 = len_to_mm * len_to_mm;
@@ -741,6 +782,7 @@ typedef struct {
     double volume_before_mm3;
     double volume_after_mm3;
     double delta_volume_mm3;
+    int massprops_skipped;
 } write_receipt_t;
 
 static int get_item_name_utf8(ProModelitem *item, char *out, size_t cap)
@@ -839,8 +881,12 @@ static int verify_write_receipt(
     get_item_name_utf8((ProModelitem *)feat, receipt->feature_name, sizeof(receipt->feature_name));
     receipt->volume_after_mm3 = vol_after;
     receipt->delta_volume_mm3 = vol_after - vol_before_mm3;
+    receipt->massprops_skipped = g_cur_skip_massprops ? 1 : 0;
 
-    ProWindowRepaint(PRO_VALUE_UNUSED);
+    if (!g_cur_defer_repaint) {
+        ProWindowRepaint(PRO_VALUE_UNUSED);
+        g_did_repaint_in_op = 1;
+    }
     return 1;
 }
 
@@ -855,6 +901,9 @@ static void append_receipt_fields(jbuf_t *b, int *first, const char *model_name,
     jb_key(b, "volume_before_mm3", first); jb_double(b, r->volume_before_mm3);
     jb_key(b, "volume_after_mm3", first); jb_double(b, r->volume_after_mm3);
     jb_key(b, "delta_volume_mm3", first); jb_double(b, r->delta_volume_mm3);
+    if (r->massprops_skipped) {
+        jb_key(b, "massprops_skipped", first); jb_bool(b, 1);
+    }
 }
 
 /* ========================================================================= */
@@ -1253,6 +1302,7 @@ typedef struct {
     jbuf_t *jb_components;
     int first_component;
     int component_count;
+    int compact;
 } feat_inspect_ctx_t;
 
 static ProError inspect_feat_visit(ProFeature *feat, ProError status, ProAppData app_data)
@@ -1288,9 +1338,13 @@ static ProError inspect_feat_visit(ProFeature *feat, ProError status, ProAppData
     jb_key(ctx->jb_features, "feature_id", &ff); jb_int(ctx->jb_features, feat->id);
     jb_key(ctx->jb_features, "name", &ff); jb_str(ctx->jb_features, fname);
     jb_key(ctx->jb_features, "type", &ff); jb_str(ctx->jb_features, ftname);
-    jb_key(ctx->jb_features, "type_code", &ff); jb_int(ctx->jb_features, (int)ftype);
+    if (!ctx->compact) {
+        jb_key(ctx->jb_features, "type_code", &ff); jb_int(ctx->jb_features, (int)ftype);
+    }
     jb_key(ctx->jb_features, "status", &ff); jb_str(ctx->jb_features, feat_status_name(fstat));
-    jb_key(ctx->jb_features, "pattern_status", &ff); jb_str(ctx->jb_features, pattern_status_name(pstat));
+    if (!ctx->compact) {
+        jb_key(ctx->jb_features, "pattern_status", &ff); jb_str(ctx->jb_features, pattern_status_name(pstat));
+    }
     jb_char(ctx->jb_features, '}');
 
     /* Collect active datum planes */
@@ -1310,8 +1364,10 @@ static ProError inspect_feat_visit(ProFeature *feat, ProError status, ProAppData
                 jb_key(ctx->jb_planes, "name", &pf); jb_str(ctx->jb_planes, fname);
                 jb_key(ctx->jb_planes, "origin_mm", &pf); jb_vec3(ctx->jb_planes, o_mm);
                 jb_key(ctx->jb_planes, "normal", &pf); jb_vec3(ctx->jb_planes, n);
-                jb_key(ctx->jb_planes, "e1", &pf); jb_vec3(ctx->jb_planes, e1);
-                jb_key(ctx->jb_planes, "e2", &pf); jb_vec3(ctx->jb_planes, e2);
+                if (!ctx->compact) {
+                    jb_key(ctx->jb_planes, "e1", &pf); jb_vec3(ctx->jb_planes, e1);
+                    jb_key(ctx->jb_planes, "e2", &pf); jb_vec3(ctx->jb_planes, e2);
+                }
                 jb_char(ctx->jb_planes, '}');
             }
         }
@@ -1521,11 +1577,27 @@ typedef struct {
     int all_surface_count;
     int current_owner_is_quilt;
     int current_owner_id;
+    jbuf_t *jb_cylinders;
+    int first_cylinder;
+    int cylinder_count;
     jbuf_t *jb_edges;
     int first_edge;
     int edge_count;
     int_set_t seen_edges;
     int_set_t seen_surfaces;
+    /* Optional filters (protocol >= 6) */
+    int has_owner_filter;
+    int filter_owner_fid;
+    int surface_type_mode; /* 0 = default (plane only), 1 = cylinder only, 2 = all */
+    const char *filter_edge_type;
+    int has_normal_filter;
+    double filter_normal[3];
+    double filter_normal_tol;
+    int has_z_min;
+    double z_min_mm;
+    int has_z_max;
+    double z_max_mm;
+    int compact;
 } surf_edge_inspect_ctx_t;
 
 static void emit_all_surface_entry(
@@ -1651,6 +1723,12 @@ static ProError inspect_contour_edge_visit(ProEdge edge, ProError status, ProApp
 
     ProEnttype etype = PRO_ENT_NONE;
     ProEdgeTypeGet(edge, &etype);
+    const char *ename = edge_type_name(etype);
+    if (ctx->filter_edge_type && ctx->filter_edge_type[0] &&
+        _stricmp(ename, ctx->filter_edge_type) != 0) {
+        return PRO_TK_NO_ERROR;
+    }
+
     double length = 0.0;
     ProEdgeLengthEval(edge, &length);
     ProVector p0 = {0}, p5 = {0}, p1 = {0};
@@ -1663,6 +1741,11 @@ static ProError inspect_contour_edge_visit(ProEdge edge, ProError status, ProApp
     double start_mm[3] = {p0[0] * s, p0[1] * s, p0[2] * s};
     double mid_mm[3]   = {p5[0] * s, p5[1] * s, p5[2] * s};
     double end_mm[3]   = {p1[0] * s, p1[1] * s, p1[2] * s};
+
+    if (ctx->has_z_min && mid_mm[2] < ctx->z_min_mm - 1e-4)
+        return PRO_TK_NO_ERROR;
+    if (ctx->has_z_max && mid_mm[2] > ctx->z_max_mm + 1e-4)
+        return PRO_TK_NO_ERROR;
 
     ProEdge ne1 = NULL, ne2 = NULL;
     ProSurface nf1 = NULL, nf2 = NULL;
@@ -1678,10 +1761,12 @@ static ProError inspect_contour_edge_visit(ProEdge edge, ProError status, ProApp
     jb_char(ctx->jb_edges, '{');
     int ef = 1;
     jb_key(ctx->jb_edges, "edge_id", &ef); jb_int(ctx->jb_edges, eid);
-    jb_key(ctx->jb_edges, "edge_type", &ef); jb_str(ctx->jb_edges, edge_type_name(etype));
+    jb_key(ctx->jb_edges, "edge_type", &ef); jb_str(ctx->jb_edges, ename);
     jb_key(ctx->jb_edges, "length_mm", &ef); jb_double(ctx->jb_edges, length * s);
     jb_key(ctx->jb_edges, "start_mm", &ef); jb_vec3(ctx->jb_edges, start_mm);
-    jb_key(ctx->jb_edges, "midpoint_mm", &ef); jb_vec3(ctx->jb_edges, mid_mm);
+    if (!ctx->compact) {
+        jb_key(ctx->jb_edges, "midpoint_mm", &ef); jb_vec3(ctx->jb_edges, mid_mm);
+    }
     jb_key(ctx->jb_edges, "end_mm", &ef); jb_vec3(ctx->jb_edges, end_mm);
     jb_key(ctx->jb_edges, "adjacent_surface_ids", &ef);
     jb_char(ctx->jb_edges, '[');
@@ -1746,71 +1831,159 @@ static ProError inspect_surface_visit(ProSurface surf, ProError status, ProAppDa
     ++ctx->total_surfaces;
     emit_all_surface_entry(ctx, surf, sid, owner_fid, sname, ctx->current_owner_is_quilt, ctx->current_owner_id);
 
+    if (ctx->has_owner_filter && owner_fid != ctx->filter_owner_fid)
+        return PRO_TK_NO_ERROR;
+
     if (ctx->include_edges && ctx->edge_count < ctx->max_edges) {
         contour_wrap_ctx_t wrap = {surf, ctx};
         ProSurfaceContourVisit(surf, inspect_contour_visit, NULL, &wrap);
     }
 
     ProSrftype stype = PRO_SRF_NONE;
-    if (ProSurfaceTypeGet(surf, &stype) != PRO_TK_NO_ERROR || stype != PRO_SRF_PLANE)
+    if (ProSurfaceTypeGet(surf, &stype) != PRO_TK_NO_ERROR)
         return PRO_TK_NO_ERROR;
 
-    if (ctx->planar_surface_count >= ctx->max_surfaces)
-        return PRO_TK_NO_ERROR;
-
-    double area = 0.0;
-    ProSurfaceAreaEval(surf, &area);
     double s = ctx->len_to_mm;
 
-    ProGeomitemdata *gdata = NULL;
-    if (ProSurfaceDataGet(surf, &gdata) != PRO_TK_NO_ERROR || !gdata)
-        return PRO_TK_NO_ERROR;
-    ProSurfacedata *sdata = PRO_SURF_DATA(gdata);
-    if (!sdata || sdata->type != PRO_SRF_PLANE) {
+    if (stype == PRO_SRF_PLANE && ctx->surface_type_mode != 1) {
+        if (ctx->planar_surface_count >= ctx->max_surfaces)
+            return PRO_TK_NO_ERROR;
+
+        double area = 0.0;
+        ProSurfaceAreaEval(surf, &area);
+
+        ProGeomitemdata *gdata = NULL;
+        if (ProSurfaceDataGet(surf, &gdata) != PRO_TK_NO_ERROR || !gdata)
+            return PRO_TK_NO_ERROR;
+        ProSurfacedata *sdata = PRO_SURF_DATA(gdata);
+        if (!sdata || sdata->type != PRO_SRF_PLANE) {
+            ProGeomitemdataFree(&gdata);
+            return PRO_TK_NO_ERROR;
+        }
+
+        double origin_mm[3] = {
+            sdata->srf_shape.plane.origin[0] * s,
+            sdata->srf_shape.plane.origin[1] * s,
+            sdata->srf_shape.plane.origin[2] * s
+        };
+        double e1[3], e2[3], normal[3];
+        memcpy(e1, sdata->srf_shape.plane.e1, sizeof(e1));
+        memcpy(e2, sdata->srf_shape.plane.e2, sizeof(e2));
+        memcpy(normal, sdata->srf_shape.plane.e3, sizeof(normal));
+        if (sdata->orient == PRO_SURF_ORIENT_IN) {
+            normal[0] = -normal[0];
+            normal[1] = -normal[1];
+            normal[2] = -normal[2];
+        }
+        double bmin_mm[3] = {sdata->xyz_min[0] * s, sdata->xyz_min[1] * s, sdata->xyz_min[2] * s};
+        double bmax_mm[3] = {sdata->xyz_max[0] * s, sdata->xyz_max[1] * s, sdata->xyz_max[2] * s};
+        double center_mm[3] = {
+            0.5 * (bmin_mm[0] + bmax_mm[0]),
+            0.5 * (bmin_mm[1] + bmax_mm[1]),
+            0.5 * (bmin_mm[2] + bmax_mm[2])
+        };
         ProGeomitemdataFree(&gdata);
+
+        if (ctx->has_normal_filter) {
+            double dot = normal[0] * ctx->filter_normal[0] +
+                         normal[1] * ctx->filter_normal[1] +
+                         normal[2] * ctx->filter_normal[2];
+            if (dot < 1.0 - ctx->filter_normal_tol)
+                return PRO_TK_NO_ERROR;
+        }
+        if (ctx->has_z_min && center_mm[2] < ctx->z_min_mm - 1e-4)
+            return PRO_TK_NO_ERROR;
+        if (ctx->has_z_max && center_mm[2] > ctx->z_max_mm + 1e-4)
+            return PRO_TK_NO_ERROR;
+
+        if (!ctx->first_surface) jb_char(ctx->jb_surfaces, ',');
+        ctx->first_surface = 0;
+        ++ctx->planar_surface_count;
+        jb_char(ctx->jb_surfaces, '{');
+        int sf = 1;
+        jb_key(ctx->jb_surfaces, "surface_id", &sf); jb_int(ctx->jb_surfaces, sid);
+        jb_key(ctx->jb_surfaces, "owner_feature_id", &sf); jb_int(ctx->jb_surfaces, owner_fid);
+        if (!ctx->compact) {
+            jb_key(ctx->jb_surfaces, "name", &sf); jb_str(ctx->jb_surfaces, sname);
+        }
+        jb_key(ctx->jb_surfaces, "area_mm2", &sf); jb_double(ctx->jb_surfaces, area * s * s);
+        if (!ctx->compact) {
+            jb_key(ctx->jb_surfaces, "origin_mm", &sf); jb_vec3(ctx->jb_surfaces, origin_mm);
+        }
+        jb_key(ctx->jb_surfaces, "center_mm", &sf); jb_vec3(ctx->jb_surfaces, center_mm);
+        jb_key(ctx->jb_surfaces, "normal", &sf); jb_vec3(ctx->jb_surfaces, normal);
+        if (!ctx->compact) {
+            jb_key(ctx->jb_surfaces, "e1", &sf); jb_vec3(ctx->jb_surfaces, e1);
+            jb_key(ctx->jb_surfaces, "e2", &sf); jb_vec3(ctx->jb_surfaces, e2);
+        }
+        jb_key(ctx->jb_surfaces, "bbox_min_mm", &sf); jb_vec3(ctx->jb_surfaces, bmin_mm);
+        jb_key(ctx->jb_surfaces, "bbox_max_mm", &sf); jb_vec3(ctx->jb_surfaces, bmax_mm);
+        jb_char(ctx->jb_surfaces, '}');
         return PRO_TK_NO_ERROR;
     }
 
-    double origin_mm[3] = {
-        sdata->srf_shape.plane.origin[0] * s,
-        sdata->srf_shape.plane.origin[1] * s,
-        sdata->srf_shape.plane.origin[2] * s
-    };
-    double e1[3], e2[3], normal[3];
-    memcpy(e1, sdata->srf_shape.plane.e1, sizeof(e1));
-    memcpy(e2, sdata->srf_shape.plane.e2, sizeof(e2));
-    memcpy(normal, sdata->srf_shape.plane.e3, sizeof(normal));
-    if (sdata->orient == PRO_SURF_ORIENT_IN) {
-        normal[0] = -normal[0];
-        normal[1] = -normal[1];
-        normal[2] = -normal[2];
-    }
-    double bmin_mm[3] = {sdata->xyz_min[0] * s, sdata->xyz_min[1] * s, sdata->xyz_min[2] * s};
-    double bmax_mm[3] = {sdata->xyz_max[0] * s, sdata->xyz_max[1] * s, sdata->xyz_max[2] * s};
-    double center_mm[3] = {
-        0.5 * (bmin_mm[0] + bmax_mm[0]),
-        0.5 * (bmin_mm[1] + bmax_mm[1]),
-        0.5 * (bmin_mm[2] + bmax_mm[2])
-    };
-    ProGeomitemdataFree(&gdata);
+    if (stype == PRO_SRF_CYL && ctx->surface_type_mode != 0 && ctx->jb_cylinders) {
+        if (ctx->cylinder_count >= ctx->max_surfaces)
+            return PRO_TK_NO_ERROR;
 
-    if (!ctx->first_surface) jb_char(ctx->jb_surfaces, ',');
-    ctx->first_surface = 0;
-    ++ctx->planar_surface_count;
-    jb_char(ctx->jb_surfaces, '{');
-    int sf = 1;
-    jb_key(ctx->jb_surfaces, "surface_id", &sf); jb_int(ctx->jb_surfaces, sid);
-    jb_key(ctx->jb_surfaces, "owner_feature_id", &sf); jb_int(ctx->jb_surfaces, owner_fid);
-    jb_key(ctx->jb_surfaces, "name", &sf); jb_str(ctx->jb_surfaces, sname);
-    jb_key(ctx->jb_surfaces, "area_mm2", &sf); jb_double(ctx->jb_surfaces, area * s * s);
-    jb_key(ctx->jb_surfaces, "origin_mm", &sf); jb_vec3(ctx->jb_surfaces, origin_mm);
-    jb_key(ctx->jb_surfaces, "center_mm", &sf); jb_vec3(ctx->jb_surfaces, center_mm);
-    jb_key(ctx->jb_surfaces, "normal", &sf); jb_vec3(ctx->jb_surfaces, normal);
-    jb_key(ctx->jb_surfaces, "e1", &sf); jb_vec3(ctx->jb_surfaces, e1);
-    jb_key(ctx->jb_surfaces, "e2", &sf); jb_vec3(ctx->jb_surfaces, e2);
-    jb_key(ctx->jb_surfaces, "bbox_min_mm", &sf); jb_vec3(ctx->jb_surfaces, bmin_mm);
-    jb_key(ctx->jb_surfaces, "bbox_max_mm", &sf); jb_vec3(ctx->jb_surfaces, bmax_mm);
-    jb_char(ctx->jb_surfaces, '}');
+        double area = 0.0;
+        ProSurfaceAreaEval(surf, &area);
+
+        ProGeomitemdata *gdata = NULL;
+        if (ProSurfaceDataGet(surf, &gdata) != PRO_TK_NO_ERROR || !gdata)
+            return PRO_TK_NO_ERROR;
+        ProSurfacedata *sdata = PRO_SURF_DATA(gdata);
+        if (!sdata || sdata->type != PRO_SRF_CYL) {
+            ProGeomitemdataFree(&gdata);
+            return PRO_TK_NO_ERROR;
+        }
+
+        double origin_mm[3] = {
+            sdata->srf_shape.cylinder.origin[0] * s,
+            sdata->srf_shape.cylinder.origin[1] * s,
+            sdata->srf_shape.cylinder.origin[2] * s
+        };
+        double axis[3];
+        memcpy(axis, sdata->srf_shape.cylinder.e3, sizeof(axis));
+        double radius_mm = sdata->srf_shape.cylinder.radius * s;
+        double bmin_mm[3] = {sdata->xyz_min[0] * s, sdata->xyz_min[1] * s, sdata->xyz_min[2] * s};
+        double bmax_mm[3] = {sdata->xyz_max[0] * s, sdata->xyz_max[1] * s, sdata->xyz_max[2] * s};
+        double center_mm[3] = {
+            0.5 * (bmin_mm[0] + bmax_mm[0]),
+            0.5 * (bmin_mm[1] + bmax_mm[1]),
+            0.5 * (bmin_mm[2] + bmax_mm[2])
+        };
+        ProGeomitemdataFree(&gdata);
+
+        if (ctx->has_normal_filter) {
+            double dot = fabs(axis[0] * ctx->filter_normal[0] +
+                              axis[1] * ctx->filter_normal[1] +
+                              axis[2] * ctx->filter_normal[2]);
+            if (dot < 1.0 - ctx->filter_normal_tol)
+                return PRO_TK_NO_ERROR;
+        }
+        if (ctx->has_z_min && center_mm[2] < ctx->z_min_mm - 1e-4)
+            return PRO_TK_NO_ERROR;
+        if (ctx->has_z_max && center_mm[2] > ctx->z_max_mm + 1e-4)
+            return PRO_TK_NO_ERROR;
+
+        if (!ctx->first_cylinder) jb_char(ctx->jb_cylinders, ',');
+        ctx->first_cylinder = 0;
+        ++ctx->cylinder_count;
+        jb_char(ctx->jb_cylinders, '{');
+        int cf = 1;
+        jb_key(ctx->jb_cylinders, "surface_id", &cf); jb_int(ctx->jb_cylinders, sid);
+        jb_key(ctx->jb_cylinders, "owner_feature_id", &cf); jb_int(ctx->jb_cylinders, owner_fid);
+        jb_key(ctx->jb_cylinders, "surface_type", &cf); jb_str(ctx->jb_cylinders, "cylinder");
+        jb_key(ctx->jb_cylinders, "radius_mm", &cf); jb_double(ctx->jb_cylinders, radius_mm);
+        jb_key(ctx->jb_cylinders, "area_mm2", &cf); jb_double(ctx->jb_cylinders, area * s * s);
+        jb_key(ctx->jb_cylinders, "origin_mm", &cf); jb_vec3(ctx->jb_cylinders, origin_mm);
+        jb_key(ctx->jb_cylinders, "center_mm", &cf); jb_vec3(ctx->jb_cylinders, center_mm);
+        jb_key(ctx->jb_cylinders, "axis", &cf); jb_vec3(ctx->jb_cylinders, axis);
+        jb_key(ctx->jb_cylinders, "bbox_min_mm", &cf); jb_vec3(ctx->jb_cylinders, bmin_mm);
+        jb_key(ctx->jb_cylinders, "bbox_max_mm", &cf); jb_vec3(ctx->jb_cylinders, bmax_mm);
+        jb_char(ctx->jb_cylinders, '}');
+    }
     return PRO_TK_NO_ERROR;
 }
 
@@ -2086,6 +2259,60 @@ static void op_inspect_references(const jval_t *req)
     if (max_edges < 0) max_edges = 0;
     if (max_edges > 5000) max_edges = 5000;
 
+    int filter_owner_fid = -1;
+    int has_owner_filter = jobj_get_int(req, "owner_feature_id", &filter_owner_fid);
+
+    int surface_type_mode = 0; /* 0=plane(default), 1=cylinder, 2=all */
+    const char *stype_str = NULL;
+    if (jobj_get_string(req, "surface_type", &stype_str) && stype_str && *stype_str) {
+        if (_stricmp(stype_str, "cylinder") == 0)
+            surface_type_mode = 1;
+        else if (_stricmp(stype_str, "all") == 0)
+            surface_type_mode = 2;
+        else if (_stricmp(stype_str, "plane") != 0) {
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "surface_type must be plane, cylinder, or all.");
+            return;
+        }
+    }
+
+    const char *edge_type_filter = NULL;
+    jobj_get_string(req, "edge_type", &edge_type_filter);
+
+    int has_normal_filter = 0;
+    double filter_normal[3] = {0.0, 0.0, 1.0};
+    double filter_normal_tol = 0.05;
+    const jval_t *nval = jobj_get(req, "normal");
+    if (nval && nval->type != J_NULL) {
+        if (nval->type != J_ARRAY || nval->u.array.count != 3 ||
+            !jval_as_double(nval->u.array.items[0], &filter_normal[0]) ||
+            !jval_as_double(nval->u.array.items[1], &filter_normal[1]) ||
+            !jval_as_double(nval->u.array.items[2], &filter_normal[2])) {
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "normal filter must be a 3-number array [nx, ny, nz].");
+            return;
+        }
+        double nlen = sqrt(filter_normal[0] * filter_normal[0] +
+                           filter_normal[1] * filter_normal[1] +
+                           filter_normal[2] * filter_normal[2]);
+        if (nlen < 1e-9) {
+            emit_error("input", PRO_TK_BAD_INPUTS, 0, "normal filter must be a nonzero vector.");
+            return;
+        }
+        filter_normal[0] /= nlen;
+        filter_normal[1] /= nlen;
+        filter_normal[2] /= nlen;
+        has_normal_filter = 1;
+    }
+    if (jobj_get_double(req, "normal_tol", &filter_normal_tol)) {
+        if (filter_normal_tol < 0.0) filter_normal_tol = 0.0;
+        if (filter_normal_tol > 2.0) filter_normal_tol = 2.0;
+    }
+
+    double z_min_mm = 0.0, z_max_mm = 0.0;
+    int has_z_min = jobj_get_double(req, "z_min_mm", &z_min_mm);
+    int has_z_max = jobj_get_double(req, "z_max_mm", &z_max_mm);
+    int compact = 0;
+    jobj_get_bool(req, "compact", &compact);
+
     char model_name[PRO_MDLNAME_SIZE * 4] = {0};
     model_full_name_utf8((ProMdl)solid, mtype, model_name, sizeof(model_name));
 
@@ -2093,11 +2320,16 @@ static void op_inspect_references(const jval_t *req)
     char unit_name[64] = {0};
     get_length_unit_to_mm((ProMdl)solid, &len_to_mm, unit_name, sizeof(unit_name));
 
+    int explicit_skip_mp = 0;
+    jobj_get_bool(req, "skip_massprops", &explicit_skip_mp);
     double vol_mm3 = 0.0, area_mm2 = 0.0;
     int has_solid = 0;
+    int saved_skip = g_cur_skip_massprops;
+    g_cur_skip_massprops = explicit_skip_mp ? 1 : 0;
     read_solid_volume_mm3(solid, len_to_mm, &vol_mm3, &area_mm2, &has_solid);
+    g_cur_skip_massprops = saved_skip;
 
-    jbuf_t jb_feats, jb_planes, jb_axes, jb_csys, jb_surfs, jb_all_surfs, jb_quilts, jb_edges, jb_comps;
+    jbuf_t jb_feats, jb_planes, jb_axes, jb_csys, jb_surfs, jb_all_surfs, jb_quilts, jb_cyls, jb_edges, jb_comps;
     jb_init(&jb_feats);
     jb_init(&jb_planes);
     jb_init(&jb_axes);
@@ -2105,6 +2337,7 @@ static void op_inspect_references(const jval_t *req)
     jb_init(&jb_surfs);
     jb_init(&jb_all_surfs);
     jb_init(&jb_quilts);
+    jb_init(&jb_cyls);
     jb_init(&jb_edges);
     jb_init(&jb_comps);
 
@@ -2112,7 +2345,8 @@ static void op_inspect_references(const jval_t *req)
         solid, len_to_mm,
         &jb_feats, 1, 0,
         &jb_planes, 1, 0,
-        mtype == PRO_MDL_ASSEMBLY ? &jb_comps : NULL, 1, 0
+        mtype == PRO_MDL_ASSEMBLY ? &jb_comps : NULL, 1, 0,
+        compact
     };
     ProSolidFeatVisit(solid, inspect_feat_visit, NULL, &fctx);
 
@@ -2135,8 +2369,22 @@ static void op_inspect_references(const jval_t *req)
     sctx.first_all_surface = 1;
     sctx.current_owner_is_quilt = 0;
     sctx.current_owner_id = -1;
+    sctx.jb_cylinders = &jb_cyls;
+    sctx.first_cylinder = 1;
     sctx.jb_edges = &jb_edges;
     sctx.first_edge = 1;
+    sctx.has_owner_filter = has_owner_filter;
+    sctx.filter_owner_fid = filter_owner_fid;
+    sctx.surface_type_mode = surface_type_mode;
+    sctx.filter_edge_type = edge_type_filter;
+    sctx.has_normal_filter = has_normal_filter;
+    memcpy(sctx.filter_normal, filter_normal, sizeof(filter_normal));
+    sctx.filter_normal_tol = filter_normal_tol;
+    sctx.has_z_min = has_z_min;
+    sctx.z_min_mm = z_min_mm;
+    sctx.has_z_max = has_z_max;
+    sctx.z_max_mm = z_max_mm;
+    sctx.compact = compact;
 
     /* Traverse active solid bodies first (supports single-body and multi-body parts cleanly) */
     int visited_bodies = 0;
@@ -2171,7 +2419,6 @@ static void op_inspect_references(const jval_t *req)
     qctx.first_quilt = 1;
     qctx.surf_ctx = &sctx;
     ProSolidQuiltVisit(solid, inspect_quilt_visit, NULL, &qctx);
-
     free(sctx.seen_edges.ids);
     free(sctx.seen_surfaces.ids);
 
@@ -2195,6 +2442,9 @@ static void op_inspect_references(const jval_t *req)
     jb_key(&out, "planar_surfaces", &first); jb_char(&out, '['); jb_raw(&out, jb_surfs.data); jb_char(&out, ']');
     jb_key(&out, "surfaces", &first); jb_char(&out, '['); jb_raw(&out, jb_all_surfs.data); jb_char(&out, ']');
     jb_key(&out, "quilts", &first); jb_char(&out, '['); jb_raw(&out, jb_quilts.data); jb_char(&out, ']');
+    if (surface_type_mode != 0) {
+        jb_key(&out, "cylindrical_surfaces", &first); jb_char(&out, '['); jb_raw(&out, jb_cyls.data); jb_char(&out, ']');
+    }
     jb_key(&out, "edges", &first); jb_char(&out, '['); jb_raw(&out, jb_edges.data); jb_char(&out, ']');
     jb_key(&out, "features", &first); jb_char(&out, '['); jb_raw(&out, jb_feats.data); jb_char(&out, ']');
     if (mtype == PRO_MDL_ASSEMBLY) {
@@ -2211,6 +2461,7 @@ static void op_inspect_references(const jval_t *req)
     jb_free(&jb_surfs);
     jb_free(&jb_all_surfs);
     jb_free(&jb_quilts);
+    jb_free(&jb_cyls);
     jb_free(&jb_edges);
     jb_free(&jb_comps);
 }
@@ -3926,6 +4177,39 @@ static void display_created_model_smart(
     if (opened_new_window_out) *opened_new_window_out = opened_new;
 }
 
+typedef struct {
+    ProSolid solid;
+    int csys_id;
+    char csys_name[PRO_NAME_SIZE * 4];
+} first_csys_id_ctx_t;
+
+static ProError find_first_csys_id_visit(ProCsys csys, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    first_csys_id_ctx_t *ctx = (first_csys_id_ctx_t *)app_data;
+    int cid = -1;
+    if (ProCsysIdGet(csys, &cid) != PRO_TK_NO_ERROR || cid < 0)
+        return PRO_TK_NO_ERROR;
+    char cname[PRO_NAME_SIZE * 4] = {0};
+    ProGeomitem gitem;
+    if (ProCsysToGeomitem(ctx->solid, csys, &gitem) == PRO_TK_NO_ERROR) {
+        get_item_name_utf8((ProModelitem *)&gitem, cname, sizeof(cname));
+        if (!cname[0]) {
+            ProFeature owner;
+            if (ProGeomitemFeatureGet(&gitem, &owner) == PRO_TK_NO_ERROR)
+                get_item_name_utf8((ProModelitem *)&owner, cname, sizeof(cname));
+        }
+    }
+    if (ctx->csys_id < 0 || _stricmp(cname, "PRT_CSYS_DEF") == 0) {
+        ctx->csys_id = cid;
+        snprintf(ctx->csys_name, sizeof(ctx->csys_name), "%s", cname[0] ? cname : "PRT_CSYS_DEF");
+        if (_stricmp(cname, "PRT_CSYS_DEF") == 0)
+            return PRO_TK_USER_ABORT;
+    }
+    return PRO_TK_NO_ERROR;
+}
+
 static void op_part_create(const jval_t *req)
 {
     const char *name_utf8 = NULL;
@@ -3995,6 +4279,17 @@ static void op_part_create(const jval_t *req)
 
     ProSolidRegenerate(part, PRO_REGEN_NO_RESOLVE_MODE);
 
+    /* Scan default datum plane & CSYS IDs so caller can skip an initial inspect_references round-trip. */
+    ProModelitem d_right = {0}, d_top = {0}, d_front = {0};
+    int has_right = find_datum_plane_by_name(part, "RIGHT", &d_right);
+    int has_top = find_datum_plane_by_name(part, "TOP", &d_top);
+    int has_front = find_datum_plane_by_name(part, "FRONT", &d_front);
+    first_csys_id_ctx_t cid_ctx;
+    memset(&cid_ctx, 0, sizeof(cid_ctx));
+    cid_ctx.solid = part;
+    cid_ctx.csys_id = -1;
+    ProSolidCsysVisit(part, find_first_csys_id_visit, NULL, &cid_ctx);
+
     int opened_new_window = 0;
     if (display) {
         display_created_model_smart((ProMdl)part, stem, PRO_PART, had_active_before, force_new_window, &opened_new_window);
@@ -4018,6 +4313,18 @@ static void op_part_create(const jval_t *req)
     jb_key(&out, "opened_in_new_window", &first); jb_bool(&out, opened_new_window);
     if (had_active_before && prev_name[0]) {
         jb_key(&out, "previous_active_model", &first); jb_str(&out, prev_name);
+    }
+    if (has_right || has_top || has_front || cid_ctx.csys_id >= 0) {
+        jb_key(&out, "datums", &first);
+        jb_char(&out, '{');
+        int df = 1;
+        if (has_right) { jb_key(&out, "RIGHT", &df); jb_int(&out, d_right.id); }
+        if (has_top) { jb_key(&out, "TOP", &df); jb_int(&out, d_top.id); }
+        if (has_front) { jb_key(&out, "FRONT", &df); jb_int(&out, d_front.id); }
+        if (cid_ctx.csys_id >= 0) {
+            jb_key(&out, "PRT_CSYS_DEF", &df); jb_int(&out, cid_ctx.csys_id);
+        }
+        jb_char(&out, '}');
     }
     jb_key(&out, "created", &first); jb_bool(&out, 1);
     jb_char(&out, '}');
@@ -6449,12 +6756,383 @@ static void op_helical_sweep_feature(const jval_t *req)
 }
 
 /* ========================================================================= */
+/*              Protocol v6: preview_sketch_frame & execute_batch            */
+/* ========================================================================= */
+
+static void dispatch_modeling_op(const char *op, jval_t *req);
+
+static void op_preview_sketch_frame(const jval_t *req)
+{
+    ProSolid solid = NULL;
+    ProMdlType mtype = PRO_MDL_PART;
+    ProError st = resolve_solid(req, &solid, &mtype, 0);
+    if (st != PRO_TK_NO_ERROR) {
+        emit_error("model", st, 0, "Target model is not loaded in the attached Creo session.");
+        return;
+    }
+
+    const char *view_dir_str = "side_one";
+    jobj_get_string(req, "view_dir", &view_dir_str);
+    ProSecViewDirType view_dir = PRO_SEC_VIEW_DIR_SIDE_ONE;
+    if (strcmp(view_dir_str, "side_two") == 0) {
+        view_dir = PRO_SEC_VIEW_DIR_SIDE_TWO;
+    } else if (strcmp(view_dir_str, "side_one") != 0) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "view_dir must be side_one or side_two.");
+        return;
+    }
+
+    const char *orient_dir_str = "right";
+    jobj_get_string(req, "orient_dir", &orient_dir_str);
+    ProSecOrientDirType orient_dir = PRO_SEC_ORIENT_DIR_RIGHT;
+    if (strcmp(orient_dir_str, "left") == 0) orient_dir = PRO_SEC_ORIENT_DIR_LEFT;
+    else if (strcmp(orient_dir_str, "up") == 0) orient_dir = PRO_SEC_ORIENT_DIR_UP;
+    else if (strcmp(orient_dir_str, "down") == 0) orient_dir = PRO_SEC_ORIENT_DIR_DOWN;
+    else if (strcmp(orient_dir_str, "right") != 0) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "orient_dir must be right, left, up, or down.");
+        return;
+    }
+
+    ProModelitem sketch_plane;
+    st = resolve_planar_ref(solid, jobj_get(req, "sketch_plane"), &sketch_plane);
+    if (st != PRO_TK_NO_ERROR) {
+        emit_error("reference", st, 0, "Could not resolve sketch_plane reference.");
+        return;
+    }
+
+    ProModelitem orient_ref;
+    ProModelitem second_perp;
+    int has_second_perp = 0;
+    const jval_t *orient_val = jobj_get(req, "orient_ref");
+    if (orient_val && orient_val->type != J_NULL) {
+        st = resolve_orient_ref(solid, orient_val, &orient_ref);
+        if (st != PRO_TK_NO_ERROR) {
+            emit_error("reference", st, 0, "Could not resolve orient_ref reference.");
+            return;
+        }
+        has_second_perp = find_second_perp_plane(solid, &sketch_plane, &orient_ref, &second_perp);
+    } else {
+        if (!auto_select_orient_plane(solid, &sketch_plane, &orient_ref, &second_perp, &has_second_perp)) {
+            emit_error("reference", PRO_TK_E_NOT_FOUND, 0,
+                       "Could not auto-select a perpendicular orient_ref datum plane; supply orient_ref explicitly.");
+            return;
+        }
+    }
+
+    double len_to_mm = 1.0;
+    get_length_unit_to_mm((ProMdl)solid, &len_to_mm, NULL, 0);
+
+    /* Create temporary incomplete extrude matching op_extrude_feature setup, query ProSectionLocationGet,
+     * and immediately delete it so zero features remain in the solid. */
+    ProElement init_tree = NULL, sec_elem = NULL, setup_plane = NULL;
+    st = ProElementAlloc(PRO_E_FEATURE_TREE, &init_tree);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_FEATURE_TYPE, PRO_FEAT_PROTRUSION);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_EXT_SURF_CUT_SOLID_TYPE, PRO_EXT_FEAT_TYPE_SOLID);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_REMOVE_MATERIAL, PRO_EXT_MATERIAL_ADD);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_FEATURE_FORM, PRO_EXTRUDE);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_FEAT_FORM_IS_THIN, PRO_EXT_FEAT_FORM_NO_THIN);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_compound(init_tree, PRO_E_STD_SECTION, &sec_elem);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_compound(sec_elem, PRO_E_STD_SEC_SETUP_PLANE, &setup_plane);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_item_ref(setup_plane, PRO_E_STD_SEC_PLANE, &sketch_plane);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(setup_plane, PRO_E_STD_SEC_PLANE_VIEW_DIR, (int)view_dir);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_int(setup_plane, PRO_E_STD_SEC_PLANE_ORIENT_DIR, (int)orient_dir);
+    if (st == PRO_TK_NO_ERROR) st = elem_add_item_ref(setup_plane, PRO_E_STD_SEC_PLANE_ORIENT_REF, &orient_ref);
+
+    ProFeature feat;
+    memset(&feat, 0, sizeof(feat));
+    ProErrorlist errors = {0};
+    int created_temp = 0;
+    if (st == PRO_TK_NO_ERROR) {
+        st = create_feature_with_opts(solid, init_tree, PRO_FEAT_CR_INCOMPLETE_FEAT, &feat, &errors);
+        if (st == PRO_TK_NO_ERROR)
+            created_temp = 1;
+    }
+    if (init_tree) ProElementFree(&init_tree);
+
+    double sk_origin_mm[3] = {0.0, 0.0, 0.0};
+    double sk_x[3] = {1.0, 0.0, 0.0};
+    double sk_y[3] = {0.0, 1.0, 0.0};
+    double sk_z[3] = {0.0, 0.0, 1.0};
+    int has_loc = 0;
+
+    if (created_temp) {
+        ProElement ext_tree = NULL;
+        if (ProFeatureElemtreeExtract(&feat, NULL, PRO_FEAT_EXTRACT_NO_OPTS, &ext_tree) == PRO_TK_NO_ERROR && ext_tree) {
+            ProElement sketcher_elem = NULL;
+            if (elem_get_by_path2(ext_tree, PRO_E_STD_SECTION, PRO_E_SKETCHER, &sketcher_elem) == PRO_TK_NO_ERROR && sketcher_elem) {
+                ProAppData ptr = NULL;
+                if (ProElementSpecialvalueGet(sketcher_elem, NULL, &ptr) == PRO_TK_NO_ERROR && ptr) {
+                    ProSection section = (ProSection)ptr;
+                    ProMatrix loc_mat;
+                    if (ProSectionLocationGet(section, loc_mat) == PRO_TK_NO_ERROR) {
+                        sk_origin_mm[0] = loc_mat[3][0] * len_to_mm;
+                        sk_origin_mm[1] = loc_mat[3][1] * len_to_mm;
+                        sk_origin_mm[2] = loc_mat[3][2] * len_to_mm;
+                        sk_x[0] = loc_mat[0][0]; sk_x[1] = loc_mat[0][1]; sk_x[2] = loc_mat[0][2];
+                        sk_y[0] = loc_mat[1][0]; sk_y[1] = loc_mat[1][1]; sk_y[2] = loc_mat[1][2];
+                        sk_z[0] = loc_mat[2][0]; sk_z[1] = loc_mat[2][1]; sk_z[2] = loc_mat[2][2];
+                        has_loc = 1;
+                    }
+                }
+            }
+            ProFeatureElemtreeFree(&feat, ext_tree);
+        }
+        delete_feature_silent(solid, feat.id);
+    }
+
+    if (!has_loc) {
+        double po[3], pe1[3], pe2[3], pn[3];
+        if (!get_plane_frame(solid, &sketch_plane, po, pe1, pe2, pn)) {
+            emit_error("preview_sketch_frame", st == PRO_TK_NO_ERROR ? PRO_TK_GENERAL_ERROR : st, 0,
+                       "Could not evaluate sketch plane coordinate frame.");
+            return;
+        }
+        sk_origin_mm[0] = po[0] * len_to_mm;
+        sk_origin_mm[1] = po[1] * len_to_mm;
+        sk_origin_mm[2] = po[2] * len_to_mm;
+        if (view_dir == PRO_SEC_VIEW_DIR_SIDE_TWO) {
+            sk_z[0] = -pn[0]; sk_z[1] = -pn[1]; sk_z[2] = -pn[2];
+        } else {
+            sk_z[0] = pn[0]; sk_z[1] = pn[1]; sk_z[2] = pn[2];
+        }
+        double oo[3], oe1[3], oe2[3], on[3];
+        double ref_dir[3] = {pe1[0], pe1[1], pe1[2]};
+        if (orient_ref.type == PRO_SURFACE && get_plane_frame(solid, &orient_ref, oo, oe1, oe2, on)) {
+            double proj_dot = on[0] * sk_z[0] + on[1] * sk_z[1] + on[2] * sk_z[2];
+            ref_dir[0] = on[0] - proj_dot * sk_z[0];
+            ref_dir[1] = on[1] - proj_dot * sk_z[1];
+            ref_dir[2] = on[2] - proj_dot * sk_z[2];
+            double rlen = sqrt(ref_dir[0] * ref_dir[0] + ref_dir[1] * ref_dir[1] + ref_dir[2] * ref_dir[2]);
+            if (rlen > 1e-9) {
+                ref_dir[0] /= rlen; ref_dir[1] /= rlen; ref_dir[2] /= rlen;
+            }
+        }
+        if (orient_dir == PRO_SEC_ORIENT_DIR_RIGHT) {
+            memcpy(sk_x, ref_dir, sizeof(sk_x));
+            sk_y[0] = sk_z[1] * sk_x[2] - sk_z[2] * sk_x[1];
+            sk_y[1] = sk_z[2] * sk_x[0] - sk_z[0] * sk_x[2];
+            sk_y[2] = sk_z[0] * sk_x[1] - sk_z[1] * sk_x[0];
+        } else if (orient_dir == PRO_SEC_ORIENT_DIR_LEFT) {
+            sk_x[0] = -ref_dir[0]; sk_x[1] = -ref_dir[1]; sk_x[2] = -ref_dir[2];
+            sk_y[0] = sk_z[1] * sk_x[2] - sk_z[2] * sk_x[1];
+            sk_y[1] = sk_z[2] * sk_x[0] - sk_z[0] * sk_x[2];
+            sk_y[2] = sk_z[0] * sk_x[1] - sk_z[1] * sk_x[0];
+        } else if (orient_dir == PRO_SEC_ORIENT_DIR_UP) {
+            memcpy(sk_y, ref_dir, sizeof(sk_y));
+            sk_x[0] = sk_y[1] * sk_z[2] - sk_y[2] * sk_z[1];
+            sk_x[1] = sk_y[2] * sk_z[0] - sk_y[0] * sk_z[2];
+            sk_x[2] = sk_y[0] * sk_z[1] - sk_y[1] * sk_z[0];
+        } else {
+            sk_y[0] = -ref_dir[0]; sk_y[1] = -ref_dir[1]; sk_y[2] = -ref_dir[2];
+            sk_x[0] = sk_y[1] * sk_z[2] - sk_y[2] * sk_z[1];
+            sk_x[1] = sk_y[2] * sk_z[0] - sk_y[0] * sk_z[2];
+            sk_x[2] = sk_y[0] * sk_z[1] - sk_y[1] * sk_z[0];
+        }
+    }
+
+    char model_name[PRO_MDLNAME_SIZE * 4] = {0};
+    model_full_name_utf8((ProMdl)solid, mtype, model_name, sizeof(model_name));
+
+    jbuf_t out;
+    jb_init(&out);
+    jb_char(&out, '{');
+    int first = 1;
+    jb_key(&out, "ok", &first); jb_bool(&out, 1);
+    jb_key(&out, "model", &first); jb_str(&out, model_name);
+    jb_key(&out, "sketch_plane_id", &first); jb_int(&out, sketch_plane.id);
+    jb_key(&out, "sketch_origin_mm", &first); jb_vec3(&out, sk_origin_mm);
+    jb_key(&out, "sketch_x_axis", &first); jb_vec3(&out, sk_x);
+    jb_key(&out, "sketch_y_axis", &first); jb_vec3(&out, sk_y);
+    jb_key(&out, "sketch_normal", &first); jb_vec3(&out, sk_z);
+    jb_key(&out, "orient_plane_id", &first); jb_int(&out, orient_ref.id);
+    jb_key(&out, "orient_dir", &first); jb_str(&out, orient_dir_str);
+    jb_key(&out, "view_dir", &first); jb_str(&out, view_dir_str);
+    jb_char(&out, '}');
+    emit_json_line(&out);
+    jb_free(&out);
+}
+
+static void op_execute_batch(const jval_t *req)
+{
+    const jval_t *ops = jobj_get(req, "ops");
+    if (!ops || ops->type != J_ARRAY || ops->u.array.count == 0 || ops->u.array.count > 256) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "execute_batch requires a non-empty ops array (1..256 items).");
+        return;
+    }
+
+    int final_massprops = 1;
+    int final_repaint = 1;
+    jobj_get_bool(req, "final_massprops", &final_massprops);
+    jobj_get_bool(req, "final_repaint", &final_repaint);
+
+    size_t n = ops->u.array.count;
+    jbuf_t completed_arr;
+    jb_init(&completed_arr);
+    int first_completed = 1;
+    int any_repainted_last = 0;
+
+    jbuf_t *prev_capture = g_batch_capture;
+    int prev_defer = g_cur_defer_repaint;
+    int prev_skip = g_cur_skip_massprops;
+
+    for (size_t i = 0; i < n; ++i) {
+        jval_t *item = ops->u.array.items[i];
+        const char *sub_op = NULL;
+        if (!item || item->type != J_OBJECT || !jobj_get_string(item, "op", &sub_op) || !*sub_op) {
+            g_batch_capture = prev_capture;
+            g_cur_defer_repaint = prev_defer;
+            g_cur_skip_massprops = prev_skip;
+            jbuf_t err_out;
+            jb_init(&err_out);
+            jb_char(&err_out, '{');
+            int ef = 1;
+            jb_key(&err_out, "ok", &ef); jb_bool(&err_out, 0);
+            jb_key(&err_out, "stage", &ef); jb_str(&err_out, "input");
+            jb_key(&err_out, "toolkit_code", &ef); jb_int(&err_out, (int)PRO_TK_BAD_INPUTS);
+            jb_key(&err_out, "created", &ef); jb_bool(&err_out, i > 0 ? 1 : 0);
+            jb_key(&err_out, "failed_step_index", &ef); jb_int(&err_out, (long long)i);
+            jb_key(&err_out, "completed_count", &ef); jb_int(&err_out, (long long)i);
+            jb_key(&err_out, "completed_steps", &ef); jb_char(&err_out, '['); jb_raw(&err_out, completed_arr.data); jb_char(&err_out, ']');
+            jb_key(&err_out, "message", &ef); jb_str(&err_out, "Each item in execute_batch ops must be an object with an 'op' string.");
+            jb_char(&err_out, '}');
+            emit_json_line(&err_out);
+            jb_free(&err_out);
+            jb_free(&completed_arr);
+            return;
+        }
+        if (strcmp(sub_op, "execute_batch") == 0) {
+            g_batch_capture = prev_capture;
+            g_cur_defer_repaint = prev_defer;
+            g_cur_skip_massprops = prev_skip;
+            emit_error("input", PRO_TK_BAD_INPUTS, i > 0 ? 1 : 0, "Nested execute_batch is not allowed.");
+            jb_free(&completed_arr);
+            return;
+        }
+
+        int is_last = (i + 1 == n);
+        g_cur_defer_repaint = (!is_last || !final_repaint) ? 1 : 0;
+        g_cur_skip_massprops = (!is_last || !final_massprops) ? 1 : 0;
+        g_did_repaint_in_op = 0;
+
+        jbuf_t step_cap;
+        jb_init(&step_cap);
+        g_batch_capture = &step_cap;
+        dispatch_modeling_op(sub_op, item);
+        g_batch_capture = prev_capture;
+
+        if (is_last && g_did_repaint_in_op)
+            any_repainted_last = 1;
+
+        jval_t *parsed = (step_cap.data && step_cap.len > 0) ? jval_parse(step_cap.data, step_cap.len) : NULL;
+        int step_ok = 0;
+        if (parsed && parsed->type == J_OBJECT)
+            jobj_get_bool(parsed, "ok", &step_ok);
+
+        if (!step_ok) {
+            const char *sub_stage = "batch_step_failed";
+            const char *sub_msg = "Batch step failed.";
+            int sub_code = (int)PRO_TK_GENERAL_ERROR;
+            if (parsed && parsed->type == J_OBJECT) {
+                jobj_get_string(parsed, "stage", &sub_stage);
+                jobj_get_string(parsed, "message", &sub_msg);
+                jobj_get_int(parsed, "toolkit_code", &sub_code);
+            }
+            g_cur_defer_repaint = prev_defer;
+            g_cur_skip_massprops = prev_skip;
+            if (final_repaint && i > 0)
+                ProWindowRepaint(PRO_VALUE_UNUSED);
+
+            jbuf_t err_out;
+            jb_init(&err_out);
+            jb_char(&err_out, '{');
+            int ef = 1;
+            jb_key(&err_out, "ok", &ef); jb_bool(&err_out, 0);
+            jb_key(&err_out, "stage", &ef); jb_str(&err_out, sub_stage);
+            jb_key(&err_out, "toolkit_code", &ef); jb_int(&err_out, sub_code);
+            jb_key(&err_out, "created", &ef); jb_bool(&err_out, i > 0 ? 1 : 0);
+            jb_key(&err_out, "failed_step_index", &ef); jb_int(&err_out, (long long)i);
+            jb_key(&err_out, "failed_op", &ef); jb_str(&err_out, sub_op);
+            jb_key(&err_out, "completed_count", &ef); jb_int(&err_out, (long long)i);
+            jb_key(&err_out, "completed_steps", &ef); jb_char(&err_out, '['); jb_raw(&err_out, completed_arr.data); jb_char(&err_out, ']');
+            if (step_cap.data && step_cap.len > 0) {
+                jb_key(&err_out, "error", &ef); jb_raw(&err_out, step_cap.data);
+            }
+            jb_key(&err_out, "message", &ef); jb_str(&err_out, sub_msg);
+            jb_char(&err_out, '}');
+            emit_json_line(&err_out);
+
+            jb_free(&err_out);
+            jval_free(parsed);
+            jb_free(&step_cap);
+            jb_free(&completed_arr);
+            return;
+        }
+
+        if (!first_completed) jb_char(&completed_arr, ',');
+        first_completed = 0;
+        jb_raw(&completed_arr, step_cap.data);
+
+        jval_free(parsed);
+        jb_free(&step_cap);
+    }
+
+    g_batch_capture = prev_capture;
+    g_cur_defer_repaint = prev_defer;
+    g_cur_skip_massprops = prev_skip;
+
+    if (final_repaint && !any_repainted_last) {
+        ProWindowRepaint(PRO_VALUE_UNUSED);
+    }
+
+    int has_final_mp = 0;
+    double final_vol = 0.0, final_area = 0.0;
+    if (final_massprops) {
+        ProSolid solid = NULL;
+        ProMdlType mtype = PRO_MDL_PART;
+        if (resolve_solid(req, &solid, &mtype, 0) == PRO_TK_NO_ERROR && solid) {
+            double len_to_mm = 1.0;
+            get_length_unit_to_mm((ProMdl)solid, &len_to_mm, NULL, 0);
+            int saved_skip = g_cur_skip_massprops;
+            g_cur_skip_massprops = 0;
+            if (read_solid_volume_mm3(solid, len_to_mm, &final_vol, &final_area, NULL) == PRO_TK_NO_ERROR)
+                has_final_mp = 1;
+            g_cur_skip_massprops = saved_skip;
+        }
+    }
+
+    jbuf_t out;
+    jb_init(&out);
+    jb_char(&out, '{');
+    int first = 1;
+    jb_key(&out, "ok", &first); jb_bool(&out, 1);
+    jb_key(&out, "completed_count", &first); jb_int(&out, (long long)n);
+    jb_key(&out, "total_count", &first); jb_int(&out, (long long)n);
+    if (has_final_mp) {
+        jb_key(&out, "final_volume_mm3", &first); jb_double(&out, final_vol);
+        jb_key(&out, "final_surface_area_mm2", &first); jb_double(&out, final_area);
+    }
+    jb_key(&out, "results", &first); jb_char(&out, '['); jb_raw(&out, completed_arr.data); jb_char(&out, ']');
+    jb_char(&out, '}');
+    emit_json_line(&out);
+    jb_free(&out);
+    jb_free(&completed_arr);
+}
+
+/* ========================================================================= */
 /*                           JSON Dispatcher                                 */
 /* ========================================================================= */
 
 static void dispatch_modeling_op(const char *op, jval_t *req)
 {
-    if (strcmp(op, "inspect_references") == 0) {
+    int saved_defer = g_cur_defer_repaint;
+    int saved_skip = g_cur_skip_massprops;
+    jobj_get_bool(req, "defer_repaint", &g_cur_defer_repaint);
+    jobj_get_bool(req, "skip_massprops", &g_cur_skip_massprops);
+
+    if (strcmp(op, "preview_sketch_frame") == 0) {
+        op_preview_sketch_frame(req);
+    } else if (strcmp(op, "execute_batch") == 0) {
+        op_execute_batch(req);
+    } else if (strcmp(op, "inspect_references") == 0) {
         op_inspect_references(req);
     } else if (strcmp(op, "datum_plane_offset") == 0) {
         op_datum_plane_offset(req);
@@ -6480,6 +7158,10 @@ static void dispatch_modeling_op(const char *op, jval_t *req)
         op_assembly_create(req);
     } else if (strcmp(op, "part_save") == 0) {
         op_part_save(req);
+    } else if (run_skeleton_json_op(op, req)) {
+        /* Handled by assembly skeleton module over serve/json (protocol v6). */
+    } else if (run_geometry_json_op(op, req)) {
+        /* Handled by body/shrinkwrap geometry module over serve/json (protocol v6). */
     } else if (run_features_ext_op(op, req)) {
         /* Handled by Package A extended 2D/3D modeling & datum module (protocol v5). */
     } else if (run_drawing_op(op, req)) {
@@ -6491,6 +7173,9 @@ static void dispatch_modeling_op(const char *op, jval_t *req)
     } else {
         emit_error("input", PRO_TK_BAD_INPUTS, 0, "Unknown modeling, drawing, surfacing, FMX, or sheetmetal operation.");
     }
+
+    g_cur_defer_repaint = saved_defer;
+    g_cur_skip_massprops = saved_skip;
 }
 
 void run_modeling_json(void)
@@ -6584,7 +7269,7 @@ static int read_stdin_json_line(char **buf_io, size_t *cap_io, size_t *len_out)
 void run_modeling_serve(void)
 {
     /* Persistent JSON-Lines daemon mode: reuses one ProEngineerConnect session across calls. */
-    puts("{\"ok\":true,\"ready\":true,\"mode\":\"serve\",\"protocol\":5}");
+    puts("{\"ok\":true,\"ready\":true,\"mode\":\"serve\",\"protocol\":6,\"capabilities\":[\"serve\",\"execute_batch\",\"preview_sketch_frame\"]}");
     fflush(stdout);
 
     char *line = NULL;
@@ -6626,7 +7311,7 @@ void run_modeling_serve(void)
         }
 
         if (strcmp(op, "ping") == 0) {
-            puts("{\"ok\":true,\"pong\":true,\"protocol\":5}");
+            puts("{\"ok\":true,\"pong\":true,\"protocol\":6}");
             fflush(stdout);
             jval_free(req);
             continue;

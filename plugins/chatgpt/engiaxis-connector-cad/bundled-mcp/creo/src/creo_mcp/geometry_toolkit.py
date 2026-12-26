@@ -6,7 +6,7 @@ from pathlib import Path
 from .catalog import BOOLEAN, binding, choices, schema
 from .creoson import CreosonError
 from .native_schema import ENTITY_ID
-from .skeleton_tools import ASSEMBLY, NAME, TEMPLATE, helper_protocol, request
+from .skeleton_tools import ASSEMBLY, NAME, TEMPLATE, helper_protocol, request_json
 
 
 def _fields(data, keys):
@@ -17,7 +17,7 @@ def _fields(data, keys):
 
 def create_body(client, args, *, runner):
     part = args["model"]
-    data = request(client, runner, ["body_create", Path(part).stem], writes=True)
+    data = request_json(client, runner, {"op": "body_create", "model": Path(part).stem}, writes=True)
     return {"model": part, **_fields(data, ("body_id", "body_count", "active_bodies")), "verified": True}
 
 
@@ -27,10 +27,17 @@ def partition_body(client, args, *, runner):
     operation = args["operation"]
     if operation == "split" and "keep_region" in args:
         raise CreosonError("Select a region only when trimming one side of the body.")
-    data = request(client, runner, ["body_partition", Path(part).stem, operation, str(args["body_id"]),
-                                    "quilt" if cutter_kind == "quilt_id" else "surface", str(cutter_id),
-                                    "1" if args.get("keep_region") == "second" else "0",
-                                    "1" if args.get("extend_cutter") else "0"], writes=True)
+    payload = {
+        "op": "body_partition",
+        "model": Path(part).stem,
+        "operation": operation,
+        "body_id": int(args["body_id"]),
+        "cutter_type": "quilt" if cutter_kind == "quilt_id" else "surface",
+        "cutter_id": int(cutter_id),
+        "keep_region": args.get("keep_region", "first"),
+        "extend_cutter": bool(args.get("extend_cutter", False)),
+    }
+    data = request_json(client, runner, payload, writes=True, unknown_stages=("partition_body",))
     return {"model": part, "operation": operation, "source_body": args["body_id"],
             **_fields(data, ("feature_id", "body_count", "active_bodies", "previous_active_bodies")),
             "verified": True}
@@ -41,8 +48,14 @@ def shrinkwrap(client, args, *, runner):
     is_assembly = source.suffix.lower() == ".asm"
     if not is_assembly and source.stem.casefold() == result.casefold():
         raise CreosonError("Use a new part name for the shrinkwrap output.")
-    data = request(client, runner, ["shrinkwrap", source.stem, "assembly" if is_assembly else "part",
-                                    result, str(args.get("quality", 2))], writes=True)
+    payload = {
+        "op": "shrinkwrap",
+        "model": source.stem,
+        "model_type": "assembly" if is_assembly else "part",
+        "new_part": result,
+        "quality": int(args.get("quality", 2)),
+    }
+    data = request_json(client, runner, payload, writes=True)
     counts = _fields(data, ("solid_surface_count", "quilt_count"))
     if counts["solid_surface_count" if is_assembly else "quilt_count"] < 1:
         raise CreosonError("Creo did not confirm geometry in the shrinkwrap part.", write_accepted=True)
@@ -54,18 +67,17 @@ def shrinkwrap(client, args, *, runner):
 def tools(runner):
     if helper_protocol(runner) < 2:
         return {}
-    cutter = {"oneOf": [schema({"plane_id": ENTITY_ID}), schema({"quilt_id": ENTITY_ID})]}
+    cutter = {"type": "object", "properties": {"plane_id": ENTITY_ID, "quilt_id": ENTITY_ID}, "additionalProperties": False}
     return {entry.tool.name: entry for entry in (
-        binding("body_create_empty", "Create an empty body in a loaded part and verify its native ID.",
+        binding("body_create_empty", "Create an empty body in a loaded part.",
                 partial(create_body, runner=runner), {"model": TEMPLATE}, writes=True),
-        binding("body_partition", "Split or trim a loaded part body using a reference plane or surface set.",
+        binding("body_partition", "Split or trim a part body with a plane or quilt.",
                 partial(partition_body, runner=runner),
                 {"model": TEMPLATE, "body_id": ENTITY_ID, "cutter": cutter, "operation": choices("split", "trim"),
                  "keep_region": choices("first", "second"), "extend_cutter": BOOLEAN},
                 required=("model", "body_id", "cutter", "operation"), writes=True),
-        binding("document_shrinkwrap", "Create a separate shrinkwrap part from a loaded part or assembly.",
+        binding("document_shrinkwrap", "Create a shrinkwrap part from a part or assembly.",
                 partial(shrinkwrap, runner=runner),
-                {"model": {"oneOf": [TEMPLATE, ASSEMBLY]}, "new_part": NAME,
-                 "quality": {"type": "integer", "minimum": 1, "maximum": 10}},
+                {"model": TEMPLATE, "new_part": NAME, "quality": {"type": "integer"}},
                 required=("model", "new_part"), writes=True),
     )}

@@ -1,6 +1,9 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include <stdio.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <string.h>
 #include <wchar.h>
 
 #include <ProArray.h>
@@ -15,6 +18,8 @@
 #include <ProSplitbody.h>
 
 #include "geometry.h"
+#include "json_mini.h"
+#include "modeling.h"
 
 int geometry_command(const wchar_t *command)
 {
@@ -82,7 +87,11 @@ static void create_body(ProSolid part)
         fail("readback", status == PRO_TK_NO_ERROR ? PRO_TK_GENERAL_ERROR : status, 1);
         return;
     }
-    printf("{\"ok\":true,\"body_id\":%d,\"body_count\":%d,\"active_bodies\":%d}\n", body.id, total, active);
+    char buf[256];
+    int n = snprintf(buf, sizeof(buf), "{\"ok\":true,\"body_id\":%d,\"body_count\":%d,\"active_bodies\":%d}",
+                     body.id, total, active);
+    if (n > 0)
+        modeling_emit_json(buf, (size_t)n);
 }
 
 static ProError int_element(ProElement parent, ProElemId id, int value)
@@ -200,8 +209,13 @@ static void partition_body(ProSolid part, int operation, int body, ProType tool_
         fail("readback", status == PRO_TK_NO_ERROR ? PRO_TK_GENERAL_ERROR : status, 1);
         return;
     }
-    printf("{\"ok\":true,\"feature_id\":%d,\"body_count\":%d,\"active_bodies\":%d,"
-           "\"previous_active_bodies\":%d}\n", feature.id, total, active, active_before);
+    char buf[256];
+    int n = snprintf(buf, sizeof(buf),
+                     "{\"ok\":true,\"feature_id\":%d,\"body_count\":%d,\"active_bodies\":%d,"
+                     "\"previous_active_bodies\":%d}",
+                     feature.id, total, active, active_before);
+    if (n > 0)
+        modeling_emit_json(buf, (size_t)n);
 }
 
 static ProError count_surface(ProSurface surface, ProError status, ProAppData data)
@@ -255,7 +269,118 @@ static void shrinkwrap(ProSolid model, wchar_t *name, int quality, int assembly)
         fail(stage, status == PRO_TK_NO_ERROR ? PRO_TK_GENERAL_ERROR : status, remaining);
         return;
     }
-    printf("{\"ok\":true,\"solid_surface_count\":%d,\"quilt_count\":%d}\n", surfaces, quilts);
+    char buf[256];
+    int n = snprintf(buf, sizeof(buf), "{\"ok\":true,\"solid_surface_count\":%d,\"quilt_count\":%d}", surfaces, quilts);
+    if (n > 0)
+        modeling_emit_json(buf, (size_t)n);
+}
+
+static int geom_utf8_to_wide_stem(const char *raw, wchar_t *dst, size_t cap, size_t max_len)
+{
+    if (!raw || !*raw)
+        return 0;
+    const char *dot = strrchr(raw, '.');
+    size_t slen = dot ? (size_t)(dot - raw) : strlen(raw);
+    if (slen == 0 || slen >= PRO_MDLNAME_SIZE)
+        return 0;
+    char buf[PRO_MDLNAME_SIZE];
+    memcpy(buf, raw, slen);
+    buf[slen] = '\0';
+    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, buf, -1, dst, (int)cap);
+    if (n <= 0)
+        return 0;
+    return valid_name(dst, max_len);
+}
+
+int run_geometry_json_op(const char *op, const jval_t *req)
+{
+    int is_create = strcmp(op, "body_create") == 0;
+    int is_part = strcmp(op, "body_partition") == 0;
+    int is_wrap = strcmp(op, "shrinkwrap") == 0;
+    if (!is_create && !is_part && !is_wrap)
+        return 0;
+
+    const char *mdl_str = NULL;
+    wchar_t mdl_stem[PRO_MDLNAME_SIZE] = {0};
+    if (!jobj_get_string(req, "model", &mdl_str) ||
+        !geom_utf8_to_wide_stem(mdl_str, mdl_stem, PRO_MDLNAME_SIZE, PRO_MDLNAME_SIZE - 1)) {
+        fail("input", PRO_TK_BAD_INPUTS, 0);
+        return 1;
+    }
+
+    ProMdlType model_type = PRO_MDL_PART;
+    if (is_wrap) {
+        const char *mtype_str = NULL;
+        if (jobj_get_string(req, "model_type", &mtype_str)) {
+            if (strcmp(mtype_str, "assembly") == 0)
+                model_type = PRO_MDL_ASSEMBLY;
+            else if (strcmp(mtype_str, "part") != 0) {
+                fail("input", PRO_TK_BAD_INPUTS, 0);
+                return 1;
+            }
+        } else {
+            const char *dot = strrchr(mdl_str, '.');
+            if (dot && _stricmp(dot, ".asm") == 0)
+                model_type = PRO_MDL_ASSEMBLY;
+        }
+    }
+
+    ProMdl model = NULL;
+    ProError status = loaded_model(mdl_stem, model_type, &model);
+    if (status != PRO_TK_NO_ERROR) {
+        fail("model", status, 0);
+        return 1;
+    }
+
+    if (is_create) {
+        create_body((ProSolid)model);
+        return 1;
+    }
+    if (is_wrap) {
+        const char *new_str = NULL;
+        wchar_t new_stem[PRO_MDLNAME_SIZE] = {0};
+        int quality = 2;
+        jobj_get_int(req, "quality", &quality);
+        if (!jobj_get_string(req, "new_part", &new_str) ||
+            !geom_utf8_to_wide_stem(new_str, new_stem, PRO_MDLNAME_SIZE, 31) ||
+            quality < 1 || quality > 10 ||
+            (_wcsicmp(mdl_stem, new_stem) == 0 && model_type == PRO_MDL_PART)) {
+            fail("input", PRO_TK_BAD_INPUTS, 0);
+            return 1;
+        }
+        shrinkwrap((ProSolid)model, new_stem, quality, model_type == PRO_MDL_ASSEMBLY);
+        return 1;
+    }
+
+    /* body_partition */
+    const char *op_str = NULL;
+    const char *cutter_kind = NULL;
+    int body = -1, tool = -1, region = 0, extend = 0;
+    if (!jobj_get_string(req, "operation", &op_str) ||
+        !jobj_get_int(req, "body_id", &body) || body < 0 ||
+        !jobj_get_string(req, "cutter_type", &cutter_kind) ||
+        !jobj_get_int(req, "cutter_id", &tool) || tool < 0) {
+        fail("input", PRO_TK_BAD_INPUTS, 0);
+        return 1;
+    }
+    int split_op = strcmp(op_str, "split") == 0 ? PRO_SPLIT_BODY : PRO_TRIM_BODY;
+    if (split_op == PRO_TRIM_BODY && strcmp(op_str, "trim") != 0) {
+        fail("input", PRO_TK_BAD_INPUTS, 0);
+        return 1;
+    }
+    ProType tool_type = strcmp(cutter_kind, "quilt") == 0 ? PRO_QUILT : PRO_SURFACE;
+    if (tool_type == PRO_SURFACE && strcmp(cutter_kind, "surface") != 0) {
+        fail("input", PRO_TK_BAD_INPUTS, 0);
+        return 1;
+    }
+    const char *keep_str = NULL;
+    if (jobj_get_string(req, "keep_region", &keep_str) && strcmp(keep_str, "second") == 0)
+        region = 1;
+    else
+        jobj_get_int(req, "region", &region);
+    jobj_get_bool(req, "extend_cutter", &extend);
+    partition_body((ProSolid)model, split_op, body, tool_type, tool, region ? 1 : 0, extend ? 1 : 0);
+    return 1;
 }
 
 void run_geometry(int argc, wchar_t **argv)

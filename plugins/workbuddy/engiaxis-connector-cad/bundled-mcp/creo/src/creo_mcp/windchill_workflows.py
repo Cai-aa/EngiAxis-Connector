@@ -15,15 +15,15 @@ LOCAL_MODEL = {**windchill.OID, "model_directory": DIRECTORY, "cad_document_oid"
 FETCH = {"download_if_missing": BOOLEAN}
 REQUIRED = ("part_oid", "model_directory")
 TOOLS = {tool.name: tool for tool in (
-    windchill._tool("open_creo_model", "Open a Windchill part's associated Creo model from a local directory.",
+    windchill._tool("open_creo_model", "Open a Windchill part's Creo model locally.",
                     {**LOCAL_MODEL, **FETCH}, REQUIRED, writes=True),
-    windchill._tool("export_creo_step", "Open the linked local Creo model and export it as a verified STEP file.",
+    windchill._tool("export_creo_step", "Open a Windchill Creo model and export STEP.",
                     {**LOCAL_MODEL, **FETCH, "destination": DESTINATION}, (*REQUIRED, "destination"), writes=True),
-    windchill._tool("export_creo_pdf", "Resolve a compatible Windchill drawing and export its native Creo sheets to PDF.",
+    windchill._tool("export_creo_pdf", "Export a Windchill Creo drawing to PDF.",
                     {**windchill.CAD_OID, **FETCH, "drawing_oid": STRING, "model_directory": DIRECTORY,
                      "destination": DESTINATION, "sheet_range": STRING},
                     ("cad_document_oid", "model_directory", "destination"), writes=True),
-    windchill._tool("analyze_dependencies", "Read a Windchill BOM and inspect the associated local Creo models.",
+    windchill._tool("analyze_dependencies", "Read a Windchill BOM and inspect local Creo models.",
                     {**LOCAL_MODEL, **windchill.BOM_OPTIONS,
                      "max_models": windchill._bounded_integer(50, 10)}, REQUIRED, writes=True),
 )}

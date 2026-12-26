@@ -4,7 +4,7 @@ from functools import partial
 from pathlib import Path
 
 from . import operations
-from .catalog import DESTINATION, DIRECTORY, INDEX, MODEL, POSITIVE, STRING, binding, choices
+from .catalog import DESTINATION, DIRECTORY, INDEX, MODEL, NUMBER, POSITIVE, STRING, binding, choices
 from .creoson import CreosonError
 from .workflow import field, match_name
 
@@ -67,20 +67,18 @@ def _mapkey(client, args):
 
 
 TOOLS = {entry.tool.name: entry for entry in (
-    binding("exchange_pdf_3d", "Export a 3D PDF from the named Creo model and verify the output.",
+    binding("exchange_pdf_3d", "Export a 3D PDF from a Creo model.",
             partial(operations.export_file, format_="PDF3D"),
-            {**MODEL, "destination": DESTINATION, "height": POSITIVE, "width": POSITIVE,
-             "dpi": {**INDEX, "maximum": 1200}, "sheet_range": STRING},
+            {**MODEL, "destination": DESTINATION, "height": NUMBER, "width": NUMBER,
+             "dpi": INDEX, "sheet_range": STRING},
             required=("model", "destination"), writes=True),
-    binding("exchange_export_program", "Export the named Creo model's Pro/PROGRAM and verify the reported file.",
-            _program_export, MODEL, writes=True),
-    binding("exchange_import_program", "Import an explicit Pro/PROGRAM file into the matching loaded model.",
+    binding("exchange_export_program", "Export a model's Pro/PROGRAM.", _program_export, MODEL, writes=True),
+    binding("exchange_import_program", "Import Pro/PROGRAM into a loaded model.",
             _program_import, {**MODEL, "source": STRING}, writes=True),
-    binding("exchange_plot", "Create a Creo plot file using a selected plot driver.",
+    binding("exchange_plot", "Create a Creo plot file.",
             _plot, {**MODEL, "directory": DIRECTORY, "driver": choices("POSTSCRIPT", "JPEG", "TIFF")},
             required=("model", "directory"), writes=True),
-    binding("session_run_mapkey", "Send an explicit Creo Mapkey to the UI after checking the active model.",
-            _mapkey, {**MODEL, "script": {**STRING, "maxLength": 64000},
-                      "delay_ms": {"type": "integer", "minimum": 0, "maximum": 10000}},
+    binding("session_run_mapkey", "Run a Creo Mapkey on the active model.",
+            _mapkey, {**MODEL, "script": STRING, "delay_ms": {"type": "integer"}},
             required=("model", "script"), writes=True),
 )}

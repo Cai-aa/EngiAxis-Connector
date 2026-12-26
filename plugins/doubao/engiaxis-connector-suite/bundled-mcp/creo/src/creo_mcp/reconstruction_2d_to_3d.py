@@ -3537,31 +3537,25 @@ def tools(runner: Path | None) -> dict:
     entries = (
         binding(
             "parse_2d_drawing_views",
-            "Parse an ASCII DXF or vector PDF engineering drawing into scaled model-space orthographic views "
-            "(FRONT/TOP/LEFT/RIGHT/SECTION), extracting closed outer/inner loops, concentric circles, "
-            "circular PCD / rectangular bolt-hole patterns, dimension callouts, auto-detected drawing scale, "
-            "and part archetype classification.",
+            "Parse ASCII DXF or vector PDF drawing into scaled orthographic views, loops, holes, callouts, and archetype.",
             _tool_parse_2d,
             {
                 "file_path": STRING,
                 "projection": choices("first_angle", "third_angle"),
-                "scale": POSITIVE,
+                "scale": NUMBER,
             },
             required=("file_path",),
         ),
         binding(
             "reconstruct_3d_from_2d",
-            "Synthesize a deterministic parametric Creo feature plan (dry_run=true default) or execute it live "
-            "against the attached Creo session via Pro/TOOLKIT modeling primitives (dry_run=false) from a 2D "
-            ".dxf/.pdf drawing or pre-parsed views. Computes analytical expected volume and bounding box and, "
-            "on live execution, compares actual regenerated Creo solid volume/bbox against prediction.",
+            "Plan (dry_run=true) or execute 3D Creo reconstruction from a 2D .dxf/.pdf drawing or parsed_views.",
             partial(reconstruct_3d_from_2d, runner=runner),
             {
                 "file_path": STRING,
                 "parsed_views": {"type": "object"},
                 "model": STRING,
                 "projection": choices("first_angle", "third_angle"),
-                "scale": POSITIVE,
+                "scale": NUMBER,
                 "archetype": choices(
                     "auto",
                     "rotational_flange_or_stepped_shaft",
@@ -3578,10 +3572,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "verify_3d_against_2d",
-            "Closed-loop read-only verification of a reconstructed 3D feature plan or live Creo .prt (plus optional "
-            "exported 2D DXF) analytically projected onto FRONT, TOP, and SIDE planes against the original 2D "
-            ".dxf/.pdf drawing. Reports envelope error (mm), hole count/center/diameter match rate, step/boss "
-            "match rate, unmatched 2D entities, and overall 0-100 reconstruction fidelity score.",
+            "Verify reconstructed 3D plan or live Creo .prt against original 2D .dxf/.pdf drawing views.",
             partial(verify_3d_against_2d, runner=runner),
             {
                 "file_path": STRING,
@@ -3589,8 +3580,8 @@ def tools(runner: Path | None) -> dict:
                 "model": STRING,
                 "exported_dxf_path": STRING,
                 "projection": choices("first_angle", "third_angle"),
-                "scale": POSITIVE,
-                "tolerance_mm": POSITIVE,
+                "scale": NUMBER,
+                "tolerance_mm": NUMBER,
             },
             required=("file_path",),
         ),

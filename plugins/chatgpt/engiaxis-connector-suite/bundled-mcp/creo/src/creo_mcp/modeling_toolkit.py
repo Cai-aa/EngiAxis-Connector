@@ -8,26 +8,23 @@ from pathlib import Path
 
 from .catalog import BOOLEAN, DIRECTORY, NUMBER, POSITIVE, binding, choices, schema
 from .creoson import CreosonError
-from .features_ext_toolkit import SECTION, SINGLE_LOOP_SECTION, validate_section as _validate_ext_section
+from .features_ext_toolkit import SECTION, SECTION_REF, SINGLE_LOOP_SECTION, validate_section as _validate_ext_section
 from .native_schema import ENTITY_ID
 from .skeleton_tools import ASSEMBLY, NAME, TEMPLATE, helper_protocol, request_json
 
 POINT2 = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
 POINT3 = {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
-POINTS2 = {"type": "array", "items": POINT2, "minItems": 3, "maxItems": 1024}
-EDGE_ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 512, "uniqueItems": True}
-DATUM_NAME = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"}
+_P2 = {"type": "array", "items": {"type": "number"}}
+_P3 = {"type": "array", "items": {"type": "number"}}
+POINTS2 = {"type": "array", "items": POINT2}
+EDGE_ID_LIST = {"type": "array", "items": ENTITY_ID}
+DATUM_NAME = {"type": "string"}
 MODEL_PART = TEMPLATE
-MODEL_SOLID = {"oneOf": [TEMPLATE, ASSEMBLY]}
+MODEL_SOLID = TEMPLATE
+
 
 def _one_key_ref(fields: dict) -> dict:
-    return {
-        "type": "object",
-        "properties": fields,
-        "minProperties": 1,
-        "maxProperties": 1,
-        "additionalProperties": False,
-    }
+    return {"type": "object", "properties": fields, "additionalProperties": False}
 
 
 PLANAR_REF = _one_key_ref({"datum_name": DATUM_NAME, "surface_id": ENTITY_ID, "feature_id": ENTITY_ID})
@@ -52,30 +49,21 @@ REVOLVE_AXIS_REF = _one_key_ref({
     "feature_id": ENTITY_ID,
     "edge_id": ENTITY_ID,
 })
-AXIS_2D = schema({
-    "start_mm": POINT2,
-    "end_mm": POINT2,
-}, ("start_mm", "end_mm"))
-COUNTERBORE = schema({
-    "diameter_mm": POSITIVE,
-    "depth_mm": POSITIVE,
-}, ("diameter_mm", "depth_mm"))
-COUNTERSINK = schema({
-    "diameter_mm": POSITIVE,
-    "angle_deg": {"type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179},
-}, ("diameter_mm",))
-COMPONENT_ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 512, "uniqueItems": True}
-COMPONENT_PATH = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 32}
-COMPONENT_PATH_LIST = {"type": "array", "items": COMPONENT_PATH, "minItems": 1, "maxItems": 512}
+AXIS_2D = schema({"start_mm": _P2, "end_mm": _P2}, ("start_mm", "end_mm"))
+COUNTERBORE = schema({"diameter_mm": NUMBER, "depth_mm": NUMBER}, ("diameter_mm", "depth_mm"))
+COUNTERSINK = schema({"diameter_mm": NUMBER, "angle_deg": NUMBER}, ("diameter_mm",))
+COMPONENT_ID_LIST = {"type": "array", "items": ENTITY_ID}
+COMPONENT_PATH = {"type": "array", "items": ENTITY_ID}
+COMPONENT_PATH_LIST = {"type": "array", "items": COMPONENT_PATH}
 PATTERN_DIRECTION = schema({
     "reference": DIRECTION_REF,
-    "spacing_mm": POSITIVE,
-    "count": {"type": "integer", "minimum": 2, "maximum": 1000},
+    "spacing_mm": NUMBER,
+    "count": {"type": "integer"},
     "flip": BOOLEAN,
 }, ("reference", "spacing_mm", "count"))
 PATTERN_RADIAL = schema({
-    "spacing_mm": POSITIVE,
-    "count": {"type": "integer", "minimum": 2, "maximum": 1000},
+    "spacing_mm": NUMBER,
+    "count": {"type": "integer"},
     "flip": BOOLEAN,
 }, ("spacing_mm", "count"))
 
@@ -155,6 +143,8 @@ def inspect_references(client, args: dict, *, runner: Path) -> dict:
         "edges": data["edges"],
         "features": data["features"],
     }
+    if isinstance(data.get("cylindrical_surfaces"), list):
+        result["cylindrical_surfaces"] = data["cylindrical_surfaces"]
     if isinstance(data.get("components"), list):
         result["components"] = data["components"]
     return result
@@ -445,6 +435,8 @@ def native_part_create(client, args: dict, *, runner: Path) -> dict:
     }
     if data.get("previous_active_model"):
         result["previous_active_model"] = data["previous_active_model"]
+    if isinstance(data.get("datums"), dict):
+        result["datums"] = data["datums"]
     return result
 
 
@@ -466,20 +458,27 @@ def tools(runner: Path | None) -> dict:
     entries = [
         binding(
             "inspect_references",
-            "List datum planes, axes, CSYS, planar surfaces, all solid/quilt surfaces (surfaces), user quilts (quilts), "
-            "edges, and features of a loaded Creo model with exact IDs and mm coordinates.",
+            "List datum planes, axes, CSYS, planar/cylindrical/all surfaces, quilts, edges, and features with optional filters.",
             partial(inspect_references, runner=runner),
             {
                 "model": MODEL_SOLID,
                 "include_edges": BOOLEAN,
-                "max_surfaces": {"type": "integer", "minimum": 1, "maximum": 2000},
-                "max_edges": {"type": "integer", "minimum": 0, "maximum": 5000},
+                "max_surfaces": {"type": "integer"},
+                "max_edges": {"type": "integer"},
+                "owner_feature_id": ENTITY_ID,
+                "surface_type": choices("plane", "cylinder", "all"),
+                "edge_type": choices("line", "arc", "circle", "spline", "b_spline", "ellipse", "composite"),
+                "normal": _P3,
+                "normal_tol": NUMBER,
+                "z_min_mm": NUMBER,
+                "z_max_mm": NUMBER,
+                "compact": BOOLEAN,
             },
             required=(),
         ),
         binding(
             "datum_plane_offset",
-            "Create an offset datum plane at offset_mm from an existing planar reference.",
+            "Create an offset datum plane at offset_mm from a planar reference.",
             partial(datum_plane_offset, runner=runner),
             {
                 "model": MODEL_PART,
@@ -493,7 +492,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "extrude_feature",
-            "Create a solid or surface extrude (geometry_type='solid'|'surface'; open sections allowed for surface).",
+            "Create a solid or surface extrude protrusion/cut from a 2D section (open sections allowed for surface).",
             partial(extrude_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -506,7 +505,7 @@ def tools(runner: Path | None) -> dict:
                 "view_dir": choices("side_one", "side_two"),
                 "section": SECTION,
                 "depth_type": choices("blind", "symmetric", "through_all"),
-                "depth_mm": POSITIVE,
+                "depth_mm": NUMBER,
                 "reverse_direction": BOOLEAN,
                 "body_id": ENTITY_ID,
                 "new_body": BOOLEAN,
@@ -517,7 +516,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "pattern_feature",
-            "Create a 1D/2D directional or axial circular pattern of an existing feature.",
+            "Create a directional linear or axial circular pattern of an existing feature.",
             partial(pattern_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -526,8 +525,8 @@ def tools(runner: Path | None) -> dict:
                 "direction1": PATTERN_DIRECTION,
                 "direction2": PATTERN_DIRECTION,
                 "axis": AXIS_REF,
-                "count": {"type": "integer", "minimum": 2, "maximum": 1000},
-                "angle_deg": {"type": "number", "minimum": -360, "maximum": 360},
+                "count": {"type": "integer"},
+                "angle_deg": NUMBER,
                 "total_angle_mode": BOOLEAN,
                 "flip": BOOLEAN,
                 "radial": PATTERN_RADIAL,
@@ -539,12 +538,12 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "edge_round",
-            "Create a constant-radius round on one or more solid edges by edge_ids.",
+            "Create a constant-radius round on solid edges by edge_ids.",
             partial(edge_round, runner=runner),
             {
                 "model": MODEL_PART,
                 "edge_ids": EDGE_ID_LIST,
-                "radius_mm": POSITIVE,
+                "radius_mm": NUMBER,
                 "name": NAME,
             },
             required=("model", "edge_ids", "radius_mm"),
@@ -552,12 +551,12 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "edge_chamfer",
-            "Create a chamfer (d_x_d or 45_x_d) on one or more solid edges by edge_ids.",
+            "Create a D x D or 45 x D chamfer on solid edges by edge_ids.",
             partial(edge_chamfer, runner=runner),
             {
                 "model": MODEL_PART,
                 "edge_ids": EDGE_ID_LIST,
-                "distance_mm": POSITIVE,
+                "distance_mm": NUMBER,
                 "schema": choices("d_x_d", "45_x_d"),
                 "name": NAME,
             },
@@ -577,11 +576,11 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "section": SECTION,
+                "section": SECTION_REF,
                 "axis_2d": AXIS_2D,
                 "axis_ref": REVOLVE_AXIS_REF,
                 "angle_type": choices("blind", "symmetric"),
-                "angle_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 360},
+                "angle_deg": NUMBER,
                 "reverse_direction": BOOLEAN,
                 "body_id": ENTITY_ID,
                 "new_body": BOOLEAN,
@@ -592,7 +591,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "hole_feature",
-            "Create a straight, counterbored, or countersunk hole using linear or coaxial placement.",
+            "Create a straight, counterbored, or countersunk hole (linear or coaxial).",
             partial(hole_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -603,13 +602,13 @@ def tools(runner: Path | None) -> dict:
                 "dim_ref2": DIRECTION_REF,
                 "dist2_mm": NUMBER,
                 "axis": AXIS_REF,
-                "diameter_mm": POSITIVE,
+                "diameter_mm": NUMBER,
                 "depth_type": choices("blind", "through_all", "through_next", "symmetric"),
-                "depth_mm": POSITIVE,
+                "depth_mm": NUMBER,
                 "reverse_direction": BOOLEAN,
                 "counterbore": COUNTERBORE,
                 "countersink": COUNTERSINK,
-                "drill_tip_angle_deg": {"type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179},
+                "drill_tip_angle_deg": NUMBER,
                 "body_id": ENTITY_ID,
                 "name": NAME,
             },
@@ -618,7 +617,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "assembly_cutout",
-            "Create an assembly-level extruded cutout across components (auto-intersect or explicit component_ids/paths).",
+            "Create an assembly-level extruded cutout across assembly components.",
             partial(assembly_cutout, runner=runner),
             {
                 "model": ASSEMBLY,
@@ -626,9 +625,9 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "section": SECTION,
+                "section": SECTION_REF,
                 "depth_type": choices("blind", "symmetric", "through_all"),
-                "depth_mm": POSITIVE,
+                "depth_mm": NUMBER,
                 "reverse_direction": BOOLEAN,
                 "component_ids": COMPONENT_ID_LIST,
                 "component_paths": COMPONENT_PATH_LIST,
@@ -640,7 +639,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "native_part_create",
-            "Create a new solid part in Creo (mmns/default units, default datums, auto new window when needed).",
+            "Create a new solid part with optional mmns units, default datums, and returned datum IDs.",
             partial(native_part_create, runner=runner),
             {
                 "name": NAME,
@@ -668,25 +667,23 @@ def tools(runner: Path | None) -> dict:
         entries.append(
             binding(
                 "helical_sweep_feature",
-                "Create a parametric helical sweep protrusion or cut (editable pitch/length/radius parameters, helical "
-                "curve, and constant-section sweep). Use mode='cut' + section_orientation='constant_axial' for threads "
-                "or mode='protrusion' + 'normal_to_trajectory' for coil springs.",
+                "Create a parametric helical sweep solid protrusion/cut (threads or springs) with native helix parameters.",
                 partial(helical_sweep_feature, runner=runner),
                 {
                     "model": MODEL_PART,
                     "mode": choices("protrusion", "cut"),
-                    "radius_mm": POSITIVE,
-                    "end_radius_mm": POSITIVE,
-                    "pitch_mm": POSITIVE,
-                    "length_mm": POSITIVE,
+                    "radius_mm": NUMBER,
+                    "end_radius_mm": NUMBER,
+                    "pitch_mm": NUMBER,
+                    "length_mm": NUMBER,
                     "z_start_mm": NUMBER,
                     "start_angle_deg": NUMBER,
                     "right_handed": BOOLEAN,
-                    "section": SECTION,
+                    "section": SECTION_REF,
                     "section_orientation": choices("constant_axial", "normal_to_trajectory"),
                     "axis_ref": AXIS_REF,
-                    "axis_origin_mm": POINT3,
-                    "axis_direction": POINT3,
+                    "axis_origin_mm": _P3,
+                    "axis_direction": _P3,
                     "reverse_axis": BOOLEAN,
                     "pivot_ref": DIRECTION_REF,
                     "csys_name": DATUM_NAME,

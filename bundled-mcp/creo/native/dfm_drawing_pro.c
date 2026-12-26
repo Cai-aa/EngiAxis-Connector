@@ -42,6 +42,7 @@
 #include "dfm_drawing_pro.h"
 #include "geometry.h"
 #include "json_mini.h"
+#include "modeling.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -75,12 +76,11 @@ static void dp_wide_to_utf8(const wchar_t *wide, char *dst, size_t dst_cap)
 static void dp_emit_line(const jbuf_t *b)
 {
     if (!b || b->oom || !b->data) {
-        puts("{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}");
+        const char *err = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(err, strlen(err));
     } else {
-        fputs(b->data, stdout);
-        putchar('\n');
+        modeling_emit_json(b->data, b->len);
     }
-    fflush(stdout);
 }
 
 static void dp_emit_error(const char *stage, ProError status, int changed, const char *message)

@@ -128,16 +128,15 @@ def edit_membership(client, args, *, add):
 INSTANCE = {**MODEL, "instance": STRING}
 CELL = schema({"column": STRING, "value": VALUE, "expected_value": VALUE}, ("column", "value"))
 TOOLS = {entry.tool.name: entry for entry in (
-    binding("family_table_definition", "Read column definitions and instance names together for a generic model.",
-            table_definition, MODEL),
-    binding("family_table_lineage", "Trace a model's generic parents and nested variants.", table_lineage, MODEL),
-    binding("family_compare_instances", "Compare selected columns across named family instances.",
-            compare_instances, {**MODEL, "instances": array(STRING, minimum=2, maximum=12, unique=True),
-                                "columns": array(STRING, maximum=30, unique=True)}),
-    binding("family_update_cells", "Apply reviewed cell changes to one instance with per-column readback.",
-            update_cells, {**INSTANCE, "changes": array(CELL, maximum=50)}, writes=True),
-    binding("family_add_variant", "Add an instance row to a generic model and verify the row is present.",
+    binding("family_table_definition", "Read family table columns and instance names.", table_definition, MODEL),
+    binding("family_table_lineage", "Trace model generic parents and variants.", table_lineage, MODEL),
+    binding("family_compare_instances", "Compare columns across family instances.",
+            compare_instances, {**MODEL, "instances": {"type": "array", "items": STRING},
+                                "columns": {"type": "array", "items": STRING}}),
+    binding("family_update_cells", "Update family table cells for an instance.",
+            update_cells, {**INSTANCE, "changes": {"type": "array", "items": CELL}}, writes=True),
+    binding("family_add_variant", "Add a family table instance row.",
             partial(edit_membership, add=True), INSTANCE, writes=True),
-    binding("family_remove_variant", "Remove the explicitly named family row and verify its absence.",
+    binding("family_remove_variant", "Delete a family table instance row.",
             partial(edit_membership, add=False), INSTANCE, writes=True),
 )}

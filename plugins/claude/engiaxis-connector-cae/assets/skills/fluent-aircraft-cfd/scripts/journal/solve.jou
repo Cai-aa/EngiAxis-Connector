@@ -1,0 +1,55 @@
+; ============================================================================
+; Stages 3-4 - Solver setup + solve (TUI journal) / 求解器设置 + 求解
+; Run: fluent 3ddp -g -i solve.jou
+; Replace <<...>> from config_template.yaml. VERIFY interactive prompt order.
+; ============================================================================
+
+; ---- Read mesh & check ----
+/file/read-case "<<output.mesh_file>>"
+/mesh/check
+
+; ---- Solver type (density-based for transonic/supersonic) ----
+/define/models/solver/density-based-implicit yes      ; or pressure-based yes
+
+; ---- Energy + turbulence ----
+/define/models/energy yes no no no yes
+/define/models/viscous/kw-sst yes                      ; S-A: /define/models/viscous/spalart-allmaras yes
+
+; ---- Air: ideal gas + Sutherland ----
+; VERIFY the change-create prompt sequence for your version:
+/define/materials/change-create air air yes ideal-gas yes sutherland three-coefficient-method 1.716e-05 273.11 110.56 no no no no no
+
+; ---- Operating pressure ----
+/define/operating-conditions/operating-pressure <<physics.operating_pressure>>
+
+; ---- Pressure far-field BC (Mach, P, T, flow direction from AoA) ----
+; flow direction components: drag=[cos(a),0,sin(a)]; fill numeric values.
+/define/boundary-conditions/pressure-far-field <<zones.farfield>> no <<flow.static_pressure>> no <<flow.mach>> no <<flow.static_temperature>> no <<cos_aoa>> no 0 no <<sin_aoa>> no no yes <<flow.turbulent_intensity>> <<flow.turbulent_viscosity_ratio>>
+
+; ---- Reference values ----
+/report/reference-values/compute/pressure-far-field <<zones.farfield>>
+/report/reference-values/area <<reference.area>>
+/report/reference-values/length <<reference.length>>
+
+; ---- Methods: second order upwind ----
+/solve/set/discretization-scheme/mom 1
+/solve/set/discretization-scheme/k 1
+/solve/set/discretization-scheme/omega 1
+
+; ---- Lift & drag report definitions (AoA-corrected force vectors) ----
+/solve/report-definitions/add cd drag thread-names <<zones.wall>> () force-vector <<cos_aoa>> 0 <<sin_aoa>> scaled? yes per-zone? no q
+/solve/report-definitions/add cl lift thread-names <<zones.wall>> () force-vector <<neg_sin_aoa>> 0 <<cos_aoa>> scaled? yes per-zone? no q
+/solve/monitors/report-plots/add cd-plot report-defs cd () q
+/solve/monitors/report-plots/add cl-plot report-defs cl () q
+
+; ---- Enable Cp + Mach for post (Data File Quantities) ----
+; VERIFY: /file/data-file-options ... add pressure-coefficient mach-number
+
+; ---- Initialize from far-field & iterate ----
+/solve/initialize/compute-defaults/pressure-far-field <<zones.farfield>>
+/solve/initialize/initialize-flow
+/solve/iterate <<solve.iterations>>
+
+; ---- Write case + data ----
+/file/write-case-data "<<output.case_file>>"
+exit

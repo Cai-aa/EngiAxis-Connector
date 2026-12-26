@@ -17,10 +17,10 @@ from .creoson import CreosonError
 from .native_schema import ENTITY_ID
 from .skeleton_tools import ASSEMBLY, NAME, TEMPLATE, helper_protocol, request_json
 
-POINT2 = modeling_toolkit.POINT2
-POINT3 = modeling_toolkit.POINT3
+POINT2 = {"type": "array", "items": {"type": "number"}}
+POINT3 = {"type": "array", "items": {"type": "number"}}
 PLANAR_REF = modeling_toolkit.PLANAR_REF
-FLEX_PLANAR_REF = {"oneOf": [modeling_toolkit.DATUM_NAME, PLANAR_REF]}
+FLEX_PLANAR_REF = {"type": ["string", "object"]}
 
 
 def _norm_plane(ref):
@@ -32,55 +32,26 @@ def _norm_plane(ref):
 ORIENT_REF = modeling_toolkit.ORIENT_REF
 SECTION = modeling_toolkit.SECTION
 MODEL_PART = TEMPLATE
-SURFACE_ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 2048, "uniqueItems": True}
-SIMPLE_SECTION = {
-    "type": "object",
-    "properties": {
-        "kind": choices("rectangle", "circle", "polygon", "polyline"),
-        "center_mm": POINT2,
-        "corner_a_mm": POINT2,
-        "corner_b_mm": POINT2,
-        "width_mm": POSITIVE,
-        "height_mm": POSITIVE,
-        "radius_mm": POSITIVE,
-        "diameter_mm": POSITIVE,
-        "points_mm": {"type": "array", "items": POINT2, "minItems": 3, "maxItems": 1024},
-    },
-    "required": ["kind"],
-    "additionalProperties": False,
-}
+SURFACE_ID_LIST = {"type": "array", "items": ENTITY_ID}
 
 # Control point grid: list of U rows, each row is a list of V 3D points [x, y, z]
-CONTROL_ROW = {"type": "array", "items": POINT3, "minItems": 2, "maxItems": 256}
-CONTROL_GRID = {"type": "array", "items": CONTROL_ROW, "minItems": 2, "maxItems": 256}
+CONTROL_ROW = {"type": "array", "items": POINT3}
+CONTROL_GRID = {"type": "array", "items": CONTROL_ROW}
 
 PROFILE_STATION = schema(
     {
         "z_mm": NUMBER,
-        "rx_mm": POSITIVE,
-        "ry_mm": POSITIVE,
+        "rx_mm": NUMBER,
+        "ry_mm": NUMBER,
         "offset_x_mm": NUMBER,
         "offset_y_mm": NUMBER,
-        "superellipse_n": {"type": "number", "minimum": 0.5, "maximum": 12.0},
+        "superellipse_n": NUMBER,
         "twist_deg": NUMBER,
     },
     ("z_mm", "rx_mm"),
 )
 
-BATCH_PART_ITEM = {
-    "oneOf": [
-        TEMPLATE,
-        schema(
-            {
-                "model": TEMPLATE,
-                "quantity": {"type": "integer", "minimum": 1, "maximum": 100000},
-                "material": STRING,
-                "fixed_surface_id": ENTITY_ID,
-            },
-            ("model",),
-        ),
-    ]
-}
+BATCH_PART_ITEM = {"type": ["string", "object"]}
 
 # Standard thermoplastics mechanical data for cantilever snap-fit DFM (BASF/Bayer guidelines)
 PLASTIC_MATERIALS: dict[str, dict[str, float]] = {
@@ -2344,29 +2315,26 @@ def tools(runner: Path | None) -> dict:
     entries = [
         binding(
             "generate_freeform_nurbs_step",
-            "Generate a procedural ISO-10303-21 STEP file with bicubic NURBS (B_SPLINE_SURFACE_WITH_KNOTS) "
-            "and optional Catmull-Clark subdivision smoothing from organic presets (dome, figurine, ergonomic_grip, "
-            "appliance_shell), multi-station loft profiles, or an explicit U x V x 3 control-point grid. "
-            "Computes offline differential-geometry curvature & shellability metrics, and optionally imports into Creo.",
+            "Generate a bicubic NURBS STEP file from presets, loft profiles, or control_points.",
             partial(generate_freeform_nurbs_step, runner=runner),
             {
                 "destination": DESTINATION,
                 "model_name": NAME,
                 "preset": choices("dome", "figurine", "ergonomic_grip", "appliance_shell"),
-                "length_mm": POSITIVE,
-                "width_mm": POSITIVE,
-                "height_mm": POSITIVE,
-                "v_samples": {"type": "integer", "minimum": 6, "maximum": 128},
-                "profiles": {"type": "array", "items": PROFILE_STATION, "minItems": 2, "maxItems": 128},
+                "length_mm": NUMBER,
+                "width_mm": NUMBER,
+                "height_mm": NUMBER,
+                "v_samples": {"type": "integer"},
+                "profiles": {"type": "array", "items": PROFILE_STATION},
                 "control_points": CONTROL_GRID,
-                "degree_u": {"type": "integer", "minimum": 1, "maximum": 5},
-                "degree_v": {"type": "integer", "minimum": 1, "maximum": 5},
-                "subdivision_levels": {"type": "integer", "minimum": 0, "maximum": 3},
+                "degree_u": {"type": "integer"},
+                "degree_v": {"type": "integer"},
+                "subdivision_levels": {"type": "integer"},
                 "closed_v": BOOLEAN,
                 "close_caps": BOOLEAN,
-                "cap_planarity_tol_mm": POSITIVE,
+                "cap_planarity_tol_mm": NUMBER,
                 "nonplanar_cap_policy": choices("error", "open_shell"),
-                "check_shellability_thickness_mm": POSITIVE,
+                "check_shellability_thickness_mm": NUMBER,
                 "shell_direction": choices("inward", "outward", "both"),
                 "import_to_creo": BOOLEAN,
                 "part_name": NAME,
@@ -2378,18 +2346,19 @@ def tools(runner: Path | None) -> dict:
     ]
 
     if helper_protocol(runner) >= 5 and runner is not None:
+        from . import features_ext_toolkit as _fe
+        _loop_ref = _fe._LOOP_REF_SCHEMA
         entries.extend(
             [
                 binding(
                     "check_shellability",
-                    "Audit principal curvature radii across solid or quilt surfaces in Creo to predict whether shelling "
-                    "or thickening by target_thickness_mm will succeed or self-intersect (R_concave <= thickness).",
+                    "Audit principal curvature radii on solid/quilt surfaces against target_thickness_mm.",
                     partial(check_shellability, runner=runner),
                     {
                         "model": MODEL_PART,
-                        "target_thickness_mm": POSITIVE,
+                        "target_thickness_mm": NUMBER,
                         "shell_direction": choices("inward", "outward", "both"),
-                        "uv_samples": {"type": "integer", "minimum": 3, "maximum": 31},
+                        "uv_samples": {"type": "integer"},
                         "surface_ids": SURFACE_ID_LIST,
                         "quilt_id": ENTITY_ID,
                     },
@@ -2397,14 +2366,13 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "quilt_thicken_solidify",
-                    "Thicken an open surface quilt into a solid wall (ProThicken) or solidify a closed quilt volume "
-                    "(ProSolidify) in Creo, with optional automatic curvature shellability pre-check.",
+                    "Thicken an open quilt or solidify a closed quilt in Creo.",
                     partial(quilt_thicken_solidify, runner=runner),
                     {
                         "model": MODEL_PART,
                         "operation": choices("thicken", "solidify"),
                         "mode": choices("protrusion", "cut", "patch"),
-                        "thickness_mm": POSITIVE,
+                        "thickness_mm": NUMBER,
                         "quilt_id": ENTITY_ID,
                         "feature_id": ENTITY_ID,
                         "side": choices("side_one", "side_two", "both_sides"),
@@ -2418,8 +2386,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "plastic_screw_boss",
-                    "Create an injection-molded plastic screw boss (BOSS) with configurable draft_deg, 0/2/4 cruciform "
-                    "gusset ribs, and coaxial pilot bore, enforcing plastic DFM wall-thickness sink-mark checks.",
+                    "Create a plastic screw boss with draft, gusset ribs, pilot hole, and DFM wall check.",
                     partial(plastic_screw_boss, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2428,19 +2395,19 @@ def tools(runner: Path | None) -> dict:
                         "orient_ref": ORIENT_REF,
                         "center_mm": POINT2,
                         "position": POINT2,
-                        "outer_diameter_mm": POSITIVE,
-                        "outer_dia": POSITIVE,
-                        "inner_diameter_mm": POSITIVE,
-                        "inner_hole_dia": POSITIVE,
-                        "height_mm": POSITIVE,
-                        "draft_deg": {"type": "number", "minimum": 0.0, "maximum": 15.0},
+                        "outer_diameter_mm": NUMBER,
+                        "outer_dia": NUMBER,
+                        "inner_diameter_mm": NUMBER,
+                        "inner_hole_dia": NUMBER,
+                        "height_mm": NUMBER,
+                        "draft_deg": NUMBER,
                         "rib_count": {"type": "integer", "enum": [0, 2, 4]},
-                        "nominal_wall_thickness_mm": POSITIVE,
+                        "nominal_wall_thickness_mm": NUMBER,
                         "add_cross_ribs": BOOLEAN,
-                        "rib_thickness_mm": POSITIVE,
-                        "rib_height_mm": POSITIVE,
-                        "rib_span_mm": POSITIVE,
-                        "hole_depth_mm": POSITIVE,
+                        "rib_thickness_mm": NUMBER,
+                        "rib_height_mm": NUMBER,
+                        "rib_span_mm": NUMBER,
+                        "hole_depth_mm": NUMBER,
                         "reverse_direction": BOOLEAN,
                         "name": NAME,
                     },
@@ -2449,8 +2416,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "plastic_lip_groove",
-                    "Create a mating male lip or female groove enclosure parting step (公母配合止口) along a rectangular, "
-                    "polygonal, or circular shell rim with configurable xy_clearance_mm (default 0.08) and z_clearance_mm (default 0.15).",
+                    "Create a mating male lip or female groove enclosure parting step with XY/Z clearance.",
                     partial(plastic_lip_groove, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2458,17 +2424,17 @@ def tools(runner: Path | None) -> dict:
                         "rim_plane": FLEX_PLANAR_REF,
                         "orient_ref": ORIENT_REF,
                         "profile_kind": choices("male_lip", "female_groove"),
-                        "outer_boundary": SIMPLE_SECTION,
-                        "rim_profile": SIMPLE_SECTION,
-                        "wall_thickness_mm": POSITIVE,
-                        "wall_thickness": POSITIVE,
-                        "step_width_mm": POSITIVE,
-                        "lip_width": POSITIVE,
-                        "step_height_mm": POSITIVE,
-                        "lip_height": POSITIVE,
-                        "clearance_mm": {"type": "number", "minimum": 0.0, "maximum": 2.0},
-                        "xy_clearance_mm": {"type": "number", "minimum": 0.0, "maximum": 2.0},
-                        "z_clearance_mm": {"type": "number", "minimum": 0.0, "maximum": 5.0},
+                        "outer_boundary": _loop_ref,
+                        "rim_profile": _loop_ref,
+                        "wall_thickness_mm": NUMBER,
+                        "wall_thickness": NUMBER,
+                        "step_width_mm": NUMBER,
+                        "lip_width": NUMBER,
+                        "step_height_mm": NUMBER,
+                        "lip_height": NUMBER,
+                        "clearance_mm": NUMBER,
+                        "xy_clearance_mm": NUMBER,
+                        "z_clearance_mm": NUMBER,
                         "reverse_direction": BOOLEAN,
                         "name": NAME,
                     },
@@ -2477,8 +2443,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "plastic_snap_fit",
-                    "Create a tapered cantilever plastic snap-fit hook (悬臂卡扣) with Euler-Bernoulli peak bending "
-                    "strain verification against thermoplastic material strain limits and insertion force calculation.",
+                    "Create a cantilever plastic snap-fit hook with strain and force check.",
                     partial(plastic_snap_fit, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2486,21 +2451,21 @@ def tools(runner: Path | None) -> dict:
                         "orient_ref": ORIENT_REF,
                         "origin_mm": POINT2,
                         "position": POINT2,
-                        "beam_length_mm": POSITIVE,
-                        "beam_length": POSITIVE,
-                        "root_thickness_mm": POSITIVE,
-                        "beam_thickness": POSITIVE,
-                        "tip_thickness_mm": POSITIVE,
-                        "beam_width_mm": POSITIVE,
-                        "beam_width": POSITIVE,
-                        "undercut_mm": POSITIVE,
-                        "hook_undercut_mm": POSITIVE,
-                        "lead_in_angle_deg": {"type": "number", "minimum": 10.0, "maximum": 60.0},
-                        "return_angle_deg": {"type": "number", "minimum": 30.0, "maximum": 90.0},
+                        "beam_length_mm": NUMBER,
+                        "beam_length": NUMBER,
+                        "root_thickness_mm": NUMBER,
+                        "beam_thickness": NUMBER,
+                        "tip_thickness_mm": NUMBER,
+                        "beam_width_mm": NUMBER,
+                        "beam_width": NUMBER,
+                        "undercut_mm": NUMBER,
+                        "hook_undercut_mm": NUMBER,
+                        "lead_in_angle_deg": NUMBER,
+                        "return_angle_deg": NUMBER,
                         "material": choices("ABS", "PC", "PC_ABS", "PA66", "POM", "PP", "PBT", "CUSTOM"),
-                        "allowable_strain": POSITIVE,
-                        "youngs_modulus_mpa": POSITIVE,
-                        "friction_coeff": {"type": "number", "minimum": 0.01, "maximum": 1.0},
+                        "allowable_strain": NUMBER,
+                        "youngs_modulus_mpa": NUMBER,
+                        "friction_coeff": NUMBER,
                         "direction_angle_deg": NUMBER,
                         "depth_type": choices("symmetric", "blind"),
                         "enforce_strain_limit": BOOLEAN,
@@ -2512,8 +2477,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "fmx_offset_surfaces",
-                    "History-free Flexible Modeling (FMX) surface offset (PRO_FEAT_FLX_OGF) on imported STEP or native "
-                    "parts: resize holes, bosses, or walls by offset_mm while auto-reattaching rounds and tangency.",
+                    "Flexible Modeling (FMX) offset of selected surfaces by offset_mm.",
                     partial(fmx_offset_surfaces, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2530,8 +2494,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "fmx_move_surfaces",
-                    "History-free Flexible Modeling (FMX) 3D surface move/rotate (PRO_FEAT_FLEXMOVE) on imported STEP "
-                    "or native parts: translate by [dx, dy, dz] mm and/or rotate by [rx, ry, rz] deg.",
+                    "Flexible Modeling (FMX) 3D translation/rotation of selected surfaces.",
                     partial(fmx_move_surfaces, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2550,15 +2513,14 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "sheetmetal_create_flat_wall",
-                    "Create a native Creo sheetmetal part (or initialize sheetmetal subtype) and add a base flat wall "
-                    "with exact thickness_mm and closed 2D profile.",
+                    "Create a native Creo sheetmetal base flat wall with thickness_mm and 2D section.",
                     partial(sheetmetal_create_flat_wall, runner=runner),
                     {
                         "model": MODEL_PART,
                         "name": NAME,
-                        "thickness_mm": POSITIVE,
-                        "section": SIMPLE_SECTION,
-                        "sketch_plane": {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"},
+                        "thickness_mm": NUMBER,
+                        "section": _fe.SECTION_REF,
+                        "sketch_plane": STRING,
                         "create_part": BOOLEAN,
                         "display": BOOLEAN,
                         "feature_name": NAME,
@@ -2568,15 +2530,14 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "sheetmetal_add_flange",
-                    "Attach a bent sheetmetal flange wall along a straight sheetmetal edge with angle_deg, length_mm, "
-                    "and bend_radius_mm.",
+                    "Attach a bent sheetmetal flange wall along edge_id.",
                     partial(sheetmetal_add_flange, runner=runner),
                     {
                         "model": MODEL_PART,
                         "edge_id": ENTITY_ID,
-                        "length_mm": POSITIVE,
-                        "angle_deg": {"type": "number", "exclusiveMinimum": -179.9, "exclusiveMaximum": 179.9},
-                        "bend_radius_mm": {"type": "number", "minimum": 0.0},
+                        "length_mm": NUMBER,
+                        "angle_deg": NUMBER,
+                        "bend_radius_mm": NUMBER,
                         "flip_direction": BOOLEAN,
                         "name": NAME,
                     },
@@ -2585,8 +2546,7 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "sheetmetal_export_flat_dxf",
-                    "Unbend/create a sheetmetal flat pattern in Creo, measure 2D blank flat_length_mm x flat_width_mm "
-                    "and bend_count, and export a 1:1 laser-cutting DXF.",
+                    "Create sheetmetal flat pattern, measure blank size, and export 1:1 DXF.",
                     partial(sheetmetal_export_flat_dxf, runner=runner),
                     {
                         "model": MODEL_PART,
@@ -2599,12 +2559,11 @@ def tools(runner: Path | None) -> dict:
                 ),
                 binding(
                     "sheetmetal_batch_export_dxf",
-                    "Batch-flatten every sheetmetal part in an assembly or explicit part list to 1:1 laser-cutting DXF "
-                    "files and generate laser_cut_list.csv + laser_cut_list.json BOM with blank areas grouped by thickness.",
+                    "Batch-export sheetmetal flat DXFs and laser_cut_list BOM.",
                     partial(sheetmetal_batch_export_dxf, runner=runner),
                     {
                         "assembly": ASSEMBLY,
-                        "parts": {"type": "array", "items": BATCH_PART_ITEM, "minItems": 1, "maxItems": 500},
+                        "parts": {"type": "array", "items": BATCH_PART_ITEM},
                         "output_directory": DIRECTORY,
                         "default_material": STRING,
                         "restore_bent_state": BOOLEAN,

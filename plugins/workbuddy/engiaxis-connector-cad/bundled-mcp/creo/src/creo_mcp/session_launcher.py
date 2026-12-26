@@ -12,6 +12,7 @@ from typing import Any
 
 from .catalog import BOOLEAN, NUMBER, STRING, binding
 from .creoson import CreosonClient, CreosonError
+from .skeleton_tools import helper_protocol
 
 
 def _parametric_from_common_files(common_dir: Path) -> Path | None:
@@ -215,6 +216,13 @@ def ensure_session_ready(
         work_dir = Path(work_dir_raw).expanduser().resolve()
         work_dir.mkdir(parents=True, exist_ok=True)
 
+    protocol = helper_protocol(runner)
+    health_summary = {
+        "native_modeling_available": protocol >= 3,
+        "toolkit_protocol": protocol,
+        "feature_graph_available": protocol >= 5,
+    }
+
     # 1. Fast path: Creo already running & CREOSON responding
     state = _probe_session_state(client)
     if state is not None:
@@ -228,6 +236,7 @@ def ensure_session_ready(
             "ready": True,
             "already_running": True,
             "launched": False,
+            **health_summary,
             **state,
         }
 
@@ -242,9 +251,11 @@ def ensure_session_ready(
                 "already_running": False,
                 "launched": False,
                 "executable": str(exe_used) if exe_used else None,
+                "working_directory": str(work_dir) if work_dir is not None else None,
                 "has_active_model": False,
                 "active_model": None,
                 "loaded_models": [],
+                **health_summary,
                 "window_action": "launch_creo_first",
                 "guidance": "Creo Parametric is not running and auto_launch=false. Re-run with auto_launch=true or start Creo manually.",
             }
@@ -297,6 +308,7 @@ def ensure_session_ready(
                 "already_running": not launched,
                 "launched": launched,
                 "executable": str(exe_used) if exe_used else None,
+                **health_summary,
                 **state,
             }
 
@@ -311,16 +323,15 @@ def ensure_session_ready(
 def tools(runner: Path | None) -> dict:
     entry = binding(
         "session_ensure_ready",
-        "Check whether Creo Parametric is already running; if not, automatically launch Creo (parametric.exe) and wait until ready. "
-        "Also inspects whether the active Creo window already has an open model and returns window_action ('open_new_window' vs 'use_current_empty_window'). "
-        "Always call this first when starting a new Creo modeling, drawing, or review task.",
+        "Ensure Creo is running (auto-launch if needed) and return toolkit protocol, active model, working dir, and window_action.",
         partial(ensure_session_ready, runner=runner),
         {
             "auto_launch": BOOLEAN,
             "executable": STRING,
             "working_directory": STRING,
-            "wait_timeout_sec": {"type": "number", "minimum": 5, "maximum": 180},
+            "wait_timeout_sec": NUMBER,
         },
+        required=(),
         writes=True,
     )
     return {entry.tool.name: entry}

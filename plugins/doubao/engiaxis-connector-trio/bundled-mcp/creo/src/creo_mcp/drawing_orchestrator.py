@@ -883,19 +883,19 @@ def tools(runner: Path | None) -> dict:
     entries = (
         binding(
             "drawing_capabilities",
-            "Report available Creo 3D-to-2D engineering drawing and review capabilities (CREOSON vs Pro/TOOLKIT v5 native features, templates, and vector/image review engines).",
+            "Report available Creo drawing generation and review capabilities.",
             partial(drawing_capabilities, runner=runner),
             {"directory": STRING},
         ),
         binding(
             "list_drawing_templates",
-            "Scan local Creo templates/formats directories and the active working directory for .drw templates, .frm sheet formats, .dtl detail setup files, and .tbl BOM templates.",
+            "Scan directories for Creo .drw, .frm, .dtl, and .tbl templates.",
             partial(list_drawing_templates, runner=runner),
             {"directory": STRING},
         ),
         binding(
             "drawing_sync_title_block",
-            "Synchronize title block parameters (DRAWING_NO, PART_NAME, MATERIAL, MASS from 3D massprops, SCALE, DESIGNER, STANDARD, etc.) onto a Creo 3D model to drive drawing title blocks.",
+            "Sync title block parameters (drawing_no, part_name, material, mass, scale, etc.) onto a 3D model.",
             sync_title_block,
             {
                 **MODEL,
@@ -918,7 +918,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "generate_engineering_drawing",
-            "One-click Creo 3D-to-2D engineering drawing generator (GB/T first-angle default, ISO/ANSI supported): auto sheet sizing & standard scale, orthographic + isometric views, collision-free layout audit, title block parameter sync, optional Pro/TOOLKIT v5 section/detail views, auto model dimensions/centerlines/GD&T/notes/BOM, and batch PDF/DXF/DWG export.",
+            "One-click 3D-to-2D Creo engineering drawing generator (GB/ISO/ANSI) with views, annotations, BOM, and PDF/DXF/DWG export.",
             partial(generate_engineering_drawing, runner=runner),
             {
                 **MODEL,
@@ -926,7 +926,7 @@ def tools(runner: Path | None) -> dict:
                 "standard": choices("GB", "ISO", "ANSI"),
                 "projection": choices("first_angle", "third_angle"),
                 "sheet_size": choices("A4", "A3", "A2", "A1", "A0", "ANSI_A", "ANSI_B", "ANSI_C", "ANSI_D"),
-                "scale": POSITIVE,
+                "scale": NUMBER,
                 "template": STRING,
                 "format_file": STRING,
                 "front_model_view": STRING,
@@ -937,12 +937,12 @@ def tools(runner: Path | None) -> dict:
                 "section_datum_plane": STRING,
                 "section_area": choices("full", "half"),
                 "include_detail": BOOLEAN,
-                "detail_center": {"type": "array", "items": NUMBER, "minItems": 2, "maxItems": 2},
-                "detail_radius_mm": POSITIVE,
-                "detail_scale": POSITIVE,
+                "detail_center": {"type": "array", "items": NUMBER},
+                "detail_radius_mm": NUMBER,
+                "detail_scale": NUMBER,
                 "show_annotations": BOOLEAN,
                 "include_notes": BOOLEAN,
-                "technical_notes": {"type": "array", "items": STRING, "minItems": 1, "maxItems": 64},
+                "technical_notes": {"type": "array", "items": STRING},
                 "gdt_specs": {"type": "array", "items": {"type": "object"}},
                 "include_bom": BOOLEAN,
                 "bom_table_template": STRING,

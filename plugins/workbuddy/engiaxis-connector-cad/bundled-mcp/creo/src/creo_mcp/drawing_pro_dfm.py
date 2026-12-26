@@ -2048,19 +2048,19 @@ def tools(runner: Path | None) -> dict:
     entries = (
         binding(
             "dfm_audit_model",
-            "Run a comprehensive 3D DFM manufacturability review (injection molding, die casting, or CNC machining) combining native Pro/TOOLKIT wall-thickness ray casting, draft/undercut analysis, sharp internal corner/radius detection, failed/suppressed feature checks, and assembly interference into a scored report with 3D coordinates.",
+            "Run 3D DFM audit (wall thickness, draft/undercut, internal corners, failed features, interference).",
             partial(dfm_audit_model, runner=runner),
             {
                 **MODEL,
                 "profile": choices("injection_molding", "die_casting", "cnc_machining"),
-                "pull_direction": VECTOR3,
+                "pull_direction": {"type": "array", "items": NUMBER},
                 "bidirectional": BOOLEAN,
-                "min_wall_thickness_mm": POSITIVE,
-                "max_wall_thickness_mm": POSITIVE,
-                "min_draft_deg": {"type": "number", "minimum": 0.0, "maximum": 45.0},
-                "min_internal_radius_mm": POSITIVE,
-                "samples_per_axis": {"type": "integer", "minimum": 1, "maximum": 8},
-                "max_samples": {"type": "integer", "minimum": 10, "maximum": 2000},
+                "min_wall_thickness_mm": NUMBER,
+                "max_wall_thickness_mm": NUMBER,
+                "min_draft_deg": NUMBER,
+                "min_internal_radius_mm": NUMBER,
+                "samples_per_axis": {"type": "integer"},
+                "max_samples": {"type": "integer"},
                 "include_subassemblies": BOOLEAN,
                 "force_draft_check": BOOLEAN,
             },
@@ -2068,7 +2068,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_fill_enterprise_template",
-            "Automatically detect label cells (图号/名称/材料/比例/重量/设计/审核/日期 / DRAWING NO/TITLE/MATERIAL/SCALE/WEIGHT/DRAWN/CHECKED/DATE) in ANY customer .frm/.drw title block table, fill adjacent value cells via ProDwgtableTextEnter, and synchronize 3D model parameters.",
+            "Auto-detect title block cells in any .frm/.drw, fill values, and sync 3D model parameters.",
             partial(drawing_fill_enterprise_template, runner=runner),
             {
                 **DRAWING,
@@ -2100,7 +2100,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "drawing_polish_annotations",
-            "Polish engineering drawing annotations: consolidate duplicate hole callouts (e.g. 6×Ø11 or 4×M6), clean redundant view scale notes (比例 0.500 / SCALE 0.500) while preserving section labels (截面 A-A), clean overlapping dimensions, and audit annotation readability.",
+            "Consolidate duplicate hole callouts, clean redundant scale notes, and audit readability.",
             partial(drawing_polish_annotations, runner=runner),
             {
                 **DRAWING,
@@ -2122,14 +2122,14 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "batch_generate_assembly_drawings",
-            "Recursively collect all unique child .prt components and quantities from a .asm assembly, batch-generate standardized GB/ISO/ANSI drawings + PDF/DXF exports + optional PNG previews for every part and the top-level assembly, and output a structured BOM manifest (.csv + .json).",
+            "Batch-generate drawings, PDF/DXF exports, previews, and BOM manifest for an assembly.",
             partial(batch_generate_assembly_drawings, runner=runner),
             {
-                "assembly": {**STRING, "description": "Exact Creo assembly filename ending in .asm."},
+                "assembly": STRING,
                 "output_directory": STRING,
                 "standard": choices("GB", "ISO", "ANSI"),
                 "projection": choices("first_angle", "third_angle"),
-                "export_formats": {"type": "array", "items": choices("PDF", "DXF", "DWG"), "minItems": 1},
+                "export_formats": {"type": "array", "items": choices("PDF", "DXF", "DWG")},
                 "include_assembly_drawing": BOOLEAN,
                 "include_subassemblies": BOOLEAN,
                 "include_iso": BOOLEAN,
@@ -2139,7 +2139,7 @@ def tools(runner: Path | None) -> dict:
                 "render_previews": BOOLEAN,
                 "save_drawings": BOOLEAN,
                 "continue_on_error": BOOLEAN,
-                "max_parts": {"type": "integer", "minimum": 1, "maximum": 500},
+                "max_parts": {"type": "integer"},
                 "title_block_defaults": {"type": "object"},
             },
             required=("assembly", "output_directory"),
@@ -2147,7 +2147,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "generate_fai_balloon_report",
-            "Generate a First-Article Inspection (FAI / 首件检验气泡图) package from a live Creo .drw or offline .pdf/.dxf: assigns sequential balloon numbers 1..N, computes upper/lower spec limits and inspection tool recommendations (卡尺/千分尺/三坐标), renders numbered red-circle balloon PNG & PDF, and exports Excel-ready UTF-8 BOM .csv, SpreadsheetML .xml, and .xlsx tables.",
+            "Generate numbered FAI balloon PNG/PDF and CSV/XML/XLSX inspection report from .drw/.pdf/.dxf.",
             partial(generate_fai_balloon_report, runner=runner),
             {
                 **DRAWING,
@@ -2156,7 +2156,7 @@ def tools(runner: Path | None) -> dict:
                 "output_directory": STRING,
                 "export_pdf": BOOLEAN,
                 "render_balloons": BOOLEAN,
-                "dpi": {"type": "integer", "minimum": 100, "maximum": 600},
+                "dpi": {"type": "integer"},
             },
             required=("output_directory",),
         ),

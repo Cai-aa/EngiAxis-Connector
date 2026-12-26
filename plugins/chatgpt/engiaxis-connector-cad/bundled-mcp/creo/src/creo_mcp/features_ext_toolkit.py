@@ -16,23 +16,20 @@ from .skeleton_tools import NAME, TEMPLATE, helper_protocol, request_json
 
 POINT2 = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
 POINT3 = {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
-POINTS2_OPEN = {"type": "array", "items": POINT2, "minItems": 2, "maxItems": 1024}
-POINTS2 = {"type": "array", "items": POINT2, "minItems": 3, "maxItems": 1024}
-POINTS3 = {"type": "array", "items": POINT3, "minItems": 2, "maxItems": 2048}
-POINTS3_ONE = {"type": "array", "items": POINT3, "minItems": 1, "maxItems": 64}
+_P2 = {"type": "array", "items": {"type": "number"}}
+_P3 = {"type": "array", "items": {"type": "number"}}
+POINTS2_OPEN = {"type": "array", "items": POINT2}
+POINTS2 = {"type": "array", "items": POINT2}
+POINTS3 = {"type": "array", "items": _P3}
+POINTS3_ONE = {"type": "array", "items": _P3}
 NON_NEGATIVE = {"type": "number", "minimum": 0}
-ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 256, "uniqueItems": True}
-DATUM_NAME = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"}
+ID_LIST = {"type": "array", "items": ENTITY_ID}
+DATUM_NAME = {"type": "string"}
 MODEL_PART = TEMPLATE
 
+
 def _one_key_ref(fields: dict) -> dict:
-    return {
-        "type": "object",
-        "properties": fields,
-        "minProperties": 1,
-        "maxProperties": 1,
-        "additionalProperties": False,
-    }
+    return {"type": "object", "properties": fields, "additionalProperties": False}
 
 
 PLANAR_REF = _one_key_ref({"datum_name": DATUM_NAME, "surface_id": ENTITY_ID, "feature_id": ENTITY_ID})
@@ -62,76 +59,118 @@ BBL_BOUNDARY_COND = schema({
     "condition": choices("free", "tangent", "normal", "curvature"),
     "reference_surface_id": ENTITY_ID,
     "reference_plane": PLANAR_REF,
-    "stretch": POSITIVE,
+    "stretch": NUMBER,
 }, ("boundary", "condition"))
-COUNTERBORE = schema({
-    "diameter_mm": POSITIVE,
-    "depth_mm": POSITIVE,
-}, ("diameter_mm", "depth_mm"))
-COUNTERSINK = schema({
-    "diameter_mm": POSITIVE,
-    "angle_deg": {"type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179},
-}, ("diameter_mm",))
+COUNTERBORE = schema({"diameter_mm": NUMBER, "depth_mm": NUMBER}, ("diameter_mm", "depth_mm"))
+COUNTERSINK = schema({"diameter_mm": NUMBER, "angle_deg": NUMBER}, ("diameter_mm",))
 
 ARC_SEGMENT = schema({
     "type": choices("line", "arc_3pt", "arc_center", "arc_tangent"),
-    "end_mm": POINT2,
-    "mid_mm": POINT2,
-    "center_mm": POINT2,
+    "end_mm": _P2,
+    "mid_mm": _P2,
+    "center_mm": _P2,
     "clockwise": BOOLEAN,
     "tangent_deg": NUMBER,
-    "fillet_radius_mm": NON_NEGATIVE,
+    "fillet_radius_mm": NUMBER,
 }, ("type", "end_mm"))
 
+_SINGLE_LOOP_KIND = choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline")
+
 SINGLE_LOOP_FIELDS = {
-    "kind": choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline"),
-    "corner_a_mm": POINT2,
-    "corner_b_mm": POINT2,
-    "width_mm": POSITIVE,
-    "height_mm": POSITIVE,
-    "center_mm": POINT2,
-    "radius_mm": POSITIVE,
-    "diameter_mm": POSITIVE,
+    "kind": _SINGLE_LOOP_KIND,
+    "corner_a_mm": _P2,
+    "corner_b_mm": _P2,
+    "width_mm": NUMBER,
+    "height_mm": NUMBER,
+    "center_mm": _P2,
+    "radius_mm": NUMBER,
+    "diameter_mm": NUMBER,
     "points_mm": POINTS2_OPEN,
     "closed": BOOLEAN,
-    "center_a_mm": POINT2,
-    "center_b_mm": POINT2,
-    "length_mm": POSITIVE,
+    "center_a_mm": _P2,
+    "center_b_mm": _P2,
+    "length_mm": NUMBER,
     "length_mode": choices("overall", "center_to_center"),
     "angle_deg": NUMBER,
-    "x_radius_mm": POSITIVE,
-    "y_radius_mm": POSITIVE,
-    "major_radius_mm": POSITIVE,
-    "minor_radius_mm": POSITIVE,
+    "x_radius_mm": NUMBER,
+    "y_radius_mm": NUMBER,
+    "major_radius_mm": NUMBER,
+    "minor_radius_mm": NUMBER,
     "start_tangent_deg": NUMBER,
     "end_tangent_deg": NUMBER,
-    "start_mm": POINT2,
-    "segments": {"type": "array", "items": ARC_SEGMENT, "minItems": 1, "maxItems": 256},
-    "default_fillet_radius_mm": NON_NEGATIVE,
-    "default_fillet_mm": NON_NEGATIVE,
+    "start_mm": _P2,
+    "segments": {"type": "array", "items": ARC_SEGMENT},
+    "default_fillet_radius_mm": NUMBER,
+    "default_fillet_mm": NUMBER,
 }
 
+# Strict runtime validator schema (enforces exact 2D lengths & positivity inside Python before C IPC).
+_STRICT_ARC_SEGMENT = {
+    "type": "object",
+    "properties": {
+        "type": choices("line", "arc_3pt", "arc_center", "arc_tangent"),
+        "end_mm": POINT2,
+        "mid_mm": POINT2,
+        "center_mm": POINT2,
+        "clockwise": BOOLEAN,
+        "tangent_deg": NUMBER,
+        "fillet_radius_mm": NON_NEGATIVE,
+    },
+    "required": ["type", "end_mm"],
+    "additionalProperties": False,
+}
+_STRICT_SINGLE_LOOP_SECTION = {
+    "type": "object",
+    "properties": {
+        "kind": _SINGLE_LOOP_KIND,
+        "corner_a_mm": POINT2,
+        "corner_b_mm": POINT2,
+        "width_mm": POSITIVE,
+        "height_mm": POSITIVE,
+        "center_mm": POINT2,
+        "radius_mm": POSITIVE,
+        "diameter_mm": POSITIVE,
+        "points_mm": {"type": "array", "items": POINT2, "minItems": 2, "maxItems": 1024},
+        "closed": BOOLEAN,
+        "center_a_mm": POINT2,
+        "center_b_mm": POINT2,
+        "length_mm": POSITIVE,
+        "length_mode": choices("overall", "center_to_center"),
+        "angle_deg": NUMBER,
+        "x_radius_mm": POSITIVE,
+        "y_radius_mm": POSITIVE,
+        "major_radius_mm": POSITIVE,
+        "minor_radius_mm": POSITIVE,
+        "start_tangent_deg": NUMBER,
+        "end_tangent_deg": NUMBER,
+        "start_mm": POINT2,
+        "segments": {"type": "array", "items": _STRICT_ARC_SEGMENT, "minItems": 1, "maxItems": 256},
+        "default_fillet_radius_mm": NON_NEGATIVE,
+        "default_fillet_mm": NON_NEGATIVE,
+    },
+    "required": ["kind"],
+    "additionalProperties": False,
+}
+
+_LOOP_REF_SCHEMA = {"type": "object", "required": ["kind"]}
+
+_MULTI_LOOP_KIND = choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline", "multi_loop")
+
 SINGLE_LOOP_SECTION = schema(SINGLE_LOOP_FIELDS, ("kind",))
+_SINGLE_LOOP_INNER = schema(
+    {**SINGLE_LOOP_FIELDS, "segments": {"type": "array", "items": {"type": "object"}}},
+    ("kind",),
+)
 SECTION = schema({
     **SINGLE_LOOP_FIELDS,
-    "kind": choices("rectangle", "circle", "polygon", "polyline", "slot", "ellipse", "spline", "arc_polyline", "multi_loop"),
-    "outer_loop": SINGLE_LOOP_SECTION,
-    "inner_loops": {
-        "type": "array",
-        "items": SINGLE_LOOP_SECTION,
-        "minItems": 1,
-        "maxItems": 128,
-    },
+    "kind": _MULTI_LOOP_KIND,
+    "outer_loop": {"type": "object"},
+    "inner_loops": {"type": "array", "items": _SINGLE_LOOP_INNER},
 }, ("kind",))
+SECTION_REF = {"type": "object", "required": ["kind"]}
 
-SHELL_OVERRIDE = schema({
-    "surface_id": ENTITY_ID,
-    "thickness_mm": POSITIVE,
-}, ("surface_id", "thickness_mm"))
-BLEND_SECTION_ENTRY = schema({
-    "offset_mm": NUMBER,
-    "section": SINGLE_LOOP_SECTION,
-}, ("section",))
+SHELL_OVERRIDE = schema({"surface_id": ENTITY_ID, "thickness_mm": NUMBER}, ("surface_id", "thickness_mm"))
+BLEND_SECTION_ENTRY = schema({"offset_mm": NUMBER, "section": _SINGLE_LOOP_INNER}, ("section",))
 
 # Canonical ISO/GB metric thread table (M2 - M30) matching Creo's ISO.hol FASTENER_IDs
 ISO_METRIC_THREADS: dict[str, tuple[str, float, float, float]] = {
@@ -243,7 +282,7 @@ def _validate_single_loop(section: dict, *, allow_open: bool = False) -> None:
     if not isinstance(section, dict) or "kind" not in section:
         raise CreosonError("Section must be an object with a valid 'kind'.")
     try:
-        _js_validate(section, SINGLE_LOOP_SECTION)
+        _js_validate(section, _STRICT_SINGLE_LOOP_SECTION)
     except ValidationError as error:
         raise CreosonError(f"Invalid section: {error.message}") from error
     kind = section["kind"]
@@ -987,14 +1026,14 @@ def tools(runner: Path | None) -> dict:
     entries = [
         binding(
             "shell_feature",
-            "Create a thin-walled Shell feature removing selected surfaces with uniform thickness_mm and optional overrides.",
+            "Create a thin-walled Shell feature removing selected surfaces with optional thickness overrides.",
             partial(shell_feature, runner=runner),
             {
                 "model": MODEL_PART,
-                "thickness_mm": POSITIVE,
+                "thickness_mm": NUMBER,
                 "remove_surface_ids": ID_LIST,
                 "exclude_surface_ids": ID_LIST,
-                "thickness_overrides": {"type": "array", "items": SHELL_OVERRIDE, "minItems": 1, "maxItems": 256},
+                "thickness_overrides": {"type": "array", "items": SHELL_OVERRIDE},
                 "direction": choices("inside", "outside"),
                 "flip": BOOLEAN,
                 "body_id": ENTITY_ID,
@@ -1005,16 +1044,16 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "draft_feature",
-            "Create a native Draft feature on solid surfaces relative to neutral_plane and pull_direction with angle_deg in [-30, 30].",
+            "Create a native Draft feature on solid surfaces relative to neutral_plane and pull_direction.",
             partial(draft_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "surface_ids": ID_LIST,
                 "neutral_plane": PLANAR_REF,
                 "pull_direction": DIRECTION_REF,
-                "angle_deg": {"type": "number", "minimum": -30, "maximum": 30},
+                "angle_deg": NUMBER,
                 "split_at_neutral": BOOLEAN,
-                "angle_side2_deg": {"type": "number", "minimum": -30, "maximum": 30},
+                "angle_side2_deg": NUMBER,
                 "flip_pull": BOOLEAN,
                 "include_tangent": BOOLEAN,
                 "name": NAME,
@@ -1024,7 +1063,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "rib_feature",
-            "Create a native Profile or Trajectory Rib on sketch_plane with thickness_mm, side, and flip_material_side.",
+            "Create a Profile or Trajectory Rib from an open/closed 2D section on sketch_plane.",
             partial(rib_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1033,12 +1072,12 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "section": SECTION,
-                "thickness_mm": POSITIVE,
+                "section": SECTION_REF,
+                "thickness_mm": NUMBER,
                 "side": choices("symmetric", "side_one", "side_two"),
                 "flip_material_side": BOOLEAN,
-                "depth_mm": POSITIVE,
-                "draft_angle_deg": {"type": "number", "minimum": -30, "maximum": 30},
+                "depth_mm": NUMBER,
+                "draft_angle_deg": NUMBER,
                 "body_id": ENTITY_ID,
                 "name": NAME,
             },
@@ -1047,7 +1086,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "mirror_feature",
-            "Mirror a whole part, feature_ids, or selected surfaces/curves/quilts across mirror_plane.",
+            "Mirror a part solid, feature_ids, or geometry items across mirror_plane.",
             partial(mirror_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1067,21 +1106,20 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "sweep_feature",
-            "Create a native solid or surface Sweep feature along a 2D/3D/curve/edge trajectory "
-            "(geometry_type='solid'|'surface', open section allowed for surface), regenerate, and verify readback.",
+            "Create a solid or surface Sweep protrusion/cut along a 2D/3D trajectory curve or edge chain.",
             partial(sweep_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "mode": choices("protrusion", "cut"),
                 "geometry_type": choices("solid", "surface"),
                 "cap_ends": BOOLEAN,
-                "section": SECTION,
+                "section": SECTION_REF,
                 "trajectory_curve_id": ENTITY_ID,
                 "trajectory_feature_id": ENTITY_ID,
                 "trajectory_edge_ids": ID_LIST,
                 "trajectory_plane": PLANAR_REF,
                 "trajectory_orient_ref": ORIENT_REF,
-                "trajectory_2d": SINGLE_LOOP_SECTION,
+                "trajectory_2d": _LOOP_REF_SCHEMA,
                 "trajectory_3d_points_mm": POINTS3,
                 "trajectory_closed": BOOLEAN,
                 "trajectory_interpolation": choices("spline", "polyline"),
@@ -1099,8 +1137,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "blend_feature",
-            "Create a native multi-section parallel Blend / Loft solid or surface across >= 2 offset sections "
-            "(geometry_type='solid'|'surface', cap_ends default false for surface), regenerate, and verify readback.",
+            "Create a multi-section parallel Blend/Loft solid or surface across offset 2D sections.",
             partial(blend_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1111,7 +1148,7 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "sections": {"type": "array", "items": BLEND_SECTION_ENTRY, "minItems": 2, "maxItems": 32},
+                "sections": {"type": "array", "items": BLEND_SECTION_ENTRY},
                 "name": NAME,
             },
             required=("model", "mode", "sketch_plane", "sections"),
@@ -1119,7 +1156,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "tapped_hole_feature",
-            "Create an ISO/GB metric threaded tapped hole (M2-M30) with linear, coaxial, or on_point placement and optional cbore/csink.",
+            "Create an ISO/GB metric threaded tapped hole (M2-M30) with linear, coaxial, or on_point placement.",
             partial(tapped_hole_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1134,11 +1171,11 @@ def tools(runner: Path | None) -> dict:
                 "axis": AXIS_REF,
                 "point_id": ENTITY_ID,
                 "depth_type": choices("blind", "through_all", "through_next"),
-                "drill_depth_mm": POSITIVE,
+                "drill_depth_mm": NUMBER,
                 "thread_depth_type": choices("variable", "through"),
-                "thread_depth_mm": POSITIVE,
-                "tap_drill_diameter_mm": POSITIVE,
-                "drill_tip_angle_deg": {"type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179},
+                "thread_depth_mm": NUMBER,
+                "tap_drill_diameter_mm": NUMBER,
+                "drill_tip_angle_deg": NUMBER,
                 "counterbore": COUNTERBORE,
                 "countersink": COUNTERSINK,
                 "add_note": BOOLEAN,
@@ -1151,7 +1188,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_axis_create",
-            "Create a Datum Axis (two_planes, normal_to_plane, through_cylinder, through_edge, two_points, or point_normal_surface).",
+            "Create a native Datum Axis from planes, cylinder, edge, or points.",
             partial(datum_axis_create, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1178,12 +1215,12 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_point_create",
-            "Create 3D Datum Points via offset_csys, three_planes, or on_curve and return feature_id and point_ids.",
+            "Create native 3D Datum Point(s) via offset_csys, three_planes, or on_curve.",
             partial(datum_point_create, runner=runner),
             {
                 "model": MODEL_PART,
                 "method": choices("offset_csys", "three_planes", "on_curve"),
-                "point_mm": POINT3,
+                "point_mm": _P3,
                 "points_mm": POINTS3_ONE,
                 "coord_type": choices("cartesian", "cylindrical", "spherical"),
                 "csys_name": DATUM_NAME,
@@ -1193,8 +1230,8 @@ def tools(runner: Path | None) -> dict:
                 "plane3": PLANAR_REF,
                 "curve_id": ENTITY_ID,
                 "edge_id": ENTITY_ID,
-                "ratio": {"type": "number", "minimum": 0, "maximum": 1},
-                "length_mm": POSITIVE,
+                "ratio": NUMBER,
+                "length_mm": NUMBER,
                 "name": NAME,
             },
             required=("model",),
@@ -1202,16 +1239,16 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_csys_create",
-            "Create a Datum CSYS by offset_csys translation/rotation or three_planes intersection.",
+            "Create a native Datum CSYS via offset_csys or three_planes.",
             partial(datum_csys_create, runner=runner),
             {
                 "model": MODEL_PART,
                 "method": choices("offset_csys", "three_planes"),
                 "ref_csys_name": DATUM_NAME,
                 "ref_csys_id": ENTITY_ID,
-                "offset_mm": POINT3,
-                "rotation_deg": POINT3,
-                "planes": {"type": "array", "items": PLANAR_REF, "minItems": 3, "maxItems": 3},
+                "offset_mm": _P3,
+                "rotation_deg": _P3,
+                "planes": {"type": "array", "items": PLANAR_REF},
                 "name": NAME,
             },
             required=("model",),
@@ -1219,7 +1256,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_curve_3d_points",
-            "Create a 3D spline/polyline Datum Curve through >= 2 points (method='thru_points' native C2 spline up to 2048 pts with optional start/end_tangent, or 'equation').",
+            "Create a 3D spline or polyline Datum Curve through 3D points (thru_points or equation).",
             partial(datum_curve_3d_points, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1227,8 +1264,8 @@ def tools(runner: Path | None) -> dict:
                 "method": choices("thru_points", "equation"),
                 "closed": BOOLEAN,
                 "interpolation": choices("spline", "polyline"),
-                "start_tangent": POINT3,
-                "end_tangent": POINT3,
+                "start_tangent": _P3,
+                "end_tangent": _P3,
                 "csys_name": DATUM_NAME,
                 "csys_id": ENTITY_ID,
                 "name": NAME,
@@ -1238,15 +1275,15 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "surface_boundary_blend",
-            "Create a Boundary Blend quilt across >= 2 first_direction and optional >= 2 second_direction curves/edges/sketches with optional boundary_conditions.",
+            "Create a Boundary Blend quilt across first_direction and optional second_direction curves/edges with boundary_conditions.",
             partial(surface_boundary_blend, runner=runner),
             {
                 "model": MODEL_PART,
-                "first_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2, "maxItems": 64},
-                "second_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2, "maxItems": 64},
+                "first_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2},
+                "second_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2},
                 "closed_first": BOOLEAN,
                 "closed_second": BOOLEAN,
-                "boundary_conditions": {"type": "array", "items": BBL_BOUNDARY_COND, "minItems": 1, "maxItems": 4},
+                "boundary_conditions": {"type": "array", "items": BBL_BOUNDARY_COND},
                 "name": NAME,
             },
             required=("model", "first_direction"),
@@ -1254,7 +1291,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "surface_fill",
-            "Create a planar Fill quilt from an existing closed sketch_feature_id / curve_id or inline closed 2D section + sketch_plane.",
+            "Create a planar Fill quilt from a closed sketch_feature_id / curve_id or inline 2D section + sketch_plane.",
             partial(surface_fill, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1264,7 +1301,7 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "section": SINGLE_LOOP_SECTION,
+                "section": _LOOP_REF_SCHEMA,
                 "name": NAME,
             },
             required=("model",),
@@ -1288,7 +1325,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "sketch_create",
-            "Create a standalone 2D Sketch Datum Curve feature on sketch_plane and return feature_id and curve_ids.",
+            "Create a standalone 2D Sketch Datum Curve feature on a planar reference.",
             partial(sketch_create, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1296,7 +1333,7 @@ def tools(runner: Path | None) -> dict:
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
                 "view_dir": choices("side_one", "side_two"),
-                "section": SECTION,
+                "section": SECTION_REF,
                 "require_closed": BOOLEAN,
                 "name": NAME,
             },

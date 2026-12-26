@@ -13,9 +13,16 @@ const KNOWN_COMMANDS = new Set([
 const first = args[0]
 const hasSubcommand = Boolean(first && !first.startsWith('-') && KNOWN_COMMANDS.has(first))
 
-process.env.ENGIAXIS_PLUGIN_ROOT ||= pluginRoot
-process.env.ENGIAXIS_BUNDLED_MCP_DIR ||= join(pluginRoot, 'bundled-mcp')
-process.env.ENGIAXIS_PUBLIC_KEY_PATH ||= join(runtimeDir, 'public-key.pem')
+const UNEXPANDED_MACRO_RE = /\$\{(?:__dirname|CLAUDE_PLUGIN_ROOT|CODEBUDDY_PLUGIN_ROOT|PLUGIN_ROOT)\}/
+function resolveEnvPath(raw, fallback) {
+  const trimmed = typeof raw === 'string' ? raw.trim() : ''
+  if (!trimmed || UNEXPANDED_MACRO_RE.test(trimmed)) return fallback
+  return trimmed
+}
+
+process.env.ENGIAXIS_PLUGIN_ROOT = resolveEnvPath(process.env.ENGIAXIS_PLUGIN_ROOT, pluginRoot)
+process.env.ENGIAXIS_BUNDLED_MCP_DIR = resolveEnvPath(process.env.ENGIAXIS_BUNDLED_MCP_DIR, join(pluginRoot, 'bundled-mcp'))
+process.env.ENGIAXIS_PUBLIC_KEY_PATH = resolveEnvPath(process.env.ENGIAXIS_PUBLIC_KEY_PATH, join(runtimeDir, 'public-key.pem'))
 
 if (!hasSubcommand) {
   const hasHostFlag = args.includes('--primary-host') || args.includes('--host')

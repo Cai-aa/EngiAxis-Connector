@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cad-agent-hub-creo-mcp"
-version = "1.0.0"
+version = "1.2.0"
 description = "MCP entry point for Creo Parametric with CREOSON, native Toolkit modeling/drawing, and 3-layer drawing review"
 readme = "README.md"
 requires-python = ">=3.10"

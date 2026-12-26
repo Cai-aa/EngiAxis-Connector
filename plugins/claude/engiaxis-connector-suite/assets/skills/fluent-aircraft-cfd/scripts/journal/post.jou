@@ -1,0 +1,27 @@
+; ============================================================================
+; Stage 5 - Post-processing (TUI journal) / 后处理
+; Run: fluent 3ddp -g -i post.jou
+; Replace <<...>> from config_template.yaml. VERIFY prompt order per version.
+; ============================================================================
+
+; ---- Read case + data ----
+/file/read-case-data "<<output.case_file>>"
+
+; ---- Final force coefficients ----
+/solve/report-definitions/compute cd ()
+/solve/report-definitions/compute cl ()
+
+; ---- Mach contour on symmetry plane ----
+/display/objects/create contour mach field mach-number surfaces-list <<zones.symmetry>> <<zones.wall>> () q
+/display/objects/display mach
+/display/save-picture "contour_mach.png"
+
+; ---- Pressure-coefficient contour ----
+/display/objects/create contour cp field pressure-coefficient surfaces-list <<zones.symmetry>> <<zones.wall>> () q
+/display/objects/display cp
+/display/save-picture "contour_cp.png"
+
+; ---- Cp distribution at spanwise stations (create planes, XY plot, INVERT axis) ----
+; VERIFY: /surface/plane ... then /plot/plot ... ; compare Cp vs wind-tunnel data.
+
+exit

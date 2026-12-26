@@ -8,8 +8,10 @@ from .operations import exact_name
 
 
 def array(item, *, minimum=1, maximum=100, unique=False):
-    return {"type": "array", "items": item, "minItems": minimum, "maxItems": maximum,
-            "uniqueItems": unique}
+    out = {"type": "array", "items": item}
+    if unique:
+        out["uniqueItems"] = True
+    return out
 
 
 def match_name(left, right):

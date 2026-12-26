@@ -1,11 +1,11 @@
 # EngiAxis Connector (维界工程软件连接器)
 
-Version: **v1.13.0** | Unified 5-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
+Version: **v1.14.0** | Unified 6-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
 
-将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks `v0.7.0`、CATIA V5、UG / Siemens NX `v1.0.0`、Creo Parametric `v1.0.0`（协议 v5 · 217 工具）、AutoCAD `v1.0.0`、EPLAN、Abaqus、Ansys Workbench / Fluent / ICEM CFD / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、DIgSILENT PowerFactory `v0.2.0`、嘉立创EDA `v1.0.0`、KiCad、Keysight ADS、西门子博途 PLC `v2.3.0` / HMI / 上位机、CAXA 电子图板、汇川离线点表审阅 `v0.1.0` 等 32 款条目）一键接入五大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端）与 10+ MCP 客户端，内置可视化**软件连接面板**、**统一离线工程视图器**、**三层技能管理**与**工程案例空间**。
+将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks `v0.7.0`、CATIA V5、UG / Siemens NX `v1.0.0`、Creo Parametric `v1.2.0`（协议 v6 · 224 工具）、AutoCAD `v1.0.0`、EPLAN、Abaqus、Ansys Workbench / Fluent / ICEM CFD / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、DIgSILENT PowerFactory `v0.2.0`、嘉立创EDA `v1.0.0`、KiCad、Keysight ADS、西门子博途 PLC `v2.3.0` / HMI / 上位机、CAXA 电子图板、汇川离线点表审阅 `v0.1.0` 等 32 款条目）一键接入六大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端 / Claude Desktop）与 10+ MCP 客户端，内置可视化**软件连接面板**、**统一离线工程视图器**、**三层技能管理**与**工程案例空间**。
 
 > 🌐 **官方网站**：[https://engiaxis.com/](https://engiaxis.com/)  
-> **一个仓库，五端统一分发**：直接粘贴 `https://github.com/Cai-aa/EngiAxis-Connector`（或 `Cai-aa/EngiAxis-Connector`）或下载对应平台离线包即可安装。
+> **一个仓库，六端统一分发**：直接粘贴 `https://github.com/Cai-aa/EngiAxis-Connector`（或 `Cai-aa/EngiAxis-Connector`）或下载对应平台离线包（含 Claude Desktop `.mcpb`）即可安装。
 
 ---
 
@@ -28,7 +28,7 @@ On Windows, start Creo and connect it in an activated CAD, Trio or Suite edition
 ## 2. DeepSeek Harness (`dsh`)
 
 > ⚠️ **单版本安装提示**：同一台电脑的 DeepSeek Harness **仅需安装并启用 1 个版本**（例如全能版 `suite` 已包含全部单科功能），切勿同时启用多个 `engiaxis-connector-*` 版本，否则会触发 `locale namespace "engiaxis.connector"` 冲突。
-> 💡 **新版 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认开启 24 小时新包冷静期；如需在发版 24 小时内立刻装到最新 `v1.13.0`，请在「+ 添加插件」直接输入精确版本号（如 `engiaxis-connector-suite@1.13.0`）或下载 Releases 离线包安装。本地目录（`link:`）离线安装不会自动跟随市场升级，升级时请覆盖目录或改用在线包名安装。
+> 💡 **新版 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认开启 24 小时新包冷静期；如需在发版 24 小时内立刻装到最新 `v1.14.0`，请在「+ 添加插件」直接输入精确版本号（如 `engiaxis-connector-suite@1.14.0`）或下载 Releases 离线包安装。本地目录（`link:`）离线安装不会自动跟随市场升级，升级时请覆盖目录或改用在线包名安装。
 > **免费工具套件 + 授权版核心能力**：DSH 版免费内置 **高密度通用 MCP 控制台 + 跨客户端 MCP 一键搬家/反向同步**；四端开放 **双视图（分栏 / Bento 看板）技能管理与 6 套免费工程模板**；激活软件授权后解锁 **运行环境检测与零环境独立运行时引擎（免管理员、免改 PATH 自动部署 Python 3.12 / uv / Node 22）**、**授权专属 Skill** 与 **案例空间一键复现**。
 
 ### 方式 A：通过 npm 包名安装（推荐，支持中国大陆镜像源与原生一键在线更新）
@@ -82,9 +82,36 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 6. **环境变量**：**全部留空**，点「保存」并在对话输入框的「连接器」菜单中打开开关；对话里说 **「打开 EngiAxis 软件连接面板」** 即可获得本机永久固定链接（`http://127.0.0.1:48766/?token=...`），右键「固定标签页」常驻。
 
 ### 方式 B：离线压缩包安装（含原生右侧边栏扩展，离线环境推荐）
-- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.13.0-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
+- 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载 `engiaxis-connector-suite-v1.14.0-doubao.zip`（或仓库目录 `plugins/doubao/engiaxis-connector-suite`），运行 `Install-Doubao.ps1`（macOS/Linux 运行 `bash ./install.sh`）。
 - **极简 1 行接入（0 参数、0 环境变量）**：脚本自动生成锁定本机 Node 路径的免参启动器 `engiaxis-doubao.cmd`（macOS/Linux 为 `engiaxis-doubao.sh`）并复制到剪贴板；在豆包电脑版「新建自定义连接器（STDIO）」中名称填 `engiaxis-connector-suite`，命令直接 `Ctrl+V` 粘贴这 1 行路径，**参数和环境变量全部留空**保存即可（后续 32 款软件全部热推送，无需逐个配置或重启豆包）。
 - **双形态常驻 UI**：既可点击本机永久固定链接（`http://127.0.0.1:48766/?token=...`）在豆包右键「固定标签页」，也可在 `chrome://extensions`（或 `doubao://extensions`）加载随包附带的 `doubao-extension/` MV3 扩展，实现右上角图标一键滑出原生右侧边栏。
+
+## 6. Claude Desktop / Claude Cowork & Claude Code
+
+### 方式 A：下载 `.mcpb` 离线扩展包一键安装（推荐，免配置 Node）
+1. 从 [GitHub Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases) 下载对应版本的 `engiaxis-connector-<edition>-v1.14.0-claude-desktop.mcpb`（如 `engiaxis-connector-suite-v1.14.0-claude-desktop.mcpb`）。
+2. 直接双击 `.mcpb` 文件，或在 **Claude Desktop** 中打开 **Settings → Extensions → Install Extension...** 选择该文件一键安装。
+3. 安装后即启用单入口按需 MCP 聚合网关与原生 MCP Apps 内嵌控制面板（同时支持 `http://127.0.0.1:48766/?token=...` 本机固定 Web 面板独立窗口兜底）。
+
+### 方式 B：Claude Cowork / Claude Code 插件市场直装（`.claude-plugin`）
+```text
+/plugin marketplace add Cai-aa/EngiAxis-Connector
+/plugin install engiaxis-connector-suite
+```
+（其他版本可替换为 `engiaxis-connector-trio` / `cad` / `cae` / `eda` / `ia`。）
+
+### 方式 C：`claude_desktop_config.json` 通过 `npx` 接入
+在 `Claude/claude_desktop_config.json` 的 `mcpServers` 中添加：
+```json
+{
+  "mcpServers": {
+    "engiaxis-connector-suite": {
+      "command": "npx",
+      "args": ["-y", "engiaxis-connector-suite", "--primary-host", "claude-desktop"]
+    }
+  }
+}
+```
 
 ---
 
@@ -94,18 +121,18 @@ dsh plugin --profile web add https://github.com/Cai-aa/EngiAxis-Connector
 | :--- | :--- | :--- |
 | `EA-CONN-SUITE` | `engiaxis-connector-suite` | 全部 32 款 CAD + CAE + EDA + 工业自动化软件（26 款支持一键接入） |
 | `EA-CONN-TRIO` | `engiaxis-connector-trio` | 研发三合一：全部 27 款 CAD + CAE + EDA 软件（21 款支持一键接入） |
-| `EA-CONN-CAD` | `engiaxis-connector-cad` | SolidWorks (`v0.7.0`)、CATIA V5、UG / Siemens NX (`v1.0.0`)、Creo Parametric (`v1.0.0`)、AutoCAD (`v1.0.0`)、EPLAN 等 8 款 |
+| `EA-CONN-CAD` | `engiaxis-connector-cad` | SolidWorks (`v0.7.0`)、CATIA V5、UG / Siemens NX (`v1.0.0`)、Creo Parametric (`v1.2.0`)、AutoCAD (`v1.0.0`)、EPLAN 等 8 款 |
 | `EA-CONN-CAE` | `engiaxis-connector-cae` | Abaqus、Ansys (Workbench / Fluent / ICEM CFD / AEDT)、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、DIgSILENT PowerFactory (`v0.2.0`) 等 15 款 |
 | `EA-CONN-EDA` | `engiaxis-connector-eda` | Keysight ADS、嘉立创EDA (`v1.0.0`)、KiCad、Altium Designer 共 4 款 |
 | `EA-CONN-IA` | `engiaxis-connector-ia` | EPLAN 电气设计、西门子博途 PLC (`v2.3.0`)、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）、CAXA 电子图板（2D）、汇川离线点表审阅 (`v0.1.0`) 共 6 款 |
 
-- 首次安装后在插件面板「授权与设置」输入卡密（`EA-SUITE-XXXX-XXXX-XXXX` 等）或离线证书（`EA1.xxx`）激活，证书持久保存在 `~/.engiaxis-connector/license.key`，**五端共用同一份授权**，重启电脑、断网或开关 WSL 均不会失效。
-- 全部 30 个离线安装包（6 版本 × 5 平台）及 `SHA256SUMS.txt` 见 [Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases)。
+- 首次安装后在插件面板「授权与设置」输入卡密（`EA-SUITE-XXXX-XXXX-XXXX` 等）或离线证书（`EA1.xxx`）激活，证书持久保存在 `~/.engiaxis-connector/license.key`，**六端共用同一份授权**，重启电脑、断网或开关 WSL 均不会失效。
+- 全部 36 个离线安装包（6 版本 × 6 平台，含 30 个 `.zip` 与 6 个 Claude Desktop `.mcpb`）及 `SHA256SUMS.txt` 见 [Releases](https://github.com/Cai-aa/EngiAxis-Connector/releases)。
 
 ### 官方网站与激活码获取
 
 - 🌐 **官方网站**：[https://engiaxis.com/](https://engiaxis.com/)
-- 🛒 **官方小店直达链接**：[https://b23.tv/NDy3FNX](https://b23.tv/NDy3FNX)（一次买断 · 持续更新 · 五端通用）
+- 🛒 **官方小店直达链接**：[https://b23.tv/NDy3FNX](https://b23.tv/NDy3FNX)（一次买断 · 持续更新 · 六端通用）
 - 📱 或使用手机扫描下方二维码查看商品并获取激活码：
 
 <p align="left">

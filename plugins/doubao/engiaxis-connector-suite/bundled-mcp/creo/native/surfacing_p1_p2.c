@@ -54,6 +54,7 @@
 
 #include "geometry.h"
 #include "json_mini.h"
+#include "modeling.h"
 #include "surfacing_p1_p2.h"
 
 #ifndef M_PI
@@ -108,12 +109,11 @@ static const char *sp_feat_status_name(ProFeatStatus st)
 static void sp_emit_json(jbuf_t *b)
 {
     if (!b || b->oom || !b->data) {
-        puts("{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}");
+        const char *err = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(err, strlen(err));
     } else {
-        fputs(b->data, stdout);
-        putchar('\n');
+        modeling_emit_json(b->data, b->len);
     }
-    fflush(stdout);
 }
 
 static void sp_emit_error_ex(
@@ -310,6 +310,9 @@ static int sp_get_item_name_utf8(ProModelitem *item, char *out, size_t cap)
 
 static double sp_read_volume_mm3(ProSolid solid, double len_to_mm)
 {
+    if (modeling_get_skip_massprops()) {
+        return 0.0;
+    }
     ProMassProperty mp;
     memset(&mp, 0, sizeof(mp));
     double s3 = len_to_mm * len_to_mm * len_to_mm;
@@ -585,7 +588,9 @@ static int sp_verify_receipt(
     sp_get_item_name_utf8((ProModelitem *)feat, receipt->feature_name, sizeof(receipt->feature_name));
     receipt->volume_after_mm3 = vol_after;
     receipt->delta_volume_mm3 = vol_after - vol_before_mm3;
-    ProWindowRepaint(PRO_VALUE_UNUSED);
+    if (!modeling_get_defer_repaint()) {
+        ProWindowRepaint(PRO_VALUE_UNUSED);
+    }
     return 1;
 }
 

@@ -86,14 +86,14 @@ def checkout_audit(client, args):
 
 
 TOOLS = {entry.tool.name: entry for entry in (
-    binding("workspace_review", "Show the active Windchill workspace and available workspace names.", inspect_workspaces),
-    binding("workspace_activate", "Switch to an existing Windchill workspace and verify the session selection.",
+    binding("workspace_review", "List Windchill workspaces and active workspace.", inspect_workspaces),
+    binding("workspace_activate", "Activate a Windchill workspace.",
             select_workspace, {"name": STRING, "expected_active": STRING}, required=("name",), writes=True),
-    binding("workspace_prepare", "Create and verify a workspace in a named Windchill context.",
+    binding("workspace_prepare", "Create a Windchill workspace in a context.",
             create_workspace, {"name": STRING, "context": STRING, "activate": BOOLEAN},
             required=("name", "context"), writes=True),
-    binding("workspace_review_files", "Inventory the active workspace with an optional filename pattern.",
+    binding("workspace_review_files", "List files in active Windchill workspace.",
             workspace_contents, {"pattern": STRING, "expected_active": STRING}, required=()),
-    binding("workspace_checkout_audit", "Read checkout status for a set of exact files in one workspace.",
-            checkout_audit, {"workspace": STRING, "files": array(STRING, maximum=50, unique=True)}, required=("files",)),
+    binding("workspace_checkout_audit", "Check checkout status of files in a workspace.",
+            checkout_audit, {"workspace": STRING, "files": {"type": "array", "items": STRING}}, required=("files",)),
 )}

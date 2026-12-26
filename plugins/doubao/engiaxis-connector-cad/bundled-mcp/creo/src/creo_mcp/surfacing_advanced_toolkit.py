@@ -14,8 +14,8 @@ from .native_schema import ENTITY_ID
 from .skeleton_tools import NAME, TEMPLATE, helper_protocol, request_json
 
 MODEL_PART = TEMPLATE
-ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 2048, "uniqueItems": True}
-VEC3 = {"type": "array", "items": NUMBER, "minItems": 3, "maxItems": 3}
+ID_LIST = {"type": "array", "items": ENTITY_ID}
+VEC3 = {"type": "array", "items": NUMBER}
 
 
 def _check_finite(value: Any) -> None:
@@ -378,7 +378,7 @@ def tools(runner: Path | None) -> dict:
                 "model": MODEL_PART,
                 "quilt_id": ENTITY_ID,
                 "edge_ids": ID_LIST,
-                "distance_mm": POSITIVE,
+                "distance_mm": NUMBER,
                 "extend_mode": choices("same", "natural", "tangent", "approx"),
                 "to_plane_id": ENTITY_ID,
                 "to_datum_name": STRING,
@@ -396,10 +396,10 @@ def tools(runner: Path | None) -> dict:
                 "model": MODEL_PART,
                 "quilt_id": ENTITY_ID,
                 "edge_ids": ID_LIST,
-                "radius_mm": POSITIVE,
+                "radius_mm": NUMBER,
                 "attach_to_quilt": BOOLEAN,
                 "curvature_continuous": BOOLEAN,
-                "tangent_threshold_deg": {"type": "number", "minimum": 0.0, "maximum": 90.0},
+                "tangent_threshold_deg": NUMBER,
                 "name": NAME,
             },
             required=("radius_mm",),
@@ -435,11 +435,11 @@ def tools(runner: Path | None) -> dict:
                 "model": MODEL_PART,
                 "quilt_id": ENTITY_ID,
                 "surface_ids": ID_LIST,
-                "edge_samples": {"type": "integer", "minimum": 3, "maximum": 31},
-                "uv_samples": {"type": "integer", "minimum": 3, "maximum": 25},
-                "g0_tolerance_mm": POSITIVE,
-                "g1_tolerance_deg": POSITIVE,
-                "g2_tolerance": POSITIVE,
+                "edge_samples": {"type": "integer"},
+                "uv_samples": {"type": "integer"},
+                "g0_tolerance_mm": NUMBER,
+                "g1_tolerance_deg": NUMBER,
+                "g2_tolerance": NUMBER,
             },
             required=(),
             writes=False,

@@ -121,15 +121,15 @@ CONSTRAINT = schema({"relation": choices("mate", "align", "mate_offset", "align_
                      "assembly_reference": STRING, "component_reference": STRING, "offset": NUMBER},
                     ("relation", "assembly_reference", "component_reference"))
 TOOLS = {entry.tool.name: entry for entry in (
-    binding("assembly_component_inventory", "Roll up native occurrence counts by model and include their paths.",
+    binding("assembly_component_inventory", "Count assembly component occurrences and paths.",
             inventory, {**ASSEMBLY, "include_skeletons": BOOLEAN}, required=("assembly",)),
-    binding("assembly_review_placements", "Read the root-frame transforms of explicit occurrence paths.",
-            inspect_placements, {**ASSEMBLY, "occurrences": array(IDS, maximum=30, unique=True)}),
-    binding("assembly_place_constrained", "Insert a component with several constraints and verify its occurrence.",
-            place_component, {**ASSEMBLY, "component": STRING, "constraints": array(CONSTRAINT, maximum=8),
+    binding("assembly_review_placements", "Read root transforms for occurrence paths.",
+            inspect_placements, {**ASSEMBLY, "occurrences": {"type": "array", "items": IDS}}),
+    binding("assembly_place_constrained", "Insert a constrained component into an assembly.",
+            place_component, {**ASSEMBLY, "component": STRING, "constraints": {"type": "array", "items": CONSTRAINT},
                               "directory": DIRECTORY, "parent_path": IDS},
             required=("assembly", "component", "constraints"), writes=True),
-    binding("assembly_compare_quantities", "Compare component quantities in two loaded assemblies.",
+    binding("assembly_compare_quantities", "Compare component quantities across two assemblies.",
             review_bom_delta, {"reference": STRING, "candidate": STRING, "include_skeletons": BOOLEAN},
             required=("reference", "candidate")),
 )}

@@ -14,7 +14,7 @@ from .catalog import binding
 from .creoson import CreosonError
 
 _ORIG_SUBPROCESS_RUN = subprocess.run
-_DEFAULT_DAEMON_IDLE_SEC = 180.0
+_DEFAULT_DAEMON_IDLE_SEC = 900.0
 
 
 class _ServeUnsupportedError(RuntimeError):
@@ -156,7 +156,15 @@ class _SkeletonDaemon:
         _parse_helper_reply(ready_line, writes=False)
         raise CreosonError("The local Creo Toolkit helper did not signal readiness.")
 
-    def request(self, encoded: bytes, *, env: dict, writes: bool, timeout: int = 60) -> dict:
+    def request(
+        self,
+        encoded: bytes,
+        *,
+        env: dict,
+        writes: bool,
+        timeout: int = 60,
+        unknown_stages: tuple[str, ...] = (),
+    ) -> dict:
         unknown = {"write_outcome": "unknown"} if writes else {}
         with self._lock:
             self.env = dict(env)
@@ -200,7 +208,7 @@ class _SkeletonDaemon:
 
                 self._handled_requests += 1
                 self._schedule_idle_timer_locked()
-                return _parse_helper_reply(reply_line, writes=writes)
+                return _parse_helper_reply(reply_line, writes=writes, unknown_stages=unknown_stages)
 
             raise CreosonError("The local Creo Toolkit helper did not return a usable result.", **unknown)
 
@@ -245,9 +253,9 @@ def shutdown_daemons() -> None:
 
 atexit.register(shutdown_daemons)
 
-ASSEMBLY = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,179}\.[aA][sS][mM]$"}
-TEMPLATE = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,179}\.[pP][rR][tT]$"}
-NAME = {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"}
+ASSEMBLY = {"type": "string"}
+TEMPLATE = {"type": "string"}
+NAME = {"type": "string"}
 ERRORS = {
     "connect": "Creo Toolkit could not attach to one existing session.",
     "assembly": "The named assembly is not available in the attached session.",
@@ -301,6 +309,8 @@ ERRORS = {
     "bom_template": "Creo Toolkit could not retrieve the BOM .tbl template.",
     "export_pdf": "Creo Toolkit PDF export failed.",
     "export_2d": "Creo Toolkit 2D DXF/DWG export failed.",
+    "preview_sketch_frame": "Creo Toolkit could not evaluate the sketch plane coordinate frame.",
+    "batch_step_failed": "A step inside the native Creo batch execution failed.",
 }
 
 
@@ -350,7 +360,10 @@ def _parse_helper_reply(stdout: bytes, *, writes: bool, unknown_stages: tuple[st
         stage = reply.get("stage")
         stage = stage if isinstance(stage, str) else None
         details = {"stage": stage, "toolkit_code": reply.get("toolkit_code")}
-        for extra in ("feature_id", "feature_status", "status_flags", "error_items"):
+        for extra in (
+            "feature_id", "feature_status", "status_flags", "error_items",
+            "failed_step_index", "failed_op", "completed_count", "completed_steps", "error",
+        ):
             if extra in reply:
                 details[extra] = reply[extra]
         if reply.get("created") is True:
@@ -376,7 +389,16 @@ def request(client, runner, arguments, *, writes):
     return _parse_helper_reply(completed.stdout, writes=writes, unknown_stages=("partition_body",))
 
 
-def _request_json_oneshot(client, runner, encoded: bytes, *, env: dict, writes: bool, timeout: int) -> dict:
+def _request_json_oneshot(
+    client,
+    runner,
+    encoded: bytes,
+    *,
+    env: dict,
+    writes: bool,
+    timeout: int,
+    unknown_stages: tuple[str, ...] = (),
+) -> dict:
     unknown = {"write_outcome": "unknown"} if writes else {}
     try:
         if client is not None:
@@ -392,10 +414,18 @@ def _request_json_oneshot(client, runner, encoded: bytes, *, env: dict, writes: 
             )
     except (OSError, subprocess.SubprocessError) as error:
         raise CreosonError("The local Creo Toolkit helper did not return a usable result.", **unknown) from error
-    return _parse_helper_reply(completed.stdout, writes=writes)
+    return _parse_helper_reply(completed.stdout, writes=writes, unknown_stages=unknown_stages)
 
 
-def request_json(client, runner, payload: dict, *, writes: bool, timeout: int = 60) -> dict:
+def request_json(
+    client,
+    runner,
+    payload: dict,
+    *,
+    writes: bool,
+    timeout: int = 60,
+    unknown_stages: tuple[str, ...] = (),
+) -> dict:
     env = _environment(runner)
     try:
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
@@ -413,24 +443,33 @@ def request_json(client, runner, payload: dict, *, writes: bool, timeout: int = 
         try:
             if client is not None:
                 with client.transaction:
-                    return daemon.request(encoded, env=env, writes=writes, timeout=timeout)
-            return daemon.request(encoded, env=env, writes=writes, timeout=timeout)
+                    return daemon.request(
+                        encoded, env=env, writes=writes, timeout=timeout, unknown_stages=unknown_stages,
+                    )
+            return daemon.request(
+                encoded, env=env, writes=writes, timeout=timeout, unknown_stages=unknown_stages,
+            )
         except _ServeUnsupportedError:
             with _DAEMON_REGISTRY_LOCK:
                 _LEGACY_RUNNERS.add(runner_key)
                 _DAEMONS.pop(runner_key, None)
 
-    return _request_json_oneshot(client, runner, encoded, env=env, writes=writes, timeout=timeout)
+    return _request_json_oneshot(
+        client, runner, encoded, env=env, writes=writes, timeout=timeout, unknown_stages=unknown_stages,
+    )
 
 
 def _invoke(client, args, *, runner: Path, create: bool) -> dict:
     assembly = args["assembly"]
-    arguments = ["create" if create else "inspect", Path(assembly).stem]
+    payload: dict = {
+        "op": "skeleton_create" if create else "skeleton_inspect",
+        "assembly": Path(assembly).stem,
+    }
     if create:
-        arguments.append(args["name"])
+        payload["name"] = args["name"]
         if "template" in args:
-            arguments.append(Path(args["template"]).stem)
-    reply = request(client, runner, arguments, writes=create)
+            payload["template"] = Path(args["template"]).stem
+    reply = request_json(client, runner, payload, writes=create)
     unknown = {"write_outcome": "unknown"} if create else {}
     present, created = reply.get("present"), reply.get("created")
     if type(present) is not bool or type(created) is not bool or (create and not present):
@@ -448,10 +487,9 @@ def tools(runner: Path | None) -> dict:
     if runner is None:
         return {}
     return {entry.tool.name: entry for entry in (
-        binding("assembly_inspect_skeleton", "Read the named assembly's standard Creo skeleton from the live session.",
+        binding("assembly_inspect_skeleton", "Read assembly standard skeleton.",
                 partial(_invoke, runner=runner, create=False), {"assembly": ASSEMBLY}),
-        binding("assembly_create_skeleton", "Create a standard skeleton in a loaded assembly and verify its Creo subtype. "
-                "Optionally use a loaded part as its template.",
+        binding("assembly_create_skeleton", "Create a standard skeleton in a loaded assembly.",
                 partial(_invoke, runner=runner, create=True), {"assembly": ASSEMBLY, "name": NAME, "template": TEMPLATE},
                 required=("assembly", "name"), writes=True),
     )}

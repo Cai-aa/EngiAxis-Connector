@@ -1,0 +1,26 @@
+{
+  "name": "engiaxis-connector-trio",
+  "displayName": "EngiAxis Connector (Trio Edition)",
+  "version": "1.14.0",
+  "description": "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
+  "author": {
+    "name": "EngiAxis",
+    "url": "https://engiaxis.com"
+  },
+  "homepage": "https://engiaxis.com",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "keywords": [
+    "claude-desktop",
+    "mcpb",
+    "cad",
+    "cae",
+    "eda",
+    "trio",
+    "engineering",
+    "solidworks",
+    "ansys",
+    "kicad",
+    "mcp"
+  ]
+}

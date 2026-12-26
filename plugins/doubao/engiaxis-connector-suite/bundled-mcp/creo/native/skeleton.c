@@ -1,12 +1,14 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
+#include <string.h>
 #include <wchar.h>
 
 #include <ProCore.h>
 #include <ProMdl.h>
 #include <ProSkeleton.h>
 #include "geometry.h"
+#include "json_mini.h"
 #include "modeling.h"
 
 int valid_name(const wchar_t *text, size_t maximum)
@@ -41,8 +43,22 @@ static void json_name(const wchar_t *name)
 
 void fail(const char *stage, ProError status, int changed)
 {
-    printf("{\"ok\":false,\"stage\":\"%s\",\"toolkit_code\":%d,\"created\":%s}\n",
-           stage, (int)status, changed ? "true" : "false");
+    jbuf_t b;
+    jb_init(&b);
+    jb_char(&b, '{');
+    int first = 1;
+    jb_key(&b, "ok", &first); jb_bool(&b, 0);
+    jb_key(&b, "stage", &first); jb_str(&b, stage ? stage : "error");
+    jb_key(&b, "toolkit_code", &first); jb_int(&b, (long long)status);
+    jb_key(&b, "created", &first); jb_bool(&b, changed ? 1 : 0);
+    jb_char(&b, '}');
+    if (b.oom || !b.data) {
+        const char *fallback = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(fallback, strlen(fallback));
+    } else {
+        modeling_emit_json(b.data, b.len);
+    }
+    jb_free(&b);
 }
 
 static void report_model(ProAssembly assembly, wchar_t *requested, int changed)
@@ -52,7 +68,8 @@ static void report_model(ProAssembly assembly, wchar_t *requested, int changed)
     ProBoolean is_skeleton = PRO_B_FALSE;
     ProError status = ProAsmSkeletonGet(assembly, &skeleton);
     if (status == PRO_TK_E_NOT_FOUND && !changed) {
-        puts("{\"ok\":true,\"present\":false,\"created\":false}");
+        const char *none_json = "{\"ok\":true,\"present\":false,\"created\":false}";
+        modeling_emit_json(none_json, strlen(none_json));
         return;
     }
     if (status == PRO_TK_NO_ERROR)
@@ -65,9 +82,20 @@ static void report_model(ProAssembly assembly, wchar_t *requested, int changed)
         fail("readback", status, changed);
         return;
     }
-    printf("{\"ok\":true,\"present\":true,\"created\":%s,\"skeleton\":", changed ? "true" : "false");
-    json_name(name);
-    puts("}");
+    jbuf_t b;
+    jb_init(&b);
+    jb_char(&b, '{');
+    int first = 1;
+    jb_key(&b, "ok", &first); jb_bool(&b, 1);
+    jb_key(&b, "present", &first); jb_bool(&b, 1);
+    jb_key(&b, "created", &first); jb_bool(&b, changed ? 1 : 0);
+    jb_key(&b, "skeleton", &first); jb_wstr(&b, name);
+    jb_char(&b, '}');
+    if (!b.oom && b.data)
+        modeling_emit_json(b.data, b.len);
+    else
+        fail("memory", PRO_TK_GENERAL_ERROR, changed);
+    jb_free(&b);
 }
 
 static void create_skeleton(ProAssembly assembly, wchar_t *requested, wchar_t *template_name)
@@ -105,6 +133,71 @@ static void create_skeleton(ProAssembly assembly, wchar_t *requested, wchar_t *t
     report_model(assembly, requested, 1);
 }
 
+static int skel_utf8_to_wide_stem(const char *raw, wchar_t *dst, size_t cap, size_t max_len)
+{
+    if (!raw || !*raw)
+        return 0;
+    const char *dot = strrchr(raw, '.');
+    size_t slen = dot ? (size_t)(dot - raw) : strlen(raw);
+    if (slen == 0 || slen >= PRO_MDLNAME_SIZE)
+        return 0;
+    char buf[PRO_MDLNAME_SIZE];
+    memcpy(buf, raw, slen);
+    buf[slen] = '\0';
+    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, buf, -1, dst, (int)cap);
+    if (n <= 0)
+        return 0;
+    return valid_name(dst, max_len);
+}
+
+int run_skeleton_json_op(const char *op, const jval_t *req)
+{
+    int is_inspect = strcmp(op, "skeleton_inspect") == 0;
+    int is_create = strcmp(op, "skeleton_create") == 0;
+    if (!is_inspect && !is_create)
+        return 0;
+
+    const char *asm_str = NULL;
+    ProMdlName asm_name = {0};
+    if (!jobj_get_string(req, "assembly", &asm_str) ||
+        !skel_utf8_to_wide_stem(asm_str, asm_name, PRO_MDLNAME_SIZE, PRO_MDLNAME_SIZE - 1)) {
+        fail("input", PRO_TK_BAD_INPUTS, 0);
+        return 1;
+    }
+
+    wchar_t req_name[PRO_MDLNAME_SIZE] = {0};
+    wchar_t tmpl_name[PRO_MDLNAME_SIZE] = {0};
+    int has_tmpl = 0;
+    if (is_create) {
+        const char *name_str = NULL;
+        if (!jobj_get_string(req, "name", &name_str) ||
+            !skel_utf8_to_wide_stem(name_str, req_name, PRO_MDLNAME_SIZE, 31)) {
+            fail("input", PRO_TK_BAD_INPUTS, 0);
+            return 1;
+        }
+        const char *tmpl_str = NULL;
+        if (jobj_get_string(req, "template", &tmpl_str) && *tmpl_str) {
+            if (!skel_utf8_to_wide_stem(tmpl_str, tmpl_name, PRO_MDLNAME_SIZE, PRO_MDLNAME_SIZE - 1)) {
+                fail("input", PRO_TK_BAD_INPUTS, 0);
+                return 1;
+            }
+            has_tmpl = 1;
+        }
+    }
+
+    ProMdl assembly = NULL;
+    ProError status = ProMdlnameInit(asm_name, PRO_MDL_ASSEMBLY, &assembly);
+    if (status != PRO_TK_NO_ERROR) {
+        fail("assembly", status, 0);
+        return 1;
+    }
+    if (is_inspect)
+        report_model((ProAssembly)assembly, NULL, 0);
+    else
+        create_skeleton((ProAssembly)assembly, req_name, has_tmpl ? tmpl_name : NULL);
+    return 1;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     ProProcessHandle process = {0};
@@ -119,7 +212,7 @@ int wmain(int argc, wchar_t **argv)
     int serve_mode = modeling_serve_command(argc, argv);
 
     if (argc == 2 && wcscmp(argv[1], L"protocol") == 0) {
-        puts("{\"ok\":true,\"protocol\":5}");
+        puts("{\"ok\":true,\"protocol\":6,\"capabilities\":[\"serve\",\"execute_batch\",\"preview_sketch_frame\"]}");
         return 0;
     }
     if (!json_mode && !serve_mode &&

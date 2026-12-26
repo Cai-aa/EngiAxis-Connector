@@ -16,8 +16,8 @@ from mcp.server.stdio import stdio_server
 from . import __version__, native as native_tools, windchill, windchill_workflows
 from . import (
     assembly_workflows, design_variants, document_workflows, drawing_orchestrator, drawing_pro_dfm,
-    drawing_review, drawing_toolkit, drawing_workflows, exchange_workflows, features_ext_toolkit,
-    geometry_toolkit, model_workflows, modeling_toolkit, native_extensions,
+    drawing_review, drawing_toolkit, drawing_workflows, exchange_workflows, feature_graph_toolkit,
+    features_ext_toolkit, geometry_toolkit, model_workflows, modeling_toolkit, native_extensions,
     plastics_sheetmetal_surfacing, reconstruction_2d_to_3d, session_launcher, session_modeling,
     skeleton_tools, surfacing_advanced_toolkit, variant_workflows, workspace_workflows,
 )
@@ -57,12 +57,12 @@ def create_server(
         for tool in (
             _diagnostic_tool(
                 "creo_session_health",
-                "Check whether the primary Creo connection responds and which optional functions are configured.",
+                "Check Creo connection and configured native capabilities.",
             ),
             types.Tool(
                 name="creo_session_capabilities",
-                description="List available Creo tools grouped by workflow (optionally filter by group).",
-                inputSchema=schema({"group": {"type": "string", "minLength": 1}}, ()),
+                description="List Creo tools grouped by workflow.",
+                inputSchema=schema({"group": {"type": "string"}}, ()),
                 annotations=types.ToolAnnotations(readOnlyHint=True),
             ),
         )
@@ -79,6 +79,7 @@ def create_server(
         **skeleton_tools.tools(skeleton_runner),
         **geometry_toolkit.tools(skeleton_runner),
         **modeling_toolkit.tools(skeleton_runner),
+        **feature_graph_toolkit.tools(skeleton_runner),
         **features_ext_toolkit.tools(skeleton_runner),
         **drawing_toolkit.tools(skeleton_runner),
         **plastics_sheetmetal_surfacing.tools(skeleton_runner),

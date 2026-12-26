@@ -39,6 +39,7 @@
 
 #include "drawing.h"
 #include "json_mini.h"
+#include "modeling.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -71,11 +72,11 @@ static void drw_trim_wide_trailing(wchar_t *s)
 static void drw_emit_line(const jbuf_t *b)
 {
     if (!b || b->oom || !b->data) {
-        puts("{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}");
+        const char *err = "{\"ok\":false,\"stage\":\"memory\",\"toolkit_code\":-1,\"created\":false}";
+        modeling_emit_json(err, strlen(err));
         return;
     }
-    fwrite(b->data, 1, b->len, stdout);
-    putchar('\n');
+    modeling_emit_json(b->data, b->len);
 }
 
 static void drw_emit_error(const char *stage, ProError status, int changed, const char *message)
