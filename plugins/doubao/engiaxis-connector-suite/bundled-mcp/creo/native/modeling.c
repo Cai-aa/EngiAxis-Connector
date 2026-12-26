@@ -42,6 +42,7 @@
 #include <ProModelitem.h>
 #include <ProParameter.h>
 #include <ProPattern.h>
+#include <ProQuilt.h>
 #include <ProReference.h>
 #include <ProRevolve.h>
 #include <ProRound.h>
@@ -154,6 +155,27 @@ static const char *edge_type_name(ProEnttype t)
     case PRO_ENT_ELLIPSE:    return "ellipse";
     case PRO_ENT_CMP_CRV:    return "composite";
     default:                 return "other";
+    }
+}
+
+static const char *surface_type_name(ProSrftype t)
+{
+    switch (t) {
+    case PRO_SRF_PLANE:   return "plane";
+    case PRO_SRF_CYL:     return "cylinder";
+    case PRO_SRF_CONE:    return "cone";
+    case PRO_SRF_TORUS:   return "torus";
+    case PRO_SRF_COONS:   return "coons";
+    case PRO_SRF_SPL:     return "spline";
+    case PRO_SRF_FIL:     return "fillet";
+    case PRO_SRF_RUL:     return "ruled";
+    case PRO_SRF_REV:     return "revolved";
+    case PRO_SRF_TABCYL:  return "tabulated_cylinder";
+    case PRO_SRF_B_SPL:   return "b_spline";
+    case PRO_SRF_FOREIGN: return "foreign";
+    case PRO_SRF_CYL_SPL: return "cylindrical_spline";
+    case PRO_SRF_SPL2DER: return "spline_2nd_der";
+    default:              return "other";
     }
 }
 
@@ -1490,15 +1512,128 @@ typedef struct {
     int max_surfaces;
     int include_edges;
     int max_edges;
-    jbuf_t *jb_surfaces;
+    jbuf_t *jb_surfaces;      /* planar_surfaces[] (backward-compatible) */
     int first_surface;
     int total_surfaces;
     int planar_surface_count;
+    jbuf_t *jb_all_surfaces;  /* surfaces[] (all ProSrftype across bodies & quilts) */
+    int first_all_surface;
+    int all_surface_count;
+    int current_owner_is_quilt;
+    int current_owner_id;
     jbuf_t *jb_edges;
     int first_edge;
     int edge_count;
     int_set_t seen_edges;
+    int_set_t seen_surfaces;
 } surf_edge_inspect_ctx_t;
+
+static void emit_all_surface_entry(
+    surf_edge_inspect_ctx_t *ctx,
+    ProSurface surf,
+    int sid,
+    int owner_fid,
+    const char *sname,
+    int is_quilt,
+    int owner_id
+)
+{
+    if (!ctx->jb_all_surfaces || ctx->all_surface_count >= ctx->max_surfaces)
+        return;
+
+    ProSrftype stype = PRO_SRF_NONE;
+    ProSurfaceTypeGet(surf, &stype);
+    double area = 0.0;
+    ProSurfaceAreaEval(surf, &area);
+    double s = ctx->len_to_mm;
+
+    double umin = 0.0, umax = 0.0, vmin = 0.0, vmax = 0.0;
+    double center_mm[3] = {0.0, 0.0, 0.0};
+    double normal[3] = {0.0, 0.0, 1.0};
+    int has_uv = 0;
+    int has_normal = 0;
+    int has_center = 0;
+
+    ProGeomitemdata *gdata = NULL;
+    if (ProSurfaceDataGet(surf, &gdata) == PRO_TK_NO_ERROR && gdata) {
+        ProSurfacedata *sdata = PRO_SURF_DATA(gdata);
+        if (sdata) {
+            umin = sdata->uv_min[0];
+            vmin = sdata->uv_min[1];
+            umax = sdata->uv_max[0];
+            vmax = sdata->uv_max[1];
+            has_uv = isfinite(umin) && isfinite(umax) && isfinite(vmin) && isfinite(vmax);
+            center_mm[0] = 0.5 * (sdata->xyz_min[0] + sdata->xyz_max[0]) * s;
+            center_mm[1] = 0.5 * (sdata->xyz_min[1] + sdata->xyz_max[1]) * s;
+            center_mm[2] = 0.5 * (sdata->xyz_min[2] + sdata->xyz_max[2]) * s;
+            has_center = 1;
+            if (sdata->type == PRO_SRF_PLANE) {
+                memcpy(normal, sdata->srf_shape.plane.e3, sizeof(normal));
+                if (sdata->orient == PRO_SURF_ORIENT_IN) {
+                    normal[0] = -normal[0];
+                    normal[1] = -normal[1];
+                    normal[2] = -normal[2];
+                }
+                has_normal = 1;
+            }
+        }
+        ProGeomitemdataFree(&gdata);
+    }
+
+    if (has_uv && !has_normal) {
+        ProUvParam uv_mid = {0.5 * (umin + umax), 0.5 * (vmin + vmax)};
+        ProVector xyz_pt = {0}, d1[2] = {{0}}, d2[3] = {{0}}, nrm = {0};
+        if (ProSurfaceXyzdataEval(surf, uv_mid, xyz_pt, d1, d2, nrm) == PRO_TK_NO_ERROR) {
+            double nlen = sqrt(nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]);
+            if (nlen > 1e-12) {
+                normal[0] = nrm[0] / nlen;
+                normal[1] = nrm[1] / nlen;
+                normal[2] = nrm[2] / nlen;
+                has_normal = 1;
+            }
+            if (!has_center) {
+                center_mm[0] = xyz_pt[0] * s;
+                center_mm[1] = xyz_pt[1] * s;
+                center_mm[2] = xyz_pt[2] * s;
+                has_center = 1;
+            }
+        }
+    }
+
+    if (!ctx->first_all_surface) jb_char(ctx->jb_all_surfaces, ',');
+    ctx->first_all_surface = 0;
+    ++ctx->all_surface_count;
+    jb_char(ctx->jb_all_surfaces, '{');
+    int af = 1;
+    jb_key(ctx->jb_all_surfaces, "surface_id", &af); jb_int(ctx->jb_all_surfaces, sid);
+    jb_key(ctx->jb_all_surfaces, "surface_type", &af); jb_str(ctx->jb_all_surfaces, surface_type_name(stype));
+    jb_key(ctx->jb_all_surfaces, "owner_kind", &af); jb_str(ctx->jb_all_surfaces, is_quilt ? "quilt" : "body");
+    if (is_quilt) {
+        jb_key(ctx->jb_all_surfaces, "quilt_id", &af); jb_int(ctx->jb_all_surfaces, owner_id);
+    } else if (owner_id >= 0) {
+        jb_key(ctx->jb_all_surfaces, "body_id", &af); jb_int(ctx->jb_all_surfaces, owner_id);
+    }
+    jb_key(ctx->jb_all_surfaces, "owner_feature_id", &af); jb_int(ctx->jb_all_surfaces, owner_fid);
+    if (sname && sname[0]) {
+        jb_key(ctx->jb_all_surfaces, "name", &af); jb_str(ctx->jb_all_surfaces, sname);
+    }
+    jb_key(ctx->jb_all_surfaces, "area_mm2", &af); jb_double(ctx->jb_all_surfaces, isfinite(area) ? area * s * s : 0.0);
+    if (has_center) {
+        jb_key(ctx->jb_all_surfaces, "center_mm", &af); jb_vec3(ctx->jb_all_surfaces, center_mm);
+    }
+    if (has_normal) {
+        jb_key(ctx->jb_all_surfaces, "normal", &af); jb_vec3(ctx->jb_all_surfaces, normal);
+    }
+    if (has_uv) {
+        jb_key(ctx->jb_all_surfaces, "uv_bounds", &af);
+        jb_raw(ctx->jb_all_surfaces, "{\"u\":[");
+        jb_double(ctx->jb_all_surfaces, umin); jb_char(ctx->jb_all_surfaces, ','); jb_double(ctx->jb_all_surfaces, umax);
+        jb_raw(ctx->jb_all_surfaces, "],\"v\":[");
+        jb_double(ctx->jb_all_surfaces, vmin); jb_char(ctx->jb_all_surfaces, ','); jb_double(ctx->jb_all_surfaces, vmax);
+        jb_raw(ctx->jb_all_surfaces, "]}");
+    }
+    jb_char(ctx->jb_all_surfaces, '}');
+}
 
 static ProError inspect_contour_edge_visit(ProEdge edge, ProError status, ProAppData app_data)
 {
@@ -1587,6 +1722,8 @@ static ProError inspect_surface_visit(ProSurface surf, ProError status, ProAppDa
     int sid = -1;
     if (ProSurfaceIdGet(surf, &sid) != PRO_TK_NO_ERROR)
         return PRO_TK_NO_ERROR;
+    if (!int_set_add(&ctx->seen_surfaces, sid))
+        return PRO_TK_NO_ERROR;
 
     ProGeomitem gitem;
     int owner_fid = -1;
@@ -1607,6 +1744,7 @@ static ProError inspect_surface_visit(ProSurface surf, ProError status, ProAppDa
         return PRO_TK_NO_ERROR;
 
     ++ctx->total_surfaces;
+    emit_all_surface_entry(ctx, surf, sid, owner_fid, sname, ctx->current_owner_is_quilt, ctx->current_owner_id);
 
     if (ctx->include_edges && ctx->edge_count < ctx->max_edges) {
         contour_wrap_ctx_t wrap = {surf, ctx};
@@ -1676,6 +1814,257 @@ static ProError inspect_surface_visit(ProSurface surf, ProError status, ProAppDa
     return PRO_TK_NO_ERROR;
 }
 
+typedef struct {
+    ProSolid solid;
+    double len_to_mm;
+    int quilt_id;
+    int surface_count;
+    int open_edge_count;
+    int has_bbox;
+    double bbox_min_mm[3];
+    double bbox_max_mm[3];
+    int_set_t quilt_edges;
+    surf_edge_inspect_ctx_t *surf_ctx;
+} single_quilt_ctx_t;
+
+typedef struct {
+    ProSurface surf;
+    single_quilt_ctx_t *qctx;
+} quilt_contour_wrap_t;
+
+static ProError inspect_quilt_edge_visit(ProEdge edge, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    single_quilt_ctx_t *qctx = (single_quilt_ctx_t *)app_data;
+
+    int eid = -1;
+    if (ProEdgeIdGet(edge, &eid) != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    if (int_set_add(&qctx->quilt_edges, eid)) {
+        ProEdge ne1 = NULL, ne2 = NULL;
+        ProSurface nf1 = NULL, nf2 = NULL;
+        if (ProEdgeNeighborsGet(edge, &ne1, &ne2, &nf1, &nf2) == PRO_TK_NO_ERROR) {
+            if (nf1 == NULL || nf2 == NULL)
+                ++qctx->open_edge_count;
+        }
+    }
+    if (qctx->surf_ctx && qctx->surf_ctx->include_edges && qctx->surf_ctx->edge_count < qctx->surf_ctx->max_edges) {
+        inspect_contour_edge_visit(edge, PRO_TK_NO_ERROR, qctx->surf_ctx);
+    }
+    return PRO_TK_NO_ERROR;
+}
+
+static ProError inspect_quilt_contour_visit(ProContour contour, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    quilt_contour_wrap_t *w = (quilt_contour_wrap_t *)app_data;
+    ProContourEdgeVisit(w->surf, contour, inspect_quilt_edge_visit, NULL, w->qctx);
+    return PRO_TK_NO_ERROR;
+}
+
+static ProError inspect_quilt_surface_visit(ProSurface surf, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    single_quilt_ctx_t *qctx = (single_quilt_ctx_t *)app_data;
+
+    int sid = -1;
+    if (ProSurfaceIdGet(surf, &sid) != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+
+    ProGeomitem gitem;
+    int owner_fid = -1;
+    char sname[PRO_NAME_SIZE * 4] = {0};
+    if (ProSurfaceToGeomitem(qctx->solid, surf, &gitem) == PRO_TK_NO_ERROR) {
+        ProBoolean inactive = PRO_B_FALSE;
+        if (ProGeomitemIsInactive(&gitem, &inactive) == PRO_TK_NO_ERROR && inactive == PRO_B_TRUE)
+            return PRO_TK_NO_ERROR;
+        get_item_name_utf8((ProModelitem *)&gitem, sname, sizeof(sname));
+        ProFeature owner_feat;
+        if (ProGeomitemFeatureGet(&gitem, &owner_feat) == PRO_TK_NO_ERROR)
+            owner_fid = owner_feat.id;
+    }
+
+    ++qctx->surface_count;
+
+    double s = qctx->len_to_mm;
+    ProGeomitemdata *gdata = NULL;
+    if (ProSurfaceDataGet(surf, &gdata) == PRO_TK_NO_ERROR && gdata) {
+        ProSurfacedata *sdata = PRO_SURF_DATA(gdata);
+        if (sdata) {
+            double bmin[3] = {sdata->xyz_min[0] * s, sdata->xyz_min[1] * s, sdata->xyz_min[2] * s};
+            double bmax[3] = {sdata->xyz_max[0] * s, sdata->xyz_max[1] * s, sdata->xyz_max[2] * s};
+            if (isfinite(bmin[0]) && isfinite(bmax[0])) {
+                if (!qctx->has_bbox) {
+                    memcpy(qctx->bbox_min_mm, bmin, sizeof(bmin));
+                    memcpy(qctx->bbox_max_mm, bmax, sizeof(bmax));
+                    qctx->has_bbox = 1;
+                } else {
+                    for (int k = 0; k < 3; ++k) {
+                        if (bmin[k] < qctx->bbox_min_mm[k]) qctx->bbox_min_mm[k] = bmin[k];
+                        if (bmax[k] > qctx->bbox_max_mm[k]) qctx->bbox_max_mm[k] = bmax[k];
+                    }
+                }
+            }
+        }
+        ProGeomitemdataFree(&gdata);
+    }
+
+    if (qctx->surf_ctx && int_set_add(&qctx->surf_ctx->seen_surfaces, sid)) {
+        emit_all_surface_entry(qctx->surf_ctx, surf, sid, owner_fid, sname, 1, qctx->quilt_id);
+    }
+
+    quilt_contour_wrap_t wrap = {surf, qctx};
+    ProSurfaceContourVisit(surf, inspect_quilt_contour_visit, NULL, &wrap);
+    return PRO_TK_NO_ERROR;
+}
+
+typedef struct {
+    ProSolid solid;
+    double len_to_mm;
+    jbuf_t *jb_quilts;
+    int first_quilt;
+    int quilt_count;
+    surf_edge_inspect_ctx_t *surf_ctx;
+} quilt_list_inspect_ctx_t;
+
+static ProError inspect_quilt_visit(ProQuilt quilt, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    quilt_list_inspect_ctx_t *ctx = (quilt_list_inspect_ctx_t *)app_data;
+
+    ProBoolean is_backup = PRO_B_FALSE;
+    if (ProQuiltIsBackupgeometry(quilt, &is_backup) == PRO_TK_NO_ERROR && is_backup == PRO_B_TRUE)
+        return PRO_TK_NO_ERROR;
+    ProBoolean is_internal = PRO_B_FALSE;
+    if (ProQuiltIsInternal(quilt, &is_internal) == PRO_TK_NO_ERROR && is_internal == PRO_B_TRUE)
+        return PRO_TK_NO_ERROR;
+
+    int qid = -1;
+    if (ProQuiltIdGet(quilt, &qid) != PRO_TK_NO_ERROR || qid < 0)
+        return PRO_TK_NO_ERROR;
+
+    int owner_fid = -1;
+    ProFeattype owner_ftype = 0;
+    char qname[PRO_NAME_SIZE * 4] = {0};
+    ProGeomitem gitem;
+    if (ProQuiltToGeomitem(ctx->solid, quilt, &gitem) == PRO_TK_NO_ERROR) {
+        ProBoolean inactive = PRO_B_FALSE;
+        if (ProGeomitemIsInactive(&gitem, &inactive) == PRO_TK_NO_ERROR && inactive == PRO_B_TRUE)
+            return PRO_TK_NO_ERROR;
+        get_item_name_utf8((ProModelitem *)&gitem, qname, sizeof(qname));
+        ProFeature owner_feat;
+        if (ProGeomitemFeatureGet(&gitem, &owner_feat) == PRO_TK_NO_ERROR) {
+            owner_fid = owner_feat.id;
+            ProFeatureTypeGet(&owner_feat, &owner_ftype);
+            if (!qname[0])
+                get_item_name_utf8((ProModelitem *)&owner_feat, qname, sizeof(qname));
+        }
+    }
+    if (owner_ftype == PRO_FEAT_DATUM)
+        return PRO_TK_NO_ERROR;
+
+    single_quilt_ctx_t sq;
+    memset(&sq, 0, sizeof(sq));
+    sq.solid = ctx->solid;
+    sq.len_to_mm = ctx->len_to_mm;
+    sq.quilt_id = qid;
+    sq.surf_ctx = ctx->surf_ctx;
+    ProQuiltSurfaceVisit(quilt, inspect_quilt_surface_visit, NULL, &sq);
+    free(sq.quilt_edges.ids);
+
+    if (sq.surface_count == 0)
+        return PRO_TK_NO_ERROR;
+
+    int is_closed = (sq.surface_count > 0 && sq.open_edge_count == 0) ? 1 : 0;
+
+    if (!ctx->first_quilt) jb_char(ctx->jb_quilts, ',');
+    ctx->first_quilt = 0;
+    ++ctx->quilt_count;
+    jb_char(ctx->jb_quilts, '{');
+    int qf = 1;
+    jb_key(ctx->jb_quilts, "quilt_id", &qf); jb_int(ctx->jb_quilts, qid);
+    if (qname[0]) {
+        jb_key(ctx->jb_quilts, "quilt_name", &qf); jb_str(ctx->jb_quilts, qname);
+    }
+    jb_key(ctx->jb_quilts, "surface_count", &qf); jb_int(ctx->jb_quilts, sq.surface_count);
+    jb_key(ctx->jb_quilts, "open_edge_count", &qf); jb_int(ctx->jb_quilts, sq.open_edge_count);
+    jb_key(ctx->jb_quilts, "is_closed", &qf); jb_bool(ctx->jb_quilts, is_closed);
+    if (owner_fid >= 0) {
+        jb_key(ctx->jb_quilts, "feature_id", &qf); jb_int(ctx->jb_quilts, owner_fid);
+    }
+    if (sq.has_bbox) {
+        jb_key(ctx->jb_quilts, "bbox_mm", &qf);
+        jb_raw(ctx->jb_quilts, "{\"min_mm\":");
+        jb_vec3(ctx->jb_quilts, sq.bbox_min_mm);
+        jb_raw(ctx->jb_quilts, ",\"max_mm\":");
+        jb_vec3(ctx->jb_quilts, sq.bbox_max_mm);
+        jb_char(ctx->jb_quilts, '}');
+    }
+    jb_char(ctx->jb_quilts, '}');
+    return PRO_TK_NO_ERROR;
+}
+
+typedef struct {
+    int_set_t ids;
+} surf_id_collect_ctx_t;
+
+static ProError collect_quilt_surf_id_visit(ProSurface surf, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    surf_id_collect_ctx_t *ctx = (surf_id_collect_ctx_t *)app_data;
+    int sid = -1;
+    if (ProSurfaceIdGet(surf, &sid) == PRO_TK_NO_ERROR && sid >= 0)
+        int_set_add(&ctx->ids, sid);
+    return PRO_TK_NO_ERROR;
+}
+
+static ProError collect_feat_surf_geom_visit(ProGeomitem *gitem, ProError status, ProAppData app_data)
+{
+    if (status != PRO_TK_NO_ERROR)
+        return PRO_TK_NO_ERROR;
+    surf_id_collect_ctx_t *ctx = (surf_id_collect_ctx_t *)app_data;
+    ProBoolean inactive = PRO_B_FALSE;
+    if (ProGeomitemIsInactive(gitem, &inactive) == PRO_TK_NO_ERROR && inactive == PRO_B_TRUE)
+        return PRO_TK_NO_ERROR;
+    if (gitem->id >= 0)
+        int_set_add(&ctx->ids, gitem->id);
+    return PRO_TK_NO_ERROR;
+}
+
+static int collect_feature_quilt_and_surfaces(
+    ProSolid solid,
+    ProFeature *feat,
+    int *quilt_id_out,
+    int_set_t *surf_ids_out
+)
+{
+    *quilt_id_out = -1;
+    memset(surf_ids_out, 0, sizeof(*surf_ids_out));
+    ProModelitem qitem;
+    if (get_feature_first_geom(feat, PRO_QUILT, &qitem) && qitem.id >= 0) {
+        *quilt_id_out = qitem.id;
+        ProQuilt q = NULL;
+        if (ProQuiltInit(solid, qitem.id, &q) == PRO_TK_NO_ERROR && q) {
+            surf_id_collect_ctx_t sctx;
+            memset(&sctx, 0, sizeof(sctx));
+            ProQuiltSurfaceVisit(q, collect_quilt_surf_id_visit, NULL, &sctx);
+            *surf_ids_out = sctx.ids;
+        }
+    }
+    if (surf_ids_out->count == 0) {
+        surf_id_collect_ctx_t sctx;
+        memset(&sctx, 0, sizeof(sctx));
+        ProFeatureGeomitemVisit(feat, PRO_SURFACE, collect_feat_surf_geom_visit, NULL, &sctx);
+        *surf_ids_out = sctx.ids;
+    }
+    return (*quilt_id_out >= 0) ? 1 : 0;
+}
+
 static void op_inspect_references(const jval_t *req)
 {
     ProSolid solid = NULL;
@@ -1708,12 +2097,14 @@ static void op_inspect_references(const jval_t *req)
     int has_solid = 0;
     read_solid_volume_mm3(solid, len_to_mm, &vol_mm3, &area_mm2, &has_solid);
 
-    jbuf_t jb_feats, jb_planes, jb_axes, jb_csys, jb_surfs, jb_edges, jb_comps;
+    jbuf_t jb_feats, jb_planes, jb_axes, jb_csys, jb_surfs, jb_all_surfs, jb_quilts, jb_edges, jb_comps;
     jb_init(&jb_feats);
     jb_init(&jb_planes);
     jb_init(&jb_axes);
     jb_init(&jb_csys);
     jb_init(&jb_surfs);
+    jb_init(&jb_all_surfs);
+    jb_init(&jb_quilts);
     jb_init(&jb_edges);
     jb_init(&jb_comps);
 
@@ -1740,10 +2131,49 @@ static void op_inspect_references(const jval_t *req)
     sctx.max_edges = max_edges;
     sctx.jb_surfaces = &jb_surfs;
     sctx.first_surface = 1;
+    sctx.jb_all_surfaces = &jb_all_surfs;
+    sctx.first_all_surface = 1;
+    sctx.current_owner_is_quilt = 0;
+    sctx.current_owner_id = -1;
     sctx.jb_edges = &jb_edges;
     sctx.first_edge = 1;
-    ProSolidSurfaceVisit(solid, inspect_surface_visit, NULL, &sctx);
+
+    /* Traverse active solid bodies first (supports single-body and multi-body parts cleanly) */
+    int visited_bodies = 0;
+    ProSolidBody *bodies = NULL;
+    if (ProSolidBodiesCollect(solid, &bodies) == PRO_TK_NO_ERROR && bodies) {
+        int bcount = 0;
+        if (ProArraySizeGet((ProArray)bodies, &bcount) == PRO_TK_NO_ERROR) {
+            for (int i = 0; i < bcount; ++i) {
+                ProSolidBodyState bst = PRO_BODY_STATE_NONE;
+                if (ProSolidBodyStateGet(&bodies[i], &bst) == PRO_TK_NO_ERROR && bst == PRO_BODY_STATE_ACTIVE) {
+                    sctx.current_owner_is_quilt = 0;
+                    sctx.current_owner_id = bodies[i].id;
+                    ProSolidBodySurfaceVisit(&bodies[i], inspect_surface_visit, &sctx);
+                    visited_bodies = 1;
+                }
+            }
+        }
+        ProArrayFree((ProArray *)&bodies);
+    }
+    if (!visited_bodies) {
+        sctx.current_owner_is_quilt = 0;
+        sctx.current_owner_id = -1;
+        ProSolidSurfaceVisit(solid, inspect_surface_visit, NULL, &sctx);
+    }
+
+    /* Traverse user quilts and their surfaces/free edges */
+    quilt_list_inspect_ctx_t qctx;
+    memset(&qctx, 0, sizeof(qctx));
+    qctx.solid = solid;
+    qctx.len_to_mm = len_to_mm;
+    qctx.jb_quilts = &jb_quilts;
+    qctx.first_quilt = 1;
+    qctx.surf_ctx = &sctx;
+    ProSolidQuiltVisit(solid, inspect_quilt_visit, NULL, &qctx);
+
     free(sctx.seen_edges.ids);
+    free(sctx.seen_surfaces.ids);
 
     jbuf_t out;
     jb_init(&out);
@@ -1763,6 +2193,8 @@ static void op_inspect_references(const jval_t *req)
     jb_key(&out, "datum_axes", &first); jb_char(&out, '['); jb_raw(&out, jb_axes.data); jb_char(&out, ']');
     jb_key(&out, "csys", &first); jb_char(&out, '['); jb_raw(&out, jb_csys.data); jb_char(&out, ']');
     jb_key(&out, "planar_surfaces", &first); jb_char(&out, '['); jb_raw(&out, jb_surfs.data); jb_char(&out, ']');
+    jb_key(&out, "surfaces", &first); jb_char(&out, '['); jb_raw(&out, jb_all_surfs.data); jb_char(&out, ']');
+    jb_key(&out, "quilts", &first); jb_char(&out, '['); jb_raw(&out, jb_quilts.data); jb_char(&out, ']');
     jb_key(&out, "edges", &first); jb_char(&out, '['); jb_raw(&out, jb_edges.data); jb_char(&out, ']');
     jb_key(&out, "features", &first); jb_char(&out, '['); jb_raw(&out, jb_feats.data); jb_char(&out, ']');
     if (mtype == PRO_MDL_ASSEMBLY) {
@@ -1777,6 +2209,8 @@ static void op_inspect_references(const jval_t *req)
     jb_free(&jb_axes);
     jb_free(&jb_csys);
     jb_free(&jb_surfs);
+    jb_free(&jb_all_surfs);
+    jb_free(&jb_quilts);
     jb_free(&jb_edges);
     jb_free(&jb_comps);
 }
@@ -1895,6 +2329,7 @@ typedef enum {
 
 typedef struct {
     section_kind_t kind;
+    int is_closed;
     double cx, cy, radius;
     int n_pts;
     double pts[MAX_POLY_POINTS][2];
@@ -1910,17 +2345,26 @@ static int parse_point2(const jval_t *val, double out[2])
            jval_as_double(val->u.array.items[1], &out[1]);
 }
 
-static int parse_section_spec(const jval_t *sec, double len_to_mm, parsed_section_t *out, const char **err_msg)
+static int parse_section_spec_ex(const jval_t *sec, double len_to_mm, int require_closed, parsed_section_t *out, const char **err_msg)
 {
     memset(out, 0, sizeof(*out));
+    out->is_closed = 1;
     if (!sec || sec->type != J_OBJECT) {
         *err_msg = "Missing section object.";
         return 0;
     }
     if (ext_is_extended_section(sec)) {
-        if (!ext_validate_section_json(sec, len_to_mm, 1, err_msg))
+        if (!ext_validate_section_json(sec, len_to_mm, require_closed, err_msg))
             return 0;
         out->kind = SEC_EXTENDED;
+        out->is_closed = require_closed ? 1 : 0;
+        {
+            int cflag = 1;
+            if (jobj_get_bool(sec, "closed", &cflag))
+                out->is_closed = cflag ? 1 : 0;
+            else
+                out->is_closed = 1;
+        }
         out->ext_json = sec;
         out->ext_len_to_mm = len_to_mm;
         return 1;
@@ -2013,10 +2457,18 @@ static int parse_section_spec(const jval_t *sec, double len_to_mm, parsed_sectio
         int closed = 1;
         if (!is_poly)
             jobj_get_bool(sec, "closed", &closed);
+        if (!closed && require_closed) {
+            *err_msg = "Solid feature requires a closed polyline loop.";
+            return 0;
+        }
+        out->is_closed = closed ? 1 : 0;
 
         const jval_t *pts = jobj_get(sec, "points_mm");
-        if (!pts || pts->type != J_ARRAY || pts->u.array.count < 3 || pts->u.array.count > MAX_POLY_POINTS) {
-            *err_msg = "Polygon/polyline requires points_mm with at least 3 points.";
+        int min_pts = closed ? 3 : 2;
+        if (!pts || pts->type != J_ARRAY || (int)pts->u.array.count < min_pts || pts->u.array.count > MAX_POLY_POINTS) {
+            *err_msg = closed
+                ? "Polygon/polyline requires points_mm with at least 3 points."
+                : "Open polyline requires points_mm with at least 2 points.";
             return 0;
         }
         int n = (int)pts->u.array.count;
@@ -2029,40 +2481,47 @@ static int parse_section_spec(const jval_t *sec, double len_to_mm, parsed_sectio
             out->pts[i][0] = p[0] * inv;
             out->pts[i][1] = p[1] * inv;
         }
-        /* Check if last vertex duplicates the first */
-        double close_dist = hypot(out->pts[n - 1][0] - out->pts[0][0],
-                                  out->pts[n - 1][1] - out->pts[0][1]);
-        if (close_dist < 1e-6) {
-            --n;
-        } else if (!closed) {
-            *err_msg = "Solid extrude requires a closed polyline loop.";
-            return 0;
-        }
-        if (n < 3) {
-            *err_msg = "Closed polygon/polyline requires at least 3 distinct vertices.";
-            return 0;
-        }
-        for (int i = 0; i < n; ++i) {
-            int j = (i + 1) % n;
-            double seg = hypot(out->pts[j][0] - out->pts[i][0], out->pts[j][1] - out->pts[i][1]);
-            if (seg < 1e-6) {
-                *err_msg = "Consecutive polygon/polyline vertices must be distinct.";
+        if (closed) {
+            /* Check if last vertex duplicates the first */
+            double close_dist = hypot(out->pts[n - 1][0] - out->pts[0][0],
+                                      out->pts[n - 1][1] - out->pts[0][1]);
+            if (close_dist < 1e-6) {
+                --n;
+            }
+            if (n < 3) {
+                *err_msg = "Closed polygon/polyline requires at least 3 distinct vertices.";
                 return 0;
             }
-        }
-        /* Canonicalize closed loop to CCW (positive signed area) so Creo cut material side is deterministic */
-        double signed_area2 = 0.0;
-        for (int i = 0; i < n; ++i) {
-            int j = (i + 1) % n;
-            signed_area2 += out->pts[i][0] * out->pts[j][1] - out->pts[j][0] * out->pts[i][1];
-        }
-        if (signed_area2 < 0.0) {
-            for (int i = 0; i < n / 2; ++i) {
-                double tx = out->pts[i][0], ty = out->pts[i][1];
-                out->pts[i][0] = out->pts[n - 1 - i][0];
-                out->pts[i][1] = out->pts[n - 1 - i][1];
-                out->pts[n - 1 - i][0] = tx;
-                out->pts[n - 1 - i][1] = ty;
+            for (int i = 0; i < n; ++i) {
+                int j = (i + 1) % n;
+                double seg = hypot(out->pts[j][0] - out->pts[i][0], out->pts[j][1] - out->pts[i][1]);
+                if (seg < 1e-6) {
+                    *err_msg = "Consecutive polygon/polyline vertices must be distinct.";
+                    return 0;
+                }
+            }
+            /* Canonicalize closed loop to CCW (positive signed area) so Creo cut material side is deterministic */
+            double signed_area2 = 0.0;
+            for (int i = 0; i < n; ++i) {
+                int j = (i + 1) % n;
+                signed_area2 += out->pts[i][0] * out->pts[j][1] - out->pts[j][0] * out->pts[i][1];
+            }
+            if (signed_area2 < 0.0) {
+                for (int i = 0; i < n / 2; ++i) {
+                    double tx = out->pts[i][0], ty = out->pts[i][1];
+                    out->pts[i][0] = out->pts[n - 1 - i][0];
+                    out->pts[i][1] = out->pts[n - 1 - i][1];
+                    out->pts[n - 1 - i][0] = tx;
+                    out->pts[n - 1 - i][1] = ty;
+                }
+            }
+        } else {
+            for (int i = 0; i < n - 1; ++i) {
+                double seg = hypot(out->pts[i + 1][0] - out->pts[i][0], out->pts[i + 1][1] - out->pts[i][1]);
+                if (seg < 1e-6) {
+                    *err_msg = "Consecutive polyline vertices must be distinct.";
+                    return 0;
+                }
             }
         }
         out->n_pts = n;
@@ -2073,10 +2532,15 @@ static int parse_section_spec(const jval_t *sec, double len_to_mm, parsed_sectio
     return 0;
 }
 
+static int parse_section_spec(const jval_t *sec, double len_to_mm, parsed_section_t *out, const char **err_msg)
+{
+    return parse_section_spec_ex(sec, len_to_mm, 1, out, err_msg);
+}
+
 static ProError add_entities_to_section(ProSection sec, const parsed_section_t *spec)
 {
     if (spec->kind == SEC_EXTENDED) {
-        return ext_add_section_json(sec, spec->ext_json, spec->ext_len_to_mm, 1);
+        return ext_add_section_json(sec, spec->ext_json, spec->ext_len_to_mm, spec->is_closed);
     }
     if (spec->kind == SEC_CIRCLE) {
         Pro2dCircledef circ;
@@ -2089,7 +2553,8 @@ static ProError add_entities_to_section(ProSection sec, const parsed_section_t *
         return ProSectionEntityAdd(sec, (Pro2dEntdef *)&circ, &ent_id);
     }
 
-    for (int i = 0; i < spec->n_pts; ++i) {
+    int seg_count = spec->is_closed ? spec->n_pts : (spec->n_pts - 1);
+    for (int i = 0; i < seg_count; ++i) {
         int j = (i + 1) % spec->n_pts;
         Pro2dLinedef line;
         memset(&line, 0, sizeof(line));
@@ -2122,9 +2587,10 @@ static void format_sec_errors(ProWSecerror *sec_err, const char *step, ProError 
     }
 }
 
-static ProError solve_and_validate_closed_section(
+static ProError solve_and_validate_section(
     ProSection sec,
     int is_standalone_probe,
+    int require_closed,
     const double csys_pt[2],
     ProSectionShape *shape_out,
     char *diag_buf,
@@ -2202,13 +2668,32 @@ static ProError solve_and_validate_closed_section(
     if (shape_out) *shape_out = shape;
     if (st != PRO_TK_NO_ERROR) {
         snprintf(diag_buf, diag_cap, "ProSectionShapeGet failed (code=%d).", (int)st);
-    } else if (shape != PRO_SECSHAPE_1_CLOSED_LOOP && shape != PRO_SECSHAPE_MULTI_CLOSED_LOOPS) {
-        snprintf(diag_buf, diag_cap, "Section is not a valid closed loop (ProSectionShape=%d).", (int)shape);
-        st = PRO_TK_NOT_VALID;
+    } else if (require_closed) {
+        if (shape != PRO_SECSHAPE_1_CLOSED_LOOP && shape != PRO_SECSHAPE_MULTI_CLOSED_LOOPS) {
+            snprintf(diag_buf, diag_cap, "Section is not a valid closed loop (ProSectionShape=%d).", (int)shape);
+            st = PRO_TK_NOT_VALID;
+        }
+    } else {
+        if (shape == PRO_SECSHAPE_EMPTY || shape == PRO_SECSHAPE_POINTS || shape == PRO_SECSHAPE_INTERSECTING) {
+            snprintf(diag_buf, diag_cap, "Section has empty or self-intersecting geometry (ProSectionShape=%d).", (int)shape);
+            st = PRO_TK_NOT_VALID;
+        }
     }
 
     ProSecerrorFree(&sec_err);
     return st;
+}
+
+static ProError solve_and_validate_closed_section(
+    ProSection sec,
+    int is_standalone_probe,
+    const double csys_pt[2],
+    ProSectionShape *shape_out,
+    char *diag_buf,
+    size_t diag_cap
+)
+{
+    return solve_and_validate_section(sec, is_standalone_probe, 1, csys_pt, shape_out, diag_buf, diag_cap);
 }
 
 static void pick_noncoincident_csys_pt(const parsed_section_t *spec, double out_pt[2])
@@ -2234,8 +2719,8 @@ static void pick_noncoincident_csys_pt(const parsed_section_t *spec, double out_
     out_pt[1] = min_y - 23.7;
 }
 
-/* Pre-validate 2D loop closure via standalone ProSection2DAlloc before touching the part */
-static ProError prevalidate_section_2d(const parsed_section_t *spec, ProSectionShape *shape_out, char *diag, size_t diag_cap)
+/* Pre-validate 2D section via standalone ProSection2DAlloc before touching the part */
+static ProError prevalidate_section_2d_ex(const parsed_section_t *spec, int require_closed, ProSectionShape *shape_out, char *diag, size_t diag_cap)
 {
     ProSection probe = NULL;
     ProError st = ProSection2DAlloc(&probe);
@@ -2249,16 +2734,23 @@ static ProError prevalidate_section_2d(const parsed_section_t *spec, ProSectionS
     } else {
         double csys_pt[2];
         pick_noncoincident_csys_pt(spec, csys_pt);
-        st = solve_and_validate_closed_section(probe, 1, csys_pt, shape_out, diag, diag_cap);
+        st = solve_and_validate_section(probe, 1, require_closed, csys_pt, shape_out, diag, diag_cap);
     }
     ProSectionFree(&probe);
     return st;
+}
+
+static ProError prevalidate_section_2d(const parsed_section_t *spec, ProSectionShape *shape_out, char *diag, size_t diag_cap)
+{
+    return prevalidate_section_2d_ex(spec, 1, shape_out, diag, diag_cap);
 }
 
 static ProError configure_extrude_body_and_depth(
     ProSolid solid,
     ProElement tree,
     int is_cut,
+    int is_surface,
+    int cap_ends,
     int has_body_id,
     int body_id,
     int new_body,
@@ -2270,7 +2762,7 @@ static ProError configure_extrude_body_and_depth(
     ProError st = PRO_TK_NO_ERROR;
 
     /* Direction & Material Side (must be set after PRO_E_STD_SECTION is defined):
-       For protrusion, SIDE_TWO grows along positive plane normal (+Z on FRONT);
+       For protrusion/surface, SIDE_TWO grows along positive plane normal (+Z on FRONT);
        For cut, SIDE_ONE cuts along negative plane normal (into solid from an outward face). */
     int dir_val = is_cut
         ? (reverse_dir ? PRO_EXT_CR_IN_SIDE_TWO : PRO_EXT_CR_IN_SIDE_ONE)
@@ -2278,7 +2770,11 @@ static ProError configure_extrude_body_and_depth(
     st = elem_set_or_add_int(tree, PRO_E_STD_DIRECTION, dir_val);
     if (st != PRO_TK_NO_ERROR) return st;
 
-    if (is_cut) {
+    if (is_surface) {
+        st = elem_set_or_add_int(tree, PRO_E_SRF_END_ATTRIBUTES,
+                                 cap_ends ? PRO_EXT_SURF_END_ATTR_CAPPED : PRO_EXT_SURF_END_ATTR_OPEN);
+        if (st != PRO_TK_NO_ERROR) return st;
+    } else if (is_cut) {
         /* For closed CCW loops, SIDE_TWO removes material INSIDE the loop (pocket/hole);
            SIDE_ONE removes material OUTSIDE the loop. */
         st = elem_set_or_add_int(tree, PRO_E_STD_MATRLSIDE, PRO_EXT_MATERIAL_SIDE_TWO);
@@ -2309,6 +2805,11 @@ static ProError configure_extrude_body_and_depth(
         st = elem_set_or_add_int(depth_to, PRO_E_EXT_DEPTH_TO_TYPE, PRO_EXT_DEPTH_TO_ALL);
     }
     if (st != PRO_TK_NO_ERROR) return st;
+
+    if (is_surface) {
+        elem_remove_if_present(tree, PRO_E_BODY);
+        return PRO_TK_NO_ERROR;
+    }
 
     /* Body options (Creo 7+ multibody) */
     ProElement body_elem = NULL;
@@ -2365,6 +2866,21 @@ static void op_extrude_feature(const jval_t *req)
         return;
     }
     int is_cut = (strcmp(mode_str, "cut") == 0);
+
+    const char *geom_type_str = "solid";
+    jobj_get_string(req, "geometry_type", &geom_type_str);
+    int is_surface = 0;
+    if (strcmp(geom_type_str, "surface") == 0) is_surface = 1;
+    else if (strcmp(geom_type_str, "solid") != 0) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "geometry_type must be 'solid' or 'surface'.");
+        return;
+    }
+    int cap_ends = 0;
+    jobj_get_bool(req, "cap_ends", &cap_ends);
+    if (is_surface && is_cut) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "extrude_feature with geometry_type='surface' requires mode='protrusion'.");
+        return;
+    }
 
     const char *depth_type_str = "blind";
     jobj_get_string(req, "depth_type", &depth_type_str);
@@ -2423,9 +2939,10 @@ static void op_extrude_feature(const jval_t *req)
     double len_to_mm = 1.0;
     get_length_unit_to_mm((ProMdl)solid, &len_to_mm, NULL, 0);
 
+    int require_closed = (!is_surface || cap_ends) ? 1 : 0;
     parsed_section_t sec_spec;
     const char *sec_err = "Invalid section.";
-    if (!parse_section_spec(jobj_get(req, "section"), len_to_mm, &sec_spec, &sec_err)) {
+    if (!parse_section_spec_ex(jobj_get(req, "section"), len_to_mm, require_closed, &sec_spec, &sec_err)) {
         emit_error("input", PRO_TK_BAD_INPUTS, 0, sec_err);
         return;
     }
@@ -2456,12 +2973,12 @@ static void op_extrude_feature(const jval_t *req)
         }
     }
 
-    /* Validate 2D loop closure with ProSection2DAlloc before modifying solid */
+    /* Validate 2D section with ProSection2DAlloc before modifying solid */
     ProSectionShape pre_shape = PRO_SECSHAPE_EMPTY;
     char sec_diag[768] = {0};
-    st = prevalidate_section_2d(&sec_spec, &pre_shape, sec_diag, sizeof(sec_diag));
+    st = prevalidate_section_2d_ex(&sec_spec, require_closed, &pre_shape, sec_diag, sizeof(sec_diag));
     if (st != PRO_TK_NO_ERROR) {
-        emit_error("section", st, 0, sec_diag[0] ? sec_diag : "2D section failed ProSection2DAlloc closure/solve validation.");
+        emit_error("section", st, 0, sec_diag[0] ? sec_diag : "2D section failed ProSection2DAlloc validation.");
         return;
     }
 
@@ -2475,8 +2992,14 @@ static void op_extrude_feature(const jval_t *req)
     /* Step 1: Create incomplete extrude feature with sketch plane setup so Creo builds the sketch frame */
     ProElement init_tree = NULL, sec_elem = NULL, setup_plane = NULL;
     st = ProElementAlloc(PRO_E_FEATURE_TREE, &init_tree);
-    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_FEATURE_TYPE, PRO_FEAT_PROTRUSION);
-    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_EXT_SURF_CUT_SOLID_TYPE, PRO_EXT_FEAT_TYPE_SOLID);
+    if (st == PRO_TK_NO_ERROR) {
+        st = elem_add_int(init_tree, PRO_E_FEATURE_TYPE,
+                          is_surface ? PRO_FEAT_DATUM_SURF : PRO_FEAT_PROTRUSION);
+    }
+    if (st == PRO_TK_NO_ERROR) {
+        st = elem_add_int(init_tree, PRO_E_EXT_SURF_CUT_SOLID_TYPE,
+                          is_surface ? PRO_EXT_FEAT_TYPE_SURFACE : PRO_EXT_FEAT_TYPE_SOLID);
+    }
     if (st == PRO_TK_NO_ERROR) {
         st = elem_add_int(init_tree, PRO_E_REMOVE_MATERIAL,
                           is_cut ? PRO_EXT_MATERIAL_REMOVE : PRO_EXT_MATERIAL_ADD);
@@ -2624,7 +3147,7 @@ static void op_extrude_feature(const jval_t *req)
             }
         } else {
             const double origin_csys[2] = {0.0, 0.0};
-            st = solve_and_validate_closed_section(section, 0, origin_csys, &solved_shape, sec_diag, sizeof(sec_diag));
+            st = solve_and_validate_section(section, 0, require_closed, origin_csys, &solved_shape, sec_diag, sizeof(sec_diag));
         }
     }
 
@@ -2636,7 +3159,7 @@ static void op_extrude_feature(const jval_t *req)
 
     if (st == PRO_TK_NO_ERROR) {
         st = configure_extrude_body_and_depth(
-            solid, ext_tree, is_cut, has_body_id, body_id, new_body,
+            solid, ext_tree, is_cut, is_surface, cap_ends, has_body_id, body_id, new_body,
             depth_mode, depth_mm / len_to_mm, reverse_dir
         );
     }
@@ -2659,8 +3182,21 @@ static void op_extrude_feature(const jval_t *req)
     }
 
     write_receipt_t receipt;
-    if (!verify_write_receipt(solid, &feat, len_to_mm, vol_before, !is_cut, &receipt))
+    if (!verify_write_receipt(solid, &feat, len_to_mm, vol_before, (!is_cut && !is_surface), &receipt))
         return;
+
+    int created_quilt_id = -1;
+    int_set_t created_surf_ids;
+    memset(&created_surf_ids, 0, sizeof(created_surf_ids));
+    if (is_surface) {
+        if (!collect_feature_quilt_and_surfaces(solid, &feat, &created_quilt_id, &created_surf_ids)) {
+            free(created_surf_ids.ids);
+            emit_error_ex("readback", PRO_TK_E_NOT_FOUND, 1,
+                          "Extrude surface feature did not produce an active quilt_id.",
+                          NULL, feat.id, receipt.feature_status, receipt.status_flags);
+            return;
+        }
+    }
 
     char model_name[PRO_MDLNAME_SIZE * 4] = {0};
     model_full_name_utf8((ProMdl)solid, mtype, model_name, sizeof(model_name));
@@ -2672,10 +3208,23 @@ static void op_extrude_feature(const jval_t *req)
     jb_key(&out, "ok", &first); jb_bool(&out, 1);
     append_receipt_fields(&out, &first, model_name, &receipt);
     jb_key(&out, "mode", &first); jb_str(&out, mode_str);
+    jb_key(&out, "geometry_type", &first); jb_str(&out, geom_type_str);
     jb_key(&out, "depth_type", &first); jb_str(&out, depth_type_str);
     if (depth_mode != 2) {
         jb_key(&out, "depth_mm", &first); jb_double(&out, depth_mm);
     }
+    if (is_surface) {
+        jb_key(&out, "cap_ends", &first); jb_bool(&out, cap_ends);
+        jb_key(&out, "quilt_id", &first); jb_int(&out, created_quilt_id);
+        jb_key(&out, "surface_ids", &first);
+        jb_char(&out, '[');
+        for (int i = 0; i < created_surf_ids.count; ++i) {
+            if (i > 0) jb_char(&out, ',');
+            jb_int(&out, created_surf_ids.ids[i]);
+        }
+        jb_char(&out, ']');
+    }
+    free(created_surf_ids.ids);
     if (has_loc) {
         double sk_origin_mm[3] = {
             loc_mat[3][0] * len_to_mm,
@@ -3568,6 +4117,21 @@ static void op_revolve_feature(const jval_t *req)
     }
     int is_cut = (strcmp(mode_str, "cut") == 0);
 
+    const char *geom_type_str = "solid";
+    jobj_get_string(req, "geometry_type", &geom_type_str);
+    int is_surface = 0;
+    if (strcmp(geom_type_str, "surface") == 0) is_surface = 1;
+    else if (strcmp(geom_type_str, "solid") != 0) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "geometry_type must be 'solid' or 'surface'.");
+        return;
+    }
+    int cap_ends = 0;
+    jobj_get_bool(req, "cap_ends", &cap_ends);
+    if (is_surface && is_cut) {
+        emit_error("input", PRO_TK_BAD_INPUTS, 0, "revolve_feature with geometry_type='surface' requires mode='protrusion'.");
+        return;
+    }
+
     const char *angle_type_str = "blind";
     jobj_get_string(req, "angle_type", &angle_type_str);
     int is_sym = 0;
@@ -3658,9 +4222,10 @@ static void op_revolve_feature(const jval_t *req)
         return;
     }
 
+    int require_closed = (!is_surface || cap_ends) ? 1 : 0;
     parsed_section_t sec_spec;
     const char *sec_err = "Invalid section.";
-    if (!parse_section_spec(jobj_get(req, "section"), len_to_mm, &sec_spec, &sec_err)) {
+    if (!parse_section_spec_ex(jobj_get(req, "section"), len_to_mm, require_closed, &sec_spec, &sec_err)) {
         emit_error("input", PRO_TK_BAD_INPUTS, 0, sec_err);
         return;
     }
@@ -3693,9 +4258,9 @@ static void op_revolve_feature(const jval_t *req)
 
     ProSectionShape pre_shape = PRO_SECSHAPE_EMPTY;
     char sec_diag[768] = {0};
-    st = prevalidate_section_2d(&sec_spec, &pre_shape, sec_diag, sizeof(sec_diag));
+    st = prevalidate_section_2d_ex(&sec_spec, require_closed, &pre_shape, sec_diag, sizeof(sec_diag));
     if (st != PRO_TK_NO_ERROR) {
-        emit_error("section", st, 0, sec_diag[0] ? sec_diag : "2D section failed closure/solve validation.");
+        emit_error("section", st, 0, sec_diag[0] ? sec_diag : "2D section failed validation.");
         return;
     }
 
@@ -3709,8 +4274,14 @@ static void op_revolve_feature(const jval_t *req)
     /* Step 1: Incomplete revolve feature to initialize sketch frame */
     ProElement init_tree = NULL, sec_elem = NULL, setup_plane = NULL;
     st = ProElementAlloc(PRO_E_FEATURE_TREE, &init_tree);
-    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_FEATURE_TYPE, PRO_FEAT_PROTRUSION);
-    if (st == PRO_TK_NO_ERROR) st = elem_add_int(init_tree, PRO_E_EXT_SURF_CUT_SOLID_TYPE, PRO_REV_FEAT_TYPE_SOLID);
+    if (st == PRO_TK_NO_ERROR) {
+        st = elem_add_int(init_tree, PRO_E_FEATURE_TYPE,
+                          is_surface ? PRO_FEAT_DATUM_SURF : PRO_FEAT_PROTRUSION);
+    }
+    if (st == PRO_TK_NO_ERROR) {
+        st = elem_add_int(init_tree, PRO_E_EXT_SURF_CUT_SOLID_TYPE,
+                          is_surface ? PRO_REV_FEAT_TYPE_SURFACE : PRO_REV_FEAT_TYPE_SOLID);
+    }
     if (st == PRO_TK_NO_ERROR) {
         st = elem_add_int(init_tree, PRO_E_REMOVE_MATERIAL,
                           is_cut ? PRO_REV_MATERIAL_REMOVE : PRO_REV_MATERIAL_ADD);
@@ -3812,7 +4383,7 @@ static void op_revolve_feature(const jval_t *req)
     ProSectionShape solved_shape = PRO_SECSHAPE_EMPTY;
     if (st == PRO_TK_NO_ERROR) {
         const double origin_csys[2] = {0.0, 0.0};
-        st = solve_and_validate_closed_section(section, 0, origin_csys, &solved_shape, sec_diag, sizeof(sec_diag));
+        st = solve_and_validate_section(section, 0, require_closed, origin_csys, &solved_shape, sec_diag, sizeof(sec_diag));
     }
 
     ProMatrix loc_mat;
@@ -3825,7 +4396,10 @@ static void op_revolve_feature(const jval_t *req)
         int dir_val = reverse_dir ? PRO_REV_CR_IN_SIDE_ONE : PRO_REV_CR_IN_SIDE_TWO;
         st = elem_set_or_add_int(ext_tree, PRO_E_STD_DIRECTION, dir_val);
     }
-    if (st == PRO_TK_NO_ERROR && is_cut) {
+    if (st == PRO_TK_NO_ERROR && is_surface) {
+        st = elem_set_or_add_int(ext_tree, PRO_E_SRF_END_ATTRIBUTES,
+                                 cap_ends ? PRO_REV_SURF_END_ATTR_CAPPED : PRO_REV_SURF_END_ATTR_OPEN);
+    } else if (st == PRO_TK_NO_ERROR && is_cut) {
         st = elem_set_or_add_int(ext_tree, PRO_E_STD_MATRLSIDE, PRO_REV_MATERIAL_SIDE_TWO);
     }
     if (st == PRO_TK_NO_ERROR) {
@@ -3850,7 +4424,9 @@ static void op_revolve_feature(const jval_t *req)
         }
         if (st == PRO_TK_NO_ERROR) st = elem_set_or_add_double(ang_to, PRO_E_REV_ANGLE_TO_VAL, angle_deg);
     }
-    if (st == PRO_TK_NO_ERROR) {
+    if (st == PRO_TK_NO_ERROR && is_surface) {
+        elem_remove_if_present(ext_tree, PRO_E_BODY);
+    } else if (st == PRO_TK_NO_ERROR) {
         ProElement body_elem = NULL;
         st = elem_get_or_add_compound(ext_tree, PRO_E_BODY, &body_elem);
         if (st == PRO_TK_NO_ERROR) {
@@ -3902,8 +4478,21 @@ static void op_revolve_feature(const jval_t *req)
     }
 
     write_receipt_t receipt;
-    if (!verify_write_receipt(solid, &feat, len_to_mm, vol_before, !is_cut, &receipt))
+    if (!verify_write_receipt(solid, &feat, len_to_mm, vol_before, (!is_cut && !is_surface), &receipt))
         return;
+
+    int created_quilt_id = -1;
+    int_set_t created_surf_ids;
+    memset(&created_surf_ids, 0, sizeof(created_surf_ids));
+    if (is_surface) {
+        if (!collect_feature_quilt_and_surfaces(solid, &feat, &created_quilt_id, &created_surf_ids)) {
+            free(created_surf_ids.ids);
+            emit_error_ex("readback", PRO_TK_E_NOT_FOUND, 1,
+                          "Revolve surface feature did not produce an active quilt_id.",
+                          NULL, feat.id, receipt.feature_status, receipt.status_flags);
+            return;
+        }
+    }
 
     char model_name[PRO_MDLNAME_SIZE * 4] = {0};
     model_full_name_utf8((ProMdl)solid, mtype, model_name, sizeof(model_name));
@@ -3915,9 +4504,22 @@ static void op_revolve_feature(const jval_t *req)
     jb_key(&out, "ok", &first); jb_bool(&out, 1);
     append_receipt_fields(&out, &first, model_name, &receipt);
     jb_key(&out, "mode", &first); jb_str(&out, mode_str);
+    jb_key(&out, "geometry_type", &first); jb_str(&out, geom_type_str);
     jb_key(&out, "angle_type", &first); jb_str(&out, angle_type_str);
     jb_key(&out, "angle_deg", &first); jb_double(&out, angle_deg);
     jb_key(&out, "axis_mode", &first); jb_str(&out, use_ext_axis ? "external" : "internal_2d");
+    if (is_surface) {
+        jb_key(&out, "cap_ends", &first); jb_bool(&out, cap_ends);
+        jb_key(&out, "quilt_id", &first); jb_int(&out, created_quilt_id);
+        jb_key(&out, "surface_ids", &first);
+        jb_char(&out, '[');
+        for (int i = 0; i < created_surf_ids.count; ++i) {
+            if (i > 0) jb_char(&out, ',');
+            jb_int(&out, created_surf_ids.ids[i]);
+        }
+        jb_char(&out, ']');
+    }
+    free(created_surf_ids.ids);
     if (has_loc) {
         double orig_mm[3] = {loc_mat[3][0] * len_to_mm, loc_mat[3][1] * len_to_mm, loc_mat[3][2] * len_to_mm};
         double xax[3] = {loc_mat[0][0], loc_mat[0][1], loc_mat[0][2]};

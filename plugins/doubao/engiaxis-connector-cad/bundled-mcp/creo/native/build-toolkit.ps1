@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$SdkRoot,
-    [Parameter(Mandatory)][string]$CreoCommonFiles
+    [Parameter(Mandatory)][string]$CreoCommonFiles,
+    [string]$OutputDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,7 +11,7 @@ $proComm = Get-Item -LiteralPath (Join-Path $common 'x86e_win64/obj/pro_comm_msg
 $includes = Join-Path $sdk 'includes'
 $libraries = Join-Path $sdk 'x86e_win64/obj'
 $project = Split-Path -Parent $PSScriptRoot
-$output = Join-Path $project 'build/native'
+$output = if ($OutputDir) { $OutputDir } else { Join-Path $project 'build/native' }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $compiler = Get-Command cl.exe -ErrorAction Stop
 $runner = Join-Path $output 'creo_skeleton.exe'
@@ -20,7 +21,7 @@ $toolkitLibs = @('ptasyncmd.lib', 'protkmd_NU.lib', 'ucore.lib', 'udata.lib') | 
 }
 $windowsLibs = @('ws2_32.lib', 'mpr.lib', 'netapi32.lib', 'psapi.lib', 'advapi32.lib',
     'user32.lib', 'shell32.lib', 'gdi32.lib', 'ole32.lib', 'oleaut32.lib', 'winspool.lib')
-$objects = foreach ($unit in @('skeleton', 'geometry', 'json_mini', 'modeling', 'features_ext', 'drawing', 'dfm_drawing_pro', 'plastics_smt_surf')) {
+$objects = foreach ($unit in @('skeleton', 'geometry', 'json_mini', 'modeling', 'features_ext', 'drawing', 'dfm_drawing_pro', 'plastics_smt_surf', 'surfacing_p1_p2')) {
     $object = Join-Path $output "$unit.obj"
     & $compiler.Source /nologo /utf-8 /TC /c /std:c11 /O2 /MD "/I$includes" "/Fo$object" (Join-Path $PSScriptRoot "$unit.c") | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Creo Toolkit compilation failed for $unit with exit code $LASTEXITCODE." }

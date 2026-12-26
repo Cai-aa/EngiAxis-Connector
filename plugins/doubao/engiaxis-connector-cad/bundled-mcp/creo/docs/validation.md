@@ -1,5 +1,38 @@
 # Creo MCP 验证记录
 
+## 1.0.0 / EngiAxis Connector v1.13.0 — 原生工业曲面 P0–P2 全链路实机验证（2026-12-26 · Creo Parametric 13.4.0.0）
+
+- **测试环境**：Windows 11 x64，PTC Creo Parametric `13.4.0.0`（含 Pro/TOOLKIT SDK），MSVC x64（Visual Studio 2026 Build Tools v18.7.3），CREOSON `:9056` + 编译部署的协议 `v5` 原生助手 `creo_skeleton.exe`（9 个 C 模块，0 编译错误）。
+- **工具规模与 Schema 预算**：`creo_session_health` 报告 `native_modeling_available: true`、`toolkit_protocol: 5`；内置工具总计 **211** 个（152 CREOSON + 59 Pro/TOOLKIT），叠加默认 10 个 overlay 共 **221** 个本地工具（含可选 `--provider` 最高 270 个）；`tools/list` 全量 JSON Schema 体积 **221,449 字节**（严格低于 225 KB 预算门禁），123 项 Python `pytest` 100% 通过。
+- **端到端实机验收结果（49 / 49 检查项全部 `PASS`，所有特征状态 `ACTIVE`，并在独立窗口与临时工作目录执行，测试结束后完整保留用户原有模型 `CROSS_BORE_60.prt` / `CROSS_BORE_60.drw` 与工作目录）**：
+  - **P0 基础建面、3D 周期样条与全类型曲面检视（`SURF_E2E_P0.prt`）**：
+    - `creo_native_part_create`：新建毫米制零件 `SURF_E2E_P0.prt`（独立窗口 `opened_in_new_window: true`）。
+    - `creo_extrude_feature(..., geometry_type="surface")`：开放圆弧截面拉伸生成开放面组（`feature_id=10`，`quilt_id=27`，`surface_ids=[19]`）。
+    - `creo_revolve_feature(..., geometry_type="surface")`：开放折线 240° 旋转生成开放面组（`feature_id=35`，`quilt_id=58`，`surface_ids=[48, 46]`）。
+    - `creo_sketch_create`（`feature_id=67`，`curve_ids=[70, 72]`）+ `creo_datum_curve_3d_points(..., method="thru_points", closed=True)`（`feature_id=73`，`curve_id=74`）+ `creo_sweep_feature(..., geometry_type="surface")`（`feature_id=75`，`quilt_id=94`，`surface_ids=[90, 88]`）。
+    - `creo_blend_feature(..., geometry_type="surface", cap_ends=False)`：双平行截面放样开放面组（`feature_id=123`，`quilt_id=144`，`surface_ids=[124, 126, 128, 130]`）。
+    - `creo_surface_boundary_blend`：单方向 2 曲线边界混合（`feature_id=134`，`quilt_id=140`，面积 `2794.94 mm²`）与双方向 2×2 曲线网边界混合（`feature_id=146`，`quilt_id=152`，面积 `3152.34 mm²`）。
+    - `creo_surface_fill`：内联封闭矩形平面填充（`feature_id=158`，`quilt_id=191`，面积精确 `2000.0 mm²`）。
+    - `creo_inspect_references`：回读 `quilts[]` 共 **7** 个面组、`surfaces[]` 共 **12** 张面，准确识别 5 类真实曲面几何类型：`['b_spline', 'cone', 'cylinder', 'plane', 'ruled']`。
+  - **P1 工业 B 面编辑与曲线投影（`SURF_E2E_P1.prt`）**：
+    - `creo_surface_offset_copy`：`mode="copy"` 复制生成独立面组（`feature_id=36`，`quilt_id=44`，`pro_feat_geom_copy_local`）；`mode="offset"`（`5.0 mm`）生成独立偏置面组（`feature_id=54`，`quilt_id=53`，`pro_feat_geom_copy_plus_flx_ogf`）。
+    - `creo_surface_extend`：开放面组 4 条自由边界向外延伸 `10.0 mm`（`feature_id=89`，`quilt_id=27`，`extend_mode="same"`）。
+    - `creo_curve_project`：将 TOP 基准面圆草绘（`feature_id=94`）沿 TOP 方向投影至曲面面组 `Q1`（`feature_id=122`，`curve_ids=[125, 126, 127]`）。
+    - `creo_quilt_merge` + `creo_surface_round`：相交两面组 `intersect` 合并（`feature_id=178`，`quilt_id=145`，`surface_ids=[137, 162]`）并对公共边倒 R4 圆角（`feature_id=185`，`quilt_id=145`，`edge_ids=[179]`）。
+    - `creo_quilt_trim`：依次验证基准面修剪（`feature_id=247`，`trim_mode="plane"`）、面组修剪（`feature_id=306`，`trim_mode="quilt"`）与投影曲线修剪（`feature_id=321`，`trim_mode="curve"`）。
+  - **P2 质量审计、抽壳/加厚实体化、周期 NURBS STEP 与 FMX（`SURF_E2E_P1/THICKEN/SOLIDIFY/NURBS/FMX.prt`）**：
+    - `creo_surface_quality_audit`（合并+R4 倒圆面组 `quilt_id=145`）：`surface_count=3`，`shared_edge_count=2`，`max_g0_gap_mm=0`（PASS），`max_g1_angle_deg=0°`（PASS），`max_g2_curvature_jump=0.25 mm⁻¹`（精确等于 $1/R=1/4$），`min_mean_curvature=-0.125 mm⁻¹`，`min_curvature_radius_mm=4.0 mm`，`thicken_recommended_max_mm=3.6 mm`。
+    - `creo_check_shellability`（`target_thickness_mm=1.5`）：`shellable=true`，`min_concave_radius_mm=4.0 mm`，`max_safe_thickness_mm=3.8 mm`。
+    - `creo_quilt_thicken_solidify`：开放弧面加厚 `2.5 mm` 成实体（`feature_id=35`，`delta_volume_mm3=8513.83 mm³`）；封闭封盖长方体面组实体化（`feature_id=38`，`delta_volume_mm3=30000.0 mm³`，精确吻合 `40×30×25 mm`）。
+    - `creo_generate_freeform_nurbs_step(..., preset="dome", closed_v=True, import_to_creo=True)`：生成周期无折痕 B-Spline STEP（`31,187 B`，`periodic_v=true`）并成功导入 Creo `SURF_E2E_NURBS.prt`；实机 `creo_surface_quality_audit` 测得接缝处 `max_g0_gap_mm=0`、`max_g1_angle_deg=0°`、`max_g2_curvature_jump=0`（G0/G1/G2 全通过），高斯曲率 $K \in [2.33\times 10^{-4}, 1.64\times 10^{-3}]\ \text{mm}^{-2}$，最小曲率半径 `22.70 mm`；随后 `creo_quilt_thicken_solidify(thickness_mm=1.5)` 加厚成实体（`feature_id=42`，`delta_volume_mm3=9769.66 mm³`）。
+    - `creo_fmx_offset_surfaces`：对 `50×40×30 mm` 实体面偏置 `+3.0 mm`（`feature_id=37`，体积由 `60000.0 mm³` 精确增至 `66000.0 mm³`，`delta_volume_mm3=+6000.0 mm³`）。
+- **真机实测期间完成并复验通过的 5 项 C Pro/TOOLKIT 校准修复**：
+  1. `features_ext.c`（`ext_populate_feature_section` & `op_sweep_feature`）：已投射双正交参考平面的特征草绘将刚体求解原点固定至 `(0, 0)` 并补齐圆心落轴 Intent Manager 分支，解决 `sketch_create` / `surface_fill` / `blend_feature` / `sweep_feature` 触发 `ProSectionSolveRigid(-1)` 的问题。
+  2. `features_ext.c`（`ext_merge_two_quilts_ex`）：Creo `PRO_FEAT_DATUM_QUILT` 面组合并原地吸收次面组至主面组而不新建独立 `PRO_QUILT` 几何项，修正回读顺序（特征面组 → 特征面所属面组 → 活跃主面组 `q1`），消除误删特征并返回 `-4` 的问题。
+  3. `surfacing_p1_p2.c`（`op_surface_extend`）：按 Creo 13.4 `ProElemtreeWrite` 实导 XML 校准 `PRO_FEAT_EXTEND` 元素树——使用 `PRO_E_STD_CURVE_COLLECTION_APPL` 替代过时的 `PRO_E_SURF_EXTEND_CHAIN_OF_EDGES`，对齐 `PRO_E_SURF_EXTEND_TYPE`（`2`=相同曲面/`1`=相切/`3`=逼近）、`DIST_STATE=1`、`WAY_OF_MEASURING=1`、`FLIP=1/-1`，消除 `-18`（`PRO_TK_INVALID_TYPE`）。
+  4. `surfacing_p1_p2.c`（`op_surface_offset_copy`）：针对 Creo 13.4 中 `PRO_FEAT_OFFSET` 未公开元素树创建的问题，升级 `mode="offset"` 主链路为 `PRO_FEAT_GEOM_COPY`（局部复制独立面组）+ `PRO_FEAT_FLX_OGF`（柔性建模法向偏置，保留原面组完整不变）。
+  5. `surfacing_p1_p2.c`（`op_curve_project`）：针对 `ProDtmCrv.h` 中 `PRO_CURVE_TYPE_PROJECTED` 为保留枚举的问题，主链路改用草绘对称拉伸辅助面组 + 原生关联曲面求交曲线（`PRO_CURVE_TYPE_INTSRF`，直接兼容 `ProTrim` 曲线修剪），并辅以 `ProSurfaceParamEval` + Newton 射线-曲面求交生成原生 C2 样条曲线的通用兜底路径。
+
 ## 0.8.0 扩展工具
 
 - 使用本机 Codex 配置重新启动 MCP，通过标准输入输出枚举到 188 个公开工具。0.7.0 的 112 个入口全部保留，新增 76 个入口。增加的建模步骤和文件格式沿用已有入口。

@@ -2494,14 +2494,14 @@ var SOFTWARE_CATALOG = [
     platformWindowsOnly: true,
     sourceUrl: `${CAD_REPO}/Creo`,
     bridgePort: 9056,
-    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v1.0.0 (protocol v5) provides 152 built-in CREOSON/drawing/3-layer review/DFM/2D-to-3D/Windchill tools (+13 advanced surfacing & mechanism overlay tools = 165 local), unlocks 50 local Pro/TOOLKIT native modeling, surfacing/plastics/FMX/sheetmetal & engineering drawing tools (202 built-in / 215 local: standalone 2D sketch & 9-kind sections, extrude, revolve, general constant-section sweep, parametric helical sweep for editable-pitch solid threads & coil springs, parallel blend/loft, shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums/curves, assembly cutout, plastic BOSS/lip/snap-fit, FMX STEP editing, sheetmetal & batch 1:1 DXF + native section/detail views, auto model dimensions/centerlines, GD&T, technical notes, BOM tables/balloons & searchable PDF/DXF/DWG export) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 251 built-in (264 total) tools with optional --provider backends.",
-    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v1.0.0\uFF08\u534F\u8BAE v5\uFF09\u5185\u7F6E 152 \u4E2A CREOSON / \u5DE5\u7A0B\u56FE\u7F16\u6392 / \u4E09\u5C42\u67E5\u56FE\u5BA1\u56FE / DFM\xB7FAI / 2D \u7FFB\u6A21 / Windchill \u5DE5\u5177\uFF08\u542B 13 \u4E2A\u9AD8\u7EA7\u66F2\u9762\u4E0E\u673A\u6784\u6269\u5C55\u5171 165 \u4E2A\u672C\u5730\u5DE5\u5177\uFF09\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762/\u5851\u80F6/FMX/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u672C\u5730\u5185\u7F6E 202 \u4E2A\uFF0C\u542B\u6269\u5C55\u5171 215 \u4E2A\uFF1A\u72EC\u7ACB 2D \u8349\u7ED8\u4E0E 9 \u7C7B\u622A\u9762\u3001\u62C9\u4F38\u3001\u65CB\u8F6C\u3001\u666E\u901A\u6052\u5B9A\u622A\u9762\u8DEF\u5F84\u626B\u63CF\u3001\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27\u3001\u5E73\u884C\u6DF7\u5408\u653E\u6837\u3001\u62BD\u58F3\u3001\u62D4\u6A21\u3001\u7B4B\u3001\u955C\u50CF\u3001\u76F4\u5B54\u4E0E ISO/GB M2\u2013M30 \u653B\u4E1D\u5B54\u3001\u9635\u5217\u3001\u5706\u89D2\u3001\u5012\u89D2\u30013D \u57FA\u51C6/\u70B9\u66F2\u7EBF\u3001\u88C5\u914D\u5207\u9664\u3001\u5851\u80F6 BOSS/\u6B62\u53E3/\u5361\u6263\u3001FMX \u65E0\u53C2\u6539\u6A21\u3001\u94A3\u91D1\u4E0E\u6279\u91CF 1:1 \u6FC0\u5149\u5207\u5272 DXF + \u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u53EF\u68C0\u7D22 PDF\xB7DXF\xB7DWG \u5BFC\u51FA\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 251 \u4E2A\u5185\u7F6E\uFF08\u542B\u6269\u5C55 264 \u4E2A\uFF09\u5DE5\u5177\u3002",
-    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling & drawings)",
-    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\u4E0E\u6DF1\u5EA6\u5DE5\u7A0B\u56FE\uFF09",
+    prerequisitesEn: "Installed Windows PTC Creo Parametric (Creo 4\u201313+ with J-Link enabled). EngiAxis Connector automatically provisions and starts the local CREOSON bridge (port 9056) in the background when Creo MCP runs. Creo MCP v1.0.0 (protocol v5) provides 152 built-in CREOSON/drawing/3-layer review/DFM/2D-to-3D/Windchill tools (+10 default advanced overlay tools = 162 local), unlocks 59 local Pro/TOOLKIT native modeling, industrial surfacing, plastics/FMX/sheetmetal & engineering drawing tools (211 built-in / 221 local: standalone 2D sketch & 9-kind sections, solid & surface-mode extrude/revolve/general constant-section sweep/parallel blend, parametric helical sweep for editable-pitch solid threads & coil springs, shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums & through-points G2 periodic 3D spline, native boundary blend, fill surface, quilt merge/trim, surface offset/copy, surface extend, surface round, curve project, G0/G1/G2 surface quality & curvature audit, shellability & quilt thicken/solidify, crease-free NURBS STEP, assembly cutout, plastic BOSS/lip/snap-fit, FMX STEP editing, sheetmetal & batch 1:1 DXF + native section/detail views, auto model dimensions/centerlines, GD&T, technical notes, BOM tables/balloons & searchable PDF/DXF/DWG export) when Creo Pro/TOOLKIT SDK + MSVC are present, and up to 260 built-in (270 total) tools with optional --provider backends.",
+    prerequisitesZh: "\u9700\u5B89\u88C5 Windows PTC Creo Parametric\uFF08\u517C\u5BB9 Creo 4\u201313+\uFF0C\u542B J-Link \u7EC4\u4EF6\uFF09\u3002EngiAxis \u8FDE\u63A5\u5668\u4F1A\u5728\u914D\u7F6E\u53CA\u91CD\u542F\u540E\u5BF9\u8BDD\u542F\u52A8 Creo MCP \u65F6\u81EA\u52A8\u5728\u540E\u53F0\u6258\u7BA1\u5E76\u62C9\u8D77\u672C\u5730 CREOSON \u6865\u63A5\u670D\u52A1\uFF08\u7AEF\u53E3 9056\uFF09\u3002Creo MCP v1.0.0\uFF08\u534F\u8BAE v5\uFF09\u5185\u7F6E 152 \u4E2A CREOSON / \u5DE5\u7A0B\u56FE\u7F16\u6392 / \u4E09\u5C42\u67E5\u56FE\u5BA1\u56FE / DFM\xB7FAI / 2D \u7FFB\u6A21 / Windchill \u5DE5\u5177\uFF08\u53E0\u52A0\u9ED8\u8BA4 10 \u4E2A\u9AD8\u7EA7\u6269\u5C55\u5171 162 \u4E2A\u672C\u5730\u5DE5\u5177\uFF09\uFF1B\u672C\u673A\u5177\u5907 Creo Pro/TOOLKIT SDK \u4E0E VS C++ \u7F16\u8BD1\u73AF\u5883\u65F6\u53EF\u81EA\u52A8\u7F16\u8BD1\u539F\u751F\u52A9\u624B\u89E3\u9501 59 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u3001\u5851\u80F6/FMX/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF08\u672C\u5730\u5185\u7F6E 211 \u4E2A\uFF0C\u542B\u9ED8\u8BA4\u6269\u5C55\u5171 221 \u4E2A\uFF1A\u72EC\u7ACB 2D \u8349\u7ED8\u4E0E 9 \u7C7B\u622A\u9762\u3001\u5B9E\u4F53\u4E0E\u9762\u7EC4\u6A21\u5F0F\u62C9\u4F38/\u65CB\u8F6C/\u666E\u901A\u6052\u5B9A\u622A\u9762\u8DEF\u5F84\u626B\u63CF/\u5E73\u884C\u6DF7\u5408\u653E\u6837\u3001\u539F\u751F\u87BA\u65CB\u626B\u63CF\u5B9E\u4F53\u87BA\u7EB9\u4E0E\u5F39\u7C27\u3001\u62BD\u58F3\u3001\u62D4\u6A21\u3001\u7B4B\u3001\u955C\u50CF\u3001\u76F4\u5B54\u4E0E ISO/GB M2\u2013M30 \u653B\u4E1D\u5B54\u3001\u9635\u5217\u3001\u5706\u89D2\u3001\u5012\u89D2\u30013D \u57FA\u51C6\u4E0E\u8FC7\u70B9 G2 \u5468\u671F 3D \u6837\u6761\u3001\u539F\u751F\u8FB9\u754C\u6DF7\u5408\u66F2\u9762\u3001\u586B\u5145\u66F2\u9762\u3001\u9762\u7EC4\u5408\u5E76/\u4FEE\u526A\u3001\u9762\u7EC4\u590D\u5236\u504F\u7F6E/\u8FB9\u754C\u5EF6\u4F38/\u9762\u7EC4\u5706\u89D2\u3001\u66F2\u7EBF\u6295\u5F71\u3001G0/G1/G2 \u66F2\u9762\u8D28\u91CF\u4E0E\u66F2\u7387\u5BA1\u8BA1\u3001\u62BD\u58F3\u68C0\u67E5\u4E0E\u52A0\u539A\u5B9E\u4F53\u5316\u3001\u65E0\u7F1D NURBS STEP\u3001\u88C5\u914D\u5207\u9664\u3001\u5851\u80F6 BOSS/\u6B62\u53E3/\u5361\u6263\u3001FMX \u65E0\u53C2\u6539\u6A21\u3001\u94A3\u91D1\u4E0E\u6279\u91CF 1:1 \u6FC0\u5149\u5207\u5272 DXF + \u539F\u751F\u5256\u89C6/\u5C40\u653E/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u53EF\u68C0\u7D22 PDF\xB7DXF\xB7DWG \u5BFC\u51FA\uFF09\uFF0C\u914D\u5408\u53EF\u9009 --provider \u6700\u9AD8\u652F\u6301 260 \u4E2A\u5185\u7F6E\uFF08\u542B\u6269\u5C55 270 \u4E2A\uFF09\u5DE5\u5177\u3002",
+    supportedVersionsEn: "Creo 4.0 \u2013 13.x+ (with J-Link; optional Pro/TOOLKIT SDK for native modeling, industrial surfacing & drawings)",
+    supportedVersionsZh: "Creo 4.0 \u2013 13.x+\uFF08\u542B J-Link\uFF1B\u53EF\u9009 Pro/TOOLKIT SDK \u89E3\u9501\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u4E0E\u6DF1\u5EA6\u5DE5\u7A0B\u56FE\uFF09",
     capabilities: [
-      "Creo MCP v1.0.0 \xB7 Protocol v5 (152 CREOSON / +50 Pro/TOOLKIT v5 = 202 built-in, 215 local with overlay / up to 264 tools)",
-      "Native feature-tree modeling: standalone 2D sketch & 9-kind sections, extrude, revolve, general path sweep, helical sweep (editable-pitch threads/springs), parallel blend, shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums/curves & cutout",
-      "Surfacing, plastics, FMX & sheetmetal + 2D-to-3D: procedural NURBS STEP & shellability, quilt thicken/solidify, screw boss/lip-groove/snap-fit, FMX STEP editing, sheetmetal flat/flange/batch 1:1 DXF & DXF/PDF 2D-to-3D reconstruction",
+      "Creo MCP v1.0.0 \xB7 Protocol v5 (152 CREOSON + 59 Pro/TOOLKIT v5 = 211 built-in, 221 local with 10 default overlay / up to 270 total tools)",
+      'Native feature-tree modeling: standalone 2D sketch & 9-kind sections, solid & surface-mode (geometry_type="surface") extrude, revolve, general path sweep & parallel blend, helical sweep (editable-pitch threads/springs), shell, draft, rib, mirror, hole & ISO/GB M2\u2013M30 tapped hole, pattern, round, chamfer, 3D datums/curves & cutout',
+      "Industrial native surfacing, plastics, FMX & sheetmetal + 2D-to-3D: quilt/surface reference inspection, through-points G2 3D spline, native boundary blend, fill, quilt merge/trim, surface offset/copy, extend, surface round, curve project, G0/G1/G2 quality & curvature audit, shellability, quilt thicken/solidify, crease-free NURBS STEP, screw boss/lip-groove/snap-fit, FMX STEP editing, sheetmetal flat/flange/batch 1:1 DXF & DXF/PDF 2D-to-3D reconstruction",
       "One-click GB/T, ISO & ANSI 3D-to-2D engineering drawings (.drw), 3-layer drawing query & 7-category rules audit, 3D DFM audit & FAI balloon reports with native section/detail views, auto dims/centerlines, GD&T, BOM/balloons & PDF/DXF/DWG export"
     ],
     iconFile: null,
@@ -8963,6 +8963,7 @@ import { promisify as promisify4 } from "node:util";
 // packages/core/dist/bridges/creo-advanced.js
 import { existsSync as existsSync8, mkdirSync as mkdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
 import { dirname as dirname8, join as join8 } from "node:path";
+var CREO_EXPERIMENTAL_STYLE_MAPKEY_ENV = "CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY";
 var STRING = { type: "string", minLength: 1 };
 var MODEL = { type: "string", minLength: 5, pattern: "\\.(?:prt|asm)$" };
 var POSITIVE_ID = { type: "integer", minimum: 1 };
@@ -9016,16 +9017,10 @@ var JOINT_REFERENCE = {
 function objectSchema(properties, required) {
   return { type: "object", properties, required, additionalProperties: false };
 }
-var CREO_ADVANCED_TOOL_DEFINITIONS = [
-  {
-    name: "creo_surface_advanced_capabilities",
-    description: "Report Boundary Blend, Style/ISDX and Mechanism overlay capabilities.",
-    inputSchema: objectSchema({}, []),
-    readOnly: true
-  },
+var CREO_EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFINITIONS = [
   {
     name: "creo_boundary_blend_create",
-    description: "Preview or execute a Creo Boundary Blend from direction chains and continuity conditions.",
+    description: "[Experimental Mapkey template, opt-in via CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY=1] Preview or execute an uncalibrated Boundary Blend UI template; prefer native Pro/TOOLKIT creo_surface_boundary_blend.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9041,7 +9036,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_style_curve_create",
-    description: "Preview or execute a Style/ISDX datum or 3D curve from ordered points.",
+    description: "[Experimental Mapkey template, opt-in via CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY=1] Preview or execute an uncalibrated Style/ISDX curve UI template; prefer native Pro/TOOLKIT creo_datum_curve_3d_points or creo_curve_project.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9057,7 +9052,7 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
   },
   {
     name: "creo_style_surface_create",
-    description: "Preview or execute an ISDX Style surface from boundary curves and continuity.",
+    description: "[Experimental Mapkey template, opt-in via CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY=1] Preview or execute an uncalibrated ISDX Style surface UI template; prefer native Pro/TOOLKIT creo_surface_boundary_blend or creo_surface_fill.",
     inputSchema: objectSchema({
       model: MODEL,
       label: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_]{0,30}$" },
@@ -9070,6 +9065,14 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
       delay_ms: { type: "integer", minimum: 0, maximum: 1e4 }
     }, ["model", "label", "boundaries"]),
     readOnly: false
+  }
+];
+var CREO_ADVANCED_TOOL_DEFINITIONS = [
+  {
+    name: "creo_surface_advanced_capabilities",
+    description: "Report Creo surfacing overlay status, native Pro/TOOLKIT industrial surfacing toolchain guidance, and Mechanism overlay capabilities.",
+    inputSchema: objectSchema({}, []),
+    readOnly: true
   },
   {
     name: "creo_style_surface_inspect",
@@ -9161,22 +9164,43 @@ var CREO_ADVANCED_TOOL_DEFINITIONS = [
     readOnly: false
   }
 ];
-var TOOL_BY_NAME = new Map(CREO_ADVANCED_TOOL_DEFINITIONS.map((tool) => [tool.name, tool]));
+var CREO_ALL_ADVANCED_TOOL_DEFINITIONS = [
+  ...CREO_ADVANCED_TOOL_DEFINITIONS,
+  ...CREO_EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFINITIONS
+];
+var TOOL_BY_NAME = new Map(CREO_ALL_ADVANCED_TOOL_DEFINITIONS.map((tool) => [tool.name, tool]));
+function isExperimentalStyleMapkeyEnabled(env = process.env) {
+  return (env[CREO_EXPERIMENTAL_STYLE_MAPKEY_ENV] ?? "").trim() === "1";
+}
+function creoAdvancedToolDefinitions(options) {
+  const includeExperimental = options?.includeExperimentalStyleMapkey ?? isExperimentalStyleMapkeyEnabled(options?.env);
+  return includeExperimental ? CREO_ALL_ADVANCED_TOOL_DEFINITIONS : CREO_ADVANCED_TOOL_DEFINITIONS;
+}
 function renderOverlayPython() {
-  const definitions = JSON.stringify(CREO_ADVANCED_TOOL_DEFINITIONS);
+  const defaultDefinitions = JSON.stringify(CREO_ADVANCED_TOOL_DEFINITIONS);
+  const experimentalDefinitions = JSON.stringify(CREO_EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFINITIONS);
   return `"""EngiAxis advanced surfacing and Mechanism workflow overlay for Creo MCP."""
 from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 from mcp import types
 from .catalog import Binding
 from .creoson import CreosonError
 from . import operations
 
-TOOL_DEFS = json.loads(r'''${definitions}''')
+EXPERIMENTAL_STYLE_MAPKEY_ENV = "${CREO_EXPERIMENTAL_STYLE_MAPKEY_ENV}"
+DEFAULT_TOOL_DEFS = json.loads(r'''${defaultDefinitions}''')
+EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFS = json.loads(r'''${experimentalDefinitions}''')
+ALL_TOOL_DEFS = [*DEFAULT_TOOL_DEFS, *EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFS]
+EXPERIMENTAL_STYLE_MAPKEY_TOOL_NAMES = frozenset(d["name"] for d in EXPERIMENTAL_STYLE_MAPKEY_TOOL_DEFS)
 BT = chr(96)
+
+
+def experimental_style_mapkey_enabled() -> bool:
+    return os.environ.get(EXPERIMENTAL_STYLE_MAPKEY_ENV, "").strip() == "1"
 
 
 def _active(client, model):
@@ -9319,8 +9343,69 @@ def _read_results(args):
 
 def execute(name, client, args):
     if name == "creo_surface_advanced_capabilities":
-        return {"overlay_version": 1, "boundary_blend": "hybrid-mapkey", "style_isdx": "hybrid-mapkey", "mechanism": "hybrid-mapkey", "preview_default": True, "execution_requires_confirmation": True, "prerequisites": ["Windows Creo Parametric with J-Link/CREOSON", "Style/ISDX license for Style tools", "Creo Mechanism license for motion tools", "visible interactive Creo desktop for Mapkey execution"], "limitations": ["Mapkey control names vary by Creo release and UI customization", "write acceptance does not prove feature creation; inspect and regenerate before save", "dynamic analyses require a valid mass/inertia model and Mechanism license"]}
-    if name in {"creo_boundary_blend_create", "creo_style_curve_create", "creo_style_surface_create", "creo_mechanism_joint_define", "creo_mechanism_servo_create", "creo_mechanism_analysis_create", "creo_mechanism_analysis_run", "creo_mechanism_animation_export"}:
+        experimental_enabled = experimental_style_mapkey_enabled()
+        return {
+            "overlay_version": 2,
+            "overlay_tool_count": len(ALL_TOOL_DEFS) if experimental_enabled else len(DEFAULT_TOOL_DEFS),
+            "default_overlay_tool_count": len(DEFAULT_TOOL_DEFS),
+            "experimental_style_mapkey_enabled": experimental_enabled,
+            "experimental_style_mapkey_env": EXPERIMENTAL_STYLE_MAPKEY_ENV,
+            "hidden_experimental_tools": [] if experimental_enabled else sorted(EXPERIMENTAL_STYLE_MAPKEY_TOOL_NAMES),
+            "boundary_blend": "native-pro-toolkit",
+            "style_isdx": "experimental-mapkey-enabled" if experimental_enabled else "experimental-mapkey-hidden",
+            "surfacing_recommendation": "Call the native Pro/TOOLKIT industrial surfacing tools directly instead of uncalibrated Mapkey UI templates.",
+            "recommended_native_surfacing_tools": {
+                "inspect": ["creo_inspect_references"],
+                "curves": ["creo_datum_curve_3d_points", "creo_curve_project"],
+                "surface_creation": [
+                    "creo_extrude_feature",
+                    "creo_revolve_feature",
+                    "creo_sweep_feature",
+                    "creo_blend_feature",
+                    "creo_surface_boundary_blend",
+                    "creo_surface_fill",
+                    "creo_generate_freeform_nurbs_step",
+                ],
+                "quilt_operations": [
+                    "creo_quilt_merge",
+                    "creo_quilt_trim",
+                    "creo_surface_offset_copy",
+                    "creo_surface_extend",
+                    "creo_surface_round",
+                ],
+                "quality_and_solidify": [
+                    "creo_surface_quality_audit",
+                    "creo_check_shellability",
+                    "creo_quilt_thicken_solidify",
+                ],
+            },
+            "mechanism": "hybrid-mapkey",
+            "preview_default": True,
+            "execution_requires_confirmation": True,
+            "prerequisites": [
+                "Windows Creo Parametric with J-Link/CREOSON",
+                "Pro/TOOLKIT v5 native helper for industrial surfacing tools (creo_surface_boundary_blend, creo_surface_fill, creo_quilt_merge, creo_quilt_trim, creo_surface_offset_copy, creo_surface_extend, creo_surface_round, creo_curve_project, creo_surface_quality_audit, creo_check_shellability, creo_quilt_thicken_solidify)",
+                "Creo Mechanism license for motion tools",
+                "visible interactive Creo desktop for Mapkey execution",
+            ],
+            "limitations": [
+                "Uncalibrated Mapkey surfacing write templates (creo_boundary_blend_create, creo_style_curve_create, creo_style_surface_create) are hidden by default; set CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY=1 only for trail-calibrated Style/ISDX experiments",
+                "Mapkey control names vary by Creo release and UI customization",
+                "write acceptance does not prove feature creation; inspect and regenerate before save",
+                "dynamic analyses require a valid mass/inertia model and Mechanism license",
+            ],
+        }
+    if name in EXPERIMENTAL_STYLE_MAPKEY_TOOL_NAMES:
+        if not experimental_style_mapkey_enabled():
+            raise CreosonError(
+                f"{name} is an uncalibrated experimental Mapkey template hidden by default. "
+                "Use native Pro/TOOLKIT surfacing tools (creo_surface_boundary_blend, creo_surface_fill, "
+                "creo_datum_curve_3d_points, creo_curve_project, creo_quilt_merge, creo_quilt_trim, "
+                "creo_surface_offset_copy, creo_surface_extend, creo_surface_round, creo_surface_quality_audit) "
+                f"instead, or set {EXPERIMENTAL_STYLE_MAPKEY_ENV}=1 explicitly to opt in."
+            )
+        return _automation(client, name, args)
+    if name in {"creo_mechanism_joint_define", "creo_mechanism_servo_create", "creo_mechanism_analysis_create", "creo_mechanism_analysis_run", "creo_mechanism_animation_export"}:
         return _automation(client, name, args)
     if name == "creo_style_surface_inspect":
         return _inspect_features(client, args["model"], ("style", "isdx", "boundary", "blend", "surface", "quilt"), args.get("include_surfaces", True))
@@ -9339,10 +9424,18 @@ def _binding(definition):
         return execute(name, client, args)
     return Binding(types.Tool(name=name, description=definition["description"], inputSchema=definition["inputSchema"], annotations=types.ToolAnnotations(readOnlyHint=definition["readOnly"], destructiveHint=None if definition["readOnly"] else True, openWorldHint=False)), invoke)
 
-TOOLS = {definition["name"]: _binding(definition) for definition in TOOL_DEFS}
+
+def get_tools(include_experimental=None):
+    enabled = experimental_style_mapkey_enabled() if include_experimental is None else bool(include_experimental)
+    defs = ALL_TOOL_DEFS if enabled else DEFAULT_TOOL_DEFS
+    return {definition["name"]: _binding(definition) for definition in defs}
+
+
+TOOL_DEFS = ALL_TOOL_DEFS if experimental_style_mapkey_enabled() else DEFAULT_TOOL_DEFS
+TOOLS = get_tools()
 `;
 }
-function installCreoAdvancedOverlay(sourceDir) {
+function installCreoAdvancedOverlay(sourceDir, options) {
   const serverPath = join8(sourceDir, "src", "creo_mcp", "server.py");
   if (!existsSync8(serverPath))
     throw new Error(`Creo MCP server.py not found under ${sourceDir}.`);
@@ -9351,7 +9444,7 @@ function installCreoAdvancedOverlay(sourceDir) {
   mkdirSync4(dirname8(overlayPath), { recursive: true });
   if (!existsSync8(overlayPath) || readFileSync5(overlayPath, "utf8") !== content)
     writeFileSync3(overlayPath, content, "utf8");
-  return { installed: true, path: overlayPath, toolCount: CREO_ADVANCED_TOOL_DEFINITIONS.length };
+  return { installed: true, path: overlayPath, toolCount: creoAdvancedToolDefinitions(options).length };
 }
 
 // packages/core/dist/bridges/creoson.js
@@ -10166,8 +10259,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Protocol v5)",
       ok: true,
       optional: true,
-      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u8349\u7ED8/\u62C9\u4F38/\u65CB\u8F6C/\u626B\u63CF\u4E0E\u87BA\u65CB\u626B\u63CF/\u6DF7\u5408/\u62BD\u58F3/\u62D4\u6A21/\u7B4B/\u955C\u50CF/\u653B\u4E1D\u5B54/\u5851\u80F6/FMX/\u94A3\u91D1 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
-      statusEn: "Ready (50 native tools unlocked: sketch/extrude/revolve/sweep & helical sweep/blend/shell/draft/rib/mirror/tapped hole/plastics/FMX/sheetmetal + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
+      statusZh: "\u5DF2\u5C31\u7EEA\uFF08\u5DF2\u89E3\u9501 59 \u4E2A\u539F\u751F\u5DE5\u5177\uFF1A\u8349\u7ED8/\u62C9\u4F38/\u65CB\u8F6C/\u626B\u63CF\u4E0E\u87BA\u65CB\u626B\u63CF/\u6DF7\u5408/\u62BD\u58F3/\u62D4\u6A21/\u7B4B/\u955C\u50CF/\u653B\u4E1D\u5B54/\u5DE5\u4E1A\u66F2\u9762\uFF08\u8FB9\u754C\u6DF7\u5408\xB7\u586B\u5145\xB7\u9762\u7EC4\u5408\u5E76\u4FEE\u526A\xB7\u590D\u5236\u504F\u7F6E\xB7\u5EF6\u4F38\xB7\u9762\u7EC4\u5706\u89D2\xB7\u66F2\u7EBF\u6295\u5F71\xB7G0/G1/G2\u8D28\u91CF\u5BA1\u8BA1\xB7\u52A0\u539A\u5B9E\u4F53\u5316\uFF09/\u5851\u80F6/FMX/\u94A3\u91D1 + \u5256\u89C6\u56FE/\u5C40\u653E\u56FE/\u81EA\u52A8\u6807\u6CE8\u4E0E\u4E2D\u5FC3\u7EBF/GD&T/BOM\u4E0E\u81EA\u52A8\u7403\u6807/\u539F\u751F\u5BA1\u56FE\u5BFC\u51FA\uFF09",
+      statusEn: "Ready (59 native tools unlocked: sketch/extrude/revolve/sweep & helical sweep/blend/shell/draft/rib/mirror/tapped hole/industrial surfacing (surface extrude/revolve/sweep/blend, boundary blend, fill, quilt merge/trim, offset/copy, extend, surface round, curve project, G0/G1/G2 quality audit & thicken/solidify)/plastics/FMX/sheetmetal + section/detail views, auto dimensions/axes, GD&T, BOM/balloons & native PDF/DXF/DWG)"
     });
   } else if (!toolkitSdkDir) {
     checks.push({
@@ -10176,8 +10269,8 @@ function inspectCreoPrerequisites(options) {
       labelEn: "Pro/TOOLKIT Native Modeling & Drawings (Optional)",
       ok: false,
       optional: true,
-      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 152 \u4E2A\u5185\u7F6E CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u66F2\u9762/\u94A3\u91D1/FMX\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
-      statusEn: "Pro/TOOLKIT SDK not installed (152 built-in CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 50 native modeling, surfacing/sheetmetal & drawing tools)"
+      statusZh: "\u672A\u5B89\u88C5 Pro/TOOLKIT SDK\uFF08\u4E0D\u5F71\u54CD 152 \u4E2A\u5185\u7F6E CREOSON \u6838\u5FC3/\u51FA\u56FE/\u4E09\u5C42\u5BA1\u56FE\u5DE5\u5177\uFF1B\u5982\u9700 59 \u4E2A\u539F\u751F\u7279\u5F81\u6811\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u5EFA\u9762\u4E0E G0/G1/G2 \u8D28\u91CF\u5BA1\u8BA1\u3001\u94A3\u91D1/FMX\u3001\u5256\u89C6/\u5C40\u653E\u3001\u81EA\u52A8\u6807\u6CE8\u4E0E GD&T/BOM\u7403\u6807\uFF0C\u53EF\u5728 Creo \u5B89\u88C5\u7A0B\u5E8F\u300CAPI Toolkits\u300D\u52FE\u9009 Creo Parametric TOOLKIT \u5E76\u5B89\u88C5 VS C++ \u751F\u6210\u5DE5\u5177\u540E\u70B9\u300C\u91CD\u65B0\u914D\u7F6E\u300D\uFF09",
+      statusEn: "Pro/TOOLKIT SDK not installed (152 built-in CREOSON/drawing/review tools work without it; install Creo Parametric TOOLKIT + VS C++ Build Tools and Reconfigure to unlock 59 native modeling, industrial surfacing/sheetmetal & drawing tools)"
     });
   } else {
     const msvc = detectMsvcBuildToolsSync(env, { scanStandardRoots: options.scanStandardRoots });
@@ -10203,8 +10296,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
-        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 50 native modeling & drawing tools yet`,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK\uFF0C\u4F46\u672C\u673A\u7F3A\u5C11 Visual Studio C++ x64 \u751F\u6210\u5DE5\u5177\uFF08cl.exe\uFF09\uFF0C\u6682\u65E0\u6CD5\u7F16\u8BD1\u89E3\u9501 59 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK detected, but Visual Studio C++ x64 Build Tools (cl.exe) are missing \u2014 cannot compile the 59 native modeling, industrial surfacing & drawing tools yet`,
         actionKind: "ai-fix-toolkit",
         actionLabelZh: "\u2726 \u8BA9 AI \u5B89\u88C5 VS C++ \u5E76\u7F16\u8BD1",
         actionLabelEn: "\u2726 Ask AI to Install VS C++ & Build",
@@ -10221,8 +10314,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
-        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 50 native modeling & drawing tools yet`,
+        statusZh: `${upgradeZhPrefix}\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++\uFF0C\u4F46\u7F3A\u5C11 Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\uFF0C\u6682\u65E0\u6CD5\u94FE\u63A5\u7F16\u8BD1 59 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177`,
+        statusEn: `${upgradeEnPrefix}Pro/TOOLKIT SDK and VS C++ detected, but Windows 10/11 SDK (ws2_32.lib) is missing \u2014 cannot link the 59 native modeling, industrial surfacing & drawing tools yet`,
         actionKind: "ai-fix-toolkit",
         actionLabelZh: "\u2726 \u8BA9 AI \u8865\u88C5 Windows SDK \u5E76\u7F16\u8BD1",
         actionLabelEn: "\u2726 Ask AI to Install Windows SDK & Build",
@@ -10257,8 +10350,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
-        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 50 native tools)`,
+        statusZh: `\u68C0\u6D4B\u5230\u65E7\u7248\u534F\u8BAE v${toolkitHelper.protocol}\uFF08VS C++ \u751F\u6210\u5DE5\u5177\u5DF2\u5C31\u7EEA\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u89E3\u9501 59 \u4E2A\u539F\u751F\u5DE5\u5177\uFF09`,
+        statusEn: `Older protocol v${toolkitHelper.protocol} detected (VS C++ Build Tools ready \u2014 click "Build & Upgrade to v5" or "Reconfigure" to unlock 59 native tools)`,
         actionKind: "reconfigure-toolkit",
         actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u5347\u7EA7 v5",
         actionLabelEn: "Build & Upgrade to v5"
@@ -10270,8 +10363,8 @@ function inspectCreoPrerequisites(options) {
         labelEn,
         ok: false,
         optional: true,
-        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
-        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 50 native modeling & drawing tools',
+        statusZh: "\u5DF2\u68C0\u6D4B\u5230 Pro/TOOLKIT SDK \u4E0E VS C++ \u751F\u6210\u5DE5\u5177\uFF0C\u70B9\u300C\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501\u300D\u6216\u300C\u91CD\u65B0\u914D\u7F6E\u300D\u5373\u53EF\u81EA\u52A8\u7F16\u8BD1\u89E3\u9501 59 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177",
+        statusEn: 'Pro/TOOLKIT SDK and VS C++ Build Tools detected \u2014 click "Build & Unlock Now" or "Reconfigure" to compile 59 native modeling, industrial surfacing & drawing tools',
         actionKind: "reconfigure-toolkit",
         actionLabelZh: "\u7ACB\u5373\u7F16\u8BD1\u89E3\u9501",
         actionLabelEn: "Build & Unlock Now"
@@ -11439,9 +11532,14 @@ function renderCreoMcpLauncherPy(bridgeConfigPath, defaultPort = CREOSON_DEFAULT
     "        import importlib",
     '        catalog = importlib.import_module("creo_mcp.catalog")',
     '        overlay = importlib.import_module("creo_mcp.engiaxis_advanced")',
-    '        tools = getattr(overlay, "TOOLS", None)',
+    '        include_experimental = os.environ.get("CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY", "").strip() == "1"',
+    '        get_tools = getattr(overlay, "get_tools", None)',
+    '        tools = get_tools(include_experimental=include_experimental) if callable(get_tools) else getattr(overlay, "TOOLS", None)',
     '        target = getattr(catalog, "TOOLS", None)',
     "        if isinstance(tools, dict) and isinstance(target, dict):",
+    "            if not include_experimental:",
+    '                hidden = getattr(overlay, "EXPERIMENTAL_STYLE_MAPKEY_TOOL_NAMES", ("creo_boundary_blend_create", "creo_style_curve_create", "creo_style_surface_create"))',
+    "                tools = {k: v for k, v in tools.items() if k not in hidden}",
     "            target.update(tools)",
     "    except Exception:",
     "        pass",
@@ -18961,6 +19059,46 @@ function normalizeVersionTag(raw) {
 }
 var RELEASE_CHANGELOGS = [
   {
+    version: "1.13.0",
+    date: "2026-12-26",
+    headlineZh: "Creo Parametric \u539F\u751F\u5DE5\u4E1A\u66F2\u9762 P0\u2013P2 \u5168\u5957\u5347\u7EA7\uFF0859 \u4E2A Pro/TOOLKIT \u539F\u751F\u5DE5\u5177 \xB7 Creo 13.4 \u771F\u673A 49/49 \u5168\u94FE\u8DEF\u9A8C\u8BC1\uFF09",
+    headlineEn: "Creo Parametric Native Industrial Surfacing P0\u2013P2 Suite (59 Pro/TOOLKIT Tools \xB7 Verified 49/49 on Creo 13.4)",
+    summaryZh: "\u9762\u5411 Creo Parametric \u63A8\u51FA\u5DE5\u4E1A\u66F2\u9762\u5EFA\u6A21\u3001\u7F16\u8F91\u4E0E\u8D28\u91CF\u68C0\u6D4B\u5168\u94FE\u8DEF Pro/TOOLKIT \u539F\u751F\u80FD\u529B\u5347\u7EA7\uFF08\u672C\u5730\u5185\u7F6E 211 \u5DE5\u5177 / \u542B\u9ED8\u8BA4\u6269\u5C55 221 \u5DE5\u5177\uFF09\uFF1A\u8865\u9F50\u9762\u7EC4\u4E0E\u5168\u7C7B\u578B\u66F2\u9762\u62D3\u6251\u68C0\u89C6\u3001\u56DB\u5927\u6838\u5FC3\u7279\u5F81\u66F2\u9762\u6A21\u5F0F\u30019 \u4E2A\u539F\u751F\u66F2\u9762\u5EFA\u9762/\u7F16\u8F91/G0\u2013G2 \u8D28\u91CF\u5BA1\u8BA1\u5DE5\u5177\u3001\u539F\u751F C2 \u5468\u671F 3D \u8FC7\u70B9\u6837\u6761\u4E0E\u5468\u671F\u65E0\u6298\u75D5 NURBS STEP \u4FEE\u590D\uFF0C\u5E76\u9ED8\u8BA4\u4E0B\u7EBF\u672A\u6821\u51C6 Mapkey \u5199\u5DE5\u5177\u4EE5\u4FDD\u969C\u751F\u4EA7\u5EFA\u6A21\u7A33\u5B9A\u6027\uFF0C\u5168\u90E8\u80FD\u529B\u5747\u5DF2\u5728\u771F\u5B9E Creo Parametric 13.4.0.0 \u4E0A\u5B8C\u6210 49 \u9879\u7AEF\u5230\u7AEF\u5B9E\u673A\u9A8C\u8BC1\u3002",
+    summaryEn: "Delivers a full native Pro/TOOLKIT P0\u2013P2 industrial surfacing upgrade for Creo Parametric (211 built-in / 221 local tools with default overlay): quilt and all-type surface inspection, surface modes across core features, 9 new native surfacing/editing/G0\u2013G2 quality audit tools, native C2 periodic 3D through-points splines, crease-free periodic NURBS STEP generation, and default retirement of uncalibrated Mapkey write tools\u2014verified 49/49 end-to-end on real Creo Parametric 13.4.0.0.",
+    highlights: [
+      {
+        tagZh: "P0 \u539F\u751F\u5EFA\u9762\u4E0E\u68C0\u89C6",
+        tagEn: "P0 Surfacing Core",
+        tone: "accent",
+        titleZh: "\u9762\u7EC4/\u5168\u7C7B\u578B\u66F2\u9762\u68C0\u89C6\u3001\u56DB\u5927\u7279\u5F81\u66F2\u9762\u6A21\u5F0F\u4E0E\u8FB9\u754C\u6DF7\u5408/\u586B\u5145/\u5408\u5E76\u539F\u751F\u5316",
+        titleEn: "Quilt & All-Surface Inspection, Feature Surface Modes, Boundary Blend, Fill & Merge",
+        detailZh: 'creo_inspect_references \u5347\u7EA7\u8FD4\u56DE quilts[]\uFF08\u9762\u7EC4 ID\u3001\u9762\u6570\u3001\u5F00\u653E\u8FB9\u6570\u3001\u5C01\u95ED\u5224\u5B9A\uFF09\u4E0E\u5168\u7C7B\u578B surfaces[]\uFF08\u5E73\u9762/\u5706\u67F1/\u5706\u9525/\u65CB\u8F6C/\u76F4\u7EB9/B-Spline \u9762\u79EF\u4E0E\u6CD5\u5411\uFF09\uFF1B\u62C9\u4F38\u3001\u65CB\u8F6C\u3001\u626B\u63CF\u4E0E\u591A\u622A\u9762\u653E\u6837\u5168\u9762\u652F\u6301 geometry_type="surface" \u53CA\u5F00\u653E\u622A\u9762\uFF1B\u65B0\u589E\u539F\u751F creo_surface_boundary_blend\uFF08\u5355/\u53CC\u65B9\u5411\u8FB9\u754C\u6DF7\u5408\uFF09\u3001creo_surface_fill\uFF08\u5E73\u9762\u586B\u5145\uFF09\u3001creo_quilt_merge\uFF08\u9762\u7EC4\u5408\u5E76\uFF09\uFF0C\u5E76\u5347\u7EA7 creo_datum_curve_3d_points \u652F\u6301\u539F\u751F C2 \u5468\u671F 3D \u8FC7\u70B9\u6837\u6761\u3002',
+        detailEn: 'Upgrades creo_inspect_references to return quilts[] (ID, face count, open edge count, closed flag) and full-type surfaces[] (plane/cylinder/cone/revolved/ruled/B-spline); adds geometry_type="surface" with open-section support to extrude, revolve, sweep, and blend; adds native creo_surface_boundary_blend (1D/2D), creo_surface_fill, and creo_quilt_merge, plus native C2 periodic 3D through-points splines.',
+        editions: ["cad", "trio", "suite"]
+      },
+      {
+        tagZh: "P1 B \u9762\u7F16\u8F91\u4E0E\u6295\u5F71",
+        tagEn: "P1 B-Surface Ops",
+        tone: "ok",
+        titleZh: "\u65B0\u589E\u9762\u7EC4\u590D\u5236/\u504F\u7F6E\u3001\u8FB9\u754C\u5EF6\u4F38\u3001\u66F2\u7EBF\u6295\u5F71\u3001\u9762\u7EC4\u5706\u89D2\u4E0E\u591A\u6A21\u6001\u4FEE\u526A",
+        titleEn: "New Quilt Copy/Offset, Surface Extend, Curve Project, Surface Round & Trim",
+        detailZh: "\u65B0\u589E creo_surface_offset_copy\uFF08\u590D\u5236\u4E0E\u6CD5\u5411\u504F\u7F6E\u751F\u6210\u72EC\u7ACB\u65B0\u9762\u7EC4\uFF09\u3001creo_surface_extend\uFF08\u5F00\u653E\u8FB9\u754C\u6309\u8DDD\u79BB/\u81F3\u53C2\u8003\u9762\u5EF6\u4F38\uFF09\u3001creo_curve_project\uFF08\u8349\u7ED8/3D \u66F2\u7EBF\u5173\u8054\u6295\u5F71\u81F3\u66F2\u9762\uFF09\u3001creo_surface_round\uFF08\u9762\u7EC4\u5185\u90E8\u975E\u76F8\u5207\u8FB9\u5012\u5706\u89D2\uFF09\u53CA creo_quilt_trim\uFF08\u652F\u6301\u57FA\u51C6\u9762\u3001\u9762\u7EC4\u4E0E\u6295\u5F71\u66F2\u7EBF\u4E09\u79CD\u4FEE\u526A\u6A21\u5F0F\uFF09\u3002",
+        detailEn: "Adds creo_surface_offset_copy (independent copy and normal offset quilts), creo_surface_extend (open boundary extension by distance or to reference plane), creo_curve_project (associative sketch/3D curve projection onto surfaces), creo_surface_round (quilt internal edge rounding), and creo_quilt_trim (plane, quilt, and projected-curve trimming).",
+        editions: ["cad", "trio", "suite"]
+      },
+      {
+        tagZh: "P2 \u8D28\u91CF\u5BA1\u8BA1\u4E0E\u6CBB\u7406",
+        tagEn: "P2 Quality & Governance",
+        tone: "info",
+        titleZh: "G0/G1/G2 \u8FDE\u7EED\u6027\u4E0E\u66F2\u7387\u5BA1\u8BA1\u3001\u5468\u671F\u65E0\u6298\u75D5 NURBS STEP \u53CA FMX/\u53E0\u52A0\u5C42\u6CBB\u7406",
+        titleEn: "G0/G1/G2 Continuity Audit, Crease-Free Periodic NURBS STEP & Overlay Governance",
+        detailZh: "\u65B0\u589E creo_surface_quality_audit \u5B9E\u6D4B\u56DE\u8BFB G0 \u5F00\u653E\u8FB9/\u7F1D\u9699\u3001G1 \u6CD5\u5411\u5939\u89D2\u3001G2 \u6CD5\u66F2\u7387\u8DF3\u53D8\u53CA\u9AD8\u65AF/\u5E73\u5747\u66F2\u7387\u6781\u503C\uFF0C\u8054\u52A8 creo_check_shellability \u4E0E creo_quilt_thicken_solidify \u5F62\u6210\u66F2\u9762\u5230\u5B9E\u4F53\u95ED\u73AF\uFF1B\u4FEE\u590D closed_v=true \u5468\u671F NURBS STEP \u63A5\u7F1D\u6298\u75D5\uFF08Creo 13.4 \u5B9E\u6D4B G0/G1/G2 \u63A5\u7F1D\u8BEF\u5DEE\u5747\u4E3A 0\uFF09\u5E76\u4FEE\u590D FMX \u66F2\u9762\u96C6\u5408\u6784\u9020\uFF1B\u9ED8\u8BA4\u4E0B\u7EBF\u672A\u6821\u51C6 Mapkey \u5199\u5DE5\u5177\u5E76\u4FDD\u6301 211 \u4E2A\u5185\u7F6E\u5DE5\u5177\u5168\u91CF Schema \u4F4E\u4E8E 225 KB \u9884\u7B97\u3002",
+        detailEn: "Adds creo_surface_quality_audit for G0 open edges/gaps, G1 tangent angles, G2 normal curvature jumps, and Gaussian/mean curvature extrema alongside shellability and thicken/solidify; fixes closed_v=true periodic NURBS STEP seam creases (0 G0/G1/G2 seam error verified on Creo 13.4) and FMX surface collection construction; retires uncalibrated Mapkey write tools by default while keeping all 211 built-in tool schemas under the 225 KB budget.",
+        editions: ["cad", "trio", "suite"]
+      }
+    ]
+  },
+  {
     version: "1.12.2",
     date: "2026-12-26",
     headlineZh: "\u4FEE\u590D\u5168\u4E94\u7AEF\u63A7\u5236\u9762\u677F\u4E0E\u5728\u7EBF\u66F4\u65B0\u68C0\u6D4B\u8BEF\u62A5\u65E7\u7248 v1.11.4 \u7684\u7248\u672C\u53F7\u5355\u6E90\u540C\u6B65\u95EE\u9898",
@@ -20843,7 +20981,7 @@ function softwareIconsForEdition(edition) {
 }
 
 // packages/mcp-server/dist/mcp-app-ui.js
-var CONNECTOR_VERSION = true ? "1.12.2" : readPackageVersion();
+var CONNECTOR_VERSION = true ? "1.13.0" : readPackageVersion();
 var MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 function mcpAppUrisForEdition(edition) {
   return {
@@ -29289,6 +29427,14 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               promptEn: 'Use Creo Parametric native feature-tree tools (creo_extrude_feature + creo_helical_sweep_feature, no STEP import) to build an M6 threaded stud (m6_thread_demo.prt): OD 6mm, length 16mm, with an 8mm native helical sweep cut 60-degree external thread (pitch 1.0mm bound to parameter THREAD_PITCH). Verify feature status and volume delta, confirm live pitch editing via THREAD_PITCH regeneration, and save into the project folder.',
             },
             {
+              titleZh: '\u{1F30A} \u5DE5\u4E1A\u7EA7\u539F\u751F\u53C2\u6570\u5316\u66F2\u9762\uFF08\u5EFA\u9762\u2192\u5408\u5E76\u4FEE\u526A\u2192G0/G1/G2 \u5BA1\u8BA1\u2192\u5B9E\u4F53\u5316\uFF09',
+              descZh: '\u4F7F\u7528 Pro/TOOLKIT \u539F\u751F\u66F2\u9762\u5DE5\u5177\u5B8C\u6210\u5EFA\u9762\u3001\u9762\u7EC4\u5408\u5E76\u4FEE\u526A\u3001G0/G1/G2 \u8D28\u91CF\u5BA1\u8BA1\u5E76\u52A0\u539A\u5B9E\u4F53\u5316',
+              promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric Pro/TOOLKIT v5 \u5DE5\u4E1A\u7EA7\u539F\u751F\u53C2\u6570\u5316\u66F2\u9762\u5DE5\u5177\u94FE\uFF08\u4E25\u7981\u4F7F\u7528\u672A\u6821\u51C6 Mapkey \u6216\u5BFC\u5165\u5047 STEP\uFF09\u65B0\u5EFA\u4E00\u4E2A\u6D41\u7EBF\u578B\u5916\u58F3\u66F2\u9762\u96F6\u4EF6\uFF08ergo_shell_demo.prt\uFF09\uFF1A\u5148\u7528 creo_datum_curve_3d_points\uFF08\u9ED8\u8BA4 method="thru_points"\uFF09\u751F\u6210\u8FC7\u70B9 G2 3D \u6837\u6761\u5BFC\u5F15\u7EBF\uFF0C\u7528 creo_surface_boundary_blend \u521B\u5EFA\u4E3B\u8FB9\u754C\u6DF7\u5408\u9762\u7EC4\uFF0C\u5E76\u7528 creo_surface_fill \u6216 geometry_type="surface" \u7684\u626B\u63CF/\u62C9\u4F38\u9762\u7EC4\u5C01\u95ED\u7AEF\u9762\uFF1B\u901A\u8FC7 creo_inspect_references \u56DE\u8BFB quilts[] \u4E0E surfaces[] ID \u540E\uFF0C\u6267\u884C creo_quilt_merge \u5408\u5E76\u9762\u7EC4\u3001creo_curve_project + creo_quilt_trim \u4FEE\u526A\u5F00\u53E3\u3001creo_surface_extend / creo_surface_offset_copy / creo_surface_round \u5B8C\u6210\u8FC7\u6E21\u4FEE\u9970\uFF1B\u968F\u540E\u8C03\u7528 creo_surface_quality_audit \u68C0\u67E5 G0 \u81EA\u7531\u8FB9\u4E0E\u7F1D\u9699\u3001G1 \u6CD5\u5411\u5939\u89D2\u3001G2 \u66F2\u7387\u8DF3\u53D8\u53CA\u9AD8\u65AF/\u5E73\u5747\u66F2\u7387\uFF0C\u518D\u8FD0\u884C creo_check_shellability \u4E0E creo_quilt_thicken_solidify \u5B8C\u6210\u52A0\u539A\u5B9E\u4F53\u5316\uFF0C\u6700\u540E\u6821\u9A8C\u7279\u5F81\u72B6\u6001\u4E0E\u4F53\u79EF\u3001\u4FDD\u5B58\u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u5E76\u5BFC\u51FA STEP\u3002',
+              titleEn: 'Native Industrial Surfacing (Create \u2192 Merge/Trim \u2192 G0/G1/G2 Audit \u2192 Solidify)',
+              descEn: 'Build native Boundary Blend/Fill quilts, merge/trim/round, audit G0/G1/G2 quality & solidify',
+              promptEn: 'Use Creo Parametric Pro/TOOLKIT v5 native industrial surfacing tools (do not use uncalibrated Mapkey templates or fake STEP imports) to build an ergonomic shell part (ergo_shell_demo.prt): create through-points G2 3D spline guide curves with creo_datum_curve_3d_points (default method="thru_points"), generate the primary skin via creo_surface_boundary_blend and cap/support quilts via creo_surface_fill or geometry_type="surface" extrude/revolve/sweep/blend; inspect quilts[] and surfaces[] via creo_inspect_references, combine with creo_quilt_merge, trim an opening via creo_curve_project + creo_quilt_trim, and refine with creo_surface_extend / creo_surface_offset_copy / creo_surface_round; run creo_surface_quality_audit to verify G0 free edges/gaps, G1 normal angles, G2 curvature jumps, and Gaussian/mean curvature, then run creo_check_shellability and creo_quilt_thicken_solidify to solidify/thicken, verify feature status and volume, save into the project folder, and export STEP.',
+            },
+            {
               titleZh: '\u{1F4D0} \u4E00\u952E\u751F\u6210\u56FD\u6807\u5DE5\u7A0B\u56FE\uFF08.DRW + \u5256\u89C6/\u6807\u6CE8/PDF/DXF\uFF09',
               descZh: '\u81EA\u52A8\u9009\u56FE\u5E45\u4E0E\u6807\u51C6\u6BD4\u4F8B\uFF0C\u751F\u6210\u7B2C\u4E00\u89C6\u89D2\u4E09\u89C6\u56FE/\u7B49\u8F74\u6D4B/\u5256\u89C6/\u81EA\u52A8\u5C3A\u5BF8/\u6280\u672F\u8981\u6C42\u5E76\u5BFC\u51FA PDF/DXF',
               promptZh: '\u8BF7\u4F7F\u7528 Creo Parametric \u4E3A\u5F53\u524D\u6216\u6307\u5B9A\u6A21\u578B\u751F\u6210\u56FD\u6807 GB/T \u7B2C\u4E00\u89C6\u89D2\u539F\u751F\u5DE5\u7A0B\u56FE\uFF08.drw\uFF09\uFF1A\u5148\u8C03\u7528 creo_drawing_capabilities \u548C creo_list_drawing_templates \u68C0\u67E5\u672C\u673A\u80FD\u529B\u4E0E\u6A21\u677F\uFF0C\u518D\u8C03\u7528 creo_generate_engineering_drawing \u81EA\u52A8\u9009\u56FE\u5E45\u4E0E\u6807\u51C6\u6BD4\u4F8B\uFF0C\u653E\u7F6E\u4E3B/\u4FEF/\u5DE6\u4E09\u89C6\u56FE\u4E0E\u7B49\u8F74\u6D4B\u56FE\uFF08\u5982 Pro/TOOLKIT v5 \u5DF2\u5C31\u7EEA\uFF0C\u540C\u65F6\u5F00\u542F\u5256\u89C6\u56FE\u3001\u81EA\u52A8\u663E\u793A\u6A21\u578B\u5C3A\u5BF8\u4E0E\u4E2D\u5FC3\u7EBF\u3001\u8865\u9F50\u56FD\u6807\u6280\u672F\u8981\u6C42\uFF0C\u88C5\u914D\u4F53\u81EA\u52A8\u751F\u6210\u56FD\u6807 BOM \u660E\u7EC6\u8868\u4E0E\u7403\u6807\uFF09\uFF0C\u540C\u6B65\u6807\u9898\u680F\u53C2\u6570\u5E76\u6821\u9A8C layout_audit.collision_free \u65E0\u91CD\u53E0\u540E\uFF0C\u6279\u91CF\u5BFC\u51FA PDF \u548C DXF \u5230\u9879\u76EE\u5DE5\u4F5C\u76EE\u5F55\u3002',
@@ -32098,13 +32244,13 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '\u68C0\u67E5 Creo \u5B89\u88C5\u76EE\u5F55\u7684 x86e_win64\\\\obj\\\\pro_comm_msg.exe\u3001J-Link \u63A5\u53E3 pfcasync.jar\u300164 \u4F4D Java \u4EE5\u53CA ~/.engiaxis-connector/bridges/creoson \u76EE\u5F55\u4E0B\u7684 bridge-config.json \u4E0E\u65E5\u5FD7\u3002',
             '\u68C0\u67E5\u7AEF\u53E3 127.0.0.1:9056 \u76D1\u542C\u72B6\u6001\uFF1B\u82E5\u51FA\u73B0 XToolkitBusy\uFF0C\u786E\u8BA4 Creo \u672A\u505C\u7559\u5728\u5F39\u7A97\u6216\u8349\u7ED8\uFF08Sketch\uFF09/\u7279\u5F81\u7F16\u8F91\u6A21\u5F0F\u3002',
             '\u4FEE\u590D\u540E\u8C03\u7528 creo_session_health \u4E0E connector_probe \u590D\u9A8C\u8FDE\u901A\u6027\u3002',
-            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 50 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u66F2\u9762/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
+            '\u82E5\u5DF2\u5B89\u88C5\u53EF\u9009 Pro/TOOLKIT SDK\uFF08Common Files\\\\protoolkit\uFF09\u4F46\u7F3A\u5C11 59 \u4E2A\u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762/\u94A3\u91D1\u4E0E\u5DE5\u7A0B\u56FE\u5DE5\u5177\uFF1A\u6838\u67E5 VS 2022 C++ \u751F\u6210\u5DE5\u5177\uFF08cl.exe / vcvars64.bat\uFF09\u3001Windows 10/11 SDK\uFF08ws2_32.lib\uFF09\u3001~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json \u4E0E native\\\\build-toolkit.ps1\u3002',
           ],
           en: [
             'Check pro_comm_msg.exe, J-Link pfcasync.jar, 64-bit Java, and ~/.engiaxis-connector/bridges/creoson logs/bridge-config.json.',
             'Verify 127.0.0.1:9056 listening state and ensure Creo is idle (no blocking dialogs or Sketch edit mode causing XToolkitBusy).',
             'Re-verify with creo_session_health and connector_probe.',
-            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 50 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
+            'If optional Pro/TOOLKIT SDK (Common Files\\\\protoolkit) is installed but the 59 native tools are missing: check VS 2022 C++ Build Tools (cl.exe / vcvars64.bat), Windows 10/11 SDK (ws2_32.lib), ~/.engiaxis-connector/bridges/creoson/toolkit-build-status.json, and native\\\\build-toolkit.ps1.',
           ],
         },
         solidworks: {
@@ -32434,7 +32580,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
 
         const lines = isZh
           ? [
-              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 50 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
+              '\u8BF7\u5E2E\u6211\u4FEE\u590D\u672C\u673A\u300C' + swName + '\uFF08' + swId + '\uFF09\u300D\u7684 Pro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u3001\u5DE5\u4E1A\u66F2\u9762\u4E0E\u5DE5\u7A0B\u56FE\u52A9\u624B\u7F16\u8BD1\u73AF\u5883\uFF0C\u5E76\u5B8C\u6210\u7F16\u8BD1\u89E3\u9501 59 \u4E2A\u539F\u751F\u5DE5\u5177\u3002',
               '',
               '\u3010\u5F53\u524D\u73AF\u5883\u5FEB\u7167\u3011',
               '- Connector \u7248\u672C\uFF1Av' + CURRENT_VERSION + '\uFF08' + EDITION_SKU + ' / \u5BBF\u4E3B\uFF1A' + PRIMARY_HOST + ' / OS\uFF1A' + CLIENT_OS + '\uFF09',
@@ -32447,7 +32593,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
               '- \u5F53\u524D\u5DF2\u53D1\u73B0 MCP \u5DE5\u5177\u6570\uFF1A' + toolCount + (isConnected(adapter || {}) ? '\uFF08\u5DF2\u8FDE\u63A5\uFF09' : ''),
             ]
           : [
-              'Please fix the Pro/TOOLKIT native modeling & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 50 native tools.',
+              'Please fix the Pro/TOOLKIT native modeling, industrial surfacing & drawing build environment for "' + swName + ' (' + swId + ')" on this PC and compile creo_skeleton.exe (protocol v5) to unlock the 59 native tools.',
               '',
               '[Environment Snapshot]',
               '- Connector: v' + CURRENT_VERSION + ' (' + EDITION_SKU + ' | Host: ' + PRIMARY_HOST + ' | OS: ' + CLIENT_OS + ')',
@@ -32496,7 +32642,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             '\u6B65\u9AA4 4\uFF08\u95ED\u73AF\u590D\u9A8C\uFF09\uFF1A',
             '- \u9A8C\u8BC1\u7F16\u8BD1\u4EA7\u7269 creo_skeleton.exe protocol \u8FD4\u56DE protocol >= 5\uFF0C\u4E14 creo_skeleton.json \u4E2D\u7684 pro_comm_msg_exe \u4E0E\u5F53\u524D Creo \u4E00\u81F4\u3002',
-            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 50 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_extrude_feature\u3001creo_sketch_create\u3001creo_sweep_feature\u3001creo_drawing_add_section_view\u3001creo_drawing_show_annotations\uFF09\u3002',
+            '- \u8C03\u7528 connector_status \u4E0E connector_probe\uFF08\u53C2\u6570 software_id="creo"\uFF09\uFF0C\u786E\u8BA4\u300CPro/TOOLKIT \u539F\u751F\u5EFA\u6A21\u4E0E\u5DE5\u7A0B\u56FE\uFF08\u534F\u8BAE v5\uFF09\u300D\u53D8\u4E3A\u5C31\u7EEA \u2713\uFF0C\u4E14\u5DE5\u5177\u6570\u589E\u52A0 59 \u4E2A\uFF08\u4F8B\u5982\u51FA\u73B0 creo_extrude_feature\u3001creo_sketch_create\u3001creo_sweep_feature\u3001creo_surface_boundary_blend\u3001creo_surface_quality_audit\u3001creo_drawing_add_section_view\u3001creo_drawing_show_annotations\uFF09\u3002',
             '',
             '\u3010\u5B89\u5168\u7EA6\u675F\u3011',
             '1. \u5F00\u59CB\u7EA6 2\u20134 GB \u4E0B\u8F7D\u6216\u89E6\u53D1 UAC \u63D0\u6743\u5B89\u88C5\u524D\uFF0C\u5FC5\u987B\u5148\u5411\u6211\u7B80\u8981\u8BF4\u660E\u5E76\u83B7\u5F97\u786E\u8BA4\u3002',
@@ -32529,7 +32675,7 @@ function renderMcpAppHtml(edition, surface, options = {}) {
             '',
             'Step 4 (Closed-loop verification):',
             '- Verify creo_skeleton.exe protocol outputs protocol >= 5 and creo_skeleton.json matches this Creo pro_comm_msg_exe.',
-            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 50 (e.g. creo_extrude_feature, creo_sketch_create, creo_sweep_feature, creo_drawing_add_section_view, creo_drawing_show_annotations).',
+            '- Call connector_status and connector_probe with software_id="creo", confirming creo-native-modeling is ready (protocol v5) and tool count increases by 59 (e.g. creo_extrude_feature, creo_sketch_create, creo_sweep_feature, creo_surface_boundary_blend, creo_surface_quality_audit, creo_drawing_add_section_view, creo_drawing_show_annotations).',
             '',
             '[Safety Guardrails]',
             '1. Ask for user confirmation before starting the ~2\u20134 GB download or UAC-elevated install.',
@@ -45264,8 +45410,8 @@ var SKILLS = [
       "- Query active document state and feature tree before mutating geometry.",
       "- Construct features in stable topological order: primary solid -> datum bosses/cuts -> patterns -> fillets/chamfers last.",
       '- For Siemens NX (`siemens-nx`, NX MCP v0.23.0 on 127.0.0.1:48161, compatible with v0.22.0+): for CAM toolpaths run `initialize_cam_setup` -> `create_cam_milling_context` -> `create_cam_cutting_tool` (`end_mill`/`ball_mill`/`bull_nose`/`drill`) -> `create_cam_standard_operation` (`cavity_mill`/`planar_mill`/`fixed_contour`/`drilling`) -> `generate_cam_toolpath` -> `inspect_cam_operations` -> `list_cam_postprocessors` + guarded `postprocess_cam_program_locked(..., confirmation="I_HAVE_VERIFIED_MACHINE_KINEMATICS_AND_POST")` + `inspect_cam_nc_output`; for complex assembly engineering drawings run `inspect_assembly` -> `generate_assembly_engineering_drawing` (or step-by-step `create_exploded_view`, `place_exploded_drawing_view`, `create_section_drawing_view`, `create_detail_drawing_view`, `create_drawing_parts_list`, `create_drawing_auto_balloons`, `create_assembly_drawing_dimensions`) -> `inspect_drawing_sheet` (`layout_audit.collision_free`) -> `export_drawing_pdf`.',
-      "- For Creo Parametric (Creo MCP v1.0.0 protocol v5: 152 built-in CREOSON tools + 13 advanced overlay; +50 local Pro/TOOLKIT v5 native tools = 202 built-in / 215 local), start with `creo_session_ensure_ready(auto_launch=true, working_directory=...)`, then `creo_session_health`, `creo_session_capabilities`, and `creo_session_active_model`. When `native_modeling_available` is true, call `creo_inspect_references` before native feature-tree modeling and verify `feature_id`, `ACTIVE` status, and volume delta: core tools (`creo_native_part_create`, `creo_datum_plane_offset`, `creo_extrude_feature`, `creo_revolve_feature`, `creo_helical_sweep_feature`, `creo_hole_feature`, `creo_pattern_feature`, `creo_edge_round`, `creo_edge_chamfer`, `creo_assembly_cutout`, `creo_native_part_save`) + protocol v5 extended 2D/3D tools (`creo_sketch_create` standalone 2D sketch datum curve, `creo_sweep_feature` constant-section path sweep along curve/feature/edges/inline 2D/3D points, `creo_blend_feature`, `creo_shell_feature`, `creo_draft_feature`, `creo_rib_feature`, `creo_mirror_feature`, `creo_tapped_hole_feature` ISO/GB M2\u2013M30, `creo_datum_axis_create`, `creo_datum_point_create`, `creo_datum_csys_create`, `creo_datum_curve_3d_points`) sharing 9-kind 2D `section` (`rectangle`, `circle`, `polygon`, `polyline`, `slot`, `ellipse`, `spline`, `arc_polyline` with 2D fillets, `multi_loop`) + surfacing/plastics/FMX/sheetmetal (`creo_generate_freeform_nurbs_step`, `creo_check_shellability`, `creo_quilt_thicken_solidify`, `creo_plastic_screw_boss`, `creo_plastic_lip_groove`, `creo_plastic_snap_fit`, `creo_fmx_offset_surfaces`, `creo_fmx_move_surfaces`, `creo_sheetmetal_create_flat_wall`, `creo_sheetmetal_add_flange`, `creo_sheetmetal_export_flat_dxf`, `creo_sheetmetal_batch_export_dxf`) + 2D-to-3D (`creo_parse_2d_drawing_views`, `creo_reconstruct_3d_from_2d`, `creo_verify_3d_against_2d`) + 3D-to-2D drawings/DFM/FAI (`creo_generate_engineering_drawing`, `creo_review_drawing`, `creo_dfm_audit_model`, `creo_generate_fai_balloon_report`). Local Pro/TOOLKIT boundaries: no explicit sketch geometric constraints/driving dims or in-place edit of existing standalone sketches; `creo_extrude_feature` has no draft/thin-wall/two-sided asymmetric/to-surface (use `creo_draft_feature`/`creo_shell_feature`/`multi_loop`); sweeps are constant-section solid only (no VSS/variable-pitch/thin/surface sweep; use `creo_blend_feature` for parallel multi-section transitions). For CREOSON dimension edits, read back via `creo_inspect_dimensions` and pass `expected_value` to `creo_edit_dimension` / `creo_edit_dimension_batch` before regenerating and calling `creo_document_save`.",
-      '- For Creo Advanced Surfacing (Boundary Blend, Style/ISDX) & Mechanism Motion Simulation (13 Mapkey overlay tools, not native Pro/TOOLKIT): call `creo_surface_advanced_capabilities` first; prefer native `creo_datum_curve_3d_points` / `creo_sweep_feature` / `creo_blend_feature` for native 3D curves and solid sweeps. Keep `execution="preview"` by default (emits uncalibrated template Mapkey scripts) and only pass `execution="mapkey"` + `confirm_ui_automation=true` after calibrating against your Creo release trail layout with the target `.prt`/`.asm` active in a visible interactive Windows Creo desktop (Style/ISDX requires Style license; Mechanism requires Mechanism license). Boundary Blend: `creo_boundary_blend_create` -> `creo_style_surface_inspect` -> `creo_style_surface_export`. Style/ISDX: `creo_style_curve_create` -> `creo_style_surface_create` -> `creo_style_surface_inspect`. Mechanism: `creo_mechanism_connections_inspect` -> `creo_mechanism_joint_define` -> `creo_mechanism_servo_create` -> `creo_mechanism_analysis_create` -> `creo_mechanism_analysis_run` -> `creo_mechanism_results_read` / `creo_mechanism_animation_export`. Always regenerate and inspect before saving.',
+      '- For Creo Parametric (Creo MCP v1.0.0 protocol v5: 152 built-in CREOSON tools + 59 local Pro/TOOLKIT v5 native tools = 211 built-in; +10 default advanced overlay = 221 local, up to 270 with optional `--provider`), start with `creo_session_ensure_ready(auto_launch=true, working_directory=...)`, then `creo_session_health`, `creo_session_capabilities`, and `creo_session_active_model`. When `native_modeling_available` is true, call `creo_inspect_references` (supports `quilts[]` and all-type `surfaces[]`) before native feature-tree modeling or surfacing and verify `feature_id`, `ACTIVE` status, and volume/surface metrics: core tools (`creo_native_part_create`, `creo_datum_plane_offset`, `creo_extrude_feature`, `creo_revolve_feature`, `creo_helical_sweep_feature`, `creo_hole_feature`, `creo_pattern_feature`, `creo_edge_round`, `creo_edge_chamfer`, `creo_assembly_cutout`, `creo_native_part_save`) + protocol v5 extended 2D/3D tools (`creo_sketch_create` standalone 2D sketch datum curve, `creo_sweep_feature` constant-section solid/surface path sweep along curve/feature/edges/inline 2D/3D points, `creo_blend_feature`, `creo_shell_feature`, `creo_draft_feature`, `creo_rib_feature`, `creo_mirror_feature`, `creo_tapped_hole_feature` ISO/GB M2\u2013M30, `creo_datum_axis_create`, `creo_datum_point_create`, `creo_datum_csys_create`, `creo_datum_curve_3d_points` defaulting to `method="thru_points"` native G2 periodic 3D spline) sharing 9-kind 2D `section` (`rectangle`, `circle`, `polygon`, `polyline`, `slot`, `ellipse`, `spline`, `arc_polyline` with 2D fillets, `multi_loop`), with `geometry_type="surface"` quilt output supported across `creo_extrude_feature`, `creo_revolve_feature`, `creo_sweep_feature`, and `creo_blend_feature` + industrial native surfacing (`creo_surface_boundary_blend`, `creo_surface_fill`, `creo_quilt_merge`, `creo_quilt_trim`, `creo_surface_offset_copy`, `creo_surface_extend`, `creo_surface_round`, `creo_curve_project`, `creo_surface_quality_audit` for G0/G1/G2 & Gaussian/mean curvature diagnostics, `creo_check_shellability`, `creo_quilt_thicken_solidify`, `creo_generate_freeform_nurbs_step` with crease-free periodic V-seam & planar end-cap validation) + plastics/FMX/sheetmetal (`creo_plastic_screw_boss`, `creo_plastic_lip_groove`, `creo_plastic_snap_fit`, `creo_fmx_offset_surfaces`, `creo_fmx_move_surfaces`, `creo_sheetmetal_create_flat_wall`, `creo_sheetmetal_add_flange`, `creo_sheetmetal_export_flat_dxf`, `creo_sheetmetal_batch_export_dxf`) + 2D-to-3D (`creo_parse_2d_drawing_views`, `creo_reconstruct_3d_from_2d`, `creo_verify_3d_against_2d`) + 3D-to-2D drawings/DFM/FAI (`creo_generate_engineering_drawing`, `creo_review_drawing`, `creo_dfm_audit_model`, `creo_generate_fai_balloon_report`). Local Pro/TOOLKIT boundaries: no explicit sketch geometric constraints/driving dims or in-place edit of existing standalone sketches; `creo_extrude_feature` has no draft/thin-wall solid/two-sided asymmetric/to-surface (use `creo_draft_feature`/`creo_shell_feature`/`multi_loop`; `geometry_type="surface"` is supported); sweeps are constant-section solid/surface only (no VSS/variable-pitch/thin-wall solid sweep; use `creo_surface_boundary_blend` or `creo_blend_feature` for multi-section transitions). For CREOSON dimension edits, read back via `creo_inspect_dimensions` and pass `expected_value` to `creo_edit_dimension` / `creo_edit_dimension_batch` before regenerating and calling `creo_document_save`.',
+      '- For Creo Advanced Overlay (10 default tools: `creo_surface_advanced_capabilities`, `creo_style_surface_inspect`, `creo_style_surface_export` + 7 Mechanism motion tools): call `creo_surface_advanced_capabilities` first and always use native Pro/TOOLKIT industrial surfacing tools (`creo_surface_boundary_blend`, `creo_surface_fill`, `creo_quilt_merge`, `creo_quilt_trim`, `creo_surface_offset_copy`, `creo_surface_extend`, `creo_surface_round`, `creo_curve_project`, `creo_surface_quality_audit`, `creo_quilt_thicken_solidify`) for surface creation and editing. The 3 uncalibrated Mapkey surface write templates (`creo_boundary_blend_create`, `creo_style_curve_create`, `creo_style_surface_create`) are hidden by default and only enabled when `CREO_ENABLE_EXPERIMENTAL_STYLE_MAPKEY=1` is explicitly set. For Mechanism Mapkey tools, keep `execution="preview"` by default and only pass `execution="mapkey"` + `confirm_ui_automation=true` after calibrating against your Creo release trail layout with the target `.asm` active in a visible interactive Windows Creo desktop (Mechanism requires Mechanism license): `creo_mechanism_connections_inspect` -> `creo_mechanism_joint_define` -> `creo_mechanism_servo_create` -> `creo_mechanism_analysis_create` -> `creo_mechanism_analysis_run` -> `creo_mechanism_results_read` / `creo_mechanism_animation_export`. Always regenerate and inspect before saving.',
       "- For SolidWorks native engineering drawings (SolidWorks MCP v0.7.0, 14 drawing tools), check templates via `solidworks_list_drawing_templates`, generate `.SLDDRW` drawings via `solidworks_generate_engineering_drawing` (or step-by-step view/section/detail/dimension/annotation/BOM tools) using the returned `document_token`, audit layout overlap and title block via `solidworks_inspect_drawing`, and batch-export `PDF`/`DWG`/`DXF`/`BMP` via `solidworks_export_drawing`.",
       "- Verify bounding box, body count, and STEP/STL export paths after every modification."
     ].join("\n")

@@ -78,6 +78,7 @@
 #include "geometry.h"
 #include "json_mini.h"
 #include "plastics_smt_surf.h"
+#include "surfacing_p1_p2.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -1307,7 +1308,8 @@ static ProError pss_build_surf_collection(ProSolid solid, const int *surf_ids, i
     ProCollection coll = NULL;
     ProSrfcollinstr instr = NULL;
     ProError st = ProSrfcollectionAlloc(&coll);
-    if (st == PRO_TK_NO_ERROR) st = ProSrfcollinstrAlloc(PRO_SURFCOLL_SINGLE_SURF, PRO_B_TRUE, &instr);
+    if (st == PRO_TK_NO_ERROR) st = ProSrfcollinstrAlloc(PRO_SURFCOLL_SINGLE_SURF, PRO_B_FALSE, &instr);
+    if (st == PRO_TK_NO_ERROR) st = ProSrfcollinstrIncludeSet(instr, PRO_B_TRUE);
     for (int i = 0; st == PRO_TK_NO_ERROR && i < count; ++i) {
         ProModelitem item;
         ProSelection sel = NULL;
@@ -3182,6 +3184,9 @@ int run_plastics_smt_surf_op(const char *op, const jval_t *req)
     }
     if (strcmp(op, "import_step_model") == 0) {
         op_import_step_model(req);
+        return 1;
+    }
+    if (run_surfacing_p1_p2_op(op, req)) {
         return 1;
     }
     return 0;

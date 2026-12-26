@@ -33,6 +33,22 @@ ORIENT_REF = modeling_toolkit.ORIENT_REF
 SECTION = modeling_toolkit.SECTION
 MODEL_PART = TEMPLATE
 SURFACE_ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 2048, "uniqueItems": True}
+SIMPLE_SECTION = {
+    "type": "object",
+    "properties": {
+        "kind": choices("rectangle", "circle", "polygon", "polyline"),
+        "center_mm": POINT2,
+        "corner_a_mm": POINT2,
+        "corner_b_mm": POINT2,
+        "width_mm": POSITIVE,
+        "height_mm": POSITIVE,
+        "radius_mm": POSITIVE,
+        "diameter_mm": POSITIVE,
+        "points_mm": {"type": "array", "items": POINT2, "minItems": 3, "maxItems": 1024},
+    },
+    "required": ["kind"],
+    "additionalProperties": False,
+}
 
 # Control point grid: list of U rows, each row is a list of V 3D points [x, y, z]
 CONTROL_ROW = {"type": "array", "items": POINT3, "minItems": 2, "maxItems": 256}
@@ -393,6 +409,246 @@ def _clamped_uniform_knots(n_ctrl: int, degree: int) -> tuple[list[int], list[fl
     return mults, knots, expanded
 
 
+def _periodic_uniform_knots(n_unique: int, degree: int) -> tuple[list[int], list[float], list[float]]:
+    """Return unclamped periodic uniform (multiplicities, distinct_knots, expanded_knot_vector).
+
+    For m unique cyclic control points wrapped by `d` points (total m + d control points),
+    knots are U_k = (k - d) / m for k = 0 .. m + 2d, giving active parameter domain [0.0, 1.0]
+    with exact C^(d-1) continuity across the v=0 / v=1 seam (C2 for cubic B-splines).
+    """
+    if n_unique < 3:
+        raise CreosonError("Periodic closed_v B-Spline requires at least 3 unique control points around V.")
+    d = min(degree, n_unique)
+    total_knots = n_unique + 2 * d + 1
+    knots = [(k - d) / float(n_unique) for k in range(total_knots)]
+    mults = [1] * total_knots
+    return mults, knots, list(knots)
+
+
+def _strip_closing_v_duplicate(row: list[tuple[float, float, float]]) -> list[tuple[float, float, float]]:
+    if len(row) >= 2 and _vec_norm(_vec_sub(row[0], row[-1])) <= 1e-6:
+        return list(row[:-1])
+    return list(row)
+
+
+def _prepare_v_control_grid(
+    grid: list[list[tuple[float, float, float]]],
+    degree_v: int,
+    closed_v: bool,
+) -> tuple[list[list[tuple[float, float, float]]], int, list[int], list[float], list[float], int]:
+    """Build evaluation control grid and V-knot vectors (periodic unclamped when closed_v=True)."""
+    if not closed_v:
+        nv = len(grid[0])
+        deg_v = min(degree_v, nv - 1)
+        v_mults, v_knots, v_exp = _clamped_uniform_knots(nv, deg_v)
+        return [list(r) for r in grid], deg_v, v_mults, v_knots, v_exp, nv
+
+    unique_rows = [_strip_closing_v_duplicate(row) for row in grid]
+    m = len(unique_rows[0])
+    for row in unique_rows:
+        if len(row) != m:
+            raise CreosonError("All rows in closed_v control_points grid must have identical unique V count.")
+    if m < 3:
+        raise CreosonError("closed_v NURBS surface requires at least 3 distinct V control points per row.")
+    deg_v = min(degree_v, m)
+    v_mults, v_knots, v_exp = _periodic_uniform_knots(m, deg_v)
+    wrapped = [row + row[:deg_v] for row in unique_rows]
+    return wrapped, deg_v, v_mults, v_knots, v_exp, m
+
+
+def _eval_bspline_curve_point(
+    ctrl_pts: list[tuple[float, float, float]],
+    degree: int,
+    knots_exp: list[float],
+    t: float,
+) -> tuple[float, float, float]:
+    n_ctrl = len(ctrl_pts)
+    N0, _, _ = _bspline_basis_ders(t, n_ctrl, degree, knots_exp)
+    x = y = z = 0.0
+    for w, p in zip(N0, ctrl_pts):
+        if w != 0.0:
+            x += w * p[0]
+            y += w * p[1]
+            z += w * p[2]
+    return (x, y, z)
+
+
+def _eval_bspline_surface_derivatives(
+    grid: list[list[tuple[float, float, float]]],
+    deg_u: int,
+    deg_v: int,
+    U: list[float],
+    V: list[float],
+    u: float,
+    v: float,
+) -> dict[str, tuple[float, float, float]]:
+    """Evaluate S, Su, Sv, Suu, Suv, Svv and unit normal at (u, v) on a B-spline surface."""
+    nu = len(grid)
+    nv = len(grid[0])
+    Nu, dNu, d2Nu = _bspline_basis_ders(u, nu, deg_u, U)
+    Nv, dNv, d2Nv = _bspline_basis_ders(v, nv, deg_v, V)
+    S = [0.0, 0.0, 0.0]
+    Su = [0.0, 0.0, 0.0]
+    Sv = [0.0, 0.0, 0.0]
+    Suu = [0.0, 0.0, 0.0]
+    Suv = [0.0, 0.0, 0.0]
+    Svv = [0.0, 0.0, 0.0]
+    for i in range(nu):
+        nu0, nu1, nu2 = Nu[i], dNu[i], d2Nu[i]
+        if nu0 == 0.0 and nu1 == 0.0 and nu2 == 0.0:
+            continue
+        row = grid[i]
+        for j in range(nv):
+            nv0, nv1, nv2 = Nv[j], dNv[j], d2Nv[j]
+            if nv0 == 0.0 and nv1 == 0.0 and nv2 == 0.0:
+                continue
+            px, py, pz = row[j]
+            w00 = nu0 * nv0
+            w10 = nu1 * nv0
+            w01 = nu0 * nv1
+            w20 = nu2 * nv0
+            w11 = nu1 * nv1
+            w02 = nu0 * nv2
+            S[0] += w00 * px; S[1] += w00 * py; S[2] += w00 * pz
+            Su[0] += w10 * px; Su[1] += w10 * py; Su[2] += w10 * pz
+            Sv[0] += w01 * px; Sv[1] += w01 * py; Sv[2] += w01 * pz
+            Suu[0] += w20 * px; Suu[1] += w20 * py; Suu[2] += w20 * pz
+            Suv[0] += w11 * px; Suv[1] += w11 * py; Suv[2] += w11 * pz
+            Svv[0] += w02 * px; Svv[1] += w02 * py; Svv[2] += w02 * pz
+
+    su_t = (Su[0], Su[1], Su[2])
+    sv_t = (Sv[0], Sv[1], Sv[2])
+    cross = _vec_cross(su_t, sv_t)
+    nlen = _vec_norm(cross)
+    nrm = _vec_scale(cross, 1.0 / nlen) if nlen > 1e-12 else (0.0, 0.0, 0.0)
+    return {
+        "S": (S[0], S[1], S[2]),
+        "Su": su_t,
+        "Sv": sv_t,
+        "Suu": (Suu[0], Suu[1], Suu[2]),
+        "Suv": (Suv[0], Suv[1], Suv[2]),
+        "Svv": (Svv[0], Svv[1], Svv[2]),
+        "normal": nrm,
+    }
+
+
+def _jacobi_eig_3x3(mat: list[list[float]]) -> tuple[list[float], list[tuple[float, float, float]]]:
+    """Exact symmetric 3x3 eigendecomposition via Jacobi rotations (sorted ascending by eigenvalue)."""
+    a = [list(row) for row in mat]
+    v = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    for _ in range(50):
+        # Find largest off-diagonal element
+        p, q = 0, 1
+        max_off = abs(a[0][1])
+        for i, j in ((0, 2), (1, 2)):
+            if abs(a[i][j]) > max_off:
+                max_off = abs(a[i][j])
+                p, q = i, j
+        if max_off < 1e-15:
+            break
+        diff = a[q][q] - a[p][p]
+        if abs(a[p][q]) < 1e-30 * abs(diff):
+            t = a[p][q] / diff
+        else:
+            phi = diff / (2.0 * a[p][q])
+            t = 1.0 / (abs(phi) + math.sqrt(phi * phi + 1.0))
+            if phi < 0.0:
+                t = -t
+        c = 1.0 / math.sqrt(1.0 + t * t)
+        s = t * c
+        tau = s / (1.0 + c)
+        apq = a[p][q]
+        a[p][q] = 0.0
+        a[q][p] = 0.0
+        a[p][p] -= t * apq
+        a[q][q] += t * apq
+        for r in range(3):
+            if r != p and r != q:
+                arp, arq = a[r][p], a[r][q]
+                a[r][p] = a[p][r] = arp - s * (arq + tau * arp)
+                a[r][q] = a[q][r] = arq + s * (arp - tau * arq)
+        for r in range(3):
+            vrp, vrq = v[r][p], v[r][q]
+            v[r][p] = vrp - s * (vrq + tau * vrp)
+            v[r][q] = vrq + s * (vrp - tau * vrq)
+    pairs = sorted(
+        [(a[i][i], (v[0][i], v[1][i], v[2][i])) for i in range(3)],
+        key=lambda item: item[0],
+    )
+    return [p[0] for p in pairs], [p[1] for p in pairs]
+
+
+def _orthonormal_ref_x(normal: tuple[float, float, float]) -> tuple[float, float, float]:
+    nlen = _vec_norm(normal)
+    n = _vec_scale(normal, 1.0 / nlen) if nlen > 1e-12 else (0.0, 0.0, 1.0)
+    seed = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
+    proj = _vec_sub(seed, _vec_scale(n, _vec_dot(seed, n)))
+    plen = _vec_norm(proj)
+    return _vec_scale(proj, 1.0 / plen) if plen > 1e-12 else (1.0, 0.0, 0.0)
+
+
+def _fit_loop_plane(pts: list[tuple[float, float, float]]) -> dict[str, Any]:
+    """Fit best-fit plane to a cyclic 3D boundary ring and measure max coplanarity deviation (mm)."""
+    m = len(pts)
+    if m < 3:
+        return {
+            "centroid": pts[0] if pts else (0.0, 0.0, 0.0),
+            "normal": (0.0, 0.0, 1.0),
+            "newell_normal": (0.0, 0.0, 0.0),
+            "ref_x": (1.0, 0.0, 0.0),
+            "max_deviation_mm": float("inf"),
+            "degenerate": True,
+        }
+    cx = sum(p[0] for p in pts) / m
+    cy = sum(p[1] for p in pts) / m
+    cz = sum(p[2] for p in pts) / m
+    centroid = (cx, cy, cz)
+
+    # Newell's method normal (gives loop winding direction)
+    nx = ny = nz = 0.0
+    for i in range(m):
+        p = pts[i]
+        q = pts[(i + 1) % m]
+        nx += (p[1] - q[1]) * (p[2] + q[2])
+        ny += (p[2] - q[2]) * (p[0] + q[0])
+        nz += (p[0] - q[0]) * (p[1] + q[1])
+    newell = (nx, ny, nz)
+    newell_len = _vec_norm(newell)
+
+    # 3x3 covariance matrix for exact least-squares plane normal
+    cov = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+    for p in pts:
+        d = (p[0] - cx, p[1] - cy, p[2] - cz)
+        for r in range(3):
+            for c in range(3):
+                cov[r][c] += d[r] * d[c]
+
+    eigvals, eigvecs = _jacobi_eig_3x3(cov)
+    # Degenerate if loop points are nearly collinear/coincident (2nd eigenvalue ~ 0)
+    degenerate = eigvals[1] < 1e-8 or newell_len < 1e-8
+    normal = eigvecs[0]
+    nlen = _vec_norm(normal)
+    if nlen > 1e-12:
+        normal = _vec_scale(normal, 1.0 / nlen)
+    elif newell_len > 1e-12:
+        normal = _vec_scale(newell, 1.0 / newell_len)
+    else:
+        normal = (0.0, 0.0, 1.0)
+
+    if newell_len > 1e-12 and _vec_dot(normal, newell) < 0.0:
+        normal = _vec_scale(normal, -1.0)
+
+    max_dev = max(abs(_vec_dot(_vec_sub(p, centroid), normal)) for p in pts)
+    return {
+        "centroid": centroid,
+        "normal": normal,
+        "newell_normal": newell,
+        "ref_x": _orthonormal_ref_x(normal),
+        "max_deviation_mm": max_dev,
+        "degenerate": degenerate,
+    }
+
+
 def _bspline_basis_ders(u: float, n_ctrl: int, degree: int, U: list[float]) -> tuple[list[float], list[float], list[float]]:
     """Evaluate B-Spline basis N, first derivative dN, and second derivative d2N at parameter u in [0, 1]."""
     u = max(U[degree], min(U[n_ctrl], u))
@@ -650,8 +906,21 @@ def write_nurbs_step_file(
     degree_v: int = 3,
     closed_v: bool = True,
     close_caps: bool = True,
+    cap_planarity_tol_mm: float = 1e-2,
+    nonplanar_cap_policy: str = "error",
 ) -> dict[str, Any]:
-    """Write a complete ISO-10303-21 STEP file containing a B_SPLINE_SURFACE_WITH_KNOTS solid or open quilt."""
+    """Write a complete ISO-10303-21 STEP file containing a B_SPLINE_SURFACE_WITH_KNOTS solid or open quilt.
+
+    When closed_v=True, uses unclamped uniform periodic knots with degree-wrapped cyclic control points
+    so the V seam is C^(deg_v-1) continuous (G1/G2 smooth with zero kink).
+    When close_caps=True, fits exact 3D cap planes to the start/end boundary loops and validates coplanarity
+    against cap_planarity_tol_mm before emitting MANIFOLD_SOLID_BREP.
+    """
+    if nonplanar_cap_policy not in ("error", "open_shell"):
+        raise CreosonError("nonplanar_cap_policy must be 'error' or 'open_shell'.")
+    if not math.isfinite(cap_planarity_tol_mm) or cap_planarity_tol_mm <= 0.0:
+        raise CreosonError("cap_planarity_tol_mm must be > 0.")
+
     nu = len(grid)
     nv = len(grid[0])
     if nu < 2 or nv < 2:
@@ -661,9 +930,45 @@ def write_nurbs_step_file(
             raise CreosonError("All rows in control_points grid must have identical V length.")
 
     deg_u = min(degree_u, nu - 1)
-    deg_v = min(degree_v, nv - 1)
     u_mults, u_knots, u_exp = _clamped_uniform_knots(nu, deg_u)
-    v_mults, v_knots, v_exp = _clamped_uniform_knots(nv, deg_v)
+    eval_grid, deg_v, v_mults, v_knots, v_exp, n_unique_v = _prepare_v_control_grid(grid, degree_v, closed_v)
+
+    warnings: list[str] = []
+    cap_planes_info: dict[str, Any] = {}
+    emit_closed_solid = False
+    bot_fit: dict[str, Any] | None = None
+    top_fit: dict[str, Any] | None = None
+
+    if closed_v and close_caps:
+        bot_ring = eval_grid[0][:n_unique_v]
+        top_ring = eval_grid[-1][:n_unique_v]
+        bot_fit = _fit_loop_plane(bot_ring)
+        top_fit = _fit_loop_plane(top_ring)
+
+        cap_issues: list[str] = []
+        for label, fit in (("bottom", bot_fit), ("top", top_fit)):
+            if fit["degenerate"]:
+                cap_issues.append(f"{label} boundary ring is degenerate/collinear")
+            elif fit["max_deviation_mm"] > cap_planarity_tol_mm:
+                cap_issues.append(
+                    f"{label} boundary ring deviates {fit['max_deviation_mm']:.4f} mm from best-fit plane "
+                    f"(tolerance {cap_planarity_tol_mm:.4f} mm)"
+                )
+
+        if cap_issues:
+            detail = "; ".join(cap_issues)
+            if nonplanar_cap_policy == "error":
+                raise CreosonError(
+                    f"Cannot close planar caps for MANIFOLD_SOLID_BREP: {detail}. "
+                    "Set close_caps=False or nonplanar_cap_policy='open_shell' to write an open shell."
+                )
+            warnings.append(
+                f"Non-coplanar cap boundary detected ({detail}); safely fell back to open SHELL_BASED_SURFACE_MODEL "
+                "instead of emitting an invalid MANIFOLD_SOLID_BREP."
+            )
+            emit_closed_solid = False
+        else:
+            emit_closed_solid = True
 
     sb = _StepBuilder()
     app_ctx = sb.add("APPLICATION_CONTEXT('automotive design')")
@@ -693,15 +998,14 @@ def write_nurbs_step_file(
     x_dir_id = sb.add_direction((1.0, 0.0, 0.0), "X")
     world_axis = sb.add(f"AXIS2_PLACEMENT_3D('',#{origin_id},#{z_dir_id},#{x_dir_id})")
 
-    # Create CARTESIAN_POINT entities (sharing seam IDs when closed_v=True)
+    # Create CARTESIAN_POINT entities (cyclically reusing the first deg_v IDs when closed_v=True)
     cp_ids: list[list[int]] = []
     for i in range(nu):
-        row_ids: list[int] = []
-        for j in range(nv):
-            if closed_v and j == nv - 1:
-                row_ids.append(row_ids[0])
-            else:
-                row_ids.append(sb.add_point(grid[i][j]))
+        if closed_v:
+            base_ids = [sb.add_point(eval_grid[i][j]) for j in range(n_unique_v)]
+            row_ids = base_ids + base_ids[:deg_v]
+        else:
+            row_ids = [sb.add_point(eval_grid[i][j]) for j in range(len(eval_grid[i]))]
         cp_ids.append(row_ids)
 
     rows_str = ",".join("(" + ",".join(f"#{cid}" for cid in row) + ")" for row in cp_ids)
@@ -718,8 +1022,13 @@ def write_nurbs_step_file(
 
     representation_kind: str
     if closed_v:
-        v_bot = sb.add(f"VERTEX_POINT('V_BOT',#{cp_ids[0][0]})")
-        v_top = sb.add(f"VERTEX_POINT('V_TOP',#{cp_ids[-1][0]})")
+        # Seam vertices must lie exactly on the periodic B-spline boundary curves at v=0 (== v=1)
+        seam_bot_pt = _eval_bspline_curve_point(eval_grid[0], deg_v, v_exp, 0.0)
+        seam_top_pt = _eval_bspline_curve_point(eval_grid[-1], deg_v, v_exp, 0.0)
+        p_seam_bot = sb.add_point(seam_bot_pt, "SeamBot")
+        p_seam_top = sb.add_point(seam_top_pt, "SeamTop")
+        v_bot = sb.add(f"VERTEX_POINT('V_BOT',#{p_seam_bot})")
+        v_top = sb.add(f"VERTEX_POINT('V_TOP',#{p_seam_top})")
 
         c_bot = sb.add_bspline_curve(cp_ids[0], deg_v, v_mults, v_knots, True, "C_BOT")
         c_top = sb.add_bspline_curve(cp_ids[-1], deg_v, v_mults, v_knots, True, "C_TOP")
@@ -735,35 +1044,72 @@ def write_nurbs_step_file(
         fb_top_lat = sb.add(f"FACE_BOUND('FB_TOP',#{loop_top_lat},.T.)")
         lat_face = sb.add(f"ADVANCED_FACE('NURBS_LATERAL',(#{fb_bot_lat},#{fb_top_lat}),#{surf_id},.T.)")
 
-        if close_caps:
-            # Bottom planar cap (outward normal -Z)
-            n_pts_bot = nv - 1
-            cx_b = sum(p[0] for p in grid[0][:n_pts_bot]) / n_pts_bot
-            cy_b = sum(p[1] for p in grid[0][:n_pts_bot]) / n_pts_bot
-            cz_b = sum(p[2] for p in grid[0][:n_pts_bot]) / n_pts_bot
-            p_bot_c = sb.add_point((cx_b, cy_b, cz_b), "BotCenter")
-            d_bot_n = sb.add_direction((0.0, 0.0, -1.0), "BotNormal")
-            d_bot_x = sb.add_direction((1.0, 0.0, 0.0), "BotX")
+        if emit_closed_solid and bot_fit is not None and top_fit is not None:
+            inner_bot_ring = eval_grid[1][:n_unique_v]
+            inner_top_ring = eval_grid[-2][:n_unique_v]
+            c_inner_bot = (
+                sum(p[0] for p in inner_bot_ring) / n_unique_v,
+                sum(p[1] for p in inner_bot_ring) / n_unique_v,
+                sum(p[2] for p in inner_bot_ring) / n_unique_v,
+            )
+            c_inner_top = (
+                sum(p[0] for p in inner_top_ring) / n_unique_v,
+                sum(p[1] for p in inner_top_ring) / n_unique_v,
+                sum(p[2] for p in inner_top_ring) / n_unique_v,
+            )
+
+            # Bottom planar cap oriented outward away from interior
+            n_bot = bot_fit["normal"]
+            out_hint_bot = _vec_sub(bot_fit["centroid"], c_inner_bot)
+            if _vec_norm(out_hint_bot) < 1e-9:
+                out_hint_bot = _vec_sub(bot_fit["centroid"], top_fit["centroid"])
+            if _vec_dot(n_bot, out_hint_bot) < 0.0:
+                n_bot = _vec_scale(n_bot, -1.0)
+            rx_bot = _orthonormal_ref_x(n_bot)
+            bot_edge_sense = ".T." if _vec_dot(bot_fit["newell_normal"], n_bot) >= 0.0 else ".F."
+
+            p_bot_c = sb.add_point(bot_fit["centroid"], "BotCenter")
+            d_bot_n = sb.add_direction(n_bot, "BotNormal")
+            d_bot_x = sb.add_direction(rx_bot, "BotX")
             ax_bot = sb.add(f"AXIS2_PLACEMENT_3D('',#{p_bot_c},#{d_bot_n},#{d_bot_x})")
             pln_bot = sb.add(f"PLANE('BOT_CAP_PLN',#{ax_bot})")
-            oe_bot_cap = sb.add(f"ORIENTED_EDGE('',*,*,#{e_bot},.F.)")
+            oe_bot_cap = sb.add(f"ORIENTED_EDGE('',*,*,#{e_bot},{bot_edge_sense})")
             loop_bot_cap = sb.add(f"EDGE_LOOP('L_BOT_CAP',(#{oe_bot_cap}))")
             fb_bot_cap = sb.add(f"FACE_OUTER_BOUND('',#{loop_bot_cap},.T.)")
             bot_face = sb.add(f"ADVANCED_FACE('BOT_CAP',(#{fb_bot_cap}),#{pln_bot},.T.)")
 
-            # Top planar cap (outward normal +Z)
-            cx_t = sum(p[0] for p in grid[-1][:n_pts_bot]) / n_pts_bot
-            cy_t = sum(p[1] for p in grid[-1][:n_pts_bot]) / n_pts_bot
-            cz_t = sum(p[2] for p in grid[-1][:n_pts_bot]) / n_pts_bot
-            p_top_c = sb.add_point((cx_t, cy_t, cz_t), "TopCenter")
-            d_top_n = sb.add_direction((0.0, 0.0, 1.0), "TopNormal")
-            d_top_x = sb.add_direction((1.0, 0.0, 0.0), "TopX")
+            # Top planar cap oriented outward away from interior
+            n_top = top_fit["normal"]
+            out_hint_top = _vec_sub(top_fit["centroid"], c_inner_top)
+            if _vec_norm(out_hint_top) < 1e-9:
+                out_hint_top = _vec_sub(top_fit["centroid"], bot_fit["centroid"])
+            if _vec_dot(n_top, out_hint_top) < 0.0:
+                n_top = _vec_scale(n_top, -1.0)
+            rx_top = _orthonormal_ref_x(n_top)
+            top_edge_sense = ".T." if _vec_dot(top_fit["newell_normal"], n_top) >= 0.0 else ".F."
+
+            p_top_c = sb.add_point(top_fit["centroid"], "TopCenter")
+            d_top_n = sb.add_direction(n_top, "TopNormal")
+            d_top_x = sb.add_direction(rx_top, "TopX")
             ax_top = sb.add(f"AXIS2_PLACEMENT_3D('',#{p_top_c},#{d_top_n},#{d_top_x})")
             pln_top = sb.add(f"PLANE('TOP_CAP_PLN',#{ax_top})")
-            oe_top_cap = sb.add(f"ORIENTED_EDGE('',*,*,#{e_top},.T.)")
+            oe_top_cap = sb.add(f"ORIENTED_EDGE('',*,*,#{e_top},{top_edge_sense})")
             loop_top_cap = sb.add(f"EDGE_LOOP('L_TOP_CAP',(#{oe_top_cap}))")
             fb_top_cap = sb.add(f"FACE_OUTER_BOUND('',#{loop_top_cap},.T.)")
             top_face = sb.add(f"ADVANCED_FACE('TOP_CAP',(#{fb_top_cap}),#{pln_top},.T.)")
+
+            cap_planes_info = {
+                "bottom": {
+                    "centroid_mm": [round(x, 6) for x in bot_fit["centroid"]],
+                    "normal": [round(x, 6) for x in n_bot],
+                    "max_deviation_mm": round(bot_fit["max_deviation_mm"], 6),
+                },
+                "top": {
+                    "centroid_mm": [round(x, 6) for x in top_fit["centroid"]],
+                    "normal": [round(x, 6) for x in n_top],
+                    "max_deviation_mm": round(top_fit["max_deviation_mm"], 6),
+                },
+            }
 
             shell = sb.add(f"CLOSED_SHELL('NURBS_SOLID_SHELL',(#{lat_face},#{bot_face},#{top_face}))")
             brep = sb.add(f"MANIFOLD_SOLID_BREP('{safe_name}',#{shell})")
@@ -819,12 +1165,16 @@ def write_nurbs_step_file(
         "entity_count": entity_count,
         "representation": representation_kind,
         "grid_shape": [nu, nv],
+        "evaluated_grid_shape": [nu, len(eval_grid[0])],
         "degree_u": deg_u,
         "degree_v": deg_v,
         "u_knots": u_exp,
         "v_knots": v_exp,
+        "periodic_v": bool(closed_v),
         "closed_v": closed_v,
-        "closed_solid": bool(closed_v and close_caps),
+        "closed_solid": bool(emit_closed_solid),
+        "cap_planes": cap_planes_info,
+        "warnings": warnings,
         "bytes_written": destination.stat().st_size,
     }
 
@@ -882,11 +1232,14 @@ def generate_freeform_nurbs_step(client, args: dict, *, runner: Path | None) -> 
         degree_v=deg_v,
         closed_v=closed_v,
         close_caps=close_caps,
+        cap_planarity_tol_mm=float(args.get("cap_planarity_tol_mm", 1e-2)),
+        nonplanar_cap_policy=str(args.get("nonplanar_cap_policy", "error")),
     )
 
+    eval_grid, _, _, _, _, _ = _prepare_v_control_grid(grid, deg_v, closed_v)
     check_thick = args.get("check_shellability_thickness_mm")
     curv_report = _evaluate_nurbs_curvature(
-        grid,
+        eval_grid,
         written["degree_u"],
         written["degree_v"],
         written["u_knots"],
@@ -903,8 +1256,11 @@ def generate_freeform_nurbs_step(client, args: dict, *, runner: Path | None) -> 
         "degree_u": written["degree_u"],
         "degree_v": written["degree_v"],
         "subdivision_levels": subdiv_levels,
+        "periodic_v": written["periodic_v"],
         "closed_v": written["closed_v"],
         "closed_solid": written["closed_solid"],
+        "cap_planes": written["cap_planes"],
+        "warnings": written["warnings"],
         "offline_geometry_audit": curv_report,
         "verified": True,
     }
@@ -2008,6 +2364,8 @@ def tools(runner: Path | None) -> dict:
                 "subdivision_levels": {"type": "integer", "minimum": 0, "maximum": 3},
                 "closed_v": BOOLEAN,
                 "close_caps": BOOLEAN,
+                "cap_planarity_tol_mm": POSITIVE,
+                "nonplanar_cap_policy": choices("error", "open_shell"),
                 "check_shellability_thickness_mm": POSITIVE,
                 "shell_direction": choices("inward", "outward", "both"),
                 "import_to_creo": BOOLEAN,
@@ -2100,8 +2458,8 @@ def tools(runner: Path | None) -> dict:
                         "rim_plane": FLEX_PLANAR_REF,
                         "orient_ref": ORIENT_REF,
                         "profile_kind": choices("male_lip", "female_groove"),
-                        "outer_boundary": modeling_toolkit.SINGLE_LOOP_SECTION if hasattr(modeling_toolkit, "SINGLE_LOOP_SECTION") else SECTION,
-                        "rim_profile": modeling_toolkit.SINGLE_LOOP_SECTION if hasattr(modeling_toolkit, "SINGLE_LOOP_SECTION") else SECTION,
+                        "outer_boundary": SIMPLE_SECTION,
+                        "rim_profile": SIMPLE_SECTION,
                         "wall_thickness_mm": POSITIVE,
                         "wall_thickness": POSITIVE,
                         "step_width_mm": POSITIVE,
@@ -2199,7 +2557,7 @@ def tools(runner: Path | None) -> dict:
                         "model": MODEL_PART,
                         "name": NAME,
                         "thickness_mm": POSITIVE,
-                        "section": SECTION,
+                        "section": SIMPLE_SECTION,
                         "sketch_plane": {"type": "string", "pattern": r"^[A-Za-z0-9_-]{1,31}$"},
                         "create_part": BOOLEAN,
                         "display": BOOLEAN,

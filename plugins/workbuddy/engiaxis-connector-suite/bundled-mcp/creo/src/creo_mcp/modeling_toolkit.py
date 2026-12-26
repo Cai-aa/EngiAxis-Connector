@@ -150,6 +150,8 @@ def inspect_references(client, args: dict, *, runner: Path) -> dict:
         "datum_axes": data["datum_axes"],
         "csys": data["csys"],
         "planar_surfaces": data["planar_surfaces"],
+        "surfaces": data["surfaces"] if isinstance(data.get("surfaces"), list) else [],
+        "quilts": data["quilts"] if isinstance(data.get("quilts"), list) else [],
         "edges": data["edges"],
         "features": data["features"],
     }
@@ -170,7 +172,19 @@ def datum_plane_offset(client, args: dict, *, runner: Path) -> dict:
 
 def extrude_feature(client, args: dict, *, runner: Path) -> dict:
     _check_finite(args)
-    _validate_section(args["section"])
+    geom_type = args.get("geometry_type", "solid")
+    cap_ends = bool(args.get("cap_ends", False))
+    is_surface = geom_type == "surface"
+    if is_surface:
+        if args["mode"] != "protrusion":
+            raise CreosonError("extrude_feature with geometry_type='surface' requires mode='protrusion'.")
+        if args.get("new_body") or "body_id" in args:
+            raise CreosonError("body_id and new_body are only valid when geometry_type='solid'.")
+        _validate_ext_section(args["section"], allow_open=not cap_ends)
+    else:
+        if "cap_ends" in args:
+            raise CreosonError("cap_ends is only supported when geometry_type='surface'.")
+        _validate_section(args["section"])
     depth_type = args.get("depth_type", "blind")
     if depth_type == "through_all":
         if args["mode"] != "cut":
@@ -183,8 +197,22 @@ def extrude_feature(client, args: dict, *, runner: Path) -> dict:
     data = request_json(client, runner, {"op": "extrude_feature", **args}, writes=True)
     receipt = _verify_write_receipt(data)
     result = {**receipt, "mode": args["mode"], "depth_type": depth_type}
+    if "geometry_type" in args or "geometry_type" in data:
+        result["geometry_type"] = data.get("geometry_type", geom_type)
     if "depth_mm" in args:
         result["depth_mm"] = float(args["depth_mm"])
+    if is_surface:
+        quilt_id = data.get("quilt_id")
+        if type(quilt_id) is not int or quilt_id < 0:
+            raise CreosonError(
+                "Creo Toolkit did not return a valid quilt_id for surface extrude.",
+                write_accepted=True,
+                feature_id=receipt["feature_id"],
+            )
+        result["quilt_id"] = quilt_id
+        result["cap_ends"] = bool(data.get("cap_ends", cap_ends))
+        if isinstance(data.get("surface_ids"), list):
+            result["surface_ids"] = data["surface_ids"]
     for key in ("sketch_origin_mm", "sketch_x_axis", "sketch_y_axis", "sketch_normal"):
         if isinstance(data.get(key), list):
             result[key] = data[key]
@@ -243,7 +271,19 @@ def edge_chamfer(client, args: dict, *, runner: Path) -> dict:
 
 def revolve_feature(client, args: dict, *, runner: Path) -> dict:
     _check_finite(args)
-    _validate_section(args["section"])
+    geom_type = args.get("geometry_type", "solid")
+    cap_ends = bool(args.get("cap_ends", False))
+    is_surface = geom_type == "surface"
+    if is_surface:
+        if args["mode"] != "protrusion":
+            raise CreosonError("revolve_feature with geometry_type='surface' requires mode='protrusion'.")
+        if args.get("new_body") or "body_id" in args:
+            raise CreosonError("body_id and new_body are only valid when geometry_type='solid'.")
+        _validate_ext_section(args["section"], allow_open=not cap_ends)
+    else:
+        if "cap_ends" in args:
+            raise CreosonError("cap_ends is only supported when geometry_type='surface'.")
+        _validate_section(args["section"])
     has_2d = "axis_2d" in args
     has_ref = "axis_ref" in args
     if has_2d == has_ref:
@@ -265,6 +305,20 @@ def revolve_feature(client, args: dict, *, runner: Path) -> dict:
         "angle_deg": angle_deg,
         "axis_mode": data.get("axis_mode", "external" if has_ref else "internal_2d"),
     }
+    if "geometry_type" in args or "geometry_type" in data:
+        result["geometry_type"] = data.get("geometry_type", geom_type)
+    if is_surface:
+        quilt_id = data.get("quilt_id")
+        if type(quilt_id) is not int or quilt_id < 0:
+            raise CreosonError(
+                "Creo Toolkit did not return a valid quilt_id for surface revolve.",
+                write_accepted=True,
+                feature_id=receipt["feature_id"],
+            )
+        result["quilt_id"] = quilt_id
+        result["cap_ends"] = bool(data.get("cap_ends", cap_ends))
+        if isinstance(data.get("surface_ids"), list):
+            result["surface_ids"] = data["surface_ids"]
     for key in ("sketch_origin_mm", "sketch_x_axis", "sketch_y_axis", "sketch_normal"):
         if isinstance(data.get(key), list):
             result[key] = data[key]
@@ -412,9 +466,8 @@ def tools(runner: Path | None) -> dict:
     entries = [
         binding(
             "inspect_references",
-            "List referenceable datum planes, datum axes, coordinate systems, planar solid surfaces, edges, and features "
-            "of a loaded Creo model (or the active model) with exact IDs and coordinates in mm. Always call this before "
-            "creating features instead of guessing IDs.",
+            "List datum planes, axes, CSYS, planar surfaces, all solid/quilt surfaces (surfaces), user quilts (quilts), "
+            "edges, and features of a loaded Creo model with exact IDs and mm coordinates.",
             partial(inspect_references, runner=runner),
             {
                 "model": MODEL_SOLID,
@@ -426,8 +479,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_plane_offset",
-            "Create a native offset datum plane in a loaded Creo part at offset_mm from an existing datum plane or "
-            "planar surface, regenerate, and return the new feature ID, surface ID, and volume readback.",
+            "Create an offset datum plane at offset_mm from an existing planar reference.",
             partial(datum_plane_offset, runner=runner),
             {
                 "model": MODEL_PART,
@@ -441,13 +493,13 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "extrude_feature",
-            "Create a native solid extrude protrusion or cut in a loaded Creo part using a 2D closed section "
-            "(rectangle, circle, polygon, closed polyline, slot, ellipse, spline, arc_polyline, or multi_loop), "
-            "regenerate, and verify feature status and volume delta.",
+            "Create a solid or surface extrude (geometry_type='solid'|'surface'; open sections allowed for surface).",
             partial(extrude_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "mode": choices("protrusion", "cut"),
+                "geometry_type": choices("solid", "surface"),
+                "cap_ends": BOOLEAN,
                 "sketch_plane": PLANAR_REF,
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
@@ -465,8 +517,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "pattern_feature",
-            "Create a native 1D/2D directional linear pattern or axial circular pattern of an existing Creo feature, "
-            "regenerate, and verify pattern members and volume delta.",
+            "Create a 1D/2D directional or axial circular pattern of an existing feature.",
             partial(pattern_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -488,8 +539,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "edge_round",
-            "Create a native constant-radius round on one or more solid edges by edge ID, regenerate, "
-            "and verify feature status and volume delta.",
+            "Create a constant-radius round on one or more solid edges by edge_ids.",
             partial(edge_round, runner=runner),
             {
                 "model": MODEL_PART,
@@ -502,8 +552,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "edge_chamfer",
-            "Create a native chamfer (D x D or 45 x D) on one or more solid edges by edge ID, regenerate, "
-            "and verify feature status and volume delta.",
+            "Create a chamfer (d_x_d or 45_x_d) on one or more solid edges by edge_ids.",
             partial(edge_chamfer, runner=runner),
             {
                 "model": MODEL_PART,
@@ -517,13 +566,13 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "revolve_feature",
-            "Create a native solid revolve protrusion or cut in a loaded Creo part using a 2D closed section "
-            "revolved around either an internal 2D centerline (axis_2d) or external 3D axis/edge (axis_ref), "
-            "regenerate, and verify feature status and volume delta.",
+            "Create a solid or surface revolve around axis_2d or axis_ref (open sections allowed for surface).",
             partial(revolve_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "mode": choices("protrusion", "cut"),
+                "geometry_type": choices("solid", "surface"),
+                "cap_ends": BOOLEAN,
                 "sketch_plane": PLANAR_REF,
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
@@ -543,8 +592,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "hole_feature",
-            "Create a native straight, counterbored, or countersunk hole in a loaded Creo part using linear "
-            "or coaxial placement, regenerate, and verify feature status and volume delta.",
+            "Create a straight, counterbored, or countersunk hole using linear or coaxial placement.",
             partial(hole_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -570,8 +618,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "assembly_cutout",
-            "Create a native assembly-level extruded cutout across one or more assembly components "
-            "(auto-intersect or explicit component_ids/component_paths), regenerate, and verify assembly volume delta.",
+            "Create an assembly-level extruded cutout across components (auto-intersect or explicit component_ids/paths).",
             partial(assembly_cutout, runner=runner),
             {
                 "model": ASSEMBLY,
@@ -593,9 +640,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "native_part_create",
-            "Create a new solid part directly in the attached Creo session with optional mmns units and default "
-            "RIGHT/TOP/FRONT datum planes, and display it. Automatically opens in a separate new window when "
-            "another model is already active in the current Creo window (or when new_window=true).",
+            "Create a new solid part in Creo (mmns/default units, default datums, auto new window when needed).",
             partial(native_part_create, runner=runner),
             {
                 "name": NAME,
@@ -609,7 +654,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "native_part_save",
-            "Save or back up a loaded Creo model directly through Pro/TOOLKIT.",
+            "Save or back up a loaded Creo model via Pro/TOOLKIT.",
             partial(native_part_save, runner=runner),
             {
                 "model": MODEL_SOLID,
@@ -623,15 +668,9 @@ def tools(runner: Path | None) -> dict:
         entries.append(
             binding(
                 "helical_sweep_feature",
-                "Create a native parametric helical sweep solid protrusion or cut in a loaded Creo part "
-                "(no STEP import): creates native part parameters (editable pitch/length/radius), a native "
-                "equation helical datum curve along any axis (axis_ref, axis_direction, or CSYS Z), and a "
-                "native constant-section solid Sweep feature, then regenerates and verifies volume delta. "
-                "For solid threads use mode='cut' and section_orientation='constant_axial' (section +X points "
-                "radially inward toward the axis, +Y points along +axis_direction; extend the outer cut profile "
-                "slightly negative e.g. x=-0.1 mm to cleanly break the outer cylinder wall). For coil springs "
-                "use mode='protrusion' and section_orientation='normal_to_trajectory'. Edit the returned "
-                "parameters.pitch_param via creo_edit_parameter + creo_edit_regenerate to dynamically change pitch.",
+                "Create a parametric helical sweep protrusion or cut (editable pitch/length/radius parameters, helical "
+                "curve, and constant-section sweep). Use mode='cut' + section_orientation='constant_axial' for threads "
+                "or mode='protrusion' + 'normal_to_trajectory' for coil springs.",
                 partial(helical_sweep_feature, runner=runner),
                 {
                     "model": MODEL_PART,

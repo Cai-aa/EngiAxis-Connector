@@ -19,7 +19,7 @@ from . import (
     drawing_review, drawing_toolkit, drawing_workflows, exchange_workflows, features_ext_toolkit,
     geometry_toolkit, model_workflows, modeling_toolkit, native_extensions,
     plastics_sheetmetal_surfacing, reconstruction_2d_to_3d, session_launcher, session_modeling,
-    skeleton_tools, variant_workflows, workspace_workflows,
+    skeleton_tools, surfacing_advanced_toolkit, variant_workflows, workspace_workflows,
 )
 from .catalog import TOOLS, schema
 from .creoson import CreosonClient, CreosonError
@@ -82,6 +82,7 @@ def create_server(
         **features_ext_toolkit.tools(skeleton_runner),
         **drawing_toolkit.tools(skeleton_runner),
         **plastics_sheetmetal_surfacing.tools(skeleton_runner),
+        **surfacing_advanced_toolkit.tools(skeleton_runner),
     }
     builtins = {
         **local_tools, **{name: entry.tool for name, entry in session_tools.items()},

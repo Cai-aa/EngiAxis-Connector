@@ -18,7 +18,7 @@ POINT2 = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems
 POINT3 = {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
 POINTS2_OPEN = {"type": "array", "items": POINT2, "minItems": 2, "maxItems": 1024}
 POINTS2 = {"type": "array", "items": POINT2, "minItems": 3, "maxItems": 1024}
-POINTS3 = {"type": "array", "items": POINT3, "minItems": 2, "maxItems": 64}
+POINTS3 = {"type": "array", "items": POINT3, "minItems": 2, "maxItems": 2048}
 POINTS3_ONE = {"type": "array", "items": POINT3, "minItems": 1, "maxItems": 64}
 NON_NEGATIVE = {"type": "number", "minimum": 0}
 ID_LIST = {"type": "array", "items": ENTITY_ID, "minItems": 1, "maxItems": 256, "uniqueItems": True}
@@ -51,6 +51,19 @@ DIRECTION_REF = _one_key_ref({
     "feature_id": ENTITY_ID,
 })
 AXIS_REF = _one_key_ref({"axis_id": ENTITY_ID, "axis_name": DATUM_NAME, "feature_id": ENTITY_ID})
+CURVE_CHAIN_REF = _one_key_ref({
+    "curve_id": ENTITY_ID,
+    "edge_id": ENTITY_ID,
+    "edge_ids": ID_LIST,
+    "feature_id": ENTITY_ID,
+})
+BBL_BOUNDARY_COND = schema({
+    "boundary": choices("dir1_start", "dir1_end", "dir2_start", "dir2_end"),
+    "condition": choices("free", "tangent", "normal", "curvature"),
+    "reference_surface_id": ENTITY_ID,
+    "reference_plane": PLANAR_REF,
+    "stretch": POSITIVE,
+}, ("boundary", "condition"))
 COUNTERBORE = schema({
     "diameter_mm": POSITIVE,
     "depth_mm": POSITIVE,
@@ -521,7 +534,19 @@ def mirror_feature(client, args: dict, *, runner: Path) -> dict:
 
 def sweep_feature(client, args: dict, *, runner: Path) -> dict:
     _check_finite(args)
-    validate_section(args["section"], allow_open=False)
+    geom_type = args.get("geometry_type", "solid")
+    cap_ends = bool(args.get("cap_ends", False))
+    is_surface = geom_type == "surface"
+    if is_surface:
+        if args["mode"] != "protrusion":
+            raise CreosonError("sweep_feature with geometry_type='surface' requires mode='protrusion'.")
+        if args.get("new_body") or "body_id" in args:
+            raise CreosonError("body_id and new_body are only valid when geometry_type='solid'.")
+        validate_section(args["section"], allow_open=not cap_ends)
+    else:
+        if "cap_ends" in args:
+            raise CreosonError("cap_ends is only supported when geometry_type='surface'.")
+        validate_section(args["section"], allow_open=False)
     traj_sources = [
         key for key in (
             "trajectory_curve_id", "trajectory_feature_id", "trajectory_edge_ids",
@@ -540,6 +565,8 @@ def sweep_feature(client, args: dict, *, runner: Path) -> dict:
         validate_section(args["trajectory_2d"], allow_open=True)
     if "trajectory_3d_points_mm" in args:
         pts3 = args["trajectory_3d_points_mm"]
+        if len(pts3) > 64:
+            raise CreosonError("sweep_feature trajectory_3d_points_mm supports at most 64 points; use creo_datum_curve_3d_points for denser splines.")
         if args.get("trajectory_closed") and len(pts3) < 3:
             raise CreosonError("Closed 3D trajectory requires at least 3 points.")
         for i in range(len(pts3) - 1):
@@ -561,6 +588,20 @@ def sweep_feature(client, args: dict, *, runner: Path) -> dict:
         "mode": args["mode"],
         "section_orientation": data.get("section_orientation", orient),
     }
+    if "geometry_type" in args or "geometry_type" in data:
+        result["geometry_type"] = data.get("geometry_type", geom_type)
+    if is_surface:
+        quilt_id = data.get("quilt_id")
+        if type(quilt_id) is not int or quilt_id < 0:
+            raise CreosonError(
+                "Creo Toolkit did not return a valid quilt_id for surface sweep.",
+                write_accepted=True,
+                feature_id=receipt["feature_id"],
+            )
+        result["quilt_id"] = quilt_id
+        result["cap_ends"] = bool(data.get("cap_ends", cap_ends))
+        if isinstance(data.get("surface_ids"), list):
+            result["surface_ids"] = data["surface_ids"]
     for key in ("trajectory_feature_id", "trajectory_curve_id"):
         if key in data:
             result[key] = data[key]
@@ -569,15 +610,24 @@ def sweep_feature(client, args: dict, *, runner: Path) -> dict:
 
 def blend_feature(client, args: dict, *, runner: Path) -> dict:
     _check_finite(args)
+    geom_type = args.get("geometry_type", "solid")
+    cap_ends = bool(args.get("cap_ends", False))
+    is_surface = geom_type == "surface"
+    if is_surface:
+        if args["mode"] != "protrusion":
+            raise CreosonError("blend_feature with geometry_type='surface' requires mode='protrusion'.")
+    elif "cap_ends" in args:
+        raise CreosonError("cap_ends is only supported when geometry_type='surface'.")
     sections = args["sections"]
     if len(sections) < 2:
         raise CreosonError("blend_feature requires at least 2 parallel sections.")
     if args["mode"] == "cut" and args.get("new_body"):
         raise CreosonError("new_body is only valid for protrusion blends, not cuts.")
 
+    allow_open = is_surface and not cap_ends
     prev_offset = None
     for idx, entry in enumerate(sections):
-        validate_section(entry["section"], allow_open=False)
+        validate_section(entry["section"], allow_open=allow_open)
         if idx == 0:
             off = float(entry.get("offset_mm", 0.0))
         else:
@@ -596,6 +646,20 @@ def blend_feature(client, args: dict, *, runner: Path) -> dict:
         "section_count": data.get("section_count", len(sections)),
         "total_height_mm": data.get("total_height_mm", prev_offset - float(sections[0].get("offset_mm", 0.0))),
     }
+    if "geometry_type" in args or "geometry_type" in data:
+        result["geometry_type"] = data.get("geometry_type", geom_type)
+    if is_surface:
+        quilt_id = data.get("quilt_id")
+        if type(quilt_id) is not int or quilt_id < 0:
+            raise CreosonError(
+                "Creo Toolkit did not return a valid quilt_id for surface blend.",
+                write_accepted=True,
+                feature_id=receipt["feature_id"],
+            )
+        result["quilt_id"] = quilt_id
+        result["cap_ends"] = bool(data.get("cap_ends", cap_ends))
+        if isinstance(data.get("surface_ids"), list):
+            result["surface_ids"] = data["surface_ids"]
     if "blend_surface_feature_id" in data:
         result["blend_surface_feature_id"] = data["blend_surface_feature_id"]
     if isinstance(data.get("section_curve_feature_ids"), list):
@@ -764,10 +828,24 @@ def datum_csys_create(client, args: dict, *, runner: Path) -> dict:
 def datum_curve_3d_points(client, args: dict, *, runner: Path) -> dict:
     _check_finite(args)
     pts = args["points_mm"]
-    if args.get("closed") and len(pts) < 3:
+    method = args.get("method", "thru_points")
+    interp = args.get("interpolation", "spline")
+    closed = bool(args.get("closed", False))
+    if method == "equation" and len(pts) > 64:
+        raise CreosonError("datum_curve_3d_points with method='equation' supports at most 64 points; use method='thru_points'.")
+    if closed and len(pts) < 3:
         raise CreosonError("Closed 3D datum curve requires at least 3 points.")
     if "csys_id" in args and "csys_name" in args:
         raise CreosonError("Specify either csys_id or csys_name, not both.")
+    for tkey in ("start_tangent", "end_tangent"):
+        if tkey in args:
+            tv = args[tkey]
+            if hypot(hypot(tv[0], tv[1]), tv[2]) < 1e-9:
+                raise CreosonError(f"{tkey} must be a nonzero 3D vector.")
+            if closed:
+                raise CreosonError(f"{tkey} cannot be combined with closed=true.")
+            if method != "thru_points" or interp != "spline":
+                raise CreosonError(f"{tkey} requires method='thru_points' and interpolation='spline'.")
     for i in range(len(pts) - 1):
         dx = pts[i + 1][0] - pts[i][0]
         dy = pts[i + 1][1] - pts[i][1]
@@ -783,10 +861,109 @@ def datum_curve_3d_points(client, args: dict, *, runner: Path) -> dict:
     return {
         **receipt,
         "curve_id": curve_id,
+        "method": data.get("method", method),
         "point_count": data.get("point_count", len(pts)),
-        "closed": bool(data.get("closed", args.get("closed", False))),
-        "interpolation": data.get("interpolation", args.get("interpolation", "spline")),
+        "closed": bool(data.get("closed", closed)),
+        "interpolation": data.get("interpolation", interp),
     }
+
+
+def surface_boundary_blend(client, args: dict, *, runner: Path) -> dict:
+    _check_finite(args)
+    d1 = args["first_direction"]
+    d2 = args.get("second_direction")
+    if args.get("closed_first") and len(d1) < 3:
+        raise CreosonError("closed_first=true requires at least 3 curves in first_direction.")
+    if args.get("closed_second"):
+        if not d2 or len(d2) < 3:
+            raise CreosonError("closed_second=true requires at least 3 curves in second_direction.")
+    seen_b: set[str] = set()
+    for bc in args.get("boundary_conditions", []):
+        b = bc["boundary"]
+        if b in seen_b:
+            raise CreosonError(f"Duplicate boundary_conditions entry for '{b}'.")
+        seen_b.add(b)
+        if b in ("dir2_start", "dir2_end") and not d2:
+            raise CreosonError(f"Boundary condition '{b}' requires second_direction.")
+        if "reference_surface_id" in bc and "reference_plane" in bc:
+            raise CreosonError("Specify either reference_surface_id or reference_plane in a boundary condition, not both.")
+
+    data = request_json(client, runner, {"op": "surface_boundary_blend", **args}, writes=True)
+    receipt = _verify_write_receipt(data)
+    quilt_id = data.get("quilt_id")
+    if type(quilt_id) is not int or quilt_id < 0:
+        raise CreosonError(
+            "Creo Toolkit did not return a valid quilt_id for surface_boundary_blend.",
+            write_accepted=True,
+            feature_id=receipt["feature_id"],
+        )
+    result = {
+        **receipt,
+        "quilt_id": quilt_id,
+        "first_direction_count": data.get("first_direction_count", len(d1)),
+        "second_direction_count": data.get("second_direction_count", len(d2) if d2 else 0),
+    }
+    if isinstance(data.get("surface_ids"), list):
+        result["surface_ids"] = data["surface_ids"]
+    if type(data.get("area_mm2")) in (int, float):
+        result["area_mm2"] = float(data["area_mm2"])
+    return result
+
+
+def surface_fill(client, args: dict, *, runner: Path) -> dict:
+    _check_finite(args)
+    sources = [k for k in ("sketch_feature_id", "curve_id", "section") if k in args]
+    if len(sources) != 1:
+        raise CreosonError(
+            "surface_fill requires exactly one boundary source: sketch_feature_id, curve_id, or section + sketch_plane."
+        )
+    if "section" in args:
+        if "sketch_plane" not in args:
+            raise CreosonError("surface_fill with inline section requires sketch_plane.")
+        validate_section(args["section"], allow_open=False)
+    elif any(k in args for k in ("sketch_plane", "orient_ref", "orient_dir", "view_dir")):
+        raise CreosonError("sketch_plane/orient_ref/orient_dir/view_dir are only valid with inline section.")
+
+    data = request_json(client, runner, {"op": "surface_fill", **args}, writes=True)
+    receipt = _verify_write_receipt(data)
+    quilt_id = data.get("quilt_id")
+    if type(quilt_id) is not int or quilt_id < 0:
+        raise CreosonError(
+            "Creo Toolkit did not return a valid quilt_id for surface_fill.",
+            write_accepted=True,
+            feature_id=receipt["feature_id"],
+        )
+    result = {**receipt, "quilt_id": quilt_id}
+    if isinstance(data.get("surface_ids"), list):
+        result["surface_ids"] = data["surface_ids"]
+    if type(data.get("area_mm2")) in (int, float):
+        result["area_mm2"] = float(data["area_mm2"])
+    return result
+
+
+def quilt_merge(client, args: dict, *, runner: Path) -> dict:
+    _check_finite(args)
+    if args["quilt_a_id"] == args["quilt_b_id"]:
+        raise CreosonError("quilt_merge requires two distinct quilt_a_id and quilt_b_id.")
+    data = request_json(client, runner, {"op": "quilt_merge", **args}, writes=True)
+    receipt = _verify_write_receipt(data)
+    quilt_id = data.get("quilt_id")
+    if type(quilt_id) is not int or quilt_id < 0:
+        raise CreosonError(
+            "Creo Toolkit did not return a valid merged quilt_id for quilt_merge.",
+            write_accepted=True,
+            feature_id=receipt["feature_id"],
+        )
+    result = {
+        **receipt,
+        "quilt_id": quilt_id,
+        "merge_type": data.get("merge_type", args.get("merge_type", "join")),
+        "side_a": data.get("side_a", args.get("side_a", "side_one")),
+        "side_b": data.get("side_b", args.get("side_b", "side_one")),
+    }
+    if isinstance(data.get("surface_ids"), list):
+        result["surface_ids"] = data["surface_ids"]
+    return result
 
 
 def sketch_create(client, args: dict, *, runner: Path) -> dict:
@@ -810,9 +987,7 @@ def tools(runner: Path | None) -> dict:
     entries = [
         binding(
             "shell_feature",
-            "Create a native thin-walled Shell feature in a loaded Creo part by removing zero or more selected "
-            "surfaces (remove_surface_ids) with uniform thickness_mm, optional inward/outward direction, and "
-            "optional per-surface thickness_overrides, then regenerate and verify feature status and volume delta.",
+            "Create a thin-walled Shell feature removing selected surfaces with uniform thickness_mm and optional overrides.",
             partial(shell_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -830,9 +1005,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "draft_feature",
-            "Create a native Draft feature on one or more solid surfaces (surface_ids) relative to a neutral_plane "
-            "and pull_direction (defaults to neutral_plane normal) with angle_deg in [-30, 30], then regenerate and "
-            "verify feature status and volume delta.",
+            "Create a native Draft feature on solid surfaces relative to neutral_plane and pull_direction with angle_deg in [-30, 30].",
             partial(draft_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -851,9 +1024,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "rib_feature",
-            "Create a native Profile Rib (rib_type='profile') or Trajectory Rib (rib_type='trajectory') on a sketch "
-            "plane using an open or closed 2D section with thickness_mm, side option (symmetric/side_one/side_two), "
-            "and flip_material_side, then regenerate and verify feature status and volume delta.",
+            "Create a native Profile or Trajectory Rib on sketch_plane with thickness_mm, side, and flip_material_side.",
             partial(rib_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -876,9 +1047,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "mirror_feature",
-            "Create a native Mirror feature in a loaded Creo part across a planar datum/face (mirror_plane), "
-            "mirroring either the whole part solid (mirror_type='part'), specific feature_ids (mirror_type='features'), "
-            "or selected surfaces/curves/quilts (mirror_type='geometry'), then regenerate and verify volume delta.",
+            "Mirror a whole part, feature_ids, or selected surfaces/curves/quilts across mirror_plane.",
             partial(mirror_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -898,14 +1067,14 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "sweep_feature",
-            "Create a native solid Sweep protrusion or cut along a 2D sketched trajectory (trajectory_2d + "
-            "trajectory_plane), 3D spline trajectory (trajectory_3d_points_mm), existing datum curve "
-            "(trajectory_curve_id / trajectory_feature_id), or solid edge chain (trajectory_edge_ids) using an "
-            "upgraded 2D closed cross-section, then regenerate and verify feature status and volume delta.",
+            "Create a native solid or surface Sweep feature along a 2D/3D/curve/edge trajectory "
+            "(geometry_type='solid'|'surface', open section allowed for surface), regenerate, and verify readback.",
             partial(sweep_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "mode": choices("protrusion", "cut"),
+                "geometry_type": choices("solid", "surface"),
+                "cap_ends": BOOLEAN,
                 "section": SECTION,
                 "trajectory_curve_id": ENTITY_ID,
                 "trajectory_feature_id": ENTITY_ID,
@@ -930,13 +1099,14 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "blend_feature",
-            "Create a native multi-section parallel Blend / Loft solid protrusion or cut across >= 2 parallel "
-            "offset sketch sections on sketch_plane (straight or smooth transition), regenerate, and verify "
-            "feature status and volume delta.",
+            "Create a native multi-section parallel Blend / Loft solid or surface across >= 2 offset sections "
+            "(geometry_type='solid'|'surface', cap_ends default false for surface), regenerate, and verify readback.",
             partial(blend_feature, runner=runner),
             {
                 "model": MODEL_PART,
                 "mode": choices("protrusion", "cut"),
+                "geometry_type": choices("solid", "surface"),
+                "cap_ends": BOOLEAN,
                 "sketch_plane": PLANAR_REF,
                 "orient_ref": ORIENT_REF,
                 "orient_dir": choices("right", "left", "up", "down"),
@@ -949,9 +1119,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "tapped_hole_feature",
-            "Create a native standard metric ISO/GB threaded tapped hole (M2-M30, e.g. 'M6x1.0', 'M8x1.25', 'M10') "
-            "with linear, coaxial, or on_point placement, configurable thread depth, drill depth, and optional "
-            "counterbore/countersink, then regenerate and verify feature status and volume delta.",
+            "Create an ISO/GB metric threaded tapped hole (M2-M30) with linear, coaxial, or on_point placement and optional cbore/csink.",
             partial(tapped_hole_feature, runner=runner),
             {
                 "model": MODEL_PART,
@@ -983,9 +1151,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_axis_create",
-            "Create a native Datum Axis in a loaded Creo part by intersecting two planes (two_planes), normal to "
-            "a plane with two offsets (normal_to_plane), through a cylindrical surface (through_cylinder), along a "
-            "straight edge (through_edge), or through two datum points (two_points).",
+            "Create a Datum Axis (two_planes, normal_to_plane, through_cylinder, through_edge, two_points, or point_normal_surface).",
             partial(datum_axis_create, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1012,8 +1178,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_point_create",
-            "Create one or more native 3D Datum Points via offset_csys (cartesian/cylindrical/spherical in mm/deg), "
-            "three_planes intersection, or on_curve placement in a loaded Creo part and return feature_id and point_ids.",
+            "Create 3D Datum Points via offset_csys, three_planes, or on_curve and return feature_id and point_ids.",
             partial(datum_point_create, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1037,8 +1202,7 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_csys_create",
-            "Create a native Datum Coordinate System in a loaded Creo part either by Cartesian translation/Euler "
-            "rotation relative to an existing CSYS (offset_csys) or at the intersection of 3 planes (three_planes).",
+            "Create a Datum CSYS by offset_csys translation/rotation or three_planes intersection.",
             partial(datum_csys_create, runner=runner),
             {
                 "model": MODEL_PART,
@@ -1055,14 +1219,16 @@ def tools(runner: Path | None) -> dict:
         ),
         binding(
             "datum_curve_3d_points",
-            "Create a native 3D spline or polyline Datum Curve passing through >= 2 3D points in mm relative to a CSYS "
-            "(open or closed), regenerate, and return feature_id and curve_id.",
+            "Create a 3D spline/polyline Datum Curve through >= 2 points (method='thru_points' native C2 spline up to 2048 pts with optional start/end_tangent, or 'equation').",
             partial(datum_curve_3d_points, runner=runner),
             {
                 "model": MODEL_PART,
                 "points_mm": POINTS3,
+                "method": choices("thru_points", "equation"),
                 "closed": BOOLEAN,
                 "interpolation": choices("spline", "polyline"),
+                "start_tangent": POINT3,
+                "end_tangent": POINT3,
                 "csys_name": DATUM_NAME,
                 "csys_id": ENTITY_ID,
                 "name": NAME,
@@ -1071,10 +1237,58 @@ def tools(runner: Path | None) -> dict:
             writes=True,
         ),
         binding(
+            "surface_boundary_blend",
+            "Create a Boundary Blend quilt across >= 2 first_direction and optional >= 2 second_direction curves/edges/sketches with optional boundary_conditions.",
+            partial(surface_boundary_blend, runner=runner),
+            {
+                "model": MODEL_PART,
+                "first_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2, "maxItems": 64},
+                "second_direction": {"type": "array", "items": CURVE_CHAIN_REF, "minItems": 2, "maxItems": 64},
+                "closed_first": BOOLEAN,
+                "closed_second": BOOLEAN,
+                "boundary_conditions": {"type": "array", "items": BBL_BOUNDARY_COND, "minItems": 1, "maxItems": 4},
+                "name": NAME,
+            },
+            required=("model", "first_direction"),
+            writes=True,
+        ),
+        binding(
+            "surface_fill",
+            "Create a planar Fill quilt from an existing closed sketch_feature_id / curve_id or inline closed 2D section + sketch_plane.",
+            partial(surface_fill, runner=runner),
+            {
+                "model": MODEL_PART,
+                "sketch_feature_id": ENTITY_ID,
+                "curve_id": ENTITY_ID,
+                "sketch_plane": PLANAR_REF,
+                "orient_ref": ORIENT_REF,
+                "orient_dir": choices("right", "left", "up", "down"),
+                "view_dir": choices("side_one", "side_two"),
+                "section": SINGLE_LOOP_SECTION,
+                "name": NAME,
+            },
+            required=("model",),
+            writes=True,
+        ),
+        binding(
+            "quilt_merge",
+            "Merge two quilts using merge_type='join'|'intersect' with side_a/side_b keep-side options.",
+            partial(quilt_merge, runner=runner),
+            {
+                "model": MODEL_PART,
+                "quilt_a_id": ENTITY_ID,
+                "quilt_b_id": ENTITY_ID,
+                "merge_type": choices("join", "intersect"),
+                "side_a": choices("side_one", "side_two"),
+                "side_b": choices("side_one", "side_two"),
+                "name": NAME,
+            },
+            required=("model", "quilt_a_id", "quilt_b_id"),
+            writes=True,
+        ),
+        binding(
             "sketch_create",
-            "Create a standalone native 2D Sketch Datum Curve feature on a planar reference using the upgraded "
-            "2D sketcher (rectangle, circle, polygon, polyline, slot, ellipse, spline, arc_polyline with 2D fillets, "
-            "or multi_loop nested sections), regenerate, and return feature_id and curve_ids.",
+            "Create a standalone 2D Sketch Datum Curve feature on sketch_plane and return feature_id and curve_ids.",
             partial(sketch_create, runner=runner),
             {
                 "model": MODEL_PART,

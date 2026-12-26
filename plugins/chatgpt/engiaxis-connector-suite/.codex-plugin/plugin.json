@@ -1,6 +1,6 @@
 {
   "name": "engiaxis-connector-suite",
-  "version": "1.12.2",
+  "version": "1.13.0",
   "description": "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "author": {
     "name": "EngiAxis"
