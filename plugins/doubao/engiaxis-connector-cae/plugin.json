@@ -1,0 +1,21 @@
+{
+  "name": "engiaxis-connector-cae",
+  "version": "1.16.0",
+  "sku": "EA-CONN-CAE",
+  "edition": "cae",
+  "host": "doubao",
+  "description": "覆盖 Abaqus、Ansys（Workbench / Fluent / ICEM CFD / AEDT）、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、PowerFactory 及规划中的 STAR-CCM+、FloTHERM、FLAC3D 等 15 款 CAE 仿真软件。",
+  "description_en": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "hubMode": "single-entry-mcp-proxy",
+  "defaultUiPort": 48782,
+  "launcherWindows": "./engiaxis-doubao.cmd",
+  "launcherUnix": "./engiaxis-doubao.sh",
+  "entryModule": "./doubao-mcp.mjs",
+  "sidePanelExtensionDir": "./doubao-extension"
+}

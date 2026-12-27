@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "dde628ad012629d5208f19085a6a4e1c59fd5093",
+  "catalog": "catalog.json",
+  "catalogSha256": "aa78f9fb24ad092d2c772b14c37a06bea19639ad8fb3ec263a4b5734923664cf",
+  "category": {
+    "id": "IA",
+    "zh-CN": "工业自动化",
+    "en": "Industrial Automation"
+  },
+  "modules": [
+    {
+      "id": "caxa-cad-2d",
+      "version": "0.5.1",
+      "directory": "MCP/CAXA-CAD-2D",
+      "tree": "4053f661c061cf9748df9a1cb44de793db765f75",
+      "entry": "server.py",
+      "health": "caxa_health"
+    }
+  ]
+}

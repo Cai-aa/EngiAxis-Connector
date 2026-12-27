@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）",
+  "short_name": "EngiAxis",
+  "version": "1.16.0",
+  "description": "四合一工程软件连接全能版，完整同步 EngiAxis 全部 32 款 CAD、CAE、EDA 与工业自动化工程软件列表。 (豆包桌面端原生右侧边栏工作区)",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "16": "icon.png",
+    "32": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "打开 EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）",
+    "default_icon": {
+      "16": "icon.png",
+      "32": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "side_panel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

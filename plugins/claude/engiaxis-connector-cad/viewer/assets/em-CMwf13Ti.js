@@ -1,0 +1,1 @@
+import{b as t,n as r,p as d}from"./cad-DWWaHyAJ.js";import"./core-ui-CRH2syub.js";const s={id:"em",label:"EM",supports:e=>e.domain==="em"||e.domain==="mixed",capabilities:["touchstone","smith-chart","far-field-3d","polar-cuts","near-field-phase"]};export{t as buildFarFieldMesh,s as default,r as nearFieldAtPhase,d as parseTouchstone};

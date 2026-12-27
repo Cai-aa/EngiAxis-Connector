@@ -1,0 +1,74 @@
+{
+  "name": "engiaxis-connector-suite",
+  "version": "1.16.0",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+  "type": "module",
+  "license": "Proprietary",
+  "author": "EngiAxis",
+  "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cai-aa/EngiAxis-Connector.git"
+  },
+  "icon": "./assets/logo.png",
+  "main": "./host/index.js",
+  "bin": {
+    "engiaxis-connector-suite": "runtime/npx-entry.mjs",
+    "engiaxis-doubao": "runtime/npx-entry.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-bundle",
+    "doubao",
+    "engineering",
+    "mcp",
+    "cad",
+    "cae",
+    "eda",
+    "ia"
+  ],
+  "engines": {
+    "node": ">=20.17.0",
+    "dsh": ">=0.2.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./host/index.js",
+    "./client": "./client/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/logo.png"
+  },
+  "files": [
+    "host/**",
+    "client/**",
+    "runtime/**",
+    "skills/**",
+    "assets/**",
+    "docs/**",
+    "locale/**",
+    "bundled-mcp/**",
+    "cordis.patch.yml",
+    "README.md",
+    "Install-DSH.ps1",
+    "Uninstall-DSH.ps1",
+    "install-dsh.sh",
+    "uninstall-dsh.sh"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "engiaxis-connector-cad",
+  "version": "1.16.0",
+  "description": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "cad",
+    "solidworks",
+    "catia",
+    "siemens-nx",
+    "creo",
+    "eplan",
+    "engineering",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/connector-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "EngiAxis CAD Connector",
+    "shortDescription": "Connect local CAD tools",
+    "longDescription": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
+    "developerName": "EngiAxis",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#0EA5E9",
+    "defaultPrompt": [
+      "Check my EngiAxis CAD Connector license and detected CAD software.",
+      "Configure SolidWorks, CATIA V5, Siemens NX, Creo Parametric, or EPLAN using the setup wizard.",
+      "Verify my active CAD adapter connection."
+    ]
+  }
+}

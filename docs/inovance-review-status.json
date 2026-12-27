@@ -1,0 +1,89 @@
+{
+  "source_revision": "9a5a7332fc51e79300c2c98cb9f259026a31d876",
+  "source_tree": "42ba209ad829d167d18831390fb44d453073dbfb",
+  "source_catalog_sha256": "0eb7fac8306a3551f24b89e7e4d3ea3ba1aa80d8fd239aadd1fe4c90e2a26ad9",
+  "scope": "DOCS_ONLY_DRAFT_REMOTE_SOURCE_VERIFIED",
+  "native_execution": "BLOCKED",
+  "original_github_raw_hashes": "PASS",
+  "local_git_checkout_archive_and_tamper": "PASS",
+  "fixed_revision_github_fetch": "PASS_RAW_TARBALL_FRESH_INSTALL_AND_CLEAN_CHECKOUT",
+  "mirror_tuna": "PASS_31_DOWNLOAD_INSTALL_PIP_CHECK_STDIO",
+  "mirror_aliyun": "PASS_31_DOWNLOAD_INSTALL_PIP_CHECK_STDIO",
+  "mirror_pypi": "BLOCKED_TIMEOUT",
+  "signature": "NotSigned",
+  "independent_security_review": "BLOCKED",
+  "vendor_supported_api": "BLOCKED_NOT_ESTABLISHED",
+  "defender_sac_enterprise_certification": "NOT RUN",
+  "generated_artifacts_modified": false,
+  "market_publication": false,
+  "tarball_sha256": "b24bbb3d776013acbcc73d17275ae470caa024800505da00264acda6ce7816a9",
+  "remote_verification": {
+    "revision": "9a5a7332fc51e79300c2c98cb9f259026a31d876",
+    "state": "PASS",
+    "native_execution": "BLOCKED",
+    "checks": [
+      {
+        "case": "raw_four_assets_exact_sha",
+        "status": "PASS",
+        "sha256": {
+          "worker/InovanceAutoshop.Worker.deps.json": "06ab59355c66929b597f64acdee7d87bf8cfd89a43d3572d9e2b96657ec8bd80",
+          "worker/InovanceAutoshop.Worker.dll": "41f4cb3f7e27f5a7bedd483e8d9c5a5455f84b59d5a1599cf2e01e43893988ec",
+          "worker/InovanceAutoshop.Worker.exe": "cfa8e2228485afa6cf350e0033424f7a08aaff029794f3e2624177d4a29ebfe9",
+          "worker/InovanceAutoshop.Worker.runtimeconfig.json": "ca8666237d92cc378ef2cf0e34c09ec9f64ce3ed0b0e82d3333b83594da4cab0"
+        }
+      },
+      {
+        "case": "github_tarball_assets",
+        "status": "PASS"
+      },
+      {
+        "case": "fresh_venv_hash_locked_install",
+        "status": "PASS",
+        "pip_check": "No broken requirements found."
+      },
+      {
+        "case": "hosted-archive-mcp",
+        "status": "PASS_ASSET_AND_BLOCKED_NATIVE_ENTRY",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-checkout-mcp",
+        "status": "PASS_ASSET_AND_BLOCKED_NATIVE_ENTRY",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-tamper-0",
+        "status": "PASS_TAMPER_REJECTED",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-tamper-1",
+        "status": "PASS_TAMPER_REJECTED",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-tamper-2",
+        "status": "PASS_TAMPER_REJECTED",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-tamper-3",
+        "status": "PASS_TAMPER_REJECTED",
+        "workspace_unchanged": true
+      },
+      {
+        "case": "hosted-crlf-tamper",
+        "status": "PASS_TAMPER_REJECTED",
+        "workspace_unchanged": true
+      }
+    ],
+    "catalog_sha256": "0eb7fac8306a3551f24b89e7e4d3ea3ba1aa80d8fd239aadd1fe4c90e2a26ad9",
+    "tarball_sha256": "b24bbb3d776013acbcc73d17275ae470caa024800505da00264acda6ce7816a9",
+    "source_root": "AI4-Industrial-Automation-9a5a7332fc51e79300c2c98cb9f259026a31d876",
+    "vendor_worker_executed": false,
+    "security_and_vendor_clearance": "BLOCKED",
+    "defender_sac_second_machine": "NOT RUN"
+  },
+  "source_pr": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/4",
+  "connector_pr": "https://github.com/Cai-aa/EngiAxis-Connector/pull/4"
+}

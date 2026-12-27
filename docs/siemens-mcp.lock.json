@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "4075a146aa3af634b479393aa3f6cf31a45a9c96",
+  "catalog": "catalog.json",
+  "catalogSha256": "ef657ce912d1da8766dc0ebb79dfc1dd4da8221e7f211d23a5aab2f30e36fd04",
+  "category": {
+    "id": "IA",
+    "zh-CN": "工业自动化",
+    "en": "Industrial Automation"
+  },
+  "modules": [
+    {
+      "id": "siemens-tia-plc",
+      "version": "2.3.0",
+      "directory": "MCP/Siemens-TIA-PLC",
+      "tree": "e81407eb0c346ff853c53a839127fa554b199caf",
+      "entry": "start_mcp.py",
+      "health": "plc_bridge_health"
+    },
+    {
+      "id": "siemens-tia-hmi",
+      "version": "2.2.0",
+      "directory": "MCP/Siemens-TIA-HMI",
+      "tree": "94fa2ea6d4662c05c8c170c856741d67103f0399",
+      "entry": "start_mcp.py",
+      "health": "hmi_bridge_health"
+    },
+    {
+      "id": "siemens-upper-computer",
+      "version": "2.2.0",
+      "directory": "MCP/Siemens-Upper-Computer",
+      "tree": "df9e150c51f7b12f048472cd3f74ef79350f6632",
+      "entry": "src/server.py",
+      "health": "upper_health"
+    }
+  ]
+}

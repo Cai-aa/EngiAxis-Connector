@@ -1,0 +1,53 @@
+{
+  "name": "engiaxis-connector-suite",
+  "version": "1.16.0",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "cad",
+    "cae",
+    "eda",
+    "ia",
+    "industrial-automation",
+    "siemens-plc",
+    "tia-portal",
+    "hmi",
+    "modbus",
+    "engineering",
+    "solidworks",
+    "ansys",
+    "kicad",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/connector-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "EngiAxis Connector Suite",
+    "shortDescription": "Connect CAD/CAE/EDA/IA tools",
+    "longDescription": "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+    "developerName": "EngiAxis",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#7C3AED",
+    "defaultPrompt": [
+      "Check my EngiAxis Connector license and detected engineering software.",
+      "Open the setup wizard to connect my CAD, CAE, EDA, and Industrial Automation desktop tools.",
+      "Test and verify my configured engineering software MCP adapters."
+    ]
+  }
+}

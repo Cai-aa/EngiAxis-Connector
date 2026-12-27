@@ -1,0 +1,21 @@
+{
+  "name": "engiaxis-connector-eda",
+  "version": "1.16.0",
+  "sku": "EA-CONN-EDA",
+  "edition": "eda",
+  "host": "doubao",
+  "description": "覆盖嘉立创EDA（EasyEDA Pro）、KiCad、Keysight ADS 及规划中的 Altium Designer 等 4 款 EDA 电路软件。",
+  "description_en": "Connect EasyEDA Pro (JLC EDA), KiCad, Keysight ADS, and planned EDA tools (Altium Designer) to AI desktop clients.",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "homepage": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "repository": "https://github.com/Cai-aa/EngiAxis-Connector",
+  "license": "Proprietary",
+  "hubMode": "single-entry-mcp-proxy",
+  "defaultUiPort": 48783,
+  "launcherWindows": "./engiaxis-doubao.cmd",
+  "launcherUnix": "./engiaxis-doubao.sh",
+  "entryModule": "./doubao-mcp.mjs",
+  "sidePanelExtensionDir": "./doubao-extension"
+}

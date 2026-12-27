@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "engiaxis-connector-trio": {
+      "type": "stdio",
+      "command": "<PLUGIN_ROOT>/engiaxis-doubao.cmd",
+      "args": []
+    }
+  }
+}

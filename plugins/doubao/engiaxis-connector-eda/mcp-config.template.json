@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "engiaxis-connector-eda": {
+      "type": "stdio",
+      "command": "<PLUGIN_ROOT>/engiaxis-doubao.cmd",
+      "args": []
+    }
+  }
+}

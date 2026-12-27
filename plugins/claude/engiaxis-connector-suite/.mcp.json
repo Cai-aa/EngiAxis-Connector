@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "engiaxis-connector-suite": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/runtime/npx-entry.mjs",
+        "mcp",
+        "--edition",
+        "suite",
+        "--primary-host",
+        "claude-desktop"
+      ],
+      "env": {
+        "ENGIAXIS_PRIMARY_HOST": "claude-desktop",
+        "ENGIAXIS_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}",
+        "ENGIAXIS_BUNDLED_MCP_DIR": "${CLAUDE_PLUGIN_ROOT}/bundled-mcp",
+        "ENGIAXIS_PUBLIC_KEY_PATH": "${CLAUDE_PLUGIN_ROOT}/runtime/public-key.pem"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "engiaxis-connector-cae",
+  "version": "1.16.0",
+  "description": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+  "author": {
+    "name": "EngiAxis"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "cae",
+    "abaqus",
+    "ansys",
+    "comsol",
+    "cst",
+    "ansa",
+    "calculix",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/connector-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "EngiAxis CAE Connector",
+    "shortDescription": "Connect local CAE solvers",
+    "longDescription": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
+    "developerName": "EngiAxis",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#EA580C",
+    "defaultPrompt": [
+      "Check my EngiAxis CAE Connector license and detected CAE solvers.",
+      "Configure Abaqus, Ansys, COMSOL, CST, or ANSA using the setup wizard.",
+      "Verify my active CAE simulation adapter connection."
+    ]
+  }
+}
