@@ -22,8 +22,8 @@ description: Parametric 3D part modeling, batch feature-graph creation, dimensio
 - 用户仅要求**解释能力/咨询参数** → 纯文字回答，严禁创建或改动任何模型。
 
 ## 2. 首选 L1 高级工具 (Primary L1 Tools)
-1. **`creo_session_ensure_ready`** — 单次调用完成连接检查、自动启动、`toolkit_protocol: 6` 检测与窗口隔离（`open_new_window` vs `use_current_empty_window`）。
-2. **`creo_execute_feature_graph`** — 多特征参数化三维建模首选入口（1 次调用完成创建零件 + 拉伸/旋转/孔/攻丝孔/阵列/圆角/倒角/抽壳/拔模/筋/镜像/扫描/混合 + 赋材料 + 保存 + 质量包围盒回读）。
+1. **`creo_session_ensure_ready`** — 单次调用完成连接检查、自动启动、`toolkit_protocol: 7` 检测与窗口隔离（`open_new_window` vs `use_current_empty_window`）。
+2. **`creo_execute_feature_graph`** — 多特征参数化三维建模与骨架主控建模首选入口（支持新建零件或直接在已有 `*_skel.prt` 骨架上运行，1 次调用完成拉伸/旋转/扫描/混合（含 `geometry_type="surface"` 开放截面）/孔/攻丝孔/阵列/圆角/倒角/抽壳/拔模/筋/镜像/基准轴点坐标系/3D曲线/曲面修剪合并加厚实体化/发布几何 + 跨步追踪 datum/curve/quilt ID + 赋材料 + 保存 + 质量包围盒回读）。
 3. **`creo_inspect_model_summary`** — 只读模型单位、包围盒与质量摘要。
 4. **`creo_dfm_audit_model`** — 只读注塑/压铸/CNC 3D DFM 审查。
 5. **`creo_reconstruct_3d_from_2d`** — 2D DXF/PDF 翻模建 3D。
