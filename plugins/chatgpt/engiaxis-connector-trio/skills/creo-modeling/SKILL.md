@@ -41,8 +41,10 @@ description: Parametric 3D part modeling, batch feature-graph creation, dimensio
 - `section_frame`: `"world"`
 - `new_window`: 当 `window_action == "open_new_window"` 时默认 `true`
 - 特征顺序：主基体（拉伸/旋转）→ 凸台/切除/孔 → 阵列/镜像 → 抽壳/拔模/筋 → 圆角/倒角放最后。
+- 盘/环/带孔类零件防踩坑：创建带中心通孔的法兰、套筒或垫片时，优先拆分为「外圆实心拉伸 → 中心通孔切除/打孔」两步，不要在单草绘中画同心双圆直接拉伸（易触发草绘求解失败重试）。
 
 ## 5. 失败恢复与防绕过策略 (Failure Recovery & Anti-Bypass Guardrails)
+- **严禁 Shell 绕行与翻读源码**：所有建模/查询/导出操作必须直接调用已连接的 `creo_*` MCP 工具；**严禁**使用 PowerShell/Bash 翻读 `creo_mcp` 插件源码、手工冷启动 `python -m creo_mcp.server` 或自行拉起 Java 桥接进程。如遇连接超时或桥接异常，最多重试 1 次 `creo_session_ensure_ready`；仍失败时立即向用户报告具体错误与端口状态，切勿长时间在终端自救绕行。
 - **严禁绕过**：若原生建模或某类特征受限（例如局部 Pro/TOOLKIT 不支持变截面扫描 VSS、不支持拉伸内置拔模、不支持草图驱动约束编辑）：
   - **严禁**自行编译/修改 Pro/TOOLKIT 辅助程序；
   - **严禁**切换到其他 CAD 软件或用外部脚本偷换模型；
@@ -52,7 +54,8 @@ description: Parametric 3D part modeling, batch feature-graph creation, dimensio
 ## 6. 结果验证要求 (Verification Requirements)
 - 全部新建/修改特征状态为 `ACTIVE` 且无再生失败特征；
 - 包围盒 `(Lx, Ly, Lz)` 与目标设计尺寸一致，实体体积 `> 0`；
-- 已保存 `.prt` 文件（及用户请求的 STEP/STL 导出文件）在磁盘存在且非空。
+- 已保存 `.prt` 文件（及用户请求的 STEP/STL 导出文件）在磁盘存在且非空；
+- **精简校验**：直接以 `creo_execute_feature_graph` / `creo_inspect_model_summary` 的返回结果做核验即可；除非用户明确要求，否则**不要**手写脚本逐行解析 `.stp` 文本，也**不要**额外生成 Markdown 校验报告。
 
 ## 7. 允许回退到 L2 / L3 工具的具体条件 (Allowed L2/L3 Fallback Conditions)
 - **允许用 L2**：(1) 已有零件仅追加 1–2 个局部特征（圆角、倒角、攻丝孔、螺旋扫描螺纹/弹簧、塑胶特征、钣金折弯、原生曲面编辑）；(2) 精确尺寸/参数/材料定向修改；(3) 局部参考检查（`creo_preview_sketch_frame` / `creo_resolve_references` / 过滤版 `creo_inspect_references`）。
