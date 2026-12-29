@@ -1,6 +1,6 @@
 # EngiAxis Connector — EDA Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · EDA 版 · `v1.17.5` · SKU `EA-CONN-EDA`
+EngiAxis 工程连接器 · EDA 版 · `v1.17.6` · SKU `EA-CONN-EDA`
 
 ## Features / 核心特性
 
