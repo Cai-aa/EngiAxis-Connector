@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-trio",
   "displayName": "EngiAxis Connector (Trio Edition)",
-  "version": "1.17.6",
+  "version": "1.17.7",
   "description": "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
   "author": {
     "name": "EngiAxis",
