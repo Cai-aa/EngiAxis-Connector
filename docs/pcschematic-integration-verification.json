@@ -1,0 +1,59 @@
+{
+  "software": "PCSCHEMATIC Automation V17",
+  "connectorVersion": "0.6.6",
+  "sourceRevision": "c0d116710142ab19c4c1dae5a775823e481567ec",
+  "sourceTree": "269a0fd18231d96b9e71deb250504d862d1b31eb",
+  "baseline": {
+    "application": "17.0.2.56",
+    "nativeBits": 32,
+    "typeLibrary": "2.6",
+    "python": "3.12 x64"
+  },
+  "publicTools": 46,
+  "repositoryRegression": {
+    "passed": 149,
+    "skipped": 1,
+    "skipReason": "Test filesystem does not support actual hardlink OS test; not labelled passed"
+  },
+  "sourceLayoutChecks": {
+    "publicPyPI41HashLockedDependencies": "PASS",
+    "privateInstallUsingExternalVerifiedCache": "PASS",
+    "catalogEntryMCPFromExternalCwd": "PASS",
+    "strictArgumentNegative": "PASS",
+    "sourceBundle": "PASS",
+    "codexBundleAndGeneratedManifestIntegrity": "PASS",
+    "gitBlobManifestIntegrity": "PASS"
+  },
+  "nativeChecks": {
+    "authorEditableNativePRO": "PASS within documented plans/library profiles",
+    "monostable52PortPaths": {
+      "positive": 6,
+      "positivePassed": 6,
+      "explicitIsolation": 2,
+      "isolationPassed": 2
+    },
+    "associatedMechanicalEnvelopes": "PASS;3 catalog dimensions and native device-group reuse; teaching aids excluded from hardware counts",
+    "reportRegeneration": "PASS native parts/PLC/terminal filled pages, native save/close/reopen",
+    "repeatReportPageCount": "12->12",
+    "repositoryModulePathRetest": "PASS actual V17 UpdateLists through public CLI;4->4 pages,3 native design quantities each1",
+    "sourceAndForeignInstanceProtection": "PASS within tested cases",
+    "nativePDF": "PASS exact native output, rendered for visual review"
+  },
+  "originalNativeHelper": {
+    "sha256": "ab062440be282f6b94616da92e64a5b7de1d37153e8d90cfb5820486438a29bd",
+    "sourceSha256": "1b323c3b7d438bffb8152047e9e760c1804049a11d175a26ad1a5bcb46568214",
+    "inProcessRoute": "Documented V17 ExecuteModule fixed UpdateLists only",
+    "registrationRequired": false,
+    "vendorBinary": false
+  },
+  "limits": {
+    "formalSuiteHostRegistration": "NOT RUN / maintainer integration gate",
+    "procurementQuantities": "UNKNOWN; native report design quantities are separate",
+    "realCabinetMountingAndFieldSafety": "NOT RUN / real selection and physical data required",
+    "fluidSimulation": "NOT CLAIMED",
+    "arbitraryCompletePLCMacros": "NOT RUN beyond supported source profiles",
+    "remoteLibraries": "NOT RUN; local source must not be passed off as remote"
+  },
+  "privacy": "No vendor resources, user projects, raw native snapshots, local paths, licenses or credentials; no GUI authoring",
+  "drawingLessons": "Pending user visual approval; technical tool contracts only"
+}

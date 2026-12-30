@@ -1,5 +1,7 @@
 # EngiAxis Connector (维界工程软件连接器)
 
+> PCSCHEMATIC Automation V17 插件接入候选：见 [固定源码、接入契约和原厂验收范围](docs/PCSCHEMATIC_AUTOMATION.zh.md)。该提案不代表已纳入当前 Suite 软件登记或市场发行。
+
 Version: **v1.17.7** | Unified 6-Platform Plugin Distribution Repository | 🌐 官方网站：**[https://engiaxis.com/](https://engiaxis.com/)**
 
 将 **CAD / CAE / EDA / 工业自动化（IA）** 工业软件（SolidWorks `v0.7.0`、CATIA V5、UG / Siemens NX `v1.0.0`、Creo Parametric `v1.2.0`（协议 v7 · 227 工具）、AutoCAD `v1.0.0`、EPLAN、Abaqus、Ansys Workbench / Fluent / ICEM CFD / AEDT、COMSOL、CST、ANSA、HyperWorks、Adams、CalculiX、DIgSILENT PowerFactory `v0.2.0`、嘉立创EDA `v1.0.0`、KiCad、Keysight ADS、西门子博途 PLC `v2.3.0` / HMI / 上位机、CAXA 电子图板、汇川离线点表审阅 `v0.1.0` 等 32 款条目）一键接入六大主流 AI 桌面端（ChatGPT / DeepSeek Harness / Antigravity 2.0 / 腾讯 WorkBuddy / 豆包桌面端 / Claude Desktop）与 10+ MCP 客户端，内置可视化**软件连接面板**、**统一离线工程视图器**、**三层技能管理**与**工程案例空间**。

@@ -16,3 +16,18 @@ description: Engineering conventions and safety rules for Industrial Automation 
 - **Upper Computer (`siemens-upper-computer`)**: Call `upper_health`; separate 0-based PDU Modbus registers from S7 I-area inputs; verify via `upper_check_bindings` and `upper_plan_writes` before authorized writes.
 - **CAXA 2D Exchange (`caxa-cad-2d`)**: Call `caxa_health`; stay within `CAXA_MCP_WORKSPACE`, use `caxa_host_plan` → `caxa_host_execute` on isolated EXB copies, and reconcile timeouts with `caxa_host_result`.
 - **Inovance Offline Review (`inovance-offline-review`, Pure Offline, MCP 0.1.0 / 7 tools)**: Call `inovance_offline_health`; pass workspace-relative paths under `INOVANCE_OFFLINE_WORKSPACE`, preserve `UNKNOWN` when evidence is missing, and write reports only via `inovance_generate_report` under `reports/<uuid>/` (see `references/siemens-tia-and-caxa.md`).
+
+## Candidate source integration: PCSCHEMATIC Automation V17
+
+PCSCHEMATIC0.6.6 is an independently tested source candidate, pending formal Suite
+software/source-profile registration. Read `docs/PCSCHEMATIC_AUTOMATION.zh.md` and
+its immutable source lock before setup. It is not an additional active software
+or edition/license capability merely because these proposal files exist.
+
+If its dedicated MCP is already mounted, use `pcschematic_health` directly, then
+explicit native connection and isolated-workspace tools. Preserve source hashes,
+real installed-library identities, native relationship/isolation evidence and
+save/reopen/report checks. No mouse/keyboard authoring or external image substitute.
+Native pneumatic paths are not fluid simulation; mechanical envelopes and design
+quantities are not certified mounting or purchase data. Do not fabricate unsupported
+macros/remote sources or use another software ID to force current Suite setup.
