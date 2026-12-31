@@ -1,0 +1,42 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "c0d116710142ab19c4c1dae5a775823e481567ec",
+  "distribution_branch": "feat/pcschematic-v17-0.6.6",
+  "sourcePullRequest": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/7",
+  "catalog": "catalog.json",
+  "catalogSha256": "a84238fb03bdbc20915e92aad2e7b13bc4a1897cc34153de65a874bc166042f9",
+  "category": {
+    "id": "IA",
+    "zh-CN": "工业自动化",
+    "en": "Industrial Automation"
+  },
+  "modules": [
+    {
+      "id": "pcschematic-automation",
+      "distribution": "engiaxis-pcschematic",
+      "version": "0.6.6",
+      "directory": "MCP/PCSCHEMATIC",
+      "tree": "269a0fd18231d96b9e71deb250504d862d1b31eb",
+      "entry": "scripts/mcp_entry.py",
+      "health": "pcschematic_health",
+      "toolsFile": "docs/TOOLS.json",
+      "toolsSha256": "a9b48413d3d58556d5638b2b56c9757846779386cd5c0e80deb8453ab9c6481c",
+      "requirements": "requirements.txt",
+      "requirementsSha256": "a4bf140fd84b330eba8774f25b47b907a898d9dd6e8c682829bb08f958ca7ebe",
+      "hashLock": "requirements.lock",
+      "hashLockSha256": "9db8c6f8f45b4281fd17f22157f4b07bb3e8f800e29f3d0643afc207a69f71f6",
+      "sourceManifest": "SOURCE_MANIFEST.json",
+      "sourceManifestSha256": "d261a7588165f9faddb6055d99b729fd4bf0ca84a03327fa3d15e02a2de67399",
+      "nativeModule": "native-module/prebuilt/EngiAxisV17Reports.dll",
+      "nativeModuleSha256": "ab062440be282f6b94616da92e64a5b7de1d37153e8d90cfb5820486438a29bd",
+      "nativeModuleSourceSha256": "1b323c3b7d438bffb8152047e9e760c1804049a11d175a26ad1a5bcb46568214",
+      "transport": "stdio",
+      "python": "3.12 x64",
+      "nativeTested": "PCSCHEMATIC Automation17.0.2.56 x86 / typelib2.6",
+      "tools": 46
+    }
+  ],
+  "proposal_status": "NATIVE_V17_SOURCE_INTEGRATION_CANDIDATE_FOR_MAINTAINER_REVIEW",
+  "formalSuiteRegistration": "NOT RUN; maintainer source/profile/software build integration required",
+  "marketRelease": false
+}

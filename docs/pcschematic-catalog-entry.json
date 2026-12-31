@@ -1,0 +1,77 @@
+{
+  "schema": "pcschematic-v17-source-integration-proposal-1",
+  "proposalOnly": true,
+  "source": {
+    "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+    "revision": "c0d116710142ab19c4c1dae5a775823e481567ec",
+    "directory": "MCP/PCSCHEMATIC",
+    "tree": "269a0fd18231d96b9e71deb250504d862d1b31eb"
+  },
+  "catalogEntry": {
+    "id": "pcschematic-automation",
+    "directory": "MCP/PCSCHEMATIC",
+    "version": "0.6.6",
+    "name": {
+      "zh-CN": "PCSCHEMATIC V17 原厂桥接候选",
+      "en": "PCSCHEMATIC V17 Native Bridge Candidate"
+    },
+    "description": {
+      "zh-CN": "V17独立原厂MCP/CLI，真实库绑定与原生连接、单稳态气动组合、关联机械包络及原厂公式报表；实测边界、采购与正式宿主接入分别说明。",
+      "en": "Isolated V17 native MCP/CLI: catalog-bound authoring, monostable pneumatic composition, associated mechanical envelopes and native formula reports with explicit readback scope."
+    },
+    "platform": "win-x64",
+    "support": "V17.0.2.56 / 32-bit native COM; native PDF and lists verified",
+    "python": "3.12",
+    "transport": "stdio",
+    "argv": [
+      "{python}",
+      "-u",
+      "{module}/scripts/mcp_entry.py"
+    ],
+    "cwd": "{module}",
+    "requirements": "requirements.txt",
+    "skill": "SKILL.md",
+    "icon": "icon.svg",
+    "health": "pcschematic_health",
+    "environment": [
+      "PCSCHEMATIC_CONFIG",
+      "PCSCHEMATIC_MCP_WORKSPACE",
+      "PCSCHEMATIC_RUNTIME",
+      "PCSCHEMATIC_EXE",
+      "PCSCHEMATIC_ROOT",
+      "PCSCHEMATIC_MAJOR",
+      "PCSCHEMATIC_BATCH_SCRATCH"
+    ],
+    "prompts": [
+      "检查本工作区 PRO 的页面和未知记录，区分离线解析与原厂读取。",
+      "在隔离工作区验证原厂端子连接案例，保存重开后输出实际清单和逐项验收状态。"
+    ],
+    "release_status": "local-candidate-unpublished",
+    "configuration": "Pass --config <absolute JSON> for native launch and explicitly authorized offline writes.",
+    "distribution": "engiaxis-pcschematic",
+    "candidateOnly": true
+  },
+  "config": {
+    "PCSCHEMATIC_CONFIG": {
+      "type": "absolute local JSON path",
+      "required_for_native_use": true,
+      "default_read_only": true
+    },
+    "nativeBaseline": {
+      "major": 17,
+      "verifiedBuild": "17.0.2.56",
+      "nativeBits": 32,
+      "pythonBits": 64,
+      "pythonVersion": "3.12"
+    },
+    "nativeLaunch": "Recorded owned V17 installation copy only; no attach/re-registration",
+    "offlineWrites": "Explicit allow_write and isolated workspace marker; immutable source-hash/job inputs"
+  },
+  "integrationGate": [
+    "Use actual reviewed source commit",
+    "Map source install, executable/workspace/config UI and launch fields in maintained build",
+    "Keep active edition/market registration unchanged until reviewed",
+    "Test isolated formal host installation, tool mounting, start/stop/errors/uninstall"
+  ],
+  "nativeBridgePackage": "Original fixed report module only, source/build/RTL notices retained; no vendor SDK/binary/library/database/user case"
+}
