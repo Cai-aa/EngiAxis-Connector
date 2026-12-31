@@ -1,0 +1,62 @@
+{
+  "sourceRevision": "5162af1e1a75f39595ae7c358c9cf3cb6aed4118",
+  "moduleTree": "087a259331f9d782aa83f4a2048f870f23ecabf5",
+  "version": "0.3.0",
+  "nativeAcceptance": {
+    "status": "PASS",
+    "application_build": "25.3.11371.0",
+    "framework": "net48/x64",
+    "robotware_package": "6.16.0025",
+    "sim_time_s": 86.52,
+    "actual_tcp_samples": 3114,
+    "measured_ink_segments": 713,
+    "rapid_stopped": true,
+    "save_close_reopen": "PASS",
+    "load_change_invalidates_validation": "PASS",
+    "mutation_during_run_rejected": "PASS",
+    "pause_resume": "PASS"
+  },
+  "nativeControlBudget": {
+    "mutation_limit_reached_while_running": "PASS",
+    "reserved_stop_after_budget_exhaustion": "PASS",
+    "reserved_status_after_budget_exhaustion": "PASS"
+  },
+  "stationProofAndRequestChecks": {
+    "STATION_NOT_OWNED": "PASS",
+    "STATION_PROOF_MISMATCH": "PASS",
+    "native_request_reconciliation": "PASS",
+    "native_request_id_conflict": "PASS",
+    "native_invalid_frame": "PASS",
+    "native_invalid_load": "PASS"
+  },
+  "offlineChecks": {
+    "python_tests": 13,
+    "ruff": "PASS",
+    "ty_runtime": "PASS",
+    "official_mcp_client": "PASS",
+    "native_core_ledger_and_paths": "PASS",
+    "descriptor_install_fixture": "PASS",
+    "source_bundle": "PASS",
+    "codex_bundle": "PASS",
+    "suite_released_manifest_checker": "PASS",
+    "suite_runtime_revision": "c200ad4e4a3a9cccc5bff4e2635b7857a1c0ff03",
+    "suite_checker_sha256": "6cb5e0e74e2951091ad2d87b201336283506927aabd29bd1efabc370f724e28f",
+    "fresh_repository_rebuild_bytes": "PASS",
+    "native_asset_sha256": "92fa04ff29bbc66400f1f7769d6623feec1c813aa8b941de5899ef628e9c0414"
+  },
+  "releasedSuiteManifestChecker": {
+    "baseline_commit": "c200ad4e4a3a9cccc5bff4e2635b7857a1c0ff03",
+    "runtime_sha256": "6cb5e0e74e2951091ad2d87b201336283506927aabd29bd1efabc370f724e28f",
+    "result": "PASS",
+    "actual_desktop_registration": "NOT RUN"
+  },
+  "limits": {
+    "environment_collision": "sampled interpolation only; declared obstacles and attached tool",
+    "continuous_collision_certification": false,
+    "self_collision_certification": false,
+    "real_force_material_physics": false,
+    "suite_desktop_host": "NOT RUN",
+    "vendor_license_provenance": "NOT VERIFIED; technical validity is not entitlement provenance"
+  },
+  "privacy": "No vendor binaries/models/projects/backups/license/key files, credentials, PDBs or raw machine logs in source proposal."
+}

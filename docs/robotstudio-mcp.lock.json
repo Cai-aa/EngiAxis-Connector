@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "5162af1e1a75f39595ae7c358c9cf3cb6aed4118",
+  "distribution_branch": "codex/robotstudio-offline-0.3.0",
+  "sourcePullRequest": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/8",
+  "catalog": "catalog.json",
+  "catalogSha256": "f1e782effdd066306e324a5d9538f33aeb483aa2f5decfffd88968377c463111",
+  "modules": [
+    {
+      "id": "engiaxis-robotstudio-offline",
+      "directory": "MCP/RobotStudio-Offline",
+      "version": "0.3.0",
+      "tree": "087a259331f9d782aa83f4a2048f870f23ecabf5",
+      "entry": "start_mcp.py",
+      "health": "rs_environment",
+      "tools": 46,
+      "sha256": {
+        "tools.json": "2f7ea7660cc7ef2e98783f63ff36eee17debdb9c02357092d5610fea18b351ee",
+        "requirements.txt": "cc187bf65db99369dc6fd861f8f01840970816b70db88022d12296ee089483c4",
+        "pyproject.toml": "48193854554c85454489a6f618472aac778c59f16e9bedff49e1e8eec97e06d7",
+        "bridge.json": "bd1d430e67b59e599a7bb2a97488f4840062fe116fd4584938915552702b9719",
+        "references/verification.json": "9c94405beb618df9251a34d38cb612c9a2a9b59140fa40b6687afc761112a06c",
+        "prebuilt/EngiAxis.RobotStudio03.dll": "92fa04ff29bbc66400f1f7769d6623feec1c813aa8b941de5899ef628e9c0414",
+        "prebuilt/EngiAxis.OfflineBootstrap03.dll": "5ff6b0dc0caa952d6d5e74d4e1a31ed81e2b0b317b9a4b1fe056be8eba37eaa6",
+        "prebuilt/VcProvisioner.exe": "fc2fc3d6b84e810d6c0cddf538ad2e91adec45f30645a61c475a7dda819b0a79"
+      }
+    }
+  ],
+  "proposal_status": "NATIVE_SOURCE_INTEGRATION_CANDIDATE_FOR_MAINTAINER_REVIEW",
+  "formalSuiteDesktopRegistration": "NOT RUN",
+  "marketRelease": false
+}

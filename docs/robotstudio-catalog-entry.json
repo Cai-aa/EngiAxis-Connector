@@ -1,0 +1,79 @@
+{
+  "status": "proposal",
+  "existing_runtime_registration": false,
+  "catalog_entry": {
+    "id": "engiaxis-robotstudio-offline",
+    "directory": "MCP/RobotStudio-Offline",
+    "version": "0.3.0",
+    "name": {
+      "zh-CN": "ABB RobotStudio 离线仿真",
+      "en": "ABB RobotStudio Offline"
+    },
+    "description": {
+      "zh-CN": "在本机专用虚拟工作站中建模、生成原生轨迹、同步 RAPID 并读取实际离线仿真结果。",
+      "en": "Build isolated local virtual stations and native paths, synchronize RAPID and read measured offline simulation results."
+    },
+    "category": "ia",
+    "platform": "win-x64",
+    "support": "RobotStudio 2025.3 Build 25.3.11371.0 / net48 / RW6.16.0025",
+    "python": "3.12",
+    "transport": "stdio",
+    "argv": [
+      "{python}",
+      "-u",
+      "{module}/start_mcp.py"
+    ],
+    "cwd": "{module}",
+    "requirements": "requirements.txt",
+    "skill": "SKILL.md",
+    "icon": "icon.svg",
+    "health": "rs_environment",
+    "prompts": [
+      "检查 RobotStudio 的本机版本与桥接状态，保持只读。",
+      "在专用虚拟工作站中生成 EngiAxis 书写路径，验证后仿真并回读实际 TCP。"
+    ],
+    "bridge": "prebuilt/EngiAxis.RobotStudio03.dll",
+    "sha256": "92fa04ff29bbc66400f1f7769d6623feec1c813aa8b941de5899ef628e9c0414",
+    "manifest": "bridge.json",
+    "environment": [
+      "ROBOTSTUDIO_ROOT"
+    ],
+    "candidateOnly": true
+  },
+  "source": {
+    "repo": "AI4-Industrial-Automation",
+    "githubOwner": "S2mon123",
+    "githubRef": "5162af1e1a75f39595ae7c358c9cf3cb6aed4118",
+    "repoSubpath": "MCP/RobotStudio-Offline",
+    "minSourceVersion": "0.3.0",
+    "bridgeManifestFile": "bridge.json",
+    "requiredSourceFiles": [
+      "start_mcp.py",
+      "requirements.txt",
+      "tools.json",
+      "bridge.json",
+      "SKILL.md",
+      "icon.svg",
+      "prebuilt/EngiAxis.RobotStudio03.dll"
+    ]
+  },
+  "launch": {
+    "kind": "python-script",
+    "scripts": [
+      "start_mcp.py"
+    ],
+    "unbuffered": true
+  },
+  "prerequisites": [
+    "Windows x64, Python 3.12, net48",
+    "RobotStudio 2025.3 Build 25.3.11371.0",
+    "matching ABB-installed RobotWare/model media",
+    "lawful applicable Premium/runtime entitlement; not established by UI/API validity"
+  ],
+  "native_addin_installation": "Run the module installer with an explicitly selected ABB installation; normal write permission required; independent Station Add-In is separate from STDIO readiness.",
+  "timeouts": {
+    "ipc_unknown_after_s": 35,
+    "vc_provision_worker_s": 240,
+    "no_automatic_retry": true
+  }
+}
