@@ -1,9 +1,9 @@
 # EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
 
-> 版本 `v1.17.7` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
+> 版本 `v1.18.0` · SKU `EA-CONN-SUITE` · 包名 `engiaxis-connector-suite`
 
 > ✅ **多版本并存与独立激活**：各 `engiaxis-connector-*` 版本均拥有独立的侧边栏入口、路由与分版本授权存储（`~/.engiaxis-connector/licenses/<edition>.key`），支持在同一 DeepSeek Harness 内同时安装多个版本（如同时装 `cad` + `eda`）并各自独立激活，互不冲突；购买 `suite` / `trio` 高版本时仍可自动覆盖所含单科版本。
-> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.17.7` 即可立即安装最新版（或使用 Releases 离线包）。
+> 💡 **新版本 24 小时内立刻安装**：DeepSeek Harness 内置 pnpm 默认有 24 小时新包冷静期，若刚发版时默认装成了上一版，在「+ 添加插件」直接输入精确版本号 `engiaxis-connector-suite@1.18.0` 即可立即安装最新版（或使用 Releases 离线包）。
 
 EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧边栏工程连接工作区，一键打通本机 CAD / CAE / EDA 工业软件 MCP 桥接、实时联动 `mcp-manager` 托管集群，并内置可复现的工程案例空间与软件授权管理。
 
@@ -15,7 +15,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 - **内置 Agent 工具与工程 Skill**：进程内直接提供 `connector_status`、`connector_setup`、`connector_probe`、`connector_toggle`、`connector_uninstall`、`connector_list_cases`、`connector_get_case_prompt`、`connector_sync_host` 及配套领域规范 Skill。
 - **软件授权支持**：支持在线兑换卡密（`EA-...`，激活后自动签发本机永久离线授权）与离线 Ed25519 授权码（`EA1.xxx`）。
 
-## 支持软件清单（已接入 26 款 / 共 32 款）
+## 支持软件清单（已接入 27 款 / 共 33 款）
 
 | 工程软件 | 适配器 ID | 领域 | 状态 | 说明 |
 | :--- | :--- | :---: | :---: | :--- |
@@ -51,6 +51,7 @@ EngiAxis Connector 为 **DeepSeek Harness**（Web / Desktop）提供原生左侧
 | **上位机（Visual Studio）** (Upper Computer (Visual Studio)) | `siemens-upper-computer` | IA | 已接入 | 上位机与工业通信开发 |
 | **CAXA 电子图板 (2D)** (CAXA 2D Exchange) | `caxa-cad-2d` | IA | 已接入 | 电气与装配二维图交换 |
 | **汇川离线点表审阅** (Inovance Offline Review) | `inovance-offline-review` | IA | 已接入 | 汇川点表与绑定审阅 |
+| **PCSCHEMATIC 电气自动化 V17** (PCSCHEMATIC Automation V17) | `pcschematic-automation` | IA | 已接入 | 电气原理图、气动与报表 |
 
 ## 快速开始
 

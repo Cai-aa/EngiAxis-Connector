@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — Industrial Automation Edition
 EngiAxis 工程连接器 · 工业自动化版
-SKU: EA-CONN-IA | Version: v1.17.7 | Target: doubao
+SKU: EA-CONN-IA | Version: v1.18.0 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -11,6 +11,7 @@ Included Engineering Software Adapters:
   - Upper Computer (Visual Studio) (上位机（Visual Studio）) [siemens-upper-computer]
   - CAXA 2D Exchange (CAXA 电子图板 (2D)) [caxa-cad-2d]
   - Inovance Offline Review (汇川离线点表审阅) [inovance-offline-review]
+  - PCSCHEMATIC Automation V17 (PCSCHEMATIC 电气自动化 V17) [pcschematic-automation]
 
 Quick Start:
   1. Run .\Install-Doubao.ps1 (creates 0-arg engiaxis-doubao.cmd & copies the 1-line path to clipboard), paste into Doubao -> Custom Connector (STDIO, leave Args & Env empty!), and open the Fixed UI URL or load doubao-extension/

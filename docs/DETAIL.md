@@ -1,9 +1,9 @@
 # EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 
-> Version `v1.17.7` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
+> Version `v1.18.0` · SKU `EA-CONN-SUITE` · Package `engiaxis-connector-suite`
 
 > ✅ **Multi-Edition Coexistence & Independent Activation**: Every `engiaxis-connector-*` edition uses isolated sidebar slots, routes, and per-edition license storage (`~/.engiaxis-connector/licenses/<edition>.key`), so you can install multiple editions side-by-side (e.g. `cad` + `eda`) and activate each independently without collisions.
-> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.17.7` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
+> 💡 **Installing right after a release**: DeepSeek Harness uses pnpm's 24h cooldown; to install the latest release immediately, specify `engiaxis-connector-suite@1.18.0` in **+ Add Plugin** or install from the offline `*-dsh-bundle.zip`.
 
 EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering software directly into **DeepSeek Harness** (Web & Desktop) through a native sidebar workspace, live `mcp-manager` fleet orchestration, in-process agent tools, and curated reproducible Case Space workflows.
 
@@ -15,7 +15,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 - **In-Process Agent Tools & Skills**: Exposes `connector_status`, `connector_setup`, `connector_probe`, `connector_toggle`, `connector_uninstall`, `connector_list_cases`, `connector_get_case_prompt`, and `connector_sync_host` directly to the agent alongside domain engineering skills.
 - **Product Licensing**: Supports online redeem codes (`EA-...`, permanently bound on activation) and offline Ed25519 keys (`EA1.xxx`).
 
-## Supported Engineering Software (26 Ready / 32 Total)
+## Supported Engineering Software (27 Ready / 33 Total)
 
 | Software | Adapter ID | Domain | Status | Notes |
 | :--- | :--- | :---: | :---: | :--- |
@@ -51,6 +51,7 @@ EngiAxis Connector integrates local industrial CAD, CAE, and EDA engineering sof
 | **Upper Computer (Visual Studio)** | `siemens-upper-computer` | IA | Ready | Modbus TCP & WinForms starter |
 | **CAXA 2D Exchange** | `caxa-cad-2d` | IA | Ready | Electrical & 2D EXB drawing exchange |
 | **Inovance Offline Review** | `inovance-offline-review` | IA | Ready | Offline CSV point-table and HMI binding review |
+| **PCSCHEMATIC Automation V17** | `pcschematic-automation` | IA | Ready | Electrical schematic, pneumatic & report automation |
 
 ## Quick Start
 

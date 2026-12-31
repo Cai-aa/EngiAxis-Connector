@@ -1,8 +1,8 @@
 {
   "name": "engiaxis-connector-suite",
   "displayName": "EngiAxis Connector (All-in-One Suite)",
-  "version": "1.17.7",
-  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 32 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
+  "version": "1.18.0",
+  "description": "Complete engineering connector bundle synchronized with EngiAxis across all 33 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
   "author": {
     "name": "EngiAxis",
     "url": "https://engiaxis.com"
