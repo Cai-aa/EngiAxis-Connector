@@ -24,7 +24,12 @@ def main():
         assert hashlib.sha256(git("show", "HEAD:" + module["directory"] + "/" + path)).hexdigest() == digest, path
     catalog = json.loads(raw)
     item = next(x for x in catalog["modules"] if x["id"] == module["id"])
-    assert item["version"] == module["version"] and item["health"] == module["health"]
+    assert item["version"] == module["version"] == "0.3.1" and item["health"] == module["health"]
+    tools = json.loads(git("show", "HEAD:" + module["directory"] + "/tools.json"))
+    assert len(tools) == module["tools"] == 47
+    proposal = json.loads((root / "docs/robotstudio-catalog-entry.json").read_text(encoding="utf-8"))
+    assert proposal["source"]["githubRef"] == lock["revision"]
+    assert proposal["catalog_entry"] == item and not proposal["existing_runtime_registration"]
     assert lock["formalSuiteDesktopRegistration"] == "NOT RUN" and not lock["marketRelease"]
     print(json.dumps({"status":"PASS","revision":lock["revision"],"assets":len(module["sha256"]),"desktop_registration":"NOT RUN"}))
 

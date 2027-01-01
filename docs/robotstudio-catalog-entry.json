@@ -4,7 +4,7 @@
   "catalog_entry": {
     "id": "engiaxis-robotstudio-offline",
     "directory": "MCP/RobotStudio-Offline",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "name": {
       "zh-CN": "ABB RobotStudio 离线仿真",
       "en": "ABB RobotStudio Offline"
@@ -32,20 +32,21 @@
       "检查 RobotStudio 的本机版本与桥接状态，保持只读。",
       "在专用虚拟工作站中生成 EngiAxis 书写路径，验证后仿真并回读实际 TCP。"
     ],
-    "bridge": "prebuilt/EngiAxis.RobotStudio03.dll",
-    "sha256": "92fa04ff29bbc66400f1f7769d6623feec1c813aa8b941de5899ef628e9c0414",
+    "bridge": "prebuilt/EngiAxis.RobotStudio031.dll",
+    "sha256": "eaace8355102ff4e7b6e2f30bf0ae5a30bc3e143b1ac827245c1d562d3e56b2e",
     "manifest": "bridge.json",
     "environment": [
-      "ROBOTSTUDIO_ROOT"
+      "ROBOTSTUDIO_ROOT",
+      "ENGIAXIS_RS_SETTINGS"
     ],
     "candidateOnly": true
   },
   "source": {
     "repo": "AI4-Industrial-Automation",
     "githubOwner": "S2mon123",
-    "githubRef": "5162af1e1a75f39595ae7c358c9cf3cb6aed4118",
+    "githubRef": "7c4a733dfb57655d6e4c7c919110d0d940bc1292",
     "repoSubpath": "MCP/RobotStudio-Offline",
-    "minSourceVersion": "0.3.0",
+    "minSourceVersion": "0.3.1",
     "bridgeManifestFile": "bridge.json",
     "requiredSourceFiles": [
       "start_mcp.py",
@@ -54,7 +55,7 @@
       "bridge.json",
       "SKILL.md",
       "icon.svg",
-      "prebuilt/EngiAxis.RobotStudio03.dll"
+      "prebuilt/EngiAxis.RobotStudio031.dll"
     ]
   },
   "launch": {
@@ -70,7 +71,7 @@
     "matching ABB-installed RobotWare/model media",
     "lawful applicable Premium/runtime entitlement; not established by UI/API validity"
   ],
-  "native_addin_installation": "Run the module installer with an explicitly selected ABB installation; normal write permission required; independent Station Add-In is separate from STDIO readiness.",
+  "native_addin_installation": "Passive exact-build discovery or explicit local installation; separate 031 ownership; default read-only and automatic loopback port; explicit offline write opt-in; external settings selected by ENGIAXIS_RS_SETTINGS.",
   "timeouts": {
     "ipc_unknown_after_s": 35,
     "vc_provision_worker_s": 240,
