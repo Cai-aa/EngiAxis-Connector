@@ -1,6 +1,6 @@
 # EngiAxis Connector — Industrial Automation Edition — Tencent WorkBuddy Desktop Plugin
 
-EngiAxis 工程连接器 · 工业自动化版 · `v1.18.1-beta.1` · SKU `EA-CONN-IA`
+EngiAxis 工程连接器 · 工业自动化版 · `v1.18.2-beta.1` · SKU `EA-CONN-IA`
 
 ## Features / 核心特性
 
@@ -39,7 +39,7 @@ EngiAxis 工程连接器 · 工业自动化版 · `v1.18.1-beta.1` · SKU `EA-CO
 .\Install-WorkBuddy.ps1 -OpenWizard
 ```
 
-## Supported Engineering Software (7)
+## Supported Engineering Software (8)
 
 - **EPLAN** (EPLAN) — `eplan`
 - **Siemens TIA PLC** (西门子博途 PLC) — `siemens-tia-plc`
@@ -48,3 +48,4 @@ EngiAxis 工程连接器 · 工业自动化版 · `v1.18.1-beta.1` · SKU `EA-CO
 - **CAXA 2D Exchange** (CAXA 电子图板 (2D)) — `caxa-cad-2d`
 - **Inovance Offline Review** (汇川离线点表审阅) — `inovance-offline-review`
 - **PCSCHEMATIC Automation V17** (PCSCHEMATIC 电气自动化 V17) — `pcschematic-automation`
+- **ABB RobotStudio Offline** (ABB RobotStudio 离线仿真) — `robotstudio-offline`

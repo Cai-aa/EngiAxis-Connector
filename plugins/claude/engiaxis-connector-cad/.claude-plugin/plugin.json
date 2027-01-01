@@ -1,7 +1,7 @@
 {
   "name": "engiaxis-connector-cad",
   "displayName": "EngiAxis Connector (CAD Edition)",
-  "version": "1.18.1-beta.1",
+  "version": "1.18.2-beta.1",
   "description": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
   "author": {
     "name": "EngiAxis",

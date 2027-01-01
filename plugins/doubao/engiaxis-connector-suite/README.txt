@@ -1,7 +1,7 @@
 ====================================================================
 EngiAxis Connector — All-in-One Suite (CAD + CAE + EDA + IA)
 EngiAxis 工程连接器 · 全能版（CAD + CAE + EDA + 工业自动化）
-SKU: EA-CONN-SUITE | Version: v1.18.1-beta.1 | Target: doubao
+SKU: EA-CONN-SUITE | Version: v1.18.2-beta.1 | Target: doubao
 ====================================================================
 
 Included Engineering Software Adapters:
@@ -38,6 +38,7 @@ Included Engineering Software Adapters:
   - CAXA 2D Exchange (CAXA 电子图板 (2D)) [caxa-cad-2d]
   - Inovance Offline Review (汇川离线点表审阅) [inovance-offline-review]
   - PCSCHEMATIC Automation V17 (PCSCHEMATIC 电气自动化 V17) [pcschematic-automation]
+  - ABB RobotStudio Offline (ABB RobotStudio 离线仿真) [robotstudio-offline]
 
 Quick Start:
   1. Run .\Install-Doubao.ps1 (creates 0-arg engiaxis-doubao.cmd & copies the 1-line path to clipboard), paste into Doubao -> Custom Connector (STDIO, leave Args & Env empty!), and open the Fixed UI URL or load doubao-extension/

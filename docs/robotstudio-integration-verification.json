@@ -1,0 +1,118 @@
+{
+  "sourceRevision": "7c4a733dfb57655d6e4c7c919110d0d940bc1292",
+  "moduleTree": "812d1b348b5a44ce4e0b4c39fd4a316aea92cf15",
+  "version": "0.3.1",
+  "nativeAcceptance": {
+    "status": "PASS",
+    "application_build": "25.3.11371.0",
+    "framework": "net48/x64",
+    "robotware_package": "6.16.0025",
+    "sim_time_s": 85.8,
+    "actual_tcp_samples": 3746,
+    "measured_ink_segments": 839,
+    "rapid_stopped": true,
+    "save_close_reopen": "PASS",
+    "load_change_invalidates_validation": "PASS",
+    "geometry_change_invalidates_validation": "PASS",
+    "move_instruction_update_readback": "PASS",
+    "disconnect_stop_reconnect_revalidation": "PASS",
+    "generic_run_ink_default": false,
+    "writing_ink_explicit": true,
+    "mutation_during_run_rejected": "PASS",
+    "pause_resume": "PASS"
+  },
+  "nativeControlBudget": {
+    "mutation_limit_reached_while_running": "PASS",
+    "reserved_stop_after_budget_exhaustion": "PASS",
+    "reserved_status_after_budget_exhaustion": "PASS"
+  },
+  "negativeChecks": [
+    {
+      "operation": "rs_controller_status",
+      "code": "NO_VALID_VIRTUAL_CONTROLLER"
+    },
+    {
+      "operation": "rs_rapid_sync",
+      "code": "VALIDATION_REQUIRED"
+    },
+    {
+      "operation": "rs_rapid_sync",
+      "code": "VALIDATION_REQUIRED"
+    },
+    {
+      "operation": "rs_simulation_start",
+      "code": "RAPID_SYNC_REQUIRED"
+    },
+    {
+      "operation": "rs_component_transform",
+      "code": "RUN_ACTIVE"
+    }
+  ],
+  "offlineChecks": {
+    "python_tests": 38,
+    "python_tests_status": "PASS",
+    "ruff": "PASS",
+    "runtime_type_check": "PASS",
+    "official_mcp_client": {
+      "status": "PASS",
+      "tools": 47,
+      "native_simulation": false
+    },
+    "native_core": "PASS",
+    "installer_fixture": {
+      "status": "PASS",
+      "scope": "descriptor_fixture_only",
+      "native_load_proven": false,
+      "different_installation_drive": true,
+      "checks": [
+        "repeat_install",
+        "default_read_only",
+        "external_settings",
+        "explicit_write_opt_in",
+        "owner_conflict_before_write",
+        "port_conflict_before_write",
+        "rollback_after_config_write",
+        "owned_uninstall",
+        "other_plugin_preserved",
+        "chinese_and_space_module_config_workspace",
+        "non_E_metadata_fixture_only"
+      ]
+    },
+    "source_package_content": "PASS",
+    "actual_suite_manifest_function": "PASS",
+    "actual_suite_desktop_registration": "NOT RUN"
+  },
+  "nativeAssetsCrossPathRebuild": "PASS: all four owned assets byte-identical in isolated source checkout",
+  "sourcePackageRepeatBuild": "PASS: deterministic ZIP bytes and member hash audit",
+  "perToolCoverage": {
+    "native_pass": 41,
+    "offline_pass": 4,
+    "not_run": [
+      "rs_plan_export",
+      "rs_cad_import"
+    ]
+  },
+  "reviewedSuiteManifestChecker": {
+    "repository_revision": "b227ca1b859e84e6fe35105890d86459246cf666",
+    "status": "PASS",
+    "checker": "wn",
+    "source_sha256": "149d97708435d1826f8da71ff67154f9a33b00e0dda425f7eb5f12301a366e68",
+    "native_host_registered": false,
+    "scope": "actual_integrity_function_in_isolated_harness"
+  },
+  "limits": {
+    "environment_collision": "sampled interpolation only; declared obstacles and attached tool",
+    "continuous_collision_certification": false,
+    "self_collision_certification": false,
+    "real_force_material_physics": false,
+    "suite_desktop_host": "NOT RUN",
+    "vendor_license_provenance": "NOT VERIFIED; technical validity is not entitlement provenance"
+  },
+  "compatibility": {
+    "tested": "2025.3 Build 25.3.11371.0 / net48 x64 / RW6.16.0025 / IRB6700-235/2.65",
+    "other_2025_builds_robotware_second_machine": "NOT RUN",
+    "2026_dotnet10": "UNSUPPORTED; separate ABI migration required",
+    "non_E_installation": "metadata fixture only; actual ABB load on another drive NOT RUN"
+  },
+  "privacy": "No ABB software/models/native projects/Pack & Go/backups/license/key files, credentials, symbols or raw machine logs in proposal."
+}

@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "EngiAxis 工程连接器 · 工业自动化版",
   "short_name": "EngiAxis",
-  "version": "1.18.1",
-  "version_name": "1.18.1-beta.1",
-  "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）、CAXA 电子图板（2D 交换）、汇川离线点表审阅与 PCSCHEMATIC 电气自动化 V17 等 7 款工业自动化软件。 (豆包桌面端原生右侧边栏工作区)",
+  "version": "1.18.2",
+  "version_name": "1.18.2-beta.1",
+  "description": "覆盖 EPLAN 电气设计、西门子博途 PLC、西门子博途 HMI、上位机（Visual Studio / Modbus TCP）、CAXA 电子图板（2D 交换）、汇川离线点表审阅、PCSCHEMATIC 电气自动化 V17 与 ABB RobotStudio 离线仿真等 8 款工业自动化软件。 (豆包桌面端原生右侧边栏工作区)",
   "permissions": [
     "sidePanel",
     "storage"
