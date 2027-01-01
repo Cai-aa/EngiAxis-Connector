@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "engiaxis-connector",
-  "version": "1.18.0",
+  "version": "1.18.1-beta.1",
   "description": "EngiAxis Connector — Local CAD / CAE / EDA / Industrial Automation engineering software MCP plugins for Claude Desktop Cowork and Claude Code.",
   "owner": {
     "name": "EngiAxis"
@@ -10,7 +10,7 @@
     {
       "name": "engiaxis-connector-cad",
       "source": "./plugins/claude/engiaxis-connector-cad",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Connect SolidWorks, CATIA V5, UG / Siemens NX, Creo Parametric, AutoCAD, EPLAN, and planned CAD tools (Inventor, Fusion) to AI desktop clients.",
       "author": {
         "name": "EngiAxis",
@@ -20,7 +20,7 @@
     {
       "name": "engiaxis-connector-cae",
       "source": "./plugins/claude/engiaxis-connector-cae",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Connect Abaqus, Ansys (Workbench / Fluent / ICEM CFD / AEDT), COMSOL, CST, ANSA, HyperWorks, Adams, CalculiX, DIgSILENT PowerFactory, and planned CAE solvers (STAR-CCM+, FloTHERM, FLAC3D).",
       "author": {
         "name": "EngiAxis",
@@ -30,7 +30,7 @@
     {
       "name": "engiaxis-connector-eda",
       "source": "./plugins/claude/engiaxis-connector-eda",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Connect EasyEDA Pro (JLC EDA), KiCad, Keysight ADS, and planned EDA tools (Altium Designer) to AI desktop clients.",
       "author": {
         "name": "EngiAxis",
@@ -40,7 +40,7 @@
     {
       "name": "engiaxis-connector-ia",
       "source": "./plugins/claude/engiaxis-connector-ia",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Connect EPLAN Electric P8, Siemens TIA Portal V21 PLC, WinCC Classic HMI, Windows Upper Computer (Modbus TCP & WinForms), CAXA 2D Exchange, Inovance Offline Review, and PCSCHEMATIC Automation V17 MCP servers to AI desktop clients.",
       "author": {
         "name": "EngiAxis",
@@ -50,7 +50,7 @@
     {
       "name": "engiaxis-connector-trio",
       "source": "./plugins/claude/engiaxis-connector-trio",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Three-in-one R&D engineering connector bundle covering all 27 CAD, CAE, and EDA desktop software entries.",
       "author": {
         "name": "EngiAxis",
@@ -60,7 +60,7 @@
     {
       "name": "engiaxis-connector-suite",
       "source": "./plugins/claude/engiaxis-connector-suite",
-      "version": "1.18.0",
+      "version": "1.18.1-beta.1",
       "description": "Complete engineering connector bundle synchronized with EngiAxis across all 33 CAD, CAE, EDA, and Industrial Automation desktop software entries.",
       "author": {
         "name": "EngiAxis",
