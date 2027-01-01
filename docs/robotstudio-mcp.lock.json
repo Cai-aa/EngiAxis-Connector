@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/S2mon123/AI4-Industrial-Automation",
+  "revision": "7c4a733dfb57655d6e4c7c919110d0d940bc1292",
+  "distribution_branch": "codex/robotstudio-offline-0.3.0",
+  "sourcePullRequest": "https://github.com/S2mon123/AI4-Industrial-Automation/pull/8",
+  "catalog": "catalog.json",
+  "catalogSha256": "dc2ef739925b96723b2358d2387564cd784674f0b031843a0b05b4f28b8c7e8f",
+  "modules": [
+    {
+      "id": "engiaxis-robotstudio-offline",
+      "directory": "MCP/RobotStudio-Offline",
+      "version": "0.3.1",
+      "tree": "812d1b348b5a44ce4e0b4c39fd4a316aea92cf15",
+      "entry": "start_mcp.py",
+      "health": "rs_environment",
+      "tools": 47,
+      "sha256": {
+        "tools.json": "ba02ec12c8e8005c4d0816bd1688da2d28d059e47081256f4370d897f2cb2e72",
+        "requirements.txt": "cc187bf65db99369dc6fd861f8f01840970816b70db88022d12296ee089483c4",
+        "pyproject.toml": "2af7820844054275c4333b52649c620ed716eae47ab3b0c8fef8a77356c744e8",
+        "bridge.json": "bac9bec75fd341158c4075a7984b6947666a011481017dca068b1d5bfa4731d7",
+        "references/verification.json": "d279f913be948274b1a5477e9364d76d3deaf1988e8c1649a56da691c102f2b3",
+        "docs/COMPATIBILITY.zh-CN.md": "8b374f4edc4595fa8e08bd7bb42867190379e6362394f9a98a82a9a4c0c272d4",
+        "docs/INSTALL.zh-CN.md": "e5b437d55ca389574a4b373001845bd511eafdd4c3cf8695351de5df9e11a26d",
+        "prebuilt/EngiAxis.RobotStudio031.dll": "eaace8355102ff4e7b6e2f30bf0ae5a30bc3e143b1ac827245c1d562d3e56b2e",
+        "prebuilt/EngiAxis.OfflineBootstrap031.dll": "7ea28851fec98d8ac08fecbbadbd909d89441fdc5f24ecd958b61d4fae2723ac",
+        "prebuilt/VcProvisioner.exe": "ee8b9b20ba923cc17404847d0b557aa4f5508981bd43e9bfdd442ba8da86afc4",
+        "prebuilt/VcProvisioner.exe.config": "051099983b896673909e01a1f631b6652abb88da95c9f06f3efef4be033091fa"
+      }
+    }
+  ],
+  "proposal_status": "NATIVE_SOURCE_INTEGRATION_CANDIDATE_FOR_MAINTAINER_REVIEW",
+  "formalSuiteDesktopRegistration": "NOT RUN",
+  "marketRelease": false
+}
